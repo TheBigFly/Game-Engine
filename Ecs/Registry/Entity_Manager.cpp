@@ -40,3 +40,7 @@ bool Entity_Manager::does_it_exist(const size_t entity) {
 size_t Entity_Manager::number_of_entities(void) {
     return _entity.size();
 }
+
+const std::vector<size_t> &Entity_Manager::entity_get_all(void) const {
+    return _entity;
+}
