@@ -36,3 +36,7 @@ bool Entity_Manager::does_it_exist(const size_t entity) {
     
     return it != _entity.end();
 }
+
+size_t Entity_Manager::number_of_entities(void) {
+    return _entity.size();
+}
