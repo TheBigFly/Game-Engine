@@ -30,3 +30,9 @@ void Entity_Manager::kill_it(Registry &registry, const size_t entity) {
         // still need to set to null the entity's components in registry
     }
 }
+
+bool Entity_Manager::does_it_exist(const size_t entity) {
+    auto it = std::find(_entity.begin(), _entity.end(), entity);
+    
+    return it != _entity.end();
+}
