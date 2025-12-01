@@ -2,7 +2,7 @@
 
 namespace ecs {
     namespace system {
-        void Render::operator()(Registry &registry, size_t entity) {
+        void Render::tick_run(Registry &registry) {
         }
     }
 }
