@@ -1,3 +1,6 @@
+#ifndef ENTITY_MANAGER_HPP
+#define ENTITY_MANAGER_HPP
+
 #include <cstddef>
 #include <vector>
 
@@ -20,3 +23,5 @@ public:
     size_t number_of_entities(void);
     const std::vector<size_t> &entity_get_all(void) const;
 };
+
+#endif
