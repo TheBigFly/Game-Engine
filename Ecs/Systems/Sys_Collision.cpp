@@ -2,7 +2,7 @@
 
 namespace ecs {
     namespace system {
-        void Collision::tick_run()(Registry &registry) {
+        void Collision::tick_run(Registry &registry) {
         }
     }
 }

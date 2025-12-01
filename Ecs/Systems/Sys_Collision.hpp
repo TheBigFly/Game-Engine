@@ -7,7 +7,7 @@ namespace ecs {
     namespace system {
         class Collision : public ISystem {
             public:
-                void tick_run()(Registry &registry) override;
+                void tick_run(Registry &registry) override;
         };
     }
 }
