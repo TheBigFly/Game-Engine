@@ -2,7 +2,7 @@
 
 namespace ecs {
     namespace system {
-        void Movement::operator()(Registry &registry, size_t entity) {
+        void Movement::tick_run()(Registry &registry) {
         }
     }
 }
