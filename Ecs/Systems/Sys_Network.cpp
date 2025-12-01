@@ -2,7 +2,7 @@
 
 namespace ecs {
     namespace system {
-        void Network::operator()(Registry &registry, size_t entity) {
+        void Network::tick_run(Registry &registry) {
         }
     }
 }
