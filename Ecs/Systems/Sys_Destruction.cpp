@@ -2,7 +2,7 @@
 
 namespace ecs {
     namespace system {
-        void Destruction::operator()(Registry &registry, size_t entity) {
+        void Destruction::tick_run()(Registry &registry) {
         }
     }
 }
