@@ -1,18 +1,24 @@
-#include <cstddef>
+#ifndef SYSTEM_MANAGER_HPP
+#define SYSTEM_MANAGER_HPP
+
 #include <vector>
-#include "ISystem.hpp"
+#include <memory>
+#include <cstddef>
+#include "../ISystem.hpp"
 
-
-class Registry; // Forward declaration
+// Forward declaration
+class Registry;
 
 class System_Manager {
-private:
-    std::vector<ISystem> _system_manager; 
+    private:
+        std::vector<std::shared_ptr<ISystem>> _system_manager;
 
-public:
-    System_Manager();
-    ~System_Manager();
+    public:
+        System_Manager();
+        ~System_Manager();
 
-    size_t new_system(Registry &registry, ISystem system);
-    void run(Registry &registry);
+        size_t add_system(std::shared_ptr<ISystem> system);
+        void run(Registry &registry);
 };
+
+#endif
