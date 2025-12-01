@@ -3,5 +3,5 @@ public:
 
     virtual ~ISystem() = default;
 
-    virtual void operator()(Registry &registry, size_t entity) = 0;
+    virtual void tick_run(Registry &registry) = 0;
 };
