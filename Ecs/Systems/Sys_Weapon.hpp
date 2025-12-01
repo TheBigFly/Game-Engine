@@ -7,7 +7,7 @@ namespace ecs {
     namespace system {
         class Weapon : public ISystem {
             public:
-                void operator()(Registry &registry, size_t entity) override;
+                void tick_run(Registry &registry) override;
         };
     }
 }

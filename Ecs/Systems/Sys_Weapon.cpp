@@ -2,7 +2,7 @@
 
 namespace ecs {
     namespace system {
-        void Weapon::operator()(Registry &registry, size_t entity) {
+        void Weapon::tick_run(Registry &registry) {
         }
     }
 }
