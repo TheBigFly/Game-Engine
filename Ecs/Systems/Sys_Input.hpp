@@ -7,7 +7,7 @@ namespace ecs {
     namespace system {
         class Input : public ISystem {
             public:
-                void tick_run()(Registry &registry) override;
+                void tick_run(Registry &registry) override;
         };
     }
 }
