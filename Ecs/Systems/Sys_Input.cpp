@@ -2,7 +2,7 @@
 
 namespace ecs {
     namespace system {
-        void Input::operator()(Registry &registry, size_t entity) {
+        void Input::tick_run()(Registry &registry) {
         }
     }
 }

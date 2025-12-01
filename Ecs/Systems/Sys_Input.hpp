@@ -7,7 +7,7 @@ namespace ecs {
     namespace system {
         class Input : public ISystem {
             public:
-                void operator()(Registry &registry, size_t entity) override;
+                void tick_run()(Registry &registry) override;
         };
     }
 }
