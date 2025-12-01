@@ -27,18 +27,29 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(sfml)
 
-set(SOURCES main.cpp)
+set(SOURCES 
+    main.cpp
+    )
+
+add_subdirectory(Ecs/Components)
+add_subdirectory(Ecs/includes)
+add_subdirectory(Ecs/Registry)
+add_subdirectory(Ecs/Systems)
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
-set(PROJECT_LIBS 
+set(PROJECT_LIBS
     sfml-graphics 
     sfml-window 
     sfml-system 
     sfml-audio 
     sfml-network
+    SystemsLib      # Contient la logique des systèmes
+    RegistryLib     # Contient la gestion des entités
+    ComponentsLib   # Contient les .hpp des composants
+    IncludesLib    # Contient les .hpp communs
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_LIBS})

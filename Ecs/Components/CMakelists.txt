@@ -1,0 +1,5 @@
+add_library(ComponentsLib INTERFACE)
+
+target_include_directories(ComponentsLib INTERFACE 
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
