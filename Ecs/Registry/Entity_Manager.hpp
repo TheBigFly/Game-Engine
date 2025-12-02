@@ -17,8 +17,8 @@ public:
     Entity_Manager();
     ~Entity_Manager();
 
-    size_t entity_new(Registry &registry);
-    void kill_it(Registry &registry, const size_t entity);
+    size_t entity_new(void);
+    void kill_it(const size_t entity);
     bool does_it_exist(const size_t entity);
     size_t number_of_entities(void);
 

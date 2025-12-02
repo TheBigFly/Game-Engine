@@ -4,8 +4,7 @@ Entity_Manager::Entity_Manager() : _next_entity_value(0) {}
 
 Entity_Manager::~Entity_Manager() {}
 
-size_t Entity_Manager::entity_new(Registry &registry) {
-    (void)registry;
+size_t Entity_Manager::entity_new(void) {
     size_t new_id;
 
     if (!_dead_entity.empty()) {
@@ -19,8 +18,7 @@ size_t Entity_Manager::entity_new(Registry &registry) {
     return new_id;
 }
 
-void Entity_Manager::kill_it(Registry &registry, const size_t entity) {
-    (void)registry;
+void Entity_Manager::kill_it(const size_t entity) {
     if (_entity.erase(entity)) {
         _dead_entity.push_back(entity);
     }
