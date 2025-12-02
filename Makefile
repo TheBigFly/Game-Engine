@@ -1,4 +1,4 @@
-NAME_RAW    = RType
+NAME_RAW    = R-Type
 BUILD_DIR   = build
 VCPKG_CHAIN = vcpkg/scripts/buildsystems/vcpkg.cmake
 
