@@ -36,23 +36,36 @@ set(PROJECT_LIBS
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_LIBS})
 
-# --- COPIE ROBUSTE DES DLLs (Release ET Debug) ---
 if(WIN32)
-    # 1. On définit les deux dossiers possibles (Release et Debug)
     set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/bin")
     set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/bin")
 
-    # 2. On scanne les deux dossiers
     file(GLOB DLLS_REL "${DIR_RELEASE}/*.dll")
     file(GLOB DLLS_DBG "${DIR_DEBUG}/*.dll")
 
-    # 3. On fusionne les listes et on copie tout
     foreach(DLL ${DLLS_REL} ${DLLS_DBG})
         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${DLL}"
             $<TARGET_FILE_DIR:${PROJECT_NAME}>
             COMMENT "Copie de la dépendance : ${DLL}"
+        )
+    endforeach()
+endif()
+
+if(UNIX)
+    set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/lib")
+    set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/lib")
+
+    file(GLOB LIBS_REL "${DIR_RELEASE}/*.so*" "${DIR_RELEASE}/*.dylib")
+    file(GLOB LIBS_DBG "${DIR_DEBUG}/*.so*"   "${DIR_DEBUG}/*.dylib")
+
+    foreach(LIB ${LIBS_REL} ${LIBS_DBG})
+        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${LIB}"
+            $<TARGET_FILE_DIR:${PROJECT_NAME}>
+            COMMENT "Copying Unix Shared Lib: ${LIB}"
         )
     endforeach()
 endif()
