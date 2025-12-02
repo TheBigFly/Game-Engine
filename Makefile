@@ -49,7 +49,7 @@ build:
 	cmake -E copy $(BUILD_DIR)/$(NAME) .
 
 run:
-	./$(NAME)
+	./$(BUILD_DIR)/$(NAME)
 
 clean:
 	cmake -E remove_directory $(BUILD_DIR)

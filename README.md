@@ -44,23 +44,29 @@ Configure and compile the game in one step:
 make re
 ```
 
-### 📋 Make Command Reference
+### 📋 Make Command Reference (Linux)
 The project utilizes a Universal Makefile to handle build automation across different operating systems.
 ```bash
-## 📋 Make Command Reference
-
-The project utilizes a Universal Makefile to handle build automation across different operating systems.
-
-| Command | Description |
-| :--- | :--- |
-| **`make deps`** | **First Setup.** Detects OS (Ubuntu vs Fedora) and installs system dependencies required for SFML. |
-| **`make config`** | Runs CMake generation using the Vcpkg toolchain. <br>• **Windows:** Uses `MinGW Makefiles`. <br>• **Linux:** Uses `Unix Makefiles`. |
-| **`make build`** | Compiles the source code and copies the binary to the root directory. |
-| **`make run`** | Launches the game executable (`./RType` or `RType.exe`). |
-| **`make re`** | **Rebuild.** Performs a full clean, re-configuration, and fresh build. (Recommended after changing CMake files). |
-| **`make clean`** | Deletes the `build/` directory (removes all object files). |
-| **`make fclean`** | Performs `clean` AND removes the final executable from the root. |
+| make deps | **First Setup.** Detects OS (Ubuntu vs Fedora) and installs system dependencies required for SFML.
+| make config | Runs CMake generation using the Vcpkg toolchain. <br>• **Windows:** Uses `MinGW Makefiles`. <br>• **Linux:** Uses `Unix Makefiles`.
+| make build | Compiles the source code and copies the binary to the root directory.
+| make all | Runs config and build
+| make run | Launches the game executable (`./RType` or `RType.exe`).
+| make re | **Rebuild.** Performs a full clean, re-configuration, and fresh build. (Recommended after changing CMake files).
+| make clean | Deletes the `build/` directory (removes all object files).
+| make fclean | Performs `clean` AND removes the final executable from the root.
 ```
+### 📋 Make Command Reference (Windows)
+```bash
+mingw32-make config
+mingw32-make build
+mingw32-make run
+mingw32-make re
+mingw32-make clean
+mingw32-make fclean
+mingw32-make all
+```
+
 
 ### 🔧 Troubleshooting
 "Toolchain file not found"
@@ -77,3 +83,4 @@ If the build fails while compiling SFML, you are likely missing system headers.
 Run make deps again and ensure it completes successfully.
 
 Run make fclean followed by make re to reset the cache.
+```
