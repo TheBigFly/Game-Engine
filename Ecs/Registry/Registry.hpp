@@ -20,6 +20,8 @@ class Registry {
         std::unordered_map<std::type_index, std::any> _components_arrays;
 
         std::vector<std::function<void(Registry &, size_t)>> _entity_kill_functions;
+        
+        std::vector<std::function<void(Registry &, size_t)>> _entity_add_functions;
 
     public:
         Registry();
@@ -34,6 +36,11 @@ class Registry {
             _entity_kill_functions.push_back([this](Registry &, size_t entity) {
                 auto &array = this->get_components<Component>();
                 array.erase(entity);
+            });
+
+            _entity_add_functions.push_back([this](Registry &, size_t entity) {
+                auto &array = this->get_components<Component>();
+                (void)array[entity]; 
             });
 
             return std::any_cast<SparceArray<Component> &>(_components_arrays[index]);
