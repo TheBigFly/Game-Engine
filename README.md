@@ -20,5 +20,60 @@ Ensure you have the following tools installed globally on your machine:
 It is crucial to clone using the `--recursive` flag to automatically download the **vcpkg** submodule.
 
 ```bash
-git clone --recursive [https://github.com/EpitechPGE3-2025/G-CPP-500-PAR-5-2-rtype-10.git](https://github.com/EpitechPGE3-2025/G-CPP-500-PAR-5-2-rtype-10.git)
+git clone --recursive [https://github.com/your-username/RType.git](https://github.com/your-username/RType.git)
+cd RType
+```
+Forgot the --recursive flag?
+If you cloned the repo normally and the vcpkg folder is empty, run this command to fix it:
 
+```bash
+git submodule update --init --recursive
+```
+
+### 3. Install Dependencies
+This project includes a smart Makefile that detects your OS and installs the necessary system libraries (SFML requirements, compilers, etc.).
+
+```bash
+make deps
+```
+
+### 4. Build the Project
+Configure and compile the game in one step:
+
+```bash
+make re
+```
+
+### 📋 Make Command Reference
+The project utilizes a Universal Makefile to handle build automation across different operating systems.
+```bash
+## 📋 Make Command Reference
+
+The project utilizes a Universal Makefile to handle build automation across different operating systems.
+
+| Command | Description |
+| :--- | :--- |
+| **`make deps`** | **First Setup.** Detects OS (Ubuntu vs Fedora) and installs system dependencies required for SFML. |
+| **`make config`** | Runs CMake generation using the Vcpkg toolchain. <br>• **Windows:** Uses `MinGW Makefiles`. <br>• **Linux:** Uses `Unix Makefiles`. |
+| **`make build`** | Compiles the source code and copies the binary to the root directory. |
+| **`make run`** | Launches the game executable (`./RType` or `RType.exe`). |
+| **`make re`** | **Rebuild.** Performs a full clean, re-configuration, and fresh build. (Recommended after changing CMake files). |
+| **`make clean`** | Deletes the `build/` directory (removes all object files). |
+| **`make fclean`** | Performs `clean` AND removes the final executable from the root. |
+```
+
+### 🔧 Troubleshooting
+"Toolchain file not found"
+If CMake complains it cannot find vcpkg.cmake, your submodule is likely empty. Run:
+
+```bash
+
+git submodule update --init --recursive
+./vcpkg/bootstrap-vcpkg.sh  # (On Linux/Mac)
+./vcpkg/bootstrap-vcpkg.bat # (On Windows)
+SFML Build Fails (Linux)
+If the build fails while compiling SFML, you are likely missing system headers.
+
+Run make deps again and ensure it completes successfully.
+
+Run make fclean followed by make re to reset the cache.
