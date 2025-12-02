@@ -7,73 +7,52 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(BUILD_SHARED_LIBS ON) 
 
-set(FETCHCONTENT_BASE_DIR "${CMAKE_SOURCE_DIR}/extlibs")
-set(FETCHCONTENT_UPDATES_DISCONNECTED ON)
-
-if(UNIX AND NOT APPLE)
-    find_package(X11)
-    if(NOT X11_FOUND)
-        message(FATAL_ERROR "Dépendances manquantes sur Linux.")
-    endif()
-endif()
-
-include(FetchContent)
-
-FetchContent_Declare(
-    sfml
-    GIT_REPOSITORY https://github.com/SFML/SFML.git
-    GIT_TAG        2.6.1
-)
-
-FetchContent_MakeAvailable(sfml)
-
-set(SOURCES 
-    main.cpp
-    )
+find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Network)
 
 add_subdirectory(Ecs/Components)
 add_subdirectory(Ecs/includes)
 add_subdirectory(Ecs/Registry)
 add_subdirectory(Ecs/Systems)
 
+set(SOURCES 
+    main.cpp
+)
+
 add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 set(PROJECT_LIBS
-    sfml-graphics 
-    sfml-window 
-    sfml-system 
-    sfml-audio 
-    sfml-network
-    SystemsLib      # Contient la logique des systèmes
-    RegistryLib     # Contient la gestion des entités
-    ComponentsLib   # Contient les .hpp des composants
-    IncludesLib    # Contient les .hpp communs
+    SFML::Graphics 
+    SFML::Window 
+    SFML::System 
+    SFML::Audio 
+    SFML::Network
+    SystemsLib
+    RegistryLib
+    ComponentsLib
+    IncludesLib
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_LIBS})
 
+# --- COPIE ROBUSTE DES DLLs (Release ET Debug) ---
 if(WIN32)
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:sfml-graphics>
-        $<TARGET_FILE:sfml-window>
-        $<TARGET_FILE:sfml-system>
-        $<TARGET_FILE:sfml-audio>
-        $<TARGET_FILE:sfml-network>
-        $<TARGET_FILE_DIR:${PROJECT_NAME}>
-        COMMENT "Copie des DLLs SFML..."
-    )
-    
-    set(OPENAL_DLL "${sfml_SOURCE_DIR}/extlibs/bin/x64/openal32.dll")
-    if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-        set(OPENAL_DLL "${sfml_SOURCE_DIR}/extlibs/bin/x86/openal32.dll")
-    endif()
-    
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${OPENAL_DLL}"
-        $<TARGET_FILE_DIR:${PROJECT_NAME}>
-    )
+    # 1. On définit les deux dossiers possibles (Release et Debug)
+    set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/bin")
+    set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/bin")
+
+    # 2. On scanne les deux dossiers
+    file(GLOB DLLS_REL "${DIR_RELEASE}/*.dll")
+    file(GLOB DLLS_DBG "${DIR_DEBUG}/*.dll")
+
+    # 3. On fusionne les listes et on copie tout
+    foreach(DLL ${DLLS_REL} ${DLLS_DBG})
+        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DLL}"
+            $<TARGET_FILE_DIR:${PROJECT_NAME}>
+            COMMENT "Copie de la dépendance : ${DLL}"
+        )
+    endforeach()
 endif()

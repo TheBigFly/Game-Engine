@@ -1,4 +1,5 @@
 file(GLOB_RECURSE SYS_HEADERS "*.hpp")
+file(GLOB_RECURSE SYS_HEADERS "*.cpp")
 
 add_library(SystemsLib INTERFACE)
 
