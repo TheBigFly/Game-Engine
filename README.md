@@ -20,7 +20,7 @@ Ensure you have the following tools installed globally on your machine:
 It is crucial to clone using the `--recursive` flag to automatically download the **vcpkg** submodule.
 
 ```bash
-git clone --recursive [https://github.com/your-username/RType.git](https://github.com/your-username/RType.git)
+git clone --recursive git@github.com:EpitechPGE3-2025/G-CPP-500-PAR-5-2-rtype-10.git
 cd RType
 ```
 Forgot the --recursive flag?
