@@ -2,11 +2,11 @@
 ** EPITECH PROJECT, 2025
 ** R-TYPE
 ** File description:
-** SparceArray
+** SparseArray
 */
 
-#ifndef SPARCEARRAY_HPP_
-#define SPARCEARRAY_HPP_
+#ifndef SPARSEARRAY_HPP_
+#define SPARSEARRAY_HPP_
 
 #include <vector>
 #include <optional>
@@ -14,7 +14,7 @@
 #include <stdexcept>
 
 template <typename Component>
-class SparceArray {
+class SparseArray {
 public:
     using value_type = std::optional<Component>;
     using reference_type = value_type&;
@@ -25,13 +25,13 @@ public:
     using const_iterator = typename container_t::const_iterator;
 
 public:
-    SparceArray() = default;
-    SparceArray(const SparceArray&) = default;
-    SparceArray(SparceArray&&) noexcept = default;
-    ~SparceArray() = default;
+    SparseArray() = default;
+    SparseArray(const SparseArray&) = default;
+    SparseArray(SparseArray&&) noexcept = default;
+    ~SparseArray() = default;
 
-    SparceArray& operator=(const SparceArray&) = default;
-    SparceArray& operator=(SparceArray&&) noexcept = default;
+    SparseArray& operator=(const SparseArray&) = default;
+    SparseArray& operator=(SparseArray&&) noexcept = default;
 
     reference_type operator[](size_t idx) {
         if (idx >= _data.size()) {
@@ -112,4 +112,4 @@ private:
     container_t _data;
 };
 
-#endif /* !SPARCEARRAY_HPP_ */
+#endif /* !SPARSEARRAY_HPP_ */

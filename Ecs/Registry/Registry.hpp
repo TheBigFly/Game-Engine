@@ -7,10 +7,11 @@
 #include <functional>
 #include <vector>
 #include <stdexcept>
+#include <typeinfo>
 
 #include "Entity_Manager.hpp"
 #include "../Systems/Manager/System_Manager.hpp" 
-#include "../includes/SparceArray.hpp"
+#include "../includes/SparseArray.hpp"
 
 class Registry {
     private:
@@ -28,10 +29,10 @@ class Registry {
         ~Registry() = default;
 
         template <class Component>
-        SparceArray<Component> &register_component() {
+        SparseArray<Component> &register_component() {
             std::type_index index(typeid(Component));
 
-            _components_arrays[index] = SparceArray<Component>();
+            _components_arrays[index] = SparseArray<Component>();
 
             _entity_kill_functions.push_back([this](Registry &, size_t entity) {
                 auto &array = this->get_components<Component>();
@@ -43,21 +44,21 @@ class Registry {
                 (void)array[entity]; 
             });
 
-            return std::any_cast<SparceArray<Component> &>(_components_arrays[index]);
+            return std::any_cast<SparseArray<Component> &>(_components_arrays[index]);
         }
 
         template <class Component>
-        SparceArray<Component> &get_components() {
+        SparseArray<Component> &get_components() {
             std::type_index index(typeid(Component));
 
             if (_components_arrays.find(index) == _components_arrays.end()) {
                 throw std::runtime_error("Component not registered");
             }
-            return std::any_cast<SparceArray<Component> &>(_components_arrays[index]);
+            return std::any_cast<SparseArray<Component> &>(_components_arrays[index]);
         }
 
         template <typename Component>
-        typename SparceArray<Component>::reference_type add_component(size_t to, Component &&c) {
+        typename SparseArray<Component>::reference_type add_component(size_t to, Component &&c) {
             return get_components<Component>().insert_at(to, std::forward<Component>(c));
         }
 
@@ -73,4 +74,4 @@ class Registry {
         System_Manager &get_system_manager();
 };
 
-#endif /* !REGISTRY_HPP */
+#endif

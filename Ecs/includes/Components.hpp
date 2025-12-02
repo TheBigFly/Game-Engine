@@ -2,19 +2,18 @@
 #define COMPONENTS_HPP
 
 // Basic Attributes
-#include "Ecs/Components/Comp_Position.hpp"
-#include "Ecs/Components/Comp_Velocity.hpp"
-#include "Ecs/Components/Comp_Health.hpp"
-#include "Ecs/Components/Comp_Lifetime.hpp"
+#include "Comp_Position.hpp"
+#include "Comp_Velocity.hpp"
+#include "Comp_Health.hpp"
+#include "Comp_Lifetime.hpp"
 
 // Logic & Interaction
-#include "Ecs/Components/Comp_Collision.hpp"
-#include "Ecs/Components/Comp_Controllable.hpp"
-#include "Ecs/Components/Comp_Destructible.hpp"
-#include "Ecs/Components/Comp_Weapon.hpp"
-// network missing
+#include "Comp_Collision.hpp"
+#include "Comp_Controllable.hpp"
+#include "Comp_Destructible.hpp"
+#include "Comp_Weapon.hpp"
 
 // Rendering
-#include "Ecs/Components/Comp_Drawable.hpp"
+#include "Comp_Drawable.hpp"
 
 #endif
