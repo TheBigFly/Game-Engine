@@ -2,24 +2,40 @@ NAME_RAW    = RType
 BUILD_DIR   = build
 VCPKG_CHAIN = vcpkg/scripts/buildsystems/vcpkg.cmake
 
+DEPS_APT    = build-essential cmake git curl zip unzip tar pkg-config \
+              libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev \
+              libgl1-mesa-dev libfreetype6-dev libopenal-dev libflac-dev libvorbis-dev
+
+DEPS_DNF    = gcc-c++ make cmake git curl zip unzip tar pkgconf-pkg-config \
+              libX11-devel libXrandr-devel libXcursor-devel libXi-devel \
+              systemd-devel mesa-libGL-devel freetype-devel \
+              openal-soft-devel flac-devel libvorbis-devel
+
 ifeq ($(OS),Windows_NT)
-    NAME     = $(NAME_RAW).exe
-    GEN      = "MinGW Makefiles"
-    TRIPLET  = x64-mingw-dynamic
+    NAME         = $(NAME_RAW).exe
+    GEN          = "MinGW Makefiles"
+    TRIPLET      = x64-mingw-dynamic
     HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-mingw-dynamic
-    DEPS_CMD = echo "On Windows, please ensure MinGW and CMake are installed manually."
+    DEPS_CMD     = echo "On Windows, please ensure MinGW and CMake are installed manually."
 else
-    NAME     = $(NAME_RAW)
-    GEN      = "Unix Makefiles"
-    TRIPLET  = x64-linux
+    NAME         = $(NAME_RAW)
+    GEN          = "Unix Makefiles"
+    TRIPLET      = x64-linux
     HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-linux
-    DEPS_CMD = sudo apt-get update && sudo apt-get install -y $(LINUX_DEPS)
+
+    HAS_DNF := $(shell command -v dnf 2> /dev/null)
+
+    ifdef HAS_DNF
+        DEPS_CMD = sudo dnf install -y $(DEPS_DNF)
+    else
+        DEPS_CMD = sudo apt-get update && sudo apt-get install -y $(DEPS_APT)
+    endif
 endif
 
 all: config build
 
 deps:
-	@echo "Checking/Installing System Dependencies..."
+	@echo "Installing System Dependencies..."
 	$(DEPS_CMD)
 
 config:
@@ -33,7 +49,7 @@ build:
 	cmake -E copy $(BUILD_DIR)/$(NAME) .
 
 run:
-	./$(BUILD_DIR)/$(NAME)
+	./$(NAME)
 
 clean:
 	cmake -E remove_directory $(BUILD_DIR)
