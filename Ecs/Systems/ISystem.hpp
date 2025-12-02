@@ -1,6 +1,9 @@
 #ifndef ISYSTEM_HPP
 #define ISYSTEM_HPP
 
+// Registry uses System_Manager which uses ISystem (circle call)
+class Registry;
+
 class ISystem {
 public:
 
