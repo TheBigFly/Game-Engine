@@ -16,9 +16,31 @@ Ensure you have the following tools installed globally on your machine:
 * **CMake** (Version 3.14+)
 * **Make** (or `mingw32-make` on Windows)
 
-### 2. Clone the Repository
-It is crucial to clone recursively to ensure **vcpkg** is downloaded correctly.
+### 2. Make commands
+make
+    all: config build
 
-```bash
-git clone --recursive [https://github.com/your-username/RType.git](https://github.com/your-username/RType.git)
-cd R-Type
+    deps:
+	    @echo "Installing System Dependencies..."
+	    $(DEPS_CMD)
+
+    config:
+	    cmake -S . -B $(BUILD_DIR) -G $(GEN) \
+		    -DCMAKE_TOOLCHAIN_FILE=$(VCPKG_CHAIN) \
+		    -DVCPKG_TARGET_TRIPLET=$(TRIPLET) \
+		    $(HOST_TRIPLET)
+
+    build:
+	    cmake --build $(BUILD_DIR)
+	    cmake -E copy $(BUILD_DIR)/$(NAME) .
+
+    run:
+	    ./$(NAME)
+
+    clean:
+	    cmake -E remove_directory $(BUILD_DIR)
+
+    fclean: clean
+	    cmake -E remove -f $(NAME)
+
+    re: fclean all
