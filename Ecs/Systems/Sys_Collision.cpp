@@ -27,10 +27,10 @@ namespace ecs {
             auto &destructibles = registry.get_components<component::Destructible>();
 
             if (e1 < destructibles.size() && destructibles[e1].has_value()) {
-                destructibles[e1].value().alive = false;
+                destructibles[e1].value().isAlive= false;
             }
             if (e2 < destructibles.size() && destructibles[e2].has_value()) {
-                destructibles[e2].value().alive = false;
+                destructibles[e2].value().isAlive = false;
             }
         }
 
