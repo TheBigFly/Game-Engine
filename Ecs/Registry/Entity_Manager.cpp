@@ -27,7 +27,6 @@ void Entity_Manager::kill_it(Registry &registry, const size_t entity) {
         _dead_entity.push_back(entity);
         *it = _entity.back();
         _entity.pop_back();
-        // still need to set to null the entity's components in registry
     }
 }
 
