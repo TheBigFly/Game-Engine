@@ -3,13 +3,13 @@
 
 #include <cstddef>
 #include <vector>
+#include <unordered_set>
 
-
-class Registry; // Forward declaration  
+class Registry;
 
 class Entity_Manager {
 private:
-    std::vector<size_t> _entity;
+    std::unordered_set<size_t> _entity; 
     std::vector<size_t> _dead_entity;
     size_t _next_entity_value;
 
@@ -21,7 +21,8 @@ public:
     void kill_it(Registry &registry, const size_t entity);
     bool does_it_exist(const size_t entity);
     size_t number_of_entities(void);
-    const std::vector<size_t> &entity_get_all(void) const;
+
+    const std::unordered_set<size_t> &entity_get_all(void) const;
 };
 
 #endif
