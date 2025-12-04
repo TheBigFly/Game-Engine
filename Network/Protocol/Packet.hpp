@@ -27,10 +27,7 @@ namespace network {
     class Packet {
     public:
         Packet() = default;
-
-        explicit Packet(PacketType type) {
-            _header.type = type;
-        }
+        explicit Packet(PacketType type);
 
         template<typename T>
         Packet& operator<<(const T& data) {
@@ -62,63 +59,24 @@ namespace network {
             return *this;
         }
 
-        std::vector<uint8_t> serialize() const {
-            std::vector<uint8_t> buffer(sizeof(PacketHeader) + _payload.size());
-            std::memcpy(buffer.data(), &_header, sizeof(PacketHeader));
+        std::vector<uint8_t> serialize() const;
+        static Packet deserialize(const std::vector<uint8_t>& buffer);
 
-            if (!_payload.empty()) {
-                std::memcpy(buffer.data() + sizeof(PacketHeader),
-                           _payload.data(), _payload.size());
-            }
-            return buffer;
-        }
+        PacketType getType() const;
+        uint32_t getSequence() const;
+        uint32_t getTimestamp() const;
+        uint32_t getClientId() const;
+        uint16_t getPayloadSize() const;
+        const PacketHeader& getHeader() const;
 
-        static Packet deserialize(const std::vector<uint8_t>& buffer) {
-            if (buffer.size() < sizeof(PacketHeader)) {
-                throw std::runtime_error("Buffer too small for header");
-            }
+        void setSequence(uint32_t seq);
+        void setTimestamp(uint32_t ts);
+        void setClientId(uint32_t id);
 
-            Packet packet;
-            std::memcpy(&packet._header, buffer.data(), sizeof(PacketHeader));
-
-            if (packet._header.magic != PACKET_MAGIC) {
-                throw std::runtime_error("Invalid packet magic number");
-            }
-
-            size_t expectedSize = sizeof(PacketHeader) + packet._header.payloadSize;
-            if (buffer.size() < expectedSize) {
-                throw std::runtime_error("Buffer size mismatch");
-            }
-
-            if (packet._header.payloadSize > 0) {
-                packet._payload.resize(packet._header.payloadSize);
-                std::memcpy(packet._payload.data(),
-                           buffer.data() + sizeof(PacketHeader),
-                           packet._header.payloadSize);
-            }
-
-            return packet;
-        }
-
-        PacketType getType() const { return _header.type; }
-        uint32_t getSequence() const { return _header.sequence; }
-        uint32_t getTimestamp() const { return _header.timestamp; }
-        uint32_t getClientId() const { return _header.clientId; }
-        uint16_t getPayloadSize() const { return _header.payloadSize; }
-        const PacketHeader& getHeader() const { return _header; }
-
-        void setSequence(uint32_t seq) { _header.sequence = seq; }
-        void setTimestamp(uint32_t ts) { _header.timestamp = ts; }
-        void setClientId(uint32_t id) { _header.clientId = id; }
-
-        void resetRead() { _readPos = 0; }
-        size_t bytesRemaining() const { return _payload.size() - _readPos; }
-        bool empty() const { return _payload.empty(); }
-        void clear() {
-            _payload.clear();
-            _readPos = 0;
-            _header.payloadSize = 0;
-        }
+        void resetRead();
+        size_t bytesRemaining() const;
+        bool empty() const;
+        void clear();
 
     private:
         PacketHeader _header;
