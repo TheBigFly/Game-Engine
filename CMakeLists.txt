@@ -4,37 +4,34 @@ project(R-Type VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(BUILD_SHARED_LIBS OFF) # Static libs are easier for internal modules
 
-set(BUILD_SHARED_LIBS ON) 
-
+# --- Dependencies ---
 find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Network)
 
-add_subdirectory(Ecs/Components)
-add_subdirectory(Ecs/includes)
-add_subdirectory(Ecs/Registry)
-add_subdirectory(Ecs/Systems)
+# --- Modules ---
+add_subdirectory(Ecs)
+# Future: add_subdirectory(Network)
+# Future: add_subdirectory(Server)
 
-set(SOURCES 
-    main.cpp
-)
+# --- Main Executable ---
+set(SOURCES main.cpp)
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 
+# We include the root so we can do #include "Ecs/..."
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
-set(PROJECT_LIBS
+# --- Linking ---
+# Now we only link ONE library for the ECS
+target_link_libraries(${PROJECT_NAME} PRIVATE 
+    RTypeECS 
     SFML::Graphics 
     SFML::Window 
     SFML::System 
     SFML::Audio 
     SFML::Network
-    SystemsLib
-    RegistryLib
-    ComponentsLib
-    IncludesLib
 )
-
-target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_LIBS})
 
 if(WIN32)
     set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/bin")

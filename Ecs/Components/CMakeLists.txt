@@ -1,10 +1,10 @@
-file(GLOB_RECURSE SYS_HEADERS "*.hpp")
+file(GLOB_RECURSE HEADERS "*.hpp")
 
-add_library(ComponentsLib INTERFACE)
+# Add sources to the main library defined in the parent folder
+target_sources(RTypeECS PRIVATE ${HEADERS})
 
-target_sources(ComponentsLib INTERFACE ${SYS_HEADERS})
-
-target_include_directories(ComponentsLib INTERFACE 
+# Expose this folder's headers to anyone using RTypeECS
+target_include_directories(RTypeECS PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR} 
     ${CMAKE_CURRENT_SOURCE_DIR}/Manager
 )
