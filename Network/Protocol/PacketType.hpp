@@ -26,6 +26,7 @@ namespace network {
         GAME_END        = 0x31,
         GAME_PAUSE      = 0x32,
         SCORE_UPDATE    = 0x33,
+        LEVEL_CHANGE    = 0x34,
 
         ERROR_INVALID   = 0xF0,
         ERROR_FULL      = 0xF1,
