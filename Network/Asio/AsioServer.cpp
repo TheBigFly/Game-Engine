@@ -35,7 +35,6 @@ namespace network {
         if (_running) {
             _running = false;
 
-            // Notify all clients
             Packet disconnectPacket(PacketType::DISCONNECT);
             broadcast(disconnectPacket);
 
