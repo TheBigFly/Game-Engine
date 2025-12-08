@@ -8,4 +8,4 @@ target_include_directories(AsioLib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 target_link_libraries(AsioLib PUBLIC asio::asio)
-target_link_libraries(AsioLib PUBLIC InterfaceLib InterfaceLib)
+target_link_libraries(AsioLib PUBLIC InterfaceLib ProtocolLib)

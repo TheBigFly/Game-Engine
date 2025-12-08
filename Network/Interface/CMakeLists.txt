@@ -1,10 +1,9 @@
-file(GLOB_RECURSE HEADER_FILES "*.hpp")
+cmake_minimum_required(VERSION 3.16)
 
+add_library(InterfaceLib INTERFACE)
 
-add_library(InterfaceLib STATIC ${SRC_FILES} ${HEADER_FILES})
-
-target_include_directories(InterfaceLib PUBLIC 
+target_include_directories(InterfaceLib INTERFACE 
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-target_link_libraries(InterfaceLib PUBLIC AsioLib ProtocolLib)
+target_link_libraries(InterfaceLib INTERFACE ProtocolLib)
