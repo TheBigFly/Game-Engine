@@ -4,8 +4,8 @@ project(R-Type VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(BUILD_SHARED_LIBS OFF)
 
-set(BUILD_SHARED_LIBS ON) 
 
 find_package(asio CONFIG REQUIRED)
 
@@ -19,15 +19,18 @@ add_subdirectory(Network/Interface)
 add_subdirectory(Network/Protocol)
 add_subdirectory(Network/Asio)
 
-set(SOURCES 
-    main.cpp
-)
+add_subdirectory(Ecs)
+# add_subdirectory(Network)
+# add_subdirectory(Server)
+
+set(SOURCES main.cpp)
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
-set(PROJECT_LIBS
+target_link_libraries(${PROJECT_NAME} PRIVATE 
+    RTypeECS 
     SFML::Graphics 
     SFML::Window 
     SFML::System 
@@ -41,8 +44,6 @@ set(PROJECT_LIBS
     ProtocolLib
     AsioLib
 )
-
-target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_LIBS})
 
 if(WIN32)
     set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/bin")

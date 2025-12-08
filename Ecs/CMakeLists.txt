@@ -1,6 +1,6 @@
-cmake_minimum_required(VERSION 3.14)
+add_library(RTypeECS STATIC)
 
-project(R-Type VERSION ${VERSION})
+target_include_directories(RTypeECS PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_subdirectory(Components)
 add_subdirectory(includes)
