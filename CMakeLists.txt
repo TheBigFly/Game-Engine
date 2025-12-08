@@ -7,8 +7,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(BUILD_SHARED_LIBS OFF)
 
 
+find_package(asio CONFIG REQUIRED)
+
 find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Network)
 
+add_subdirectory(Ecs/Components)
+add_subdirectory(Ecs/includes)
+add_subdirectory(Ecs/Registry)
+add_subdirectory(Ecs/Systems)
+add_subdirectory(Network/Interface)
+add_subdirectory(Network/Protocol)
+add_subdirectory(Network/Asio)
 
 add_subdirectory(Ecs)
 # add_subdirectory(Network)
@@ -27,6 +36,13 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     SFML::System 
     SFML::Audio 
     SFML::Network
+    SystemsLib
+    RegistryLib
+    ComponentsLib
+    IncludesLib
+    InterfaceLib
+    ProtocolLib
+    AsioLib
 )
 
 if(WIN32)
