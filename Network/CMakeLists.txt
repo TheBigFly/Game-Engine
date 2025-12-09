@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.16)
+
+
+set(ASIO_LIB_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/Asio/AsioClient.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Asio/AsioServer.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Asio/AsioTcpClient.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Asio/AsioTcpServer.cpp
+)
+
+add_subdirectory(Protocol)
+add_subdirectory(Interface) 
+add_library(RTypeNetworkLib SHARED ${ASIO_LIB_SOURCES})
+
+target_compile_definitions(RTypeNetworkLib PUBLIC ASIO_STANDALONE) 
+
+target_link_libraries(RTypeNetworkLib PUBLIC 
+    ProtocolLib 
+    InterfaceLib
+    asio::asio 
+    Threads::Threads 
+    ws2_32 
+    Mswsock 
+)
+
+target_include_directories(RTypeNetworkLib 
+    PUBLIC 
+        ${CMAKE_CURRENT_SOURCE_DIR}/Interface
+        ${CMAKE_CURRENT_SOURCE_DIR}/Protocol
+        ${CMAKE_CURRENT_SOURCE_DIR}/Asio
+)
