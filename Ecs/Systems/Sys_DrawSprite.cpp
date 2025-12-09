@@ -1,0 +1,51 @@
+#include "Sys_DrawSprite.hpp"
+#include "../Registry/Registry.hpp"
+#include "../Components/Comp_Position.hpp"
+#include "../Components/Comp_Drawable.hpp"
+#include "../../Client/Graphical/GraphicalLibrary.hpp"
+#include "../../Client/Graphical/DrawableTextures.hpp"
+#include <map>
+#include <vector>
+
+namespace ecs {
+    namespace system {
+
+        DrawSprite::DrawSprite(graphical_rtype::GraphicalLibrary& graphLib)
+            : _graphicalLib(graphLib) {}
+
+        void DrawSprite::tick_run(Registry &registry) {
+            auto &positions = registry.get_components<component::Position>();
+            auto &drawables = registry.get_components<component::Drawable>();
+
+            size_t max_size = std::max(positions.size(), drawables.size());
+
+            std::map<int, std::vector<size_t>> layers;
+
+            for (size_t i = 0; i < max_size; i++) {
+                if (i >= positions.size() || i >= drawables.size()) {
+                    continue;
+                }
+
+                auto &pos_opt = positions[i];
+                auto &draw_opt = drawables[i];
+
+                if (pos_opt && draw_opt) {
+                    layers[draw_opt->layer].push_back(i);
+                }
+            }
+
+            for (auto const& [layer, entities] : layers) {
+                for (size_t i : entities) {
+                    auto &pos = positions[i].value();
+                    auto &draw = drawables[i].value();
+
+                    DrawableTextures texture(draw.texturePath);
+                    texture.generateTexture();
+
+                    _graphicalLib.drawSprite(texture, pos.x, pos.y);
+                }
+            }
+        }
+
+    }
+}
