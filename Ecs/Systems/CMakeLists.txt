@@ -1,12 +1,7 @@
-file(GLOB_RECURSE SRC_FILES "*.cpp")
-file(GLOB_RECURSE HEADER_FILES "*.hpp")
+file(GLOB_RECURSE SYSTEM_SOURCES "*.cpp")
 
+target_sources(RTypeECS PRIVATE ${SYSTEM_SOURCES})
 
-add_library(SystemsLib STATIC ${SRC_FILES} ${HEADER_FILES})
-
-target_include_directories(SystemsLib PUBLIC 
+target_include_directories(RTypeECS INTERFACE 
     ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/Manager
 )
-
-target_link_libraries(SystemsLib PUBLIC ComponentsLib IncludesLib ClientLib)
