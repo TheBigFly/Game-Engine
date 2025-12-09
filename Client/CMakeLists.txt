@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.16)
+
+set(CLIENT_SOURCES
+    GameClient.cpp
+)
+
+add_subdirectory(Graphical)
+
+add_library(ClientLib STATIC ${CLIENT_SOURCES})
+
+target_include_directories(ClientLib PUBLIC 
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+target_link_libraries(ClientLib PUBLIC 
+    GraphicalLib
+    RTypeECS
+    InterfaceLib
+    RTypeNetworkLib
+)

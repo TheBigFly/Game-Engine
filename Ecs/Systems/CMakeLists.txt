@@ -9,4 +9,4 @@ target_include_directories(SystemsLib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Manager
 )
 
-target_link_libraries(SystemsLib PUBLIC ComponentsLib IncludesLib)
+target_link_libraries(SystemsLib PUBLIC ComponentsLib IncludesLib ClientLib)

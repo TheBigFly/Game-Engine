@@ -13,6 +13,7 @@ find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Networ
 
 add_subdirectory(Ecs)
 add_subdirectory(Network)
+add_subdirectory(Client)
 # add_subdirectory(Server)
 
 set(SOURCES main.cpp)
@@ -31,6 +32,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     InterfaceLib
     ProtocolLib
     RTypeNetworkLib
+    ClientLib
     asio::asio
 )
 

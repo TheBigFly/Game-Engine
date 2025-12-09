@@ -8,7 +8,7 @@ namespace ecs {
 
         struct Drawable {
             std::string texturePath;
-
+            int layer;
             Drawable(const std::string& _texturePath = "")
                 : texturePath(_texturePath) {}
         };

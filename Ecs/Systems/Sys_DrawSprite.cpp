@@ -16,11 +16,9 @@ namespace ecs {
         void DrawSprite::tick_run(Registry &registry) {
             auto &positions = registry.get_components<component::Position>();
             auto &drawables = registry.get_components<component::Drawable>();
-
             size_t max_size = std::max(positions.size(), drawables.size());
 
             std::map<int, std::vector<size_t>> layers;
-
             for (size_t i = 0; i < max_size; i++) {
                 if (i >= positions.size() || i >= drawables.size()) {
                     continue;
