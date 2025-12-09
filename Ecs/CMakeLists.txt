@@ -1,6 +1,8 @@
-add_library(RTypeECS STATIC)
+add_library(RTypeECS INTERFACE)
 
-target_include_directories(RTypeECS PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(RTypeECS PROPERTIES LINKER_LANGUAGE CXX)
+
+target_include_directories(RTypeECS INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_subdirectory(Components)
 add_subdirectory(includes)

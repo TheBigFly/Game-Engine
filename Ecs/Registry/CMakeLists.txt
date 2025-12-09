@@ -1,16 +1,7 @@
-file(GLOB_RECURSE LIB_SOURCES "*.hpp" "*.cpp") 
+file(GLOB_RECURSE REGISTRY_SOURCES "*.cpp") 
 
-<<<<<<< HEAD
-add_library(RegistryLib STATIC ${LIB_SOURCES}) 
+target_sources(RTypeECS PRIVATE ${REGISTRY_SOURCES})
 
-target_include_directories(RegistryLib PUBLIC 
-    ${CMAKE_CURRENT_SOURCE_DIR} 
-    ${CMAKE_CURRENT_SOURCE_DIR}/Manager
-)
-=======
-target_sources(RTypeECS PRIVATE ${SRC_FILES} ${HEADER_FILES})
-
-target_include_directories(RTypeECS PUBLIC 
+target_include_directories(RTypeECS INTERFACE 
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
->>>>>>> dev
