@@ -21,6 +21,35 @@ LobbyClient::LobbyClient(network::INetworkFactory& factory) {
     });
 }
 
+bool LobbyClient::connect(const std::string& host, uint16_t port) {
+    std::cout << "[LobbyClient] Connecting to " << host << ":" << port << std::endl;
+    return _network->connect(host, port);
+}
+
+void LobbyClient::disconnect() {
+    _network->disconnect();
+}
+
+bool LobbyClient::isConnected() const {
+    return _network->isConnected();
+}
+
+void LobbyClient::update() {
+    _network->poll();
+}
+
+void LobbyClient::onConnected() {
+    std::cout << "[LobbyClient] Connected to lobby server!" << std::endl;
+
+    network::Packet packet(network::PacketType::LOBBY_CONNECT);
+    _network->send(packet);
+}
+
+void LobbyClient::onDisconnected() {
+    std::cout << "[LobbyClient] Disconnected from lobby server" << std::endl;
+    _lobbies.clear();
+    _currentLobby = nullptr;
+}
 
 void LobbyClient::onPacketReceived(const network::Packet& packet) {
     network::Packet pkt = packet;
