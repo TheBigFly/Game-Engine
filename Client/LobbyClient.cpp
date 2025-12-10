@@ -264,3 +264,23 @@ void LobbyClient::handleLobbyLeaveAck(network::Packet packet) {
         std::cerr << "[LobbyClient] Failed to leave lobby" << std::endl;
     }
 }
+
+void LobbyClient::onLobbyList(LobbyListCallback cb) {
+    _onLobbyList = cb;
+}
+
+void LobbyClient::onLobbyJoined(LobbyJoinedCallback cb) {
+    _onLobbyJoined = cb;
+}
+
+void LobbyClient::onLobbyJoinFailed(LobbyJoinFailedCallback cb) {
+    _onLobbyJoinFailed = cb;
+}
+
+void LobbyClient::onGameStart(GameStartCallback cb) {
+    _onGameStart = cb;
+}
+
+void LobbyClient::onGameEnd(GameEndCallback cb) {
+    _onGameEnd = cb;
+}
