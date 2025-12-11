@@ -7,6 +7,7 @@
 #include <cstring>
 #include <stdexcept>
 #include <array>
+#include <utility> // for std::pair
 
 namespace network {
     namespace lobby {
@@ -166,7 +167,6 @@ namespace network {
             }
 
             // 4. Join Lobby (Request)
-            // Format: [0x04, lobby id, name size, name chars...]
             static Payload joinLobby(uint8_t lobbyId, const std::string& playerName) {
                 Payload p(CommandType::JOIN_LOBBY);
                 p.writeU8(lobbyId);
@@ -212,6 +212,61 @@ namespace network {
                 Payload p(CommandType::LEAVE_LOBBY);
                 p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK) : static_cast<uint8_t>(ResponseStatus::KO));
                 return p;
+            }
+        };
+
+        // !!! Reads the payload after getCommand() has been called (readPos should be at 1)
+        class ProtocolReader {
+        public:
+            // 1. Connect Response [0x01, Status]
+            static bool readConnectResponse(Payload& p) {
+                uint8_t status = p.readU8();
+                return status == static_cast<uint8_t>(ResponseStatus::OK);
+            }
+
+            // 2. Lobby List [0x02, Count, LobbyData...]
+            static std::vector<LobbyData> readLobbyList(Payload& p) {
+                std::vector<LobbyData> lobbies;
+                uint8_t count = p.readU8();
+                lobbies.reserve(count);
+                for(int i = 0; i < count; ++i) {
+                    lobbies.push_back(p.readLobbyData());
+                }
+                return lobbies;
+            }
+
+            // 3. Create Lobby Response [0x03, Status, (LobbyData)]
+            static std::pair<bool, LobbyData> readCreateLobbyResponse(Payload& p) {
+                uint8_t status = p.readU8();
+                bool ok = (status == static_cast<uint8_t>(ResponseStatus::OK));
+                LobbyData data;
+                if (ok) {
+                    data = p.readLobbyData();
+                }
+                return {ok, data};
+            }
+
+            // 4. Join Lobby Response [0x04, Status]
+            static bool readJoinLobbyResponse(Payload& p) {
+                uint8_t status = p.readU8();
+                return status == static_cast<uint8_t>(ResponseStatus::OK);
+            }
+
+            // 5. Game Start [0x05, UDP Port]
+            static uint16_t readGameStart(Payload& p) {
+                return p.readU16();
+            }
+
+            // 6. Game End [0x06, Result]
+            static GameResult readGameEnd(Payload& p) {
+                uint8_t res = p.readU8();
+                return static_cast<GameResult>(res);
+            }
+
+            // 8. Leave Lobby Response [0x08, Status]
+            static bool readLeaveLobbyResponse(Payload& p) {
+                uint8_t status = p.readU8();
+                return status == static_cast<uint8_t>(ResponseStatus::OK);
             }
         };
 
