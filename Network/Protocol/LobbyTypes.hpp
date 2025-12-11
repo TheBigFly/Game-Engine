@@ -52,15 +52,14 @@ namespace network {
             }
         };
 
-
-        class Packet {
+        class Payload {
         public:
             std::vector<uint8_t> data;
             size_t readPos = 0;
 
-            Packet() = default;
-            explicit Packet(const std::vector<uint8_t>& rawData) : data(rawData), readPos(0) {}
-            explicit Packet(CommandType cmd) {
+            Payload() = default;
+            explicit Payload(const std::vector<uint8_t>& rawData) : data(rawData), readPos(0) {}
+            explicit Payload(CommandType cmd) {
                 data.push_back(static_cast<uint8_t>(cmd));
             }
 
@@ -82,7 +81,7 @@ namespace network {
             }
 
             uint8_t readU8() {
-                if (readPos + 1 > data.size()) throw std::runtime_error("Packet underflow");
+                if (readPos + 1 > data.size()) throw std::runtime_error("Payload underflow");
                 return data[readPos++];
             }
 
@@ -90,7 +89,7 @@ namespace network {
                 // Deserializes: [size, chars...]
                 uint8_t size = readU8();
                 if (readPos + size > data.size()) {
-                    throw std::runtime_error("Packet underflow (string)");
+                    throw std::runtime_error("Payload underflow (string)");
                 }
                 
                 std::string str(reinterpret_cast<const char*>(&data[readPos]), size);
@@ -99,7 +98,7 @@ namespace network {
             }
 
             LobbyData readLobbyData() {
-                if (readPos + sizeof(LobbyData) > data.size()) throw std::runtime_error("Packet underflow (struct)");
+                if (readPos + sizeof(LobbyData) > data.size()) throw std::runtime_error("Payload underflow (struct)");
                 
                 LobbyData lobby;
                 std::memcpy(&lobby, &data[readPos], sizeof(LobbyData));
@@ -109,7 +108,7 @@ namespace network {
 
             CommandType getCommand() {
                 if (data.empty()) {
-                    throw std::runtime_error("Empty packet");
+                    throw std::runtime_error("Empty payload");
                 }
                 readPos = 1; 
                 return static_cast<CommandType>(data[0]);
@@ -119,19 +118,19 @@ namespace network {
         class ProtocolBuilder {
         public:
             // 1. Connect (Request)
-            static Packet connect() {
-                return Packet(CommandType::CONNECT);
+            static Payload connect() {
+                return Payload(CommandType::CONNECT);
             }
             // 1. Connect (Response)
-            static Packet connectResponse(bool ok) {
-                Packet p(CommandType::CONNECT);
+            static Payload connectResponse(bool ok) {
+                Payload p(CommandType::CONNECT);
                 p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK) : static_cast<uint8_t>(ResponseStatus::KO));
                 return p;
             }
 
             // 2. Lobby List (Response/Push)
-            static Packet lobbyList(const std::vector<LobbyData>& lobbies) {
-                Packet p(CommandType::LOBBY_LIST);
+            static Payload lobbyList(const std::vector<LobbyData>& lobbies) {
+                Payload p(CommandType::LOBBY_LIST);
                 p.writeU8(static_cast<uint8_t>(lobbies.size()));
                 for (const auto& lobby : lobbies) {
                     p.writeLobbyData(lobby);
@@ -140,14 +139,14 @@ namespace network {
             }
 
             // 3. Create Lobby (Request)
-            static Packet createLobby(const std::string& name) {
-                Packet p(CommandType::CREATE_LOBBY);
+            static Payload createLobby(const std::string& name) {
+                Payload p(CommandType::CREATE_LOBBY);
                 p.writeString(name); // [0x03, len, chars...]
                 return p;
             }
             // 3. Create Lobby (Response)
-            static Packet createLobbyResponse(bool ok, const LobbyData& lobby = {}) {
-                Packet p(CommandType::CREATE_LOBBY);
+            static Payload createLobbyResponse(bool ok, const LobbyData& lobby = {}) {
+                Payload p(CommandType::CREATE_LOBBY);
                 p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK) : static_cast<uint8_t>(ResponseStatus::KO));
                 if (ok) {
                     p.writeLobbyData(lobby);
@@ -157,48 +156,47 @@ namespace network {
 
             // 4. Join Lobby (Request)
             // Format: [0x04, lobby id, name size, name chars...]
-            static Packet joinLobby(uint8_t lobbyId, const std::string& playerName) {
-                Packet p(CommandType::JOIN_LOBBY);
+            static Payload joinLobby(uint8_t lobbyId, const std::string& playerName) {
+                Payload p(CommandType::JOIN_LOBBY);
                 p.writeU8(lobbyId);
                 p.writeString(playerName);
                 return p;
             }
-            
             // 4. Join Lobby (Response)
-            static Packet joinLobbyResponse(bool ok) {
-                Packet p(CommandType::JOIN_LOBBY);
+            static Payload joinLobbyResponse(bool ok) {
+                Payload p(CommandType::JOIN_LOBBY);
                 p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK) : static_cast<uint8_t>(ResponseStatus::KO));
                 return p;
             }
 
             // 5. Game Start (Push)
-            static Packet gameStart() {
-                return Packet(CommandType::GAME_START);
+            static Payload gameStart() {
+                return Payload(CommandType::GAME_START);
             }
 
             // 6. Game End (Push)
-            static Packet gameEnd(GameResult result) {
-                Packet p(CommandType::GAME_END);
+            static Payload gameEnd(GameResult result) {
+                Payload p(CommandType::GAME_END);
                 p.writeU8(static_cast<uint8_t>(result));
                 return p;
             }
 
             // 7. Launch Game (Request)
-            static Packet launchGame(uint8_t lobbyId) {
-                Packet p(CommandType::LAUNCH_GAME);
+            static Payload launchGame(uint8_t lobbyId) {
+                Payload p(CommandType::LAUNCH_GAME);
                 p.writeU8(lobbyId);
                 return p;
             }
 
             // 8. Leave Lobby (Request)
-            static Packet leaveLobby(uint8_t lobbyId) {
-                Packet p(CommandType::LEAVE_LOBBY);
+            static Payload leaveLobby(uint8_t lobbyId) {
+                Payload p(CommandType::LEAVE_LOBBY);
                 p.writeU8(lobbyId);
                 return p;
             }
             // 8. Leave Lobby (Response)
-            static Packet leaveLobbyResponse(bool ok) {
-                Packet p(CommandType::LEAVE_LOBBY);
+            static Payload leaveLobbyResponse(bool ok) {
+                Payload p(CommandType::LEAVE_LOBBY);
                 p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK) : static_cast<uint8_t>(ResponseStatus::KO));
                 return p;
             }
