@@ -38,7 +38,7 @@ namespace network {
         };
 
         struct LobbyData {
-            uint8_t serverId = 0;
+            uint8_t id = 0;
             uint8_t status = 0; // network::lobby::ServerStatus
             char playerNames[4][32] = {{0}}; // 4 slots, 32 chars
 
@@ -66,6 +66,12 @@ namespace network {
             void writeU8(uint8_t value) {
                 data.push_back(value);
             }
+            
+            void writeU16(uint16_t value) {
+                // Little Endian
+                data.push_back(static_cast<uint8_t>(value & 0xFF));
+                data.push_back(static_cast<uint8_t>((value >> 8) & 0xFF));
+            }
 
             void writeString(const std::string& str) {
                 // Serializes as: [size, chars...]
@@ -83,6 +89,13 @@ namespace network {
             uint8_t readU8() {
                 if (readPos + 1 > data.size()) throw std::runtime_error("Payload underflow");
                 return data[readPos++];
+            }
+
+            uint16_t readU16() {
+                if (readPos + 2 > data.size()) throw std::runtime_error("Payload underflow");
+                uint16_t val = data[readPos] | (static_cast<uint16_t>(data[readPos + 1]) << 8);
+                readPos += 2;
+                return val;
             }
 
             std::string readString() {
@@ -139,10 +152,8 @@ namespace network {
             }
 
             // 3. Create Lobby (Request)
-            static Payload createLobby(const std::string& name) {
-                Payload p(CommandType::CREATE_LOBBY);
-                p.writeString(name); // [0x03, len, chars...]
-                return p;
+            static Payload createLobby() {
+                return Payload(CommandType::CREATE_LOBBY);
             }
             // 3. Create Lobby (Response)
             static Payload createLobbyResponse(bool ok, const LobbyData& lobby = {}) {
@@ -169,9 +180,11 @@ namespace network {
                 return p;
             }
 
-            // 5. Game Start (Push)
-            static Payload gameStart() {
-                return Payload(CommandType::GAME_START);
+            // 5. Game Start (Push) 
+            static Payload gameStart(uint16_t udpPort) {
+                Payload p(CommandType::GAME_START);
+                p.writeU16(udpPort);
+                return p;
             }
 
             // 6. Game End (Push)
