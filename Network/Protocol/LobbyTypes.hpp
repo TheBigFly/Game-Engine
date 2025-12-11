@@ -69,7 +69,7 @@ namespace network {
             }
 
             void writeString(const std::string& str) {
-                // Protocol 0x03 specific: [size, chars...]
+                // Serializes as: [size, chars...]
                 uint8_t size = static_cast<uint8_t>(str.size());
                 data.push_back(size);
                 const uint8_t* ptr = reinterpret_cast<const uint8_t*>(str.data());
@@ -87,7 +87,7 @@ namespace network {
             }
 
             std::string readString() {
-                // Protocol 0x03 specific: [size, chars...]
+                // Deserializes: [size, chars...]
                 uint8_t size = readU8();
                 if (readPos + size > data.size()) {
                     throw std::runtime_error("Packet underflow (string)");
@@ -156,11 +156,14 @@ namespace network {
             }
 
             // 4. Join Lobby (Request)
-            static Packet joinLobby(uint8_t lobbyId) {
+            // Format: [0x04, lobby id, name size, name chars...]
+            static Packet joinLobby(uint8_t lobbyId, const std::string& playerName) {
                 Packet p(CommandType::JOIN_LOBBY);
                 p.writeU8(lobbyId);
+                p.writeString(playerName);
                 return p;
             }
+            
             // 4. Join Lobby (Response)
             static Packet joinLobbyResponse(bool ok) {
                 Packet p(CommandType::JOIN_LOBBY);
@@ -200,7 +203,6 @@ namespace network {
                 return p;
             }
         };
-
 
     }
 }
