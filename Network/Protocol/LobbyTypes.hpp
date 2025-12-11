@@ -116,6 +116,90 @@ namespace network {
             }
         };
 
+        class ProtocolBuilder {
+        public:
+            // 1. Connect (Request)
+            static Packet connect() {
+                return Packet(CommandType::CONNECT);
+            }
+            // 1. Connect (Response)
+            static Packet connectResponse(bool ok) {
+                Packet p(CommandType::CONNECT);
+                p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK) : static_cast<uint8_t>(ResponseStatus::KO));
+                return p;
+            }
+
+            // 2. Lobby List (Response/Push)
+            static Packet lobbyList(const std::vector<LobbyData>& lobbies) {
+                Packet p(CommandType::LOBBY_LIST);
+                p.writeU8(static_cast<uint8_t>(lobbies.size()));
+                for (const auto& lobby : lobbies) {
+                    p.writeLobbyData(lobby);
+                }
+                return p;
+            }
+
+            // 3. Create Lobby (Request)
+            static Packet createLobby(const std::string& name) {
+                Packet p(CommandType::CREATE_LOBBY);
+                p.writeString(name); // [0x03, len, chars...]
+                return p;
+            }
+            // 3. Create Lobby (Response)
+            static Packet createLobbyResponse(bool ok, const LobbyData& lobby = {}) {
+                Packet p(CommandType::CREATE_LOBBY);
+                p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK) : static_cast<uint8_t>(ResponseStatus::KO));
+                if (ok) {
+                    p.writeLobbyData(lobby);
+                }
+                return p;
+            }
+
+            // 4. Join Lobby (Request)
+            static Packet joinLobby(uint8_t lobbyId) {
+                Packet p(CommandType::JOIN_LOBBY);
+                p.writeU8(lobbyId);
+                return p;
+            }
+            // 4. Join Lobby (Response)
+            static Packet joinLobbyResponse(bool ok) {
+                Packet p(CommandType::JOIN_LOBBY);
+                p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK) : static_cast<uint8_t>(ResponseStatus::KO));
+                return p;
+            }
+
+            // 5. Game Start (Push)
+            static Packet gameStart() {
+                return Packet(CommandType::GAME_START);
+            }
+
+            // 6. Game End (Push)
+            static Packet gameEnd(GameResult result) {
+                Packet p(CommandType::GAME_END);
+                p.writeU8(static_cast<uint8_t>(result));
+                return p;
+            }
+
+            // 7. Launch Game (Request)
+            static Packet launchGame(uint8_t lobbyId) {
+                Packet p(CommandType::LAUNCH_GAME);
+                p.writeU8(lobbyId);
+                return p;
+            }
+
+            // 8. Leave Lobby (Request)
+            static Packet leaveLobby(uint8_t lobbyId) {
+                Packet p(CommandType::LEAVE_LOBBY);
+                p.writeU8(lobbyId);
+                return p;
+            }
+            // 8. Leave Lobby (Response)
+            static Packet leaveLobbyResponse(bool ok) {
+                Packet p(CommandType::LEAVE_LOBBY);
+                p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK) : static_cast<uint8_t>(ResponseStatus::KO));
+                return p;
+            }
+        };
 
 
     }
