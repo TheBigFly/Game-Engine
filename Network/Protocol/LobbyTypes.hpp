@@ -53,6 +53,69 @@ namespace network {
         };
 
 
+        class Packet {
+        public:
+            std::vector<uint8_t> data;
+            size_t readPos = 0;
+
+            Packet() = default;
+            explicit Packet(const std::vector<uint8_t>& rawData) : data(rawData), readPos(0) {}
+            explicit Packet(CommandType cmd) {
+                data.push_back(static_cast<uint8_t>(cmd));
+            }
+
+            void writeU8(uint8_t value) {
+                data.push_back(value);
+            }
+
+            void writeString(const std::string& str) {
+                // Protocol 0x03 specific: [size, chars...]
+                uint8_t size = static_cast<uint8_t>(str.size());
+                data.push_back(size);
+                const uint8_t* ptr = reinterpret_cast<const uint8_t*>(str.data());
+                data.insert(data.end(), ptr, ptr + size);
+            }
+
+            void writeLobbyData(const LobbyData& lobby) {
+                const uint8_t* ptr = reinterpret_cast<const uint8_t*>(&lobby);
+                data.insert(data.end(), ptr, ptr + sizeof(LobbyData));
+            }
+
+            uint8_t readU8() {
+                if (readPos + 1 > data.size()) throw std::runtime_error("Packet underflow");
+                return data[readPos++];
+            }
+
+            std::string readString() {
+                // Protocol 0x03 specific: [size, chars...]
+                uint8_t size = readU8();
+                if (readPos + size > data.size()) {
+                    throw std::runtime_error("Packet underflow (string)");
+                }
+                
+                std::string str(reinterpret_cast<const char*>(&data[readPos]), size);
+                readPos += size;
+                return str;
+            }
+
+            LobbyData readLobbyData() {
+                if (readPos + sizeof(LobbyData) > data.size()) throw std::runtime_error("Packet underflow (struct)");
+                
+                LobbyData lobby;
+                std::memcpy(&lobby, &data[readPos], sizeof(LobbyData));
+                readPos += sizeof(LobbyData);
+                return lobby;
+            }
+
+            CommandType getCommand() {
+                if (data.empty()) {
+                    throw std::runtime_error("Empty packet");
+                }
+                readPos = 1; 
+                return static_cast<CommandType>(data[0]);
+            }
+        };
+
 
 
     }
