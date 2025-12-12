@@ -1,32 +1,28 @@
 #ifndef ASIO_NETWORK_FACTORY_HPP
 #define ASIO_NETWORK_FACTORY_HPP
 
-#include "../Interface/NetworkFactory.hpp"
-#include "../Interface/ITcpClient.hpp"
-#include "../Interface/ITcpServer.hpp"
-#include "AsioClient.hpp"
-#include "AsioServer.hpp"
-#include "AsioTcpClient.hpp"
-#include "AsioTcpServer.hpp"
+#include "../Interface/INetworkFactory.hpp"
+#include "../../Server/LobbyManager.hpp" 
 
 namespace network {
 
     class AsioNetworkFactory : public INetworkFactory {
     public:
         IClientPtr createClient() override {
-            return std::make_unique<AsioClient>();
+            return nullptr;
         }
 
         IServerPtr createServer() override {
-            return std::make_unique<AsioServer>();
+            return nullptr;
         }
 
-        ITcpClientPtr createTcpClient() {
-            return std::make_unique<AsioTcpClient>();
+        ITcpClientPtr createTcpClient() override {
+            return nullptr;
         }
 
-        ITcpServerPtr createTcpServer() {
-            return std::make_unique<AsioTcpServer>();
+        ITcpServerPtr createTcpServer() override {
+            // Polymorphism: LobbyManager inherits AsioTcpServer which inherits ITcpServer
+            return std::make_unique<server::LobbyManager>();
         }
     };
 
