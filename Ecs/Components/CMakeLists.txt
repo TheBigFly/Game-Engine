@@ -1,8 +1,4 @@
-file(GLOB_RECURSE HEADERS "*.hpp")
-
-target_sources(RTypeECS PRIVATE ${HEADERS})
-
-target_include_directories(RTypeECS PUBLIC 
+target_include_directories(RTypeECS INTERFACE 
     ${CMAKE_CURRENT_SOURCE_DIR} 
     ${CMAKE_CURRENT_SOURCE_DIR}/Manager
 )

@@ -1,8 +1,7 @@
-file(GLOB_RECURSE SRC_FILES "*.cpp")
-file(GLOB_RECURSE HEADER_FILES "*.hpp")
+file(GLOB_RECURSE REGISTRY_SOURCES "*.cpp") 
 
-target_sources(RTypeECS PRIVATE ${SRC_FILES} ${HEADER_FILES})
+target_sources(RTypeECS PRIVATE ${REGISTRY_SOURCES})
 
-target_include_directories(RTypeECS PUBLIC 
+target_include_directories(RTypeECS INTERFACE 
     ${CMAKE_CURRENT_SOURCE_DIR}
 )

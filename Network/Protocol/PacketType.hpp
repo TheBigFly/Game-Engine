@@ -5,11 +5,20 @@
 
 namespace network {
     enum class PacketType : uint8_t {
-        CONNECT         = 0x01,
-        CONNECT_ACK     = 0x02,
-        DISCONNECT      = 0x03,
-        PING            = 0x04,
-        PONG            = 0x05,
+        LOBBY_CONNECT       = 0x01,
+        LOBBY_LIST          = 0x02,
+        LOBBY_CREATE        = 0x03,
+        LOBBY_JOIN          = 0x04,
+        LOBBY_GAME_START    = 0x05,
+        LOBBY_GAME_END      = 0x06,
+        LOBBY_LAUNCH        = 0x07,
+        LOBBY_LEAVE         = 0x08,
+
+        CONNECT         = 0x09,
+        CONNECT_ACK     = 0x0A,
+        DISCONNECT      = 0x0B,
+        PING            = 0x0C,
+        PONG            = 0x0D,
 
         PLAYER_INPUT    = 0x10,
         PLAYER_POSITION = 0x11,
