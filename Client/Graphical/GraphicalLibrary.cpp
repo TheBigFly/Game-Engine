@@ -9,7 +9,7 @@
 #include "DrawableTextures.hpp"
 #include <iostream>
 #include <memory>
-#include <cctype> // Pour std::isalpha, std::isdigit, std::toupper
+#include <cctype>
 #include <SFML/System/Vector2.hpp>
 #include <SFML/Window/VideoMode.hpp>
 #include <SFML/Graphics/Rect.hpp>
@@ -20,33 +20,42 @@
 
 namespace graphical_rtype {
 
-// Définition de la structure PIMPL
 struct GraphicalLibrary::Graphical_Impl {
     sf::RenderWindow display_window;
-    std::optional<sf::Event> event; // Maintenant optionnel
+    std::optional<sf::Event> event;
     sf::Font font;
 
-    Graphical_Impl() = default; // Peut être default car optional n'est pas un problème.
+    Graphical_Impl() = default;
 };
 
-// Initialisation de l'implémentation PIMPL
 GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>())
 {
 }
 
-// CORRECTION PIMPL : Définition du destructeur. 
-// Le destructeur de std::unique_ptr est appelé ici, où Graphical_Impl est complet.
 GraphicalLibrary::~GraphicalLibrary() = default;
 
 
 void GraphicalLibrary::createWindow(int width, int height, std::string title)
 {
-    // CORRECTION 2: Forcer l'argument en std::string (et gestion d'erreur)
-    if (!this->impl->font.openFromFile(std::string("arial.ttf"))) {
-        std::cerr << "Erreur: Impossible de charger la police arial.ttf." << std::endl;
+    bool fontLoaded = false;
+
+    if (this->impl->font.openFromFile("arial.ttf")) {
+        fontLoaded = true;
     }
-    
-    // CORRECTION 3: sf::VideoMode doit être construit avec sf::Vector2u
+    else if (this->impl->font.openFromFile("/System/Library/Fonts/Helvetica.ttc")) {
+        fontLoaded = true;
+    }
+    else if (this->impl->font.openFromFile("/Library/Fonts/Arial.ttf")) {
+        fontLoaded = true;
+    }
+    else if (this->impl->font.openFromFile("/System/Library/Fonts/Courier.dfont")) {
+        fontLoaded = true;
+    }
+
+    if (!fontLoaded) {
+        std::cerr << "Erreur: Impossible de charger une police. Le texte ne sera pas affiché." << std::endl;
+    }
+
     this->impl->display_window.create(sf::VideoMode(sf::Vector2u(width, height)), title);
 }
 
@@ -62,10 +71,8 @@ void GraphicalLibrary::clearWindow()
 
 void GraphicalLibrary::drawSprite(DrawableTextures texture, float pos_x, float pos_y)
 {
-    // La correction de get_texture() permet ceci :
     sf::Sprite sprite_from_texture(texture.get_texture());
     
-    // CORRECTION 4: setPosition doit être appelé avec sf::Vector2f
     sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
     
     this->impl->display_window.draw(sprite_from_texture);
@@ -75,17 +82,14 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
 {
     DrawableTextures texture(sprite);
 
-    // La correction de get_texture() permet ceci :
     sf::Sprite sprite_from_texture(texture.get_texture());
 
-    // CORRECTION 4: setPosition doit être appelé avec sf::Vector2f
     sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
 
-    // CORRECTION 5: setTextureRect doit être appelé avec des sf::Vector2i pour la position et la taille
     sprite_from_texture.setTextureRect(
         sf::IntRect(
-            sf::Vector2i(0, 0),                       // Position (x, y)
-            sf::Vector2i(rect_width, rect_height)     // Taille (width, height)
+            sf::Vector2i(0, 0),
+            sf::Vector2i(rect_width, rect_height)
         )
     );
 
@@ -95,14 +99,17 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
 
 void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, float scale)
 {
-    // CORRECTION 6: sf::Text doit être construit avec la font
-    sf::Text drawtext(this->impl->font, text); 
+    if (!this->impl->font.hasGlyph('A')) {
+        return;
+    }
 
-    // CORRECTION 4: setPosition doit être appelé avec sf::Vector2f
+    sf::Text drawtext(this->impl->font, text);
+
+    drawtext.setCharacterSize(static_cast<unsigned int>(24 * scale));
+
+    drawtext.setFillColor(sf::Color::White);
+
     drawtext.setPosition(sf::Vector2f(pos_x, pos_y));
-    
-    // CORRECTION 4: setScale doit être appelé avec sf::Vector2f
-    drawtext.setScale(sf::Vector2f(scale, scale)); 
 
     this->impl->display_window.draw(drawtext);
 }
@@ -118,7 +125,6 @@ std::pair<int , int> GraphicalLibrary::getMousePosition()
 
 bool GraphicalLibrary::isBeingPressed(int key)
 {
-    // CORRECTION 7: Effectuer l'arithmétique sur des entiers (int) avant de caster en Key
     if (std::isalpha(key)) {
         return sf::Keyboard::isKeyPressed(
             sf::Keyboard::Key(
@@ -136,7 +142,57 @@ bool GraphicalLibrary::isBeingPressed(int key)
     if (key == ' ') {
         return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
     }
+
+    switch (key) {
+        case 36:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape);
+        case 58:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter);
+        case 57:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
+        case 59:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Backspace);
+        case 11:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::L);
+        default:
+            if (key >= 0 && key <= 25) {
+                return sf::Keyboard::isKeyPressed(
+                    sf::Keyboard::Key((int)sf::Keyboard::Key::A + key)
+                );
+            }
+            break;
+    }
+
     return false;
 }
 
-} // namespace graphical_rtype
+bool GraphicalLibrary::isOpen() const
+{
+    return this->impl->display_window.isOpen();
+}
+
+void GraphicalLibrary::pollEvents()
+{
+    while (auto event = this->impl->display_window.pollEvent()) {
+        if (event->is<sf::Event::Closed>()) {
+            this->impl->display_window.close();
+        }
+    }
+}
+
+void GraphicalLibrary::closeWindow()
+{
+    this->impl->display_window.close();
+}
+
+bool GraphicalLibrary::isMouseButtonPressed(int button)
+{
+    if (button == 0) {
+        return sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
+    } else if (button == 1) {
+        return sf::Mouse::isButtonPressed(sf::Mouse::Button::Right);
+    }
+    return false;
+}
+
+}
