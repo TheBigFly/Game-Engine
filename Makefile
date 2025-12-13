@@ -56,6 +56,9 @@ clean:
 
 fclean: clean
 	cmake -E remove -f $(NAME)
+	cmake -E remove -f $(NAME_RAW)_Server.exe
+	cmake -E remove -f libRTypeECS.a
+	cmake -E remove -f libRTypeNetworkLib.dll
 
 re: fclean all
 
