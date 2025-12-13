@@ -162,4 +162,203 @@ namespace rtype {
         for (uint32_t netId : _lifetime->getExpiredEntities()) destroyEntity(netId);
         _lifetime->clearExpired();
     }
+
+    void RTypeServer::processCollisions() {
+        for (const auto& collision : _collision->getCollisions()) {
+            if (collision.damageToA > 0) {
+                size_t entity = findEntityByNetworkId(collision.entityA_netId);
+                if (entity != SIZE_MAX) {
+                    auto& healths = _registry.get_components<ecs::component::Health>();
+                    if (entity < healths.size() && healths[entity].has_value()) {
+                        healths[entity]->current -= collision.damageToA;
+                        broadcastEntityHealth(collision.entityA_netId,
+                                              healths[entity]->current,
+                                              healths[entity]->max);
+
+                        if (healths[entity]->current <= 0) {
+                            if (collision.typeA == network::payload::EntityType::PLAYER) {
+                                killPlayer(collision.entityA_netId);
+                            } else {
+                                if (collision.ownerB != 0) {
+                                    addScore(collision.ownerB, getScoreForEnemy(collision.typeA));
+                                }
+
+                                auto& positions = _registry.get_components<ecs::component::Position>();
+                                if (entity < positions.size() && positions[entity].has_value()) {
+                                    if (_waveManager.shouldDropPowerup()) {
+                                        spawnPowerup(positions[entity]->x, positions[entity]->y);
+                                    }
+                                }
+                                destroyEntity(collision.entityA_netId);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (collision.damageToB > 0) {
+                size_t entity = findEntityByNetworkId(collision.entityB_netId);
+                if (entity != SIZE_MAX) {
+                    auto& healths = _registry.get_components<ecs::component::Health>();
+                    if (entity < healths.size() && healths[entity].has_value()) {
+                        healths[entity]->current -= collision.damageToB;
+                        broadcastEntityHealth(collision.entityB_netId,
+                                              healths[entity]->current,
+                                              healths[entity]->max);
+
+                        if (healths[entity]->current <= 0) {
+                            if (collision.typeB == network::payload::EntityType::PLAYER) {
+                                killPlayer(collision.entityB_netId);
+                            } else {
+                                if (collision.ownerA != 0) {
+                                    addScore(collision.ownerA, getScoreForEnemy(collision.typeB));
+                                }
+
+                                auto& positions = _registry.get_components<ecs::component::Position>();
+                                if (entity < positions.size() && positions[entity].has_value()) {
+                                    if (_waveManager.shouldDropPowerup()) {
+                                        spawnPowerup(positions[entity]->x, positions[entity]->y);
+                                    }
+                                }
+                                destroyEntity(collision.entityB_netId);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (collision.destroyA) destroyEntity(collision.entityA_netId);
+            if (collision.destroyB) destroyEntity(collision.entityB_netId);
+
+            if ((collision.typeA == network::payload::EntityType::POWERUP_HEALTH &&
+                 collision.typeB == network::payload::EntityType::PLAYER) ||
+                (collision.typeB == network::payload::EntityType::POWERUP_HEALTH &&
+                 collision.typeA == network::payload::EntityType::PLAYER)) {
+                uint32_t playerNetId = (collision.typeA == network::payload::EntityType::PLAYER)
+                    ? collision.entityA_netId : collision.entityB_netId;
+                size_t entity = findEntityByNetworkId(playerNetId);
+                if (entity != SIZE_MAX) {
+                    auto& healths = _registry.get_components<ecs::component::Health>();
+                    if (entity < healths.size() && healths[entity].has_value()) {
+                        healths[entity]->current = std::min(
+                            healths[entity]->current + config::POWERUP_HEALTH_AMOUNT,
+                            healths[entity]->max
+                        );
+                        broadcastEntityHealth(playerNetId, healths[entity]->current, healths[entity]->max);
+                    }
+                }
+            }
+        }
+        _collision->clearCollisions();
+    }
+
+    void RTypeServer::checkGameState() {
+        if (_waveManager.isLevelComplete()) {
+            bool hasEnemies = false;
+            for (const auto& [netId, type] : _entityTypes) {
+                if (type == network::payload::EntityType::ENEMY_BASIC ||
+                    type == network::payload::EntityType::ENEMY_FAST ||
+                    type == network::payload::EntityType::ENEMY_TANK ||
+                    type == network::payload::EntityType::ENEMY_SHOOTER ||
+                    type == network::payload::EntityType::ENEMY_BOSS) {
+                    hasEnemies = true;
+                    break;
+                }
+            }
+
+            if (!hasEnemies) {
+                _state = GameState::VICTORY;
+                broadcastGameEnd(true);
+                std::cout << "[RTypeServer] VICTORY! Final score: " << getTotalScore() << std::endl;
+                return;
+            }
+        }
+
+        if (getAlivePlayerCount() == 0 && _connectedPlayers > 0) {
+            _state = GameState::DEFEAT;
+            broadcastGameEnd(false);
+            std::cout << "[RTypeServer] DEFEAT! Final score: " << getTotalScore() << std::endl;
+        }
+    }
+
+    void RTypeServer::onClientConnect(network::ClientId clientId) {
+        std::cout << "[RTypeServer] Client " << clientId << " connected" << std::endl;
+
+        std::string playerName = "Player" + std::to_string(clientId);
+        if (clientId <= _expectedPlayers.size() && clientId > 0) {
+            playerName = _expectedPlayers[clientId - 1];
+        }
+
+        spawnPlayer(clientId, playerName);
+        _connectedPlayers++;
+        sendGameStateToClient(clientId);
+    }
+
+    void RTypeServer::onClientDisconnect(network::ClientId clientId) {
+        std::cout << "[RTypeServer] Client " << clientId << " disconnected" << std::endl;
+
+        auto it = _players.find(clientId);
+        if (it != _players.end()) {
+            destroyEntity(it->second.networkId);
+            _players.erase(it);
+            _connectedPlayers--;
+        }
+    }
+
+    void RTypeServer::onPacketReceived(network::ClientId clientId, const network::Packet& packet) {
+        network::Packet pkt = packet;
+
+        switch (pkt.getType()) {
+            case network::PacketType::PLAYER_INPUT:
+                handlePlayerInput(clientId, pkt);
+                break;
+            case network::PacketType::PING:
+                handlePing(clientId, pkt);
+                break;
+            default: break;
+        }
+
+        auto it = _players.find(clientId);
+        if (it != _players.end()) {
+            it->second.lastActivity = std::chrono::steady_clock::now();
+        }
+    }
+
+    void RTypeServer::handlePlayerInput(network::ClientId clientId, network::Packet& packet) {
+        if (_state != GameState::RUNNING) return;
+
+        network::payload::PlayerInput input;
+        packet >> input;
+
+        auto* player = getPlayerByClientId(clientId);
+        if (!player) return;
+
+        size_t entity = findEntityByNetworkId(player->networkId);
+        if (entity == SIZE_MAX) return;
+
+        auto& velocities = _registry.get_components<ecs::component::Velocity>();
+        if (entity < velocities.size() && velocities[entity].has_value()) {
+            velocities[entity]->x = static_cast<float>(input.moveX) * config::PLAYER_SPEED;
+            velocities[entity]->y = static_cast<float>(input.moveY) * config::PLAYER_SPEED;
+        }
+
+        if (input.shoot && player->fireCooldown <= 0) {
+            spawnPlayerMissile(player->networkId);
+            player->fireCooldown = config::PLAYER_FIRE_COOLDOWN;
+        }
+    }
+
+    void RTypeServer::handlePing(network::ClientId clientId, network::Packet& packet) {
+        network::payload::Ping pingData;
+        packet >> pingData;
+
+        uint32_t serverTime = static_cast<uint32_t>(
+            std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now().time_since_epoch()
+            ).count()
+        );
+
+        auto pong = network::PacketBuilder::pong(pingData.timestamp, serverTime);
+        _network->send(clientId, pong);
+    }
 }
