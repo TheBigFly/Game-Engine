@@ -1,26 +1,29 @@
 # G-CPP-500-PAR-5-2-rtype-10
 
+-----
 
 # RFC-001: Lobby Management Protocol (LMP) & Running Game Protocol
 
-**Project:** R-Type  
-**Status:** Draft  
-**Author:** R-Type Dev Team  
-**Last Updated:** 2023-10-27  
+**Project:** R-Type
+**Status:** Draft
+**Author:** R-Type Dev Team
+**Last Updated:** 2023-10-27
 
----
+-----
 
-## 1. Abstract
+## 1\. Abstract
 
 This document describes the networking protocol used for the **R-Type** project. It is divided into two distinct phases:
+
 1.  **LMP (Lobby Management Protocol):** A TCP-based protocol for connection, lobby listing, room creation, and player grouping.
 2.  **RGP (Running Game Protocol):** A UDP-based protocol for real-time game state synchronization.
 
-## 2. Data Types & Structures
+## 2\. Data Types & Structures
 
 All multi-byte types are sent in **Big-Endian** (Network Byte Order) unless otherwise specified.
 
 ### 2.1. Primitives
+
 | Type | Size | Description |
 | :--- | :--- | :--- |
 | `uint8` | 1 byte | Unsigned 8-bit integer |
@@ -28,17 +31,20 @@ All multi-byte types are sent in **Big-Endian** (Network Byte Order) unless othe
 | `char` | 1 byte | ASCII Character |
 
 ### 2.2. LobbyData Structure
-The core structure defining a game room.
 
-**Size:** 130 Bytes  
+The core structure defining a game room. This structure must be **packed** (no compiler padding bytes allowed) to ensure a consistent size of 130 bytes.
+
+**Total Size:** 130 Bytes
 
 ```c
+// Implementation note: use #pragma pack(push, 1) in C++
 struct LobbyData {
-    uint8_t id;             // Lobby ID
-    uint8_t status;         // 0 = WAITING, 1 = RUNNING
+    uint8_t id;              // Lobby ID
+    uint8_t status;          // 0 = WAITING, 1 = RUNNING
     char playerNames[4][32]; // Fixed size: 4 slots x 32 chars
+                             // Unused slots or remaining chars must be zero-filled (0x00)
 };
-````
+```
 
 -----
 
@@ -76,7 +82,7 @@ Sent automatically by the server to all connected clients whenever the lobby lis
 
   * **Packet:** `[0x02, NbOfLobbies, LobbyData[], ...]`
       * `NbOfLobbies` (uint8): Number of structures following.
-      * `LobbyData`: 130-byte structure (see Section 2.2).
+      * `LobbyData`: 130-byte structure array. Total payload size = `1 + (NbOfLobbies * 130)`.
 
 #### 0x03 - CREATE\_LOBBY
 
@@ -96,23 +102,24 @@ Asks to join a specific lobby slot.
       * `LobbyID` (uint8): ID of the target lobby.
       * `NameSize` (uint8): Length of the name (must be \< 32).
       * `NameChars`: The string characters.
+  * **Server Logic:** The server must copy `NameChars` into the `LobbyData` slot and fill the remaining bytes of the 32-byte buffer with `0x00`.
   * **Response:**
       * **OK:** `[0x04, 0x01]`
-      * **KO:** `[0x04, 0x00]`
+      * **KO:** `[0x04, 0x00]` (e.g., Lobby full, Lobby doesn't exist).
 
 #### 0x05 - GAME\_START
 
 Server notifies clients in a lobby that the game loop is starting. Clients should bind their UDP sockets.
 
   * **Packet:** `[0x05, UDP_Port]`
-      * `UDP_Port`: The port on which the server listens for game packets.
+      * `UDP_Port` (uint16): The port on which the server listens for game packets (Big-Endian).
 
 #### 0x06 - GAME\_END
 
 Notifies clients that the match has finished.
 
   * **Packet:** `[0x06, ResultCode]`
-      * `ResultCode`: `0x00` = Defeat, `0x01` = Victory.
+      * `ResultCode` (uint8): `0x00` = Defeat, `0x01` = Victory.
 
 #### 0x07 - LAUNCH\_GAME
 
@@ -155,6 +162,15 @@ A client wishes to exit their current lobby.
 4.  Server sends `GAME_START` (`0x05`) + UDP Port to all clients in Lobby X.
 5.  Clients switch to UDP communication.
 
+### 4.4. Disconnection Handling
+
+If a client disconnects unexpectedly (TCP socket closed):
+
+1.  The Server detects the socket closure.
+2.  The Server removes the player from their current lobby (if any).
+3.  The Server updates the `LobbyData`.
+4.  The Server broadcasts the new `LOBBY_LIST` to remaining clients.
+
 -----
 
 ## 5\. UDP Protocol (Running Game Phase)
@@ -166,5 +182,3 @@ A client wishes to exit their current lobby.
 >   * *Entity Synchronization (Position, Velocity)*
 >   * *Input Transmission*
 >   * *Event Handling (Shoot, Hit, Death)*
-
------
