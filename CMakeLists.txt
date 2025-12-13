@@ -13,7 +13,7 @@ find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Networ
 
 add_subdirectory(Ecs)
 add_subdirectory(Network)
-# add_subdirectory(Server)
+add_subdirectory(Server)
 
 set(SOURCES main.cpp)
 
@@ -21,12 +21,12 @@ add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
-target_link_libraries(${PROJECT_NAME} PRIVATE 
-    RTypeECS 
-    SFML::Graphics 
-    SFML::Window 
-    SFML::System 
-    SFML::Audio 
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    RTypeECS
+    SFML::Graphics
+    SFML::Window
+    SFML::System
+    SFML::Audio
     SFML::Network
     InterfaceLib
     ProtocolLib
@@ -46,7 +46,7 @@ if(WIN32)
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${DLL}"
             $<TARGET_FILE_DIR:${PROJECT_NAME}>
-            COMMENT "Copie de la dépendance : ${DLL}"
+            COMMENT "Copie de la dÃ©pendance : ${DLL}"
         )
     endforeach()
 endif()

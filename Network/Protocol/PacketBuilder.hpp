@@ -84,22 +84,21 @@ namespace network {
             return packet;
         }
 
-        static Packet entityHealth(uint32_t entityId, int32_t current, int32_t max = 100) {
+        static Packet entityHealth(uint32_t entityId, int8_t current, int8_t max = 100) {
             Packet packet(PacketType::ENTITY_HEALTH);
-            packet << payload::EntityHealth{entityId, current, max};
+            packet << payload::EntityHealth{static_cast<int32_t>(entityId), current, max};
             return packet;
         }
 
-        static Packet scoreUpdate(uint32_t playerId, uint32_t score) {
+        static Packet scoreUpdate(uint8_t playerId, uint32_t score) {
             Packet packet(PacketType::SCORE_UPDATE);
             packet << payload::ScoreUpdate{playerId, score};
             return packet;
         }
 
-        static Packet gameStart(uint8_t levelId, uint8_t maxPlayers,
-                                 uint8_t currentPlayers, uint32_t seed = 0) {
-            Packet packet(PacketType::GAME_START);
-            packet << payload::GameStart{levelId, maxPlayers, currentPlayers, seed};
+        static Packet levelChange(uint8_t newLevelId) {
+            Packet packet(PacketType::LEVEL_CHANGE);
+            packet << payload::LevelChange{newLevelId};
             return packet;
         }
 
