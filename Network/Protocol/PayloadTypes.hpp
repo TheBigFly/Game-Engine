@@ -29,7 +29,7 @@ namespace network::payload {
     };
 
     struct PlayerInput {
-        uint32_t playerId = 0;
+        uint8_t playerId = 0;
         int8_t moveX = 0;
         int8_t moveY = 0;
         bool shoot = false;
@@ -37,7 +37,7 @@ namespace network::payload {
     };
 
     struct PlayerPosition {
-        uint32_t playerId = 0;
+        uint8_t playerId = 0;
         float x = 0.0f;
         float y = 0.0f;
         float velocityX = 0.0f;
@@ -45,7 +45,7 @@ namespace network::payload {
     };
 
     struct PlayerShoot {
-        uint32_t playerId = 0;
+        uint8_t playerId = 0;
         float originX = 0.0f;
         float originY = 0.0f;
         float directionX = 1.0f;
@@ -54,12 +54,12 @@ namespace network::payload {
     };
 
     struct PlayerDeath {
-        uint32_t playerId = 0;
+        uint8_t playerId = 0;
         uint32_t killedBy = 0;
     };
 
     struct PlayerRespawn {
-        uint32_t playerId = 0;
+        uint8_t playerId = 0;
         float x = 0.0f;
         float y = 0.0f;
         int32_t health = 100;
@@ -113,21 +113,14 @@ namespace network::payload {
     };
 
     struct EntityHealth {
-        uint32_t entityId = 0;
-        int32_t currentHealth = 0;
-        int32_t maxHealth = 100;
+        int32_t entityId = 0;
+        int8_t currentHealth = 0;
+        int8_t maxHealth = 100;
     };
 
     struct ScoreUpdate {
-        uint32_t playerId = 0;
+        uint8_t playerId = 0;
         uint32_t score = 0;
-    };
-
-    struct GameStart {
-        uint8_t levelId = 1;
-        uint8_t maxPlayers = 4;
-        uint8_t currentPlayers = 0;
-        uint32_t seed = 0;
     };
 
     struct GameEnd {
