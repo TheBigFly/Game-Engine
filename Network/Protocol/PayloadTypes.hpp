@@ -133,11 +133,9 @@ namespace network::payload {
         uint8_t newLevelId = 0;
     };
 
-    /*
     struct Ping {
         uint32_t timestamp = 0;
     };
-    */
 
     struct Pong {
         uint32_t originalTimestamp = 0;
