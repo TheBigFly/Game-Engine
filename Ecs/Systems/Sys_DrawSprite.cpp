@@ -3,7 +3,6 @@
 #include "../Components/Comp_Position.hpp"
 #include "../Components/Comp_Drawable.hpp"
 #include "../../Client/Graphical/GraphicalLibrary.hpp"
-#include "../../Client/Graphical/DrawableTextures.hpp"
 #include <map>
 #include <vector>
 
@@ -37,10 +36,18 @@ namespace ecs {
                     auto &pos = positions[i].value();
                     auto &draw = drawables[i].value();
 
-                    DrawableTextures texture(draw.texturePath);
-                    texture.generateTexture();
-
-                    _graphicalLib.drawSprite(texture, pos.x, pos.y);
+                    _graphicalLib.drawSprite(
+                        draw.texturePath,
+                        pos.x,
+                        pos.y,
+                        draw.width,
+                        draw.height,
+                        draw.rect_height,
+                        draw.rect_width,
+                        draw.left_corner_width,
+                        draw.left_corner_height,
+                        draw.scale
+                    );
                 }
             }
         }
