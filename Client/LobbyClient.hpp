@@ -1,71 +1,81 @@
 #ifndef LOBBY_CLIENT_HPP
 #define LOBBY_CLIENT_HPP
 
-#include "../Network/Interface/IClient.hpp"
-#include "../Network/Interface/NetworkFactory.hpp"
-#include "../Network/Protocol/Packet.hpp"
-#include "../Network/Protocol/PacketType.hpp"
-#include "../Network/Protocol/PayloadTypes.hpp"
-
+#include "../Network/Interface/ITcpClient.hpp"
+#include "../Network/Protocol/LobbyTypes.hpp"
+#include <memory>
 #include <vector>
 #include <functional>
-#include <iostream>
-#include <memory>
+#include <map>
+#include <optional>
+
+namespace network {
+    class INetworkFactory;
+}
+
+namespace lobby_helper {
+    inline int getPlayerCount(const network::lobby::LobbyData& lobby) {
+        int count = 0;
+        for (int i = 0; i < 4; i++) {
+            if (lobby.playerNames[i][0] != '\0') {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    inline const char* getClientName(const network::lobby::LobbyData& lobby, int index) {
+        if (index >= 0 && index < 4) {
+            return lobby.playerNames[index];
+        }
+        return "";
+    }
+}
 
 class LobbyClient {
 public:
+    using LobbyJoinedCallback = std::function<void(const network::lobby::LobbyData&)>;
+    using GameStartCallback = std::function<void(uint16_t udpPort)>;
+    using LobbyListCallback = std::function<void(const std::vector<network::lobby::LobbyData>&)>;
+
     explicit LobbyClient(network::INetworkFactory& factory);
-    ~LobbyClient() = default;
+    ~LobbyClient();
 
     bool connect(const std::string& host, uint16_t port);
     void disconnect();
     bool isConnected() const;
 
     void createLobby(const std::string& playerName);
-    void joinLobby(uint8_t lobby_id);
-    void leaveLobby(uint8_t server_id);
-    void launchGame(uint8_t server_id);
+    void joinLobby(uint8_t lobbyId, const std::string& playerName = "Player");
+    void leaveLobby(uint8_t lobbyId);
+    void launchGame(uint8_t lobbyId);
 
-    const std::vector<network::payload::LobbyInfo>& getLobbies() const { return _lobbies; }
-    const network::payload::LobbyInfo* getCurrentLobby() const { return _currentLobby; }
-    bool isInLobby() const { return _currentLobby != nullptr; }
+    const std::vector<network::lobby::LobbyData>& getLobbies() const;
+    const network::lobby::LobbyData* getCurrentLobby() const;
 
-    using LobbyListCallback = std::function<void(const std::vector<network::payload::LobbyInfo>&)>;
-    using LobbyJoinedCallback = std::function<void(const network::payload::LobbyInfo&)>;
-    using LobbyJoinFailedCallback = std::function<void()>;
-    using GameStartCallback = std::function<void()>;
-    using GameEndCallback = std::function<void(uint8_t code_info)>;
-
-    void onLobbyList(LobbyListCallback cb);
-    void onLobbyJoined(LobbyJoinedCallback cb);
-    void onLobbyJoinFailed(LobbyJoinFailedCallback cb);
-    void onGameStart(GameStartCallback cb);
-    void onGameEnd(GameEndCallback cb);
+    void onLobbyJoined(LobbyJoinedCallback callback);
+    void onGameStart(GameStartCallback callback);
+    void onLobbyList(LobbyListCallback callback);
 
     void update();
 
 private:
+    void handleIncomingMessage(const std::vector<uint8_t>& data);
     void onConnected();
     void onDisconnected();
-    void onPacketReceived(const network::Packet& packet);
+    void onError(const std::string& error);
 
-    void handleConnectResponse(network::Packet packet);
-    void handleLobbyList(network::Packet packet);
-    void handleLobbyCreateAck(network::Packet packet);
-    void handleLobbyJoinAck(network::Packet packet);
-    void handleGameStart(network::Packet packet);
-    void handleGameEnd(network::Packet packet);
-    void handleLobbyLeaveAck(network::Packet packet);
+    std::unique_ptr<network::ITcpClient> _tcpClient;
 
-    network::IClientPtr _network;
-    std::vector<network::payload::LobbyInfo> _lobbies;
-    network::payload::LobbyInfo* _currentLobby = nullptr;
+    std::vector<network::lobby::LobbyData> _lobbies;
+    std::optional<network::lobby::LobbyData> _currentLobby;
+    std::string _playerName;
 
-    LobbyListCallback _onLobbyList;
-    LobbyJoinedCallback _onLobbyJoined;
-    LobbyJoinFailedCallback _onLobbyJoinFailed;
-    GameStartCallback _onGameStart;
-    GameEndCallback _onGameEnd;
+    LobbyJoinedCallback _lobbyJoinedCallback;
+    GameStartCallback _gameStartCallback;
+    LobbyListCallback _lobbyListCallback;
+
+    bool _connected = false;
 };
 
 #endif // LOBBY_CLIENT_HPP

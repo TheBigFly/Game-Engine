@@ -1,315 +1,247 @@
 #include "LobbyClient.hpp"
-#include <unistd.h>
+#include "../Network/Interface/INetworkFactory.hpp"
+#include <iostream>
 
-LobbyClient::LobbyClient(network::INetworkFactory& factory) {
-    _network = factory.createClient();
+LobbyClient::LobbyClient(network::INetworkFactory& factory)
+    : _tcpClient(factory.createTcpClient())
+{
+    if (!_tcpClient) {
+        throw std::runtime_error("Failed to create TCP client from factory");
+    }
 
-    _network->onConnect([this]() {
+    _tcpClient->onReceive([this](const std::vector<uint8_t>& data) {
+        handleIncomingMessage(data);
+    });
+
+    _tcpClient->onConnect([this]() {
         onConnected();
     });
 
-    _network->onDisconnect([this]() {
+    _tcpClient->onDisconnect([this]() {
         onDisconnected();
     });
 
-    _network->onReceive([this](const network::Packet& packet) {
-        onPacketReceived(packet);
-    });
-
-    _network->onError([](const std::string& error) {
-        std::cerr << "[LobbyClient] Network error: " << error << std::endl;
+    _tcpClient->onError([this](const std::string& error) {
+        onError(error);
     });
 }
 
-bool LobbyClient::connect(const std::string& host, uint16_t port) {
-    std::cout << "[LobbyClient] Connecting to " << host << ":" << port << std::endl;
-    return _network->connect(host, port);
-}
-
-void LobbyClient::disconnect() {
-    _network->disconnect();
-}
-
-bool LobbyClient::isConnected() const {
-    return _network->isConnected();
-}
-
-void LobbyClient::update() {
-    _network->poll();
-}
-
-void LobbyClient::onConnected() {
-    std::cout << "[LobbyClient] Connected to lobby server!" << std::endl;
-
-    network::Packet packet(network::PacketType::LOBBY_CONNECT);
-    _network->send(packet);
-}
-
-void LobbyClient::onDisconnected() {
-    std::cout << "[LobbyClient] Disconnected from lobby server" << std::endl;
-    _lobbies.clear();
-    _currentLobby = nullptr;
-}
-
-void LobbyClient::onPacketReceived(const network::Packet& packet) {
-    network::Packet pkt = packet;
-
-    switch (pkt.getType()) {
-        case network::PacketType::LOBBY_CONNECT:
-            handleConnectResponse(pkt);
-            break;
-
-        case network::PacketType::LOBBY_LIST:
-            handleLobbyList(pkt);
-            break;
-
-        case network::PacketType::LOBBY_CREATE:
-            handleLobbyCreateAck(pkt);
-            break;
-
-        case network::PacketType::LOBBY_JOIN:
-            handleLobbyJoinAck(pkt);
-            break;
-
-        case network::PacketType::LOBBY_GAME_START:
-            handleGameStart(pkt);
-            break;
-
-        case network::PacketType::LOBBY_GAME_END:
-            handleGameEnd(pkt);
-            break;
-
-        case network::PacketType::LOBBY_LEAVE:
-            handleLobbyLeaveAck(pkt);
-            break;
-
-        default:
-            std::cerr << "[LobbyClient] Unknown packet type: "
-                      << static_cast<int>(pkt.getType()) << std::endl;
-            break;
-    }
-}
-
-void LobbyClient::createLobby(const std::string& playerName) {
-    if (!isConnected()) {
-        std::cerr << "[LobbyClient] Not connected to server" << std::endl;
-        return;
-    }
-
-    std::cout << "[LobbyClient] Creating lobby with name: " << playerName << std::endl;
-
-    network::Packet packet(network::PacketType::LOBBY_CREATE);
-    network::payload::LobbyCreate create(playerName.c_str());
-
-    packet << create.name_size;
-    for (uint8_t i = 0; i < create.name_size; i++) {
-        packet << create.name[i];
-    }
-
-    _network->send(packet);
-}
-
-void LobbyClient::joinLobby(uint8_t lobby_id) {
-    if (!isConnected()) {
-        std::cerr << "[LobbyClient] Not connected to server" << std::endl;
-        return;
-    }
-    //debug join
-    std::cout << "[LobbyClient] Joining lobby " << (int)lobby_id << std::endl;
-
-    network::Packet packet(network::PacketType::LOBBY_JOIN);
-    network::payload::LobbyJoin join(lobby_id);
-
-    packet << join.lobby_id;
-
-    _network->send(packet);
-}
-
-void LobbyClient::leaveLobby(uint8_t server_id) {
-    if (!isConnected()) {
-        std::cerr << "[LobbyClient] Not connected to server" << std::endl;
-        return;
-    }
-    //debug leave
-    std::cout << "[LobbyClient] Leaving lobby " << (int)server_id << std::endl;
-
-    network::Packet packet(network::PacketType::LOBBY_LEAVE);
-    network::payload::LobbyLeave leave(server_id);
-
-    packet << leave.server_id;
-
-    _network->send(packet);
-}
-
-void LobbyClient::launchGame(uint8_t server_id) {
-    if (!isConnected()) {
-        std::cerr << "[LobbyClient] Not connected to server" << std::endl;
-        return;
-    }
-
-    //debug launch
-    std::cout << "[LobbyClient] Launching game for lobby " << (int)server_id << std::endl;
-
-    network::Packet packet(network::PacketType::LOBBY_LAUNCH);
-    network::payload::LobbyLaunch launch(server_id);
-
-    packet << launch.server_id;
-
-    _network->send(packet);
-}
-
-void LobbyClient::handleConnectResponse(network::Packet packet) {
-    network::payload::ConnectResponse response;
-    packet >> response.status;
-
-    if (response.status == 0x01) {
-        std::cout << "[LobbyClient] Connection accepted!" << std::endl;
-    } else {
-        std::cerr << "[LobbyClient] Connection refused by server" << std::endl;
+LobbyClient::~LobbyClient() {
+    if (_connected) {
         disconnect();
     }
 }
 
-void LobbyClient::handleLobbyList(network::Packet packet) {
-    network::payload::LobbyList list;
+bool LobbyClient::connect(const std::string& host, uint16_t port) {
+    if (!_tcpClient->connect(host, port)) {
+        return false;
+    }
 
-    packet >> list.lobby_count;
-    //debug Lobby list
-    std::cout << "[LobbyClient] Received lobby list: " << (int)list.lobby_count << " lobbies" << std::endl;
+    update();
 
+    if (_connected) {
+        auto payload = network::lobby::ProtocolBuilder::connect();
+        _tcpClient->send(payload.data);
+        std::cout << "[LobbyClient] Sent CONNECT command" << std::endl;
+    }
+
+    return _connected;
+}
+
+void LobbyClient::disconnect() {
+    if (_tcpClient) {
+        _tcpClient->disconnect();
+    }
+    _connected = false;
+    _currentLobby.reset();
     _lobbies.clear();
-
-    for (uint8_t i = 0; i < list.lobby_count; i++) {
-        network::payload::LobbyInfo lobby;
-        packet >> lobby.server_id;
-        packet >> lobby.status;
-        for (int j = 0; j < 32; j++) 
-            packet >> lobby.client_name_0[j];
-        for (int j = 0; j < 32; j++) 
-            packet >> lobby.client_name_1[j];
-        for (int j = 0; j < 32; j++) 
-            packet >> lobby.client_name_2[j];
-        for (int j = 0; j < 32; j++) 
-            packet >> lobby.client_name_3[j];
-
-        _lobbies.push_back(lobby);
-
-        std::cout << "  [" << (int)lobby.server_id << "] "
-                  << (lobby.status == 0 ? "WAITING" : "RUNNING")
-                  << " (" << lobby.getPlayerCount() << "/4)" << std::endl;
-    }
-
-    if (_onLobbyList) {
-        _onLobbyList(_lobbies);
-    }
 }
 
-void LobbyClient::handleLobbyCreateAck(network::Packet packet) {
-    network::payload::LobbyCreateAck ack;
-    packet >> ack.status;
+bool LobbyClient::isConnected() const {
+    return _connected && _tcpClient && _tcpClient->isConnected();
+}
 
-    if (ack.status == 0x00) {
-        std::cerr << "[LobbyClient] Failed to create lobby" << std::endl;
-        if (_onLobbyJoinFailed) {
-            _onLobbyJoinFailed();
-        }
+void LobbyClient::createLobby(const std::string& playerName) {
+    if (!isConnected()) {
+        std::cerr << "[LobbyClient] Not connected, cannot create lobby" << std::endl;
         return;
     }
 
-    packet >> ack.lobby.server_id;
-    packet >> ack.lobby.status;
-    for (int j = 0; j < 32; j++) 
-        packet >> ack.lobby.client_name_0[j];
-    for (int j = 0; j < 32; j++) 
-        packet >> ack.lobby.client_name_1[j];
-    for (int j = 0; j < 32; j++) 
-        packet >> ack.lobby.client_name_2[j];
-    for (int j = 0; j < 32; j++) 
-        packet >> ack.lobby.client_name_3[j];
-    
-    //debug create
-    std::cout << "[LobbyClient] Successfully created lobby #" << (int)ack.lobby.server_id << std::endl;
-    std::cout << "  Players:" << std::endl;
-    for (int i = 0; i < 4; i++) {
-        const char* name = ack.lobby.getClientName(i);
-        if (name[0] != '\0') {
-            std::cout << "    - " << name << std::endl;
-        }
-    }
+    _playerName = playerName;
 
-    _lobbies.push_back(ack.lobby);
-    _currentLobby = &_lobbies.back();
-
-    if (_onLobbyJoined) {
-        _onLobbyJoined(ack.lobby);
-    }
+    auto payload = network::lobby::ProtocolBuilder::createLobby();
+    _tcpClient->send(payload.data);
+    std::cout << "[LobbyClient] Sent CREATE_LOBBY command" << std::endl;
 }
 
-void LobbyClient::handleLobbyJoinAck(network::Packet packet) {
-    network::payload::LobbyJoinAck ack;
-    packet >> ack.status;
-
-    if (ack.status == 0x00) {
-        std::cerr << "[LobbyClient] Failed to join lobby" << std::endl;
-        if (_onLobbyJoinFailed) {
-            _onLobbyJoinFailed();
-        }
+void LobbyClient::joinLobby(uint8_t lobbyId, const std::string& playerName) {
+    if (!isConnected()) {
+        std::cerr << "[LobbyClient] Not connected, cannot join lobby" << std::endl;
         return;
     }
 
-    std::cout << "[LobbyClient] Successfully joined lobby!" << std::endl;
+    _playerName = playerName;
 
-    // Server should send updated LOBBY_LIST after join
+    auto payload = network::lobby::ProtocolBuilder::joinLobby(lobbyId, playerName);
+    _tcpClient->send(payload.data);
+    std::cout << "[LobbyClient] Sent JOIN_LOBBY command for lobby " << (int)lobbyId << std::endl;
 }
 
-void LobbyClient::handleGameStart(network::Packet packet) {
-    std::cout << "[LobbyClient] 🎮 GAME STARTING!" << std::endl;
+void LobbyClient::leaveLobby(uint8_t lobbyId) {
+    if (!isConnected()) {
+        return;
+    }
 
-    if (_onGameStart) {
-        _onGameStart();
+    auto payload = network::lobby::ProtocolBuilder::leaveLobby(lobbyId);
+    _tcpClient->send(payload.data);
+    std::cout << "[LobbyClient] Sent LEAVE_LOBBY command for lobby " << (int)lobbyId << std::endl;
+
+    _currentLobby.reset();
+}
+
+void LobbyClient::launchGame(uint8_t lobbyId) {
+    if (!isConnected()) {
+        return;
+    }
+
+    auto payload = network::lobby::ProtocolBuilder::launchGame(lobbyId);
+    _tcpClient->send(payload.data);
+    std::cout << "[LobbyClient] Sent LAUNCH_GAME command for lobby " << (int)lobbyId << std::endl;
+}
+
+const std::vector<network::lobby::LobbyData>& LobbyClient::getLobbies() const {
+    return _lobbies;
+}
+
+const network::lobby::LobbyData* LobbyClient::getCurrentLobby() const {
+    if (_currentLobby.has_value()) {
+        return &_currentLobby.value();
+    }
+    return nullptr;
+}
+
+void LobbyClient::onLobbyJoined(LobbyJoinedCallback callback) {
+    _lobbyJoinedCallback = callback;
+}
+
+void LobbyClient::onGameStart(GameStartCallback callback) {
+    _gameStartCallback = callback;
+}
+
+void LobbyClient::onLobbyList(LobbyListCallback callback) {
+    _lobbyListCallback = callback;
+}
+
+void LobbyClient::update() {
+    if (_tcpClient) {
+        _tcpClient->poll();
     }
 }
 
-void LobbyClient::handleGameEnd(network::Packet packet) {
-    network::payload::LobbyGameEnd end;
-    packet >> end.code_info;
+void LobbyClient::handleIncomingMessage(const std::vector<uint8_t>& data) {
+    try {
+        network::lobby::Payload payload(data);
+        auto command = payload.getCommand();
 
-    std::cout << "[LobbyClient] Game ended: "
-              << (end.code_info == 0x01 ? "🏆 VICTORY" : "💀 DEFEAT") << std::endl;
+        std::cout << "[LobbyClient] Received command: " << static_cast<int>(command) << std::endl;
 
-    if (_onGameEnd) {
-        _onGameEnd(end.code_info);
+        switch (command) {
+            case network::lobby::CommandType::CONNECT: {
+                bool ok = network::lobby::ProtocolReader::readConnectResponse(payload);
+                if (ok) {
+                    std::cout << "[LobbyClient] Connection acknowledged by server" << std::endl;
+                    _connected = true;
+                } else {
+                    std::cerr << "[LobbyClient] Connection rejected by server" << std::endl;
+                    _connected = false;
+                }
+                break;
+            }
+
+            case network::lobby::CommandType::LOBBY_LIST: {
+                _lobbies = network::lobby::ProtocolReader::readLobbyList(payload);
+                std::cout << "[LobbyClient] Received " << _lobbies.size() << " lobbies" << std::endl;
+
+                if (_lobbyListCallback) {
+                    _lobbyListCallback(_lobbies);
+                }
+                break;
+            }
+
+            case network::lobby::CommandType::CREATE_LOBBY: {
+                auto [ok, lobbyData] = network::lobby::ProtocolReader::readCreateLobbyResponse(payload);
+                if (ok) {
+                    std::cout << "[LobbyClient] Lobby created successfully, ID: " << (int)lobbyData.id << std::endl;
+                    _currentLobby = lobbyData;
+
+                    if (_lobbyJoinedCallback) {
+                        _lobbyJoinedCallback(lobbyData);
+                    }
+                } else {
+                    std::cerr << "[LobbyClient] Failed to create lobby" << std::endl;
+                }
+                break;
+            }
+
+            case network::lobby::CommandType::JOIN_LOBBY: {
+                bool ok = network::lobby::ProtocolReader::readJoinLobbyResponse(payload);
+                if (ok) {
+                    std::cout << "[LobbyClient] Successfully joined lobby" << std::endl;
+                } else {
+                    std::cerr << "[LobbyClient] Failed to join lobby" << std::endl;
+                }
+                break;
+            }
+
+            case network::lobby::CommandType::GAME_START: {
+                uint16_t udpPort = network::lobby::ProtocolReader::readGameStart(payload);
+                std::cout << "[LobbyClient] Game starting on UDP port " << udpPort << std::endl;
+
+                if (_gameStartCallback) {
+                    _gameStartCallback(udpPort);
+                }
+                break;
+            }
+
+            case network::lobby::CommandType::GAME_END: {
+                auto result = network::lobby::ProtocolReader::readGameEnd(payload);
+                std::cout << "[LobbyClient] Game ended with result: "
+                          << (result == network::lobby::GameResult::VICTORY ? "VICTORY" : "DEFEAT")
+                          << std::endl;
+                break;
+            }
+
+            case network::lobby::CommandType::LEAVE_LOBBY: {
+                bool ok = network::lobby::ProtocolReader::readLeaveLobbyResponse(payload);
+                if (ok) {
+                    std::cout << "[LobbyClient] Successfully left lobby" << std::endl;
+                    _currentLobby.reset();
+                } else {
+                    std::cerr << "[LobbyClient] Failed to leave lobby" << std::endl;
+                }
+                break;
+            }
+
+            default:
+                std::cerr << "[LobbyClient] Unknown command type: " << static_cast<int>(command) << std::endl;
+                break;
+        }
+    } catch (const std::exception& e) {
+        std::cerr << "[LobbyClient] Error handling message: " << e.what() << std::endl;
     }
 }
 
-void LobbyClient::handleLobbyLeaveAck(network::Packet packet) {
-    network::payload::LobbyLeaveAck ack;
-    packet >> ack.status;
-
-    if (ack.status == 0x01) {
-        std::cout << "[LobbyClient] Successfully left lobby" << std::endl;
-        _currentLobby = nullptr;
-    } else {
-        std::cerr << "[LobbyClient] Failed to leave lobby" << std::endl;
-    }
+void LobbyClient::onConnected() {
+    std::cout << "[LobbyClient] TCP connection established" << std::endl;
+    _connected = true;
 }
 
-void LobbyClient::onLobbyList(LobbyListCallback cb) {
-    _onLobbyList = cb;
+void LobbyClient::onDisconnected() {
+    std::cout << "[LobbyClient] TCP connection closed" << std::endl;
+    _connected = false;
+    _currentLobby.reset();
 }
 
-void LobbyClient::onLobbyJoined(LobbyJoinedCallback cb) {
-    _onLobbyJoined = cb;
-}
-
-void LobbyClient::onLobbyJoinFailed(LobbyJoinFailedCallback cb) {
-    _onLobbyJoinFailed = cb;
-}
-
-void LobbyClient::onGameStart(GameStartCallback cb) {
-    _onGameStart = cb;
-}
-
-void LobbyClient::onGameEnd(GameEndCallback cb) {
-    _onGameEnd = cb;
+void LobbyClient::onError(const std::string& error) {
+    std::cerr << "[LobbyClient] Network error: " << error << std::endl;
 }
