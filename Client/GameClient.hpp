@@ -2,7 +2,7 @@
 #define GAME_CLIENT_HPP
 
 #include "../Network/Interface/IClient.hpp"
-#include "../Network/Interface/NetworkFactory.hpp"
+#include "../Network/Interface/INetworkFactory.hpp"
 #include "../Network/Protocol/Packet.hpp"
 #include "../Network/Protocol/PacketBuilder.hpp"
 #include "../Network/Protocol/PayloadTypes.hpp"
