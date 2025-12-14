@@ -13,6 +13,7 @@ DEPS_DNF    = gcc-c++ make cmake git curl zip unzip tar pkgconf-pkg-config \
 
 ifeq ($(OS),Windows_NT)
     NAME         = $(NAME_RAW).exe
+    SNAME        = $(NAME_RAW)_Server.exe
     GEN          = "MinGW Makefiles"
     TRIPLET      = x64-mingw-dynamic
     HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-mingw-dynamic
