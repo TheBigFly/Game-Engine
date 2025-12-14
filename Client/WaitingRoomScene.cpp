@@ -53,11 +53,11 @@ void WaitingRoomScene::onEnter() {
         _entitiesCreated = true;
     }
 
-    _lobby.onGameStart([this]() {
-        std::cout << "Game starting!" << std::endl;
+    _lobby.onGameStart([this](uint16_t udpPort) {
+        std::cout << "Game starting on UDP port " << udpPort << "!" << std::endl;
         _shouldStartGame = true;
         // TODO: Switch to GameScene
-        // _sceneManager->switchScene(std::make_unique<GameScene>(_gfx, _lobby));
+        // _sceneManager->switchScene(std::make_unique<GameScene>(_gfx, _lobby, udpPort));
     });
 }
 
@@ -80,9 +80,17 @@ void WaitingRoomScene::update(float deltaTime) {
 
     if (wasKeyJustPressed(L)) {
         const auto* currentLobby = _lobby.getCurrentLobby();
-        if (currentLobby && lobby_helper->getPlayerCount(*currentLobby) > 1) {
-            std::cout << "Launching game..." << std::endl;
-            _lobby.launchGame(currentLobby->id);
+        if (currentLobby) {
+            int playerCount = 0;
+            for (int i = 0; i < 4; i++) {
+                if (currentLobby->playerNames[i][0] != '\0') {
+                    playerCount++;
+                }
+            }
+            if (playerCount > 1) {
+                std::cout << "Launching game..." << std::endl;
+                _lobby.launchGame(currentLobby->id);
+            }
         }
     }
 }
@@ -102,7 +110,7 @@ void WaitingRoomScene::updatePlayerList() {
     size_t playerEntities[] = {_player1Entity, _player2Entity, _player3Entity, _player4Entity};
     for (int i = 0; i < 4; i++) {
         if (playerEntities[i] < textComponents.size() && textComponents[playerEntities[i]]) {
-            const char* name = currentLobby->getClientName(i);
+            const char* name = currentLobby->playerNames[i];
             std::string displayName = (name[0] != '\0') ? name : "...";
             std::ostringstream oss;
             oss << (i + 1) << ". " << displayName;
@@ -111,7 +119,13 @@ void WaitingRoomScene::updatePlayerList() {
     }
 
     if (_instructionEntity < textComponents.size() && textComponents[_instructionEntity]) {
-        if (currentLobby->getPlayerCount() == 1) {
+        int playerCount = 0;
+        for (int i = 0; i < 4; i++) {
+            if (currentLobby->playerNames[i][0] != '\0') {
+                playerCount++;
+            }
+        }
+        if (playerCount == 1) {
             textComponents[_instructionEntity]->content = "Waiting for other players...";
         } else {
             textComponents[_instructionEntity]->content = "Press L to launch game";
