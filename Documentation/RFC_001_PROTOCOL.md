@@ -3,7 +3,7 @@
 **Project:** R-Type
 **Status:** Draft
 **Author:** R-Type Dev Team
-**Last Updated:** 2023-10-27
+**Last Updated:** 2025-12-14
 
 -----
 
@@ -46,20 +46,20 @@ struct LobbyData {
 
 ## 3\. TCP Protocol (Lobby Phase)
 
-**Header Format:** `[OPCODE (1 byte)] + [PAYLOAD (Variable)]`
+**Header Format:** `[PAKAGE SIZE (4 bytes)]+ [OPCODE (1 byte)] + [PAYLOAD (Variable)]`
 
 ### 3.1. Command Summary
 
 | Opcode | Mnemonic | Direction | Description |
 | :--- | :--- | :--- | :--- |
-| `0x01` | **CONNECT** | Client \&to; Server | Handshake to establish connection. |
-| `0x02` | **LOBBY\_LIST** | Server \&to; Client | Broadcast of available lobbies. |
-| `0x03` | **CREATE\_LOBBY** | Client \&to; Server | Request to initialize a new lobby. |
-| `0x04` | **JOIN\_LOBBY** | Client \&to; Server | Request to enter an existing lobby. |
-| `0x05` | **GAME\_START** | Server \&to; Client | Notify transition to UDP phase. |
-| `0x06` | **GAME\_END** | Server \&to; Client | Notify game result (Win/Loss). |
-| `0x07` | **LAUNCH\_GAME** | Client \&to; Server | Request to start the match. |
-| `0x08` | **LEAVE\_LOBBY** | Client \&to; Server | Request to exit the current lobby. |
+| `0x01` | **CONNECT** | Client → Server | Handshake to establish connection. |
+| `0x02` | **LOBBY\_LIST** | Server → Client | Broadcast of available lobbies. |
+| `0x03` | **CREATE\_LOBBY** | Client → Server | Request to initialize a new lobby. |
+| `0x04` | **JOIN\_LOBBY** | Client → Server | Request to enter an existing lobby. |
+| `0x05` | **GAME\_START** | Server → Client | Notify transition to UDP phase. |
+| `0x06` | **GAME\_END** | Server → Client | Notify game result (Win/Loss). |
+| `0x07` | **LAUNCH\_GAME** | Client → Server | Request to start the match. |
+| `0x08` | **LEAVE\_LOBBY** | Client → Server | Request to exit the current lobby. |
 
 ### 3.2. Detailed Packet Definitions
 
