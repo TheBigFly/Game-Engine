@@ -76,6 +76,8 @@ private:
     LobbyListCallback _lobbyListCallback;
 
     bool _connected = false;
+    bool _waitingForJoinUpdate = false;
+    uint8_t _pendingJoinLobbyId = 0;
 };
 
 #endif // LOBBY_CLIENT_HPP
