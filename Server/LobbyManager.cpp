@@ -1,3 +1,4 @@
+#include <cstring>
 #include "LobbyManager.hpp"
 
 namespace server {
@@ -81,21 +82,18 @@ namespace server {
         std::lock_guard<std::mutex> lock(_lobbyMutex);
 
         try {
-            // Rule: Newly created lobby is initially empty.
             network::lobby::LobbyData newLobby;
             newLobby.id = _nextLobbyId++;
             newLobby.status = static_cast<uint8_t>(network::lobby::ServerStatus::WAITING);
-            // playerNames are all 0 by default
+            std::memset(newLobby.playerNames, 0, sizeof(newLobby.playerNames));
 
             _lobbies[newLobby.id] = newLobby;
 
             std::cout << "[LobbyManager] Lobby " << (int)newLobby.id << " created by Client " << clientId << std::endl;
 
-            // Send OK + The new Lobby Data
             auto response = network::lobby::ProtocolBuilder::createLobbyResponse(true, newLobby);
             send(clientId, response.data);
 
-            // Broadcast the new list (A new lobby exists)
             broadcastLobbyList();
 
         } catch (...) {
@@ -112,15 +110,15 @@ namespace server {
             uint8_t lobbyId = payload.readU8();
             std::string playerName = payload.readString();
 
-            // 1. Validation: Lobby exists?
+            // 1. does the lobby exists?
             if (_lobbies.find(lobbyId) == _lobbies.end()) {
                 send(clientId, network::lobby::ProtocolBuilder::joinLobbyResponse(false).data);
                 return;
             }
 
-            // 2. Validation: Already in a lobby?
+            // 2. Is he already in a lobby?
             if (_clientLobbyMap.find(clientId) != _clientLobbyMap.end()) {
-                // Rule: A client must leave before joining another (implicit logic for sanity)
+                // A client must leave before joining another (implicit logic)
                 send(clientId, network::lobby::ProtocolBuilder::joinLobbyResponse(false).data);
                 return;
             }
@@ -151,7 +149,7 @@ namespace server {
 
                 send(clientId, network::lobby::ProtocolBuilder::joinLobbyResponse(true).data);
                 
-                // Rule: "If any modification occurs... updated LOBBY_LIST must be sent"
+                // If any modification occurs the updated LOBBY_LIST must be sent
                 broadcastLobbyList();
             } else {
                 // Full
@@ -200,7 +198,7 @@ namespace server {
 
             lobby.status = static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING);
 
-            // Temporary generated UDP port -----------------------------------------------------------------------------------------(change)
+            // generated UDP port
             uint16_t gamePort = 4200 + lobbyId;
 
             std::cout << "[LobbyManager] Game launched for Lobby " << (int)lobbyId 
@@ -214,6 +212,8 @@ namespace server {
                     send(cid, startPacket.data);
                 }
             }
+
+            // create a fork where I launch the game server
 
             broadcastLobbyList();
 
@@ -232,7 +232,7 @@ namespace server {
         if (_lobbies.find(lobbyId) != _lobbies.end()) {
             std::memset(_lobbies[lobbyId].playerNames[slotIndex], 0, 32);
             
-            // if lobby is empty, maybe delete it 
+            // if lobby is empty, maybe delete it
         }
 
         _clientLobbyMap.erase(it);
