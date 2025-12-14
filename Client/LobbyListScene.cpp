@@ -87,7 +87,13 @@ void LobbyListScene::refreshLobbyList() {
         if (lobbyInfo.status != 0) {
             oss << "IN GAME";
         } else {
-            oss << "WAITING (" << lobby_helper.getPlayerCount(lobbyInfo) << "/4)";
+            int playerCount = 0;
+            for (int i = 0; i < 4; i++) {
+                if (lobbyInfo.playerNames[i][0] != '\0') {
+                    playerCount++;
+                }
+            }
+            oss << "WAITING (" << playerCount << "/4)";
         }
 
         size_t entity = createButtonEntity(oss.str(), 200, startY, buttonId, 400.0f, 60.0f, 1.0f);
@@ -117,7 +123,7 @@ void LobbyListScene::onLobbyClicked(uint8_t lobbyId) {
     _lobby.joinLobby(lobbyId);
 }
 
-void LobbyListScene::onLobbyJoined(const network::payload::LobbyInfo& lobbyInfo) {
+void LobbyListScene::onLobbyJoined(const network::lobby::LobbyData& lobbyInfo) {
     std::cout << "Lobby joined! Switching to waiting room..." << std::endl;
     _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby));
 }
