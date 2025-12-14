@@ -64,9 +64,8 @@ struct LobbyData {
 ### 3.2. Detailed Packet Definitions
 
 #### 0x01 - CONNECT
-```
 Establishes the initial session with the Lobby Manager.
-
+```
       Request: [0x01]
       Response:
           OK: [0x01, 0x01]
@@ -74,18 +73,16 @@ Establishes the initial session with the Lobby Manager.
 ```
 
 #### 0x02 - LOBBY\_LIST
-```
 Sent automatically by the server to all connected clients whenever the lobby list changes (creation, deletion, status change).
-      
+```
       Packet: [0x02, NbOfLobbies, LobbyData[], ...]
           NbOfLobbies (uint8): Number of structures following.
           LobbyData: 130-byte structure array. Total payload size = 1 + (NbOfLobbies * 130).
 ```
 
 #### 0x03 - CREATE\_LOBBY
-```
 Asks the server to generate a new lobby instance.
-
+```
       Request: [0x03]
       Response:
           OK: [0x03, 0x01, LobbyData] (Returns the newly created lobby info).
@@ -94,9 +91,8 @@ Asks the server to generate a new lobby instance.
 ```
 
 #### 0x04 - JOIN\_LOBBY
-```
 Asks to join a specific lobby slot.
-
+```
       Request: [0x04, LobbyID, NameSize, NameChars...]
           LobbyID (uint8): ID of the target lobby.
           NameSize (uint8): Length of the name (must be \< 32).
@@ -109,33 +105,29 @@ Asks to join a specific lobby slot.
 ```
 
 #### 0x05 - GAME\_START
-```
 Server notifies clients in a lobby that the game loop is starting. Clients should bind their UDP sockets.
-
+```
       Packet: [0x05, UDP_Port]
         UDP_Port (uint16): The port on which the server listens for game packets (Big-Endian).
 ```
 
 #### 0x06 - GAME\_END
-```
 Notifies clients that the match has finished.
-
+```
       Packet: [0x06, ResultCode]
       ResultCode (uint8): 0x00 = Defeat, 0x01 = Victory.
 ```
 
 #### 0x07 - LAUNCH\_GAME
-```
 A client requests the game to start.
-
+```
       Request: [0x07, LobbyID]
       Rule: Any client inside the lobby can trigger this, regardless of the number of players or join order.
 ```
 
 #### 0x08 - LEAVE\_LOBBY
-```
 A client wishes to exit their current lobby.
-
+```
       Request: [0x08, LobbyID]
       Response:
           OK: [0x08, 0x01]
