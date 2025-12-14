@@ -29,40 +29,40 @@ namespace network {
             return packet;
         }
 
-        static Packet playerInput(uint32_t playerId, int8_t moveX, int8_t moveY,
+        static Packet playerInput(uint8_t playerId, int8_t moveX, int8_t moveY,
                                    bool shoot, uint32_t sequence) {
             Packet packet(PacketType::PLAYER_INPUT);
             packet << payload::PlayerInput{playerId, moveX, moveY, shoot, sequence};
             return packet;
         }
 
-        static Packet playerPosition(uint32_t playerId, float x, float y,
+        static Packet playerPosition(uint8_t playerId, float x, float y,
                                       float vx = 0.0f, float vy = 0.0f) {
             Packet packet(PacketType::PLAYER_POSITION);
             packet << payload::PlayerPosition{playerId, x, y, vx, vy};
             return packet;
         }
 
-        static Packet playerShoot(uint32_t playerId, float originX, float originY,
+        static Packet playerShoot(uint8_t playerId, float originX, float originY,
                                    float dirX = 1.0f, float dirY = 0.0f, uint8_t weaponType = 0) {
             Packet packet(PacketType::PLAYER_SHOOT);
             packet << payload::PlayerShoot{playerId, originX, originY, dirX, dirY, weaponType};
             return packet;
         }
 
-        static Packet playerDeath(uint32_t playerId, uint32_t killedBy = 0) {
+        static Packet playerDeath(uint8_t playerId, uint32_t killedBy = 0) {
             Packet packet(PacketType::PLAYER_DEATH);
             packet << payload::PlayerDeath{playerId, killedBy};
             return packet;
         }
 
-        static Packet playerRespawn(uint32_t playerId, float x, float y, int32_t health = 100) {
+        static Packet playerRespawn(uint8_t playerId, float x, float y, int32_t health = 100) {
             Packet packet(PacketType::PLAYER_RESPAWN);
             packet << payload::PlayerRespawn{playerId, x, y, health};
             return packet;
         }
 
-        static Packet entitySpawn(uint32_t entityId, payload::EntityType type,
+        static Packet entitySpawn(uint8_t entityId, payload::EntityType type,
                                    float x, float y,
                                    float vx = 0.0f, float vy = 0.0f,
                                    int32_t health = 100) {
