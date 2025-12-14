@@ -8,17 +8,16 @@
 #ifndef CLIENT_HPP_
 #define CLIENT_HPP_
     #include "LobbyClient.hpp"
-    #include "GraphicalLibrary.hpp"
+    #include "Graphical/GraphicalLibrary.hpp"
     #include "SceneManager.hpp"
-    #include "AsioNetworkFactory.hpp"
-    #include "Lobby.hpp"
-    #include "Registry.hpp"
+    #include "../Network/Asio/AsioNetworkFactory.hpp"
     #include <memory>
+    #include <string>
 
 
 class Client {
     public:
-        Client();
+        Client(const std::string& host = "127.0.0.1", uint16_t port = 8080);
         ~Client();
         void run();
 
@@ -26,8 +25,7 @@ class Client {
     private:
         std::unique_ptr<LobbyClient> _lobbyClient;
         std::unique_ptr<graphical_rtype::GraphicalLibrary> _graphical;
-        std::unique_ptr<Lobby> _lobby;
-        std::unique_ptr<SceneManager> _scenemanager;
+        std::unique_ptr<SceneManager> _sceneManager;
         network::AsioNetworkFactory factory;
         uint16_t port;
         std::string host;
