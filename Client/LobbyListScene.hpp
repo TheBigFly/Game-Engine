@@ -26,7 +26,7 @@ public:
 private:
     void refreshLobbyList();
     void onLobbyClicked(uint8_t lobbyId);
-    void onLobbyJoined(const network::payload::LobbyInfo& lobbyInfo);
+    void onLobbyJoined(const network::lobby::LobbyData& lobbyInfo);
     bool wasKeyJustPressed(int key);
     size_t createTextEntity(const std::string& text, float x, float y, float scale = 1.0f);
     size_t createButtonEntity(const std::string& text, float x, float y,

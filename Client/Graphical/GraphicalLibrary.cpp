@@ -125,6 +125,10 @@ std::pair<int , int> GraphicalLibrary::getMousePosition()
 
 bool GraphicalLibrary::isBeingPressed(int key)
 {
+    if (!this->impl->display_window.hasFocus()) {
+        return false;
+    }
+
     if (std::isalpha(key)) {
         return sf::Keyboard::isKeyPressed(
             sf::Keyboard::Key(
@@ -187,6 +191,10 @@ void GraphicalLibrary::closeWindow()
 
 bool GraphicalLibrary::isMouseButtonPressed(int button)
 {
+    if (!this->impl->display_window.hasFocus()) {
+        return false;
+    }
+
     if (button == 0) {
         return sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
     } else if (button == 1) {

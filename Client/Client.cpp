@@ -9,13 +9,16 @@
 #include "MainMenuScene.hpp"
 #include <thread>
 #include <chrono>
+#include <iostream>
 
-Client::Client()
+Client::Client(const std::string& host, uint16_t port) : host(host), port(port)
 {
-    this->_lobbyClient = std::make_unique<LobbyClient>(this->factory);
     this->_graphical = std::make_unique<graphical_rtype::GraphicalLibrary>();
-    this->_graphical->createWindow(1080, 1920, "My_window");
-    this->_lobby = std::make_unique<Lobby>(this->_graphical);
+    this->_graphical->createWindow(800, 600, "R-Type Lobby");
+
+    this->_lobbyClient = std::make_unique<LobbyClient>(this->factory);
+
+    this->_sceneManager = std::make_unique<SceneManager>();
 }
 
 Client::~Client()
@@ -25,20 +28,36 @@ Client::~Client()
 void Client::run()
 {
     try {
+        std::cout << "Connecting to lobby server at " << this->host << ":" << this->port << std::endl;
+
         if (!this->_lobbyClient->connect(this->host, this->port)) {
             std::cerr << "Failed to connect to lobby server" << std::endl;
             return;
         }
 
-        this->_scenemanager = std::make_unique<SceneManager>();
-        this->_scenemanager->switchScene(std::make_unique<ecs::scene::MainMenuScene>(this->_graphical, this->_lobby));
+        std::cout << "Connected to lobby server!" << std::endl;
 
-        while (this->_graphical->isOpen()) {
+        this->_sceneManager->switchScene(std::make_unique<ecs::scene::MainMenuScene>(*this->_graphical, *this->_lobbyClient));
+
+        auto lastTime = std::chrono::steady_clock::now();
+
+        while (this->_graphical->isOpen() && this->_sceneManager->hasScene()) {
+            auto currentTime = std::chrono::steady_clock::now();
+            float deltaTime = std::chrono::duration<float>(currentTime - lastTime).count();
+            lastTime = currentTime;
+
             this->_graphical->pollEvents();
-            this->_scenemanager->update(0.016f);
-            this->_scenemanager->render();
+
+            // Update lobby client
+            this->_lobbyClient->update();
+
+            // Update and render current scene
+            this->_sceneManager->update(deltaTime);
+            this->_sceneManager->render();
+
             std::this_thread::sleep_for(std::chrono::milliseconds(16));
         }
+
         this->_lobbyClient->disconnect();
         std::cout << "Disconnected from lobby server" << std::endl;
 

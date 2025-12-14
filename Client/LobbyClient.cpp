@@ -81,6 +81,7 @@ void LobbyClient::joinLobby(uint8_t lobbyId, const std::string& playerName) {
     }
 
     _playerName = playerName;
+    _pendingJoinLobbyId = lobbyId;
 
     auto payload = network::lobby::ProtocolBuilder::joinLobby(lobbyId, playerName);
     _tcpClient->send(payload.data);
@@ -162,6 +163,42 @@ void LobbyClient::handleIncomingMessage(const std::vector<uint8_t>& data) {
                 _lobbies = network::lobby::ProtocolReader::readLobbyList(payload);
                 std::cout << "[LobbyClient] Received " << _lobbies.size() << " lobbies" << std::endl;
 
+                if (_waitingForJoinUpdate && _pendingJoinLobbyId != 0) {
+                    _waitingForJoinUpdate = false;
+
+                    for (const auto& lobby : _lobbies) {
+                        if (lobby.id == _pendingJoinLobbyId) {
+                            bool found = false;
+                            for (int i = 0; i < 4; i++) {
+                                if (std::string(lobby.playerNames[i]) == _playerName) {
+                                    found = true;
+                                    break;
+                                }
+                            }
+
+                            if (found) {
+                                _currentLobby = lobby;
+                                _pendingJoinLobbyId = 0;
+                                std::cout << "[LobbyClient] Successfully joined lobby ID: " << (int)lobby.id << std::endl;
+
+                                if (_lobbyJoinedCallback) {
+                                    _lobbyJoinedCallback(lobby);
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+
+                if (_currentLobby.has_value()) {
+                    for (const auto& lobby : _lobbies) {
+                        if (lobby.id == _currentLobby->id) {
+                            _currentLobby = lobby;
+                            break;
+                        }
+                    }
+                }
+
                 if (_lobbyListCallback) {
                     _lobbyListCallback(_lobbies);
                 }
@@ -172,11 +209,9 @@ void LobbyClient::handleIncomingMessage(const std::vector<uint8_t>& data) {
                 auto [ok, lobbyData] = network::lobby::ProtocolReader::readCreateLobbyResponse(payload);
                 if (ok) {
                     std::cout << "[LobbyClient] Lobby created successfully, ID: " << (int)lobbyData.id << std::endl;
-                    _currentLobby = lobbyData;
 
-                    if (_lobbyJoinedCallback) {
-                        _lobbyJoinedCallback(lobbyData);
-                    }
+                    std::cout << "[LobbyClient] Auto-joining created lobby with player name: " << _playerName << std::endl;
+                    joinLobby(lobbyData.id, _playerName);
                 } else {
                     std::cerr << "[LobbyClient] Failed to create lobby" << std::endl;
                 }
@@ -187,6 +222,7 @@ void LobbyClient::handleIncomingMessage(const std::vector<uint8_t>& data) {
                 bool ok = network::lobby::ProtocolReader::readJoinLobbyResponse(payload);
                 if (ok) {
                     std::cout << "[LobbyClient] Successfully joined lobby" << std::endl;
+                    _waitingForJoinUpdate = true;
                 } else {
                     std::cerr << "[LobbyClient] Failed to join lobby" << std::endl;
                 }
