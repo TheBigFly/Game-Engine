@@ -303,3 +303,4 @@ std::string GameClient::getSpriteForType(network::payload::EntityType type) cons
         default:
             return "";
     }
+}
