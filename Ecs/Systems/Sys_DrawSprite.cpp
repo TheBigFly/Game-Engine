@@ -5,6 +5,7 @@
 #include "../../Client/Graphical/GraphicalLibrary.hpp"
 #include <map>
 #include <vector>
+#include <iostream>
 
 namespace ecs {
     namespace system {
@@ -16,6 +17,9 @@ namespace ecs {
             auto &positions = registry.get_components<component::Position>();
             auto &drawables = registry.get_components<component::Drawable>();
             size_t max_size = std::max(positions.size(), drawables.size());
+
+            static int frameCount = 0;
+            bool shouldLog = (frameCount++ % 60 == 0);
 
             std::map<int, std::vector<size_t>> layers;
             for (size_t i = 0; i < max_size; i++) {
@@ -31,6 +35,7 @@ namespace ecs {
                 }
             }
 
+            int entityCount = 0;
             for (auto const& [layer, entities] : layers) {
                 for (size_t i : entities) {
                     auto &pos = positions[i].value();
@@ -48,7 +53,12 @@ namespace ecs {
                         draw.left_corner_height,
                         draw.scale
                     );
+                    entityCount++;
                 }
+            }
+
+            if (shouldLog && entityCount > 0) {
+                std::cout << "[DrawSprite] Rendered " << entityCount << " entities" << std::endl;
             }
         }
 
