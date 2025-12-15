@@ -69,6 +69,9 @@ namespace network {
         std::queue<ReceivedPacket> _receivedPackets;
         std::mutex _queueMutex;
 
+        std::vector<ClientId> _pendingConnects;
+        std::mutex _connectMutex;
+
         ReceiveCallback _receiveCallback;
         ConnectCallback _connectCallback;
         DisconnectCallback _disconnectCallback;

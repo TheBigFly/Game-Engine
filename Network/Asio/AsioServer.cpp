@@ -1,5 +1,6 @@
 #include "AsioServer.hpp"
 #include <algorithm>
+#include <iostream>
 
 namespace network {
 
@@ -151,7 +152,7 @@ namespace network {
     }
 
     void AsioServer::poll() {
-        _ioContext.poll();
+        size_t handlers = _ioContext.poll();
         _ioContext.restart();
 
         processReceivedPackets();
@@ -159,7 +160,9 @@ namespace network {
     }
 
     void AsioServer::startReceive() {
-        if (!_running || !_socket) return;
+        if (!_running || !_socket) {
+            return;
+        }
 
         _socket->async_receive_from(
             asio::buffer(_receiveBuffer),
@@ -207,14 +210,29 @@ namespace network {
                     _errorCallback(std::string("Invalid packet: ") + e.what());
                 }
             }
+        } else if (error) {
+            if (_errorCallback) {
+                _errorCallback(std::string("Receive error: ") + error.message());
+            }
         }
 
         startReceive();
     }
 
     void AsioServer::processReceivedPackets() {
-        std::lock_guard<std::mutex> lock(_queueMutex);
+        // Process pending connects first (so they can receive packets)
+        {
+            std::lock_guard<std::mutex> lock(_connectMutex);
+            for (ClientId clientId : _pendingConnects) {
+                if (_connectCallback) {
+                    _connectCallback(clientId);
+                }
+            }
+            _pendingConnects.clear();
+        }
 
+        // Process received packets
+        std::lock_guard<std::mutex> lock(_queueMutex);
         while (!_receivedPackets.empty()) {
             if (_receiveCallback) {
                 auto& rp = _receivedPackets.front();
@@ -264,8 +282,11 @@ namespace network {
         _clients[newId] = info;
         _endpointToClient[key] = newId;
 
-        if (_connectCallback) {
-            _connectCallback(newId);
+        // Queue the connect callback to be called from poll() thread, not async handler thread
+        {
+            std::lock_guard<std::mutex> lock(_connectMutex);
+            _pendingConnects.push_back(newId);
+            std::cout << "[AsioServer] Queued connectCallback for clientId=" << newId << std::endl;
         }
 
         return newId;
