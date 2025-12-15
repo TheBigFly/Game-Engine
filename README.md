@@ -2,8 +2,6 @@
 
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B17)
 [![Graphics](https://img.shields.io/badge/SFML-2.6.x-green.svg)](https://www.sfml-dev.org/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) 
-[![Project Status](https://img.shields.io/badge/Status-In%20Development-red.svg)]()
 
 > A cross-platform implementation of the classic R-Type game, featuring a custom **Entity Component System (ECS)** architecture.
 
@@ -42,10 +40,10 @@ git clone --recursive git@github.com:EpitechPGE3-2025/G-CPP-500-PAR-5-2-rtype-10
 Forgot the --recursive flag?If the vcpkg folder is empty, fix it by running:
 
 ```bash
-git submodule update --init --recursive2.
+git submodule update --init --recursive
 ```
 
-### 1. Setup and Build
+#### 2. Setup and Build
 
 The deps target automatically handles the installation of required system libraries (like SFML dependencies) based on your OS. The re (rebuild) target configures and compiles the project in one step.Bash
 
@@ -56,7 +54,6 @@ make deps
 ```
 
 #### 2. Configure and compile the project (recommended for the first build)
-
 
 ```bash
 make re
@@ -84,35 +81,37 @@ Full Rebuild. Cleans, reconfigures (using CMake via Vcpkg), and recompiles the p
 make re
 ```
 
-Launches the game executable (./RType or RType.exe).
+Launches the game executable (./RType or RType.exe):
 
 ```bash
 make run
 ```
 
-Executes CMake generation using the Vcpkg toolchain.
+Executes CMake generation using the Vcpkg toolchain:
 
 ```bash
 make config
 ```
 
-Deletes the build/ directory (removes all object files).
+Deletes the build/ directory (removes all object files):
 
 ```bash
 make clean
 ```
 
-Performs clean and removes the final executable from the root directory.
+Performs clean and removes the final executable from the root directory:
 
 ```bash
 make fclean
 ```
 
-### ⚠️ Windows Users: Remember to replace make with mingw32-make within your MSYS2 environment.
+#### ⚠️ Windows Users: Remember to replace make with mingw32-make within your MSYS2 environment
 
-### 🔧 Troubleshooting"Toolchain file not found" :
+## 🔧 Troubleshooting"Toolchain file not found"
 
-Your vcpkg submodule is likely empty. Run :
+### Your vcpkg submodule is likely empty
+
+Run:
 
 ```bash
 git submodule update --init --recursive 
@@ -120,23 +119,29 @@ git submodule update --init --recursive
 
 and then execute the appropriate vcpkg bootstrap script (./vcpkg/bootstrap-vcpkg.sh or .bat).
 
-SFML Build Fails (Linux) : You might be missing system headers. Ensure make deps ran successfully, then run make fclean followed by make re to reset the cache.
+### SFML Build Fails (Linux)
 
-### 🔗 Useful Links & Contacts
+You might be missing system headers. Ensure make deps ran successfully, then run make fclean followed by make re to reset the cache.
+
+## 🔗 Useful Links & Contacts
 
 ### Technical Documentation
 
 The complete network protocol (TCP/UDP) is documented in RFC-001.
 
 You can view the technical specifications here:
-
 📄 **[See the RFC-001 : Communication Protocols](Documentation/RFC_001_PROTOCOL.md)**
 
-Authors & Contacts
+or the txt version here:
+📄 **[See the RFC-001 (TEXT) : Communication Protocols](Documentation/RFC_001_PROTOCOL.txt)**
+
+### Authors & Contacts
+
 This project is developed by Team 80%.
-Eun Seong KOH [eun-seong.koh@epitech.eu]
-Yann Zeggour [yann.zeggour@epitech.eu]
-Raoul Bardinet [raoul.bardinet@epitech.eu]
-Aymen Abid [aymen.abid@epitech.eu]
-Achille LeLoup [achille.leloup@epitech.eu]
-Aurélien Delas [aurelien.delas.koh@epitech.eu]
+
+* **Eun Seong KOH** [eun-seong.koh@epitech.eu]
+* **Yann Zeggour** [yann.zeggour@epitech.eu]
+* **Raoul Bardinet** [raoul.bardinet@epitech.eu]
+* **Aymen Abid** [aymen.abid@epitech.eu]
+* **Achille LeLoup** [achille.leloup@epitech.eu]
+* **Aurélien Delas** [aurelien.delas.koh@epitech.eu]
