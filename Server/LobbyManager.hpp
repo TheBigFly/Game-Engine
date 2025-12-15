@@ -6,6 +6,8 @@
 #include <unordered_map>
 #include <mutex>
 #include <iostream>
+#include <vector>
+#include <string>
 
 namespace server {
 
@@ -48,6 +50,8 @@ namespace server {
         // LOBBY_LIST
         void broadcastLobbyList();
         void removePlayerFromLobby(network::TcpClientId clientId);
+
+        void runGameServer(uint16_t port, uint8_t lobbyId, std::vector<std::string> playerNames);
     
     };
 }

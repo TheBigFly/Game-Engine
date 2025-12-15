@@ -1,5 +1,10 @@
 #include <cstring>
+#include <thread> 
+#include <chrono>
+
 #include "LobbyManager.hpp"
+#include "RTypeServer.hpp"
+#include "../Network/Asio/AsioNetworkFactory.hpp"
 
 namespace server {
 
@@ -62,6 +67,7 @@ namespace server {
         }
     }
 
+
     // CONNECT
     void LobbyManager::onConnectRequest(network::TcpClientId clientId) {
         auto response = network::lobby::ProtocolBuilder::connectResponse(true);
@@ -110,28 +116,23 @@ namespace server {
             uint8_t lobbyId = payload.readU8();
             std::string playerName = payload.readString();
 
-            // 1. does the lobby exists?
             if (_lobbies.find(lobbyId) == _lobbies.end()) {
                 send(clientId, network::lobby::ProtocolBuilder::joinLobbyResponse(false).data);
                 return;
             }
 
-            // 2. Is he already in a lobby?
             if (_clientLobbyMap.find(clientId) != _clientLobbyMap.end()) {
-                // A client must leave before joining another (implicit logic)
                 send(clientId, network::lobby::ProtocolBuilder::joinLobbyResponse(false).data);
                 return;
             }
 
             auto& lobby = _lobbies[lobbyId];
 
-            // 3. Validation: Lobby Status
             if (lobby.status == static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING)) {
                 send(clientId, network::lobby::ProtocolBuilder::joinLobbyResponse(false).data);
                 return;
             }
 
-            // 4. Find Slot
             int emptySlot = -1;
             for (int i = 0; i < 4; ++i) {
                 if (lobby.playerNames[i][0] == '\0') {
@@ -141,18 +142,12 @@ namespace server {
             }
 
             if (emptySlot != -1) {
-                // Success
                 lobby.setPlayerName(emptySlot, playerName);
-                
-                // Track location
                 _clientLobbyMap[clientId] = {lobbyId, emptySlot};
 
                 send(clientId, network::lobby::ProtocolBuilder::joinLobbyResponse(true).data);
-                
-                // If any modification occurs the updated LOBBY_LIST must be sent
                 broadcastLobbyList();
             } else {
-                // Full
                 send(clientId, network::lobby::ProtocolBuilder::joinLobbyResponse(false).data);
             }
 
@@ -175,22 +170,24 @@ namespace server {
 
             removePlayerFromLobby(clientId);
             send(clientId, network::lobby::ProtocolBuilder::leaveLobbyResponse(true).data);
-            broadcastLobbyList(); // just in case
+            broadcastLobbyList(); 
 
         } catch (...) {
             send(clientId, network::lobby::ProtocolBuilder::leaveLobbyResponse(false).data);
         }
     }
 
-    // LAUNCH_GAME -> GAME_START
+    // LAUNCH_GAME
     void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::Payload& payload) {
         std::lock_guard<std::mutex> lock(_lobbyMutex);
         try {
             uint8_t lobbyId = payload.readU8();
 
+            // Lobby Exist
             if (_lobbies.find(lobbyId) == _lobbies.end()) return;
             auto& lobby = _lobbies[lobbyId];
 
+            // Client must be in the lobby
             auto it = _clientLobbyMap.find(clientId);
             if (it == _clientLobbyMap.end() || it->second.lobbyId != lobbyId) {
                 return;
@@ -198,13 +195,25 @@ namespace server {
 
             lobby.status = static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING);
 
-            // generated UDP port
+            // Game configuration
             uint16_t gamePort = 4200 + lobbyId;
+            std::vector<std::string> playerNames;
+            for(int i=0; i<4; ++i) {
+                if (lobby.playerNames[i][0] != '\0') {
+                    playerNames.emplace_back(lobby.playerNames[i]);
+                }
+            }
 
-            std::cout << "[LobbyManager] Game launched for Lobby " << (int)lobbyId 
-                      << " by Client " << clientId << " on Port " << gamePort << std::endl;
+            std::cout << "[LobbyManager] Launching Game Thread for Lobby " << (int)lobbyId 
+                      << " on Port " << gamePort << std::endl;
 
-            // GAME_START
+            // Start game thread
+            std::thread gameThread([this, gamePort, lobbyId, playerNames]() {
+                this->runGameServer(gamePort, lobbyId, playerNames);
+            });
+            gameThread.detach();
+
+            // Notify Clients
             auto startPacket = network::lobby::ProtocolBuilder::gameStart(gamePort);
 
             for (const auto& [cid, loc] : _clientLobbyMap) {
@@ -213,16 +222,55 @@ namespace server {
                 }
             }
 
-            // create a fork where I launch the game server
-
             broadcastLobbyList();
 
         } catch (...) {}
     }
 
+
+    void LobbyManager::runGameServer(uint16_t port, uint8_t lobbyId, std::vector<std::string> playerNames) {
+        try {
+            network::AsioNetworkFactory networkFactory;
+            rtype::RTypeServer gameServer(networkFactory);
+
+            gameServer.setExpectedPlayers(playerNames);
+            gameServer.setLevel(1); // Default level ? Achille will tell me
+            gameServer.setSeed(static_cast<uint32_t>(std::time(nullptr)) + lobbyId);
+
+            // start
+            if (gameServer.start(port)) {
+                std::cout << "[Thread-Lobby-" << (int)lobbyId << "] RTypeServer running." << std::endl;
+
+                auto lastTime = std::chrono::steady_clock::now();
+                
+                while (gameServer.isRunning()) {
+                    auto now = std::chrono::steady_clock::now();
+                    float deltaTime = std::chrono::duration<float>(now - lastTime).count();
+                    lastTime = now;
+
+                    gameServer.update(deltaTime);
+
+                    // Cap at ~60 FPS (16ms) like on the RFC
+                    std::this_thread::sleep_for(std::chrono::milliseconds(16));
+                }
+
+                gameServer.stop();
+            } else {
+                std::cerr << "[Thread-Lobby-" << (int)lobbyId << "] Failed to start RTypeServer on port " << port << std::endl;
+            }
+
+            /*
+            * Need a Thread safe method to update the Lobby status to call here
+            */
+            
+            std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Game finished. Thread exiting." << std::endl;
+
+        } catch (const std::exception& e) {
+            std::cerr << "[Thread-Lobby-" << (int)lobbyId << "] Exception: " << e.what() << std::endl;
+        }
+    }
+
     void LobbyManager::removePlayerFromLobby(network::TcpClientId clientId) {
-        // !!! Assumes _lobbyMutex is locked by caller
-        
         auto it = _clientLobbyMap.find(clientId);
         if (it == _clientLobbyMap.end()) return;
 
@@ -231,12 +279,9 @@ namespace server {
 
         if (_lobbies.find(lobbyId) != _lobbies.end()) {
             std::memset(_lobbies[lobbyId].playerNames[slotIndex], 0, 32);
-            
-            // if lobby is empty, maybe delete it
         }
 
         _clientLobbyMap.erase(it);
-        
         broadcastLobbyList();
     }
 
