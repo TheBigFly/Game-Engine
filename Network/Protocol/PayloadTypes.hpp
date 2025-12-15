@@ -123,6 +123,13 @@ namespace network::payload {
         uint32_t score = 0;
     };
 
+    struct GameStart {
+        uint8_t levelId = 0;
+        uint8_t maxPlayers = 0;
+        uint8_t connectedPlayers = 0;
+        uint32_t seed = 0;
+    };
+
     struct GameEnd {
         bool victory = false;
         uint32_t finalScore = 0;
