@@ -19,8 +19,11 @@ namespace {
     constexpr int Z = 25;
 }
 
-CreateLobbyScene::CreateLobbyScene(graphical_rtype::GraphicalLibrary& _graphical, LobbyClient& lobby)
-    : _graphical(_graphical), _lobby(lobby)
+CreateLobbyScene::CreateLobbyScene(graphical_rtype::GraphicalLibrary& _graphical,
+                                   LobbyClient& lobby,
+                                   network::INetworkFactory& factory,
+                                   const std::string& host)
+    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host)
 {
     _registry = std::make_unique<Registry>();
     _registry->register_component<ecs::component::Position>();
@@ -46,7 +49,7 @@ void CreateLobbyScene::onEnter() {
 
     _lobby.onLobbyJoined([this](const auto& lobbyInfo) {
         std::cout << "Lobby created! Switching to waiting room..." << std::endl;
-        _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby));
+        _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, _playerName));
     });
 }
 
@@ -67,7 +70,7 @@ void CreateLobbyScene::render() {
 
 void CreateLobbyScene::handleTextInput() {
     if (wasKeyJustPressed(ESCAPE)) {
-        _sceneManager->switchScene(std::make_unique<MainMenuScene>(_graphical, _lobby));
+        _sceneManager->switchScene(std::make_unique<MainMenuScene>(_graphical, _lobby, _factory, _host));
         return;
     }
 
