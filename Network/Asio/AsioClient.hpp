@@ -1,179 +1,63 @@
-#include "AsioClient.hpp"
-#include <iostream>
+#ifndef ASIO_CLIENT_HPP
+#define ASIO_CLIENT_HPP
+
+#include "../Interface/IClient.hpp"
+#include <asio.hpp>
+#include <queue>
+#include <mutex>
+#include <atomic>
+#include <chrono>
 
 namespace network {
 
-    AsioClient::AsioClient()
-        : _socket(_ioContext, asio::ip::udp::v4())
-        , _startTime(std::chrono::steady_clock::now())
-    {
-    }
+    class AsioClient : public IClient {
+    public:
+        AsioClient();
+        ~AsioClient() override;
 
-    AsioClient::~AsioClient() {
-        disconnect();
-    }
+        bool connect(const std::string& host, uint16_t port) override;
+        void disconnect() override;
+        bool isConnected() const override;
 
-    bool AsioClient::connect(const std::string& host, uint16_t port) {
-        try {
-            asio::ip::udp::resolver resolver(_ioContext);
-            auto endpoints = resolver.resolve(host, std::to_string(port));
-            _serverEndpoint = *endpoints.begin();
+        void send(const Packet& packet) override;
+        void poll() override;
 
-            _connected = true;
-            startReceive();
+        void onReceive(ReceiveCallback callback) override;
+        void onConnect(ConnectCallback callback) override;
+        void onDisconnect(DisconnectCallback callback) override;
+        void onError(ErrorCallback callback) override;
 
-            Packet connectPacket(PacketType::CONNECT);
-            send(connectPacket);
+        uint32_t getClientId() const override;
+        uint32_t getPing() const override;
 
-            if (_connectCallback) {
-                _connectCallback();
-            }
-            return true;
-        } catch (const std::exception& e) {
-            if (_errorCallback) {
-                _errorCallback(std::string("Connection failed: ") + e.what());
-            }
-            return false;
-        }
-    }
+    private:
+        void startReceive();
+        void handleReceive(const asio::error_code& error, std::size_t bytes);
+        void processReceivedPackets();
+        uint32_t getCurrentTimestamp() const;
 
-    void AsioClient::disconnect() {
-        if (_connected) {
-            Packet disconnectPacket(PacketType::DISCONNECT);
-            disconnectPacket.setClientId(_clientId);
+        asio::io_context _ioContext;
+        asio::ip::udp::socket _socket;
+        asio::ip::udp::endpoint _serverEndpoint;
+        asio::ip::udp::endpoint _senderEndpoint;
 
-            try {
-                auto buffer = disconnectPacket.serialize();
-                _socket.send_to(asio::buffer(buffer), _serverEndpoint);
-            } catch (...) {
-            }
+        std::array<uint8_t, 1024> _receiveBuffer;
 
-            _connected = false;
+        std::queue<Packet> _receivedPackets;
+        std::mutex _queueMutex;
 
-            if (_socket.is_open()) {
-                asio::error_code ec;
-                _socket.close(ec);
-            }
+        ReceiveCallback _receiveCallback;
+        ConnectCallback _connectCallback;
+        DisconnectCallback _disconnectCallback;
+        ErrorCallback _errorCallback;
 
-            if (_disconnectCallback) {
-                _disconnectCallback();
-            }
-        }
-    }
+        std::atomic<bool> _connected{false};
+        uint32_t _clientId = 0;
+        uint32_t _sequence = 0;
+        uint32_t _lastPing = 0;
 
-    bool AsioClient::isConnected() const {
-        return _connected;
-    }
-
-    void AsioClient::send(const Packet& packet) {
-        if (!_connected) return;
-
-        try {
-            Packet mutablePacket = packet;
-            mutablePacket.setSequence(_sequence++);
-            mutablePacket.setTimestamp(getCurrentTimestamp());
-            mutablePacket.setClientId(_clientId);
-
-            auto buffer = mutablePacket.serialize();
-            _socket.send_to(asio::buffer(buffer), _serverEndpoint);
-        } catch (const std::exception& e) {
-            if (_errorCallback) {
-                _errorCallback(std::string("Send failed: ") + e.what());
-            }
-        }
-    }
-
-    void AsioClient::poll() {
-        _ioContext.poll();
-        _ioContext.restart();
-
-        processReceivedPackets();
-    }
-
-    void AsioClient::startReceive() {
-        if (!_connected) return;
-
-        _socket.async_receive_from(
-            asio::buffer(_receiveBuffer),
-            _senderEndpoint,
-            [this](const asio::error_code& error, std::size_t bytes) {
-                handleReceive(error, bytes);
-            }
-        );
-    }
-
-    void AsioClient::handleReceive(const asio::error_code& error, std::size_t bytes) {
-        if (!_connected) return;
-
-        if (!error && bytes > 0) {
-            try {
-                std::vector<uint8_t> data(_receiveBuffer.begin(),
-                                          _receiveBuffer.begin() + bytes);
-                Packet packet = Packet::deserialize(data);
-
-                if (packet.getType() == PacketType::CONNECT_ACK) {
-                    _clientId = packet.getClientId();
-                } else if (packet.getType() == PacketType::PONG) {
-                    uint32_t sentTime;
-                    packet >> sentTime;
-                    _lastPing = getCurrentTimestamp() - sentTime;
-                } else {
-                    std::lock_guard<std::mutex> lock(_queueMutex);
-                    _receivedPackets.push(std::move(packet));
-                }
-            } catch (const std::exception& e) {
-                if (_errorCallback) {
-                    _errorCallback(std::string("Invalid packet: ") + e.what());
-                }
-            }
-        } else if (error) {
-            if (_errorCallback) {
-                _errorCallback(std::string("Receive error: ") + error.message());
-            }
-        }
-
-        startReceive();
-    }
-
-    void AsioClient::processReceivedPackets() {
-        std::lock_guard<std::mutex> lock(_queueMutex);
-
-        while (!_receivedPackets.empty()) {
-            if (_receiveCallback) {
-                _receiveCallback(_receivedPackets.front());
-            }
-            _receivedPackets.pop();
-        }
-    }
-
-    uint32_t AsioClient::getCurrentTimestamp() const {
-        auto now = std::chrono::steady_clock::now();
-        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(
-            now - _startTime);
-        return static_cast<uint32_t>(duration.count());
-    }
-
-    void AsioClient::onReceive(ReceiveCallback callback) {
-        _receiveCallback = std::move(callback);
-    }
-
-    void AsioClient::onConnect(ConnectCallback callback) {
-        _connectCallback = std::move(callback);
-    }
-
-    void AsioClient::onDisconnect(DisconnectCallback callback) {
-        _disconnectCallback = std::move(callback);
-    }
-
-    void AsioClient::onError(ErrorCallback callback) {
-        _errorCallback = std::move(callback);
-    }
-
-    uint32_t AsioClient::getClientId() const {
-        return _clientId;
-    }
-
-    uint32_t AsioClient::getPing() const {
-        return _lastPing;
-    }
+        std::chrono::steady_clock::time_point _startTime;
+    };
 }
+
+#endif
