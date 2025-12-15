@@ -5,6 +5,7 @@
 #include "SceneManager.hpp"
 #include "../../Client/LobbyClient.hpp"
 #include "../../Client/Graphical/GraphicalLibrary.hpp"
+#include "../Network/Interface/INetworkFactory.hpp"
 #include "../Systems/Sys_DrawText.hpp"
 #include "../Systems/Sys_ButtonInteraction.hpp"
 #include <map>
@@ -15,7 +16,10 @@ namespace scene {
 
 class LobbyListScene : public AScene {
 public:
-    LobbyListScene(graphical_rtype::GraphicalLibrary& _graphical, LobbyClient& lobby);
+    LobbyListScene(graphical_rtype::GraphicalLibrary& _graphical,
+                   LobbyClient& lobby,
+                   network::INetworkFactory& factory,
+                   const std::string& host);
     ~LobbyListScene() override = default;
 
     void onEnter() override;
@@ -35,6 +39,8 @@ private:
 
     graphical_rtype::GraphicalLibrary& _graphical;
     LobbyClient& _lobby;
+    network::INetworkFactory& _factory;
+    std::string _host;
 
     std::unique_ptr<ecs::system::DrawText> _drawTextSystem;
     std::unique_ptr<ecs::system::ButtonInteraction> _buttonSystem;

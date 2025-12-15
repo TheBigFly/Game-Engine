@@ -5,6 +5,7 @@
 #include "SceneManager.hpp"
 #include "../../Client/LobbyClient.hpp"
 #include "../../Client/Graphical/GraphicalLibrary.hpp"
+#include "../Network/Interface/INetworkFactory.hpp"
 #include "../Systems/Sys_DrawText.hpp"
 #include <map>
 
@@ -13,7 +14,11 @@ namespace scene {
 
 class WaitingRoomScene : public AScene {
 public:
-    WaitingRoomScene(graphical_rtype::GraphicalLibrary& _graphical, LobbyClient& lobby);
+    WaitingRoomScene(graphical_rtype::GraphicalLibrary& _graphical,
+                     LobbyClient& lobby,
+                     network::INetworkFactory& factory,
+                     const std::string& host,
+                     const std::string& playerName);
     ~WaitingRoomScene() override = default;
 
     void onEnter() override;
@@ -28,12 +33,16 @@ private:
 
     graphical_rtype::GraphicalLibrary& _graphical;
     LobbyClient& _lobby;
+    network::INetworkFactory& _factory;
+    std::string _host;
+    std::string _playerName;
 
     std::unique_ptr<ecs::system::DrawText> _drawTextSystem;
     std::map<int, bool> _previousKeyState;
 
     bool _entitiesCreated = false;
     bool _shouldStartGame = false;
+    uint16_t _gamePort = 0;
 
     size_t _titleEntity;
     size_t _lobbyIdEntity;
