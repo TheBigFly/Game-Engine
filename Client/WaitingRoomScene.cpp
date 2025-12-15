@@ -8,6 +8,10 @@
 #include <iostream>
 #include <sstream>
 
+#ifdef DrawText
+#undef DrawText
+#endif
+
 namespace ecs {
 namespace scene {
 

@@ -3,6 +3,10 @@
 
 #include <cstdint>
 
+#ifdef ERROR_TIMEOUT
+#undef ERROR_TIMEOUT
+#endif
+
 namespace network {
     enum class PacketType : uint8_t {
         LOBBY_CONNECT       = 0x01,
