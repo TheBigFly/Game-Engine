@@ -135,7 +135,7 @@ You might be missing system headers. Ensure make deps ran successfully, then run
 
 ## 🔗 Useful Links & Contacts
 
- **[See the Developer documentation HERE](Documentation/DEVELOPER_DOCUMENTATION.md)
+[See the Developer documentation HERE](Documentation/DEVELOPER_DOCUMENTATION.md)
 
 ### Technical Documentation
 
@@ -149,11 +149,11 @@ or the txt version here:
 
 ### Authors & Contacts
 
-This project is developed by Team 80%.
+This project is developed by Team "Les 80%".
 
-* **Eun Seong KOH** [eun-seong.koh@epitech.eu]
-* **Yann Zeggour** [yann.zeggour@epitech.eu]
-* **Raoul Bardinet** [raoul.bardinet@epitech.eu]
-* **Aymen Abid** [aymen.abid@epitech.eu]
-* **Achille LeLoup** [achille.leloup@epitech.eu]
-* **Aurélien Delas** [aurelien.delas.koh@epitech.eu]
+- [Eun Seong KOH](https://github.com/Jeskoh)
+- [Yann ZEGGOUR--GERARD](https://github.com/TheBigFly)
+- [Aymen ABID](htpps://AymenAbid75)
+- [Raoul BARDINET](https://github.com/RaoulBardinet)
+- [Achille LELOUP](https://github.com/BebeTomato)
+- [Aurélien DELAS](https://github.com/BoBoZcloque)
