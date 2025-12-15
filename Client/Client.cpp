@@ -37,7 +37,7 @@ void Client::run()
 
         std::cout << "Connected to lobby server!" << std::endl;
 
-        this->_sceneManager->switchScene(std::make_unique<ecs::scene::MainMenuScene>(*this->_graphical, *this->_lobbyClient));
+        this->_sceneManager->switchScene(std::make_unique<ecs::scene::MainMenuScene>(*this->_graphical, *this->_lobbyClient, this->factory, this->host));
 
         auto lastTime = std::chrono::steady_clock::now();
 
@@ -48,10 +48,8 @@ void Client::run()
 
             this->_graphical->pollEvents();
 
-            // Update lobby client
             this->_lobbyClient->update();
 
-            // Update and render current scene
             this->_sceneManager->update(deltaTime);
             this->_sceneManager->render();
 

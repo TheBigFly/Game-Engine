@@ -12,12 +12,11 @@ find_package(asio CONFIG REQUIRED)
 find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Network)
 
 add_subdirectory(Ecs)
+add_subdirectory(Server)
 add_subdirectory(Network)
 add_subdirectory(Client)
-# add_subdirectory(Server)
-add_subdirectory(Server)
 
-set(SOURCES main.cpp)
+set(SOURCES Client/Main.cpp)
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 

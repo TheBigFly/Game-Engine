@@ -1,7 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
 
 set(CLIENT_SOURCES
+    Client.cpp
     GameClient.cpp
+    LobbyClient.cpp
+    GameScene.cpp
+    MainMenuScene.cpp
+    CreateLobbyScene.cpp
+    LobbyListScene.cpp
+    WaitingRoomScene.cpp
 )
 
 add_subdirectory(Graphical)

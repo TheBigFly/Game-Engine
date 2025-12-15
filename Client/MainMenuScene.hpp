@@ -5,18 +5,23 @@
 #include "SceneManager.hpp"
 #include "../../Client/LobbyClient.hpp"
 #include "../../Client/Graphical/GraphicalLibrary.hpp"
+#include "../Network/Interface/INetworkFactory.hpp"
 #include "../Systems/Sys_ButtonInteraction.hpp"
 #include "../Systems/Sys_DrawSprite.hpp"
 #include "../Systems/Sys_DrawText.hpp"
 #include <memory>
 #include <map>
+#include <string>
 
 namespace ecs {
 namespace scene {
 
 class MainMenuScene : public AScene {
 public:
-    MainMenuScene(graphical_rtype::GraphicalLibrary& _graphical, LobbyClient& lobby);
+    MainMenuScene(graphical_rtype::GraphicalLibrary& _graphical,
+                  LobbyClient& lobby,
+                  network::INetworkFactory& factory,
+                  const std::string& host);
     ~MainMenuScene() override = default;
 
     void onEnter() override;
@@ -41,6 +46,8 @@ private:
 
     graphical_rtype::GraphicalLibrary& _graphical;
     LobbyClient& _lobby;
+    network::INetworkFactory& _factory;
+    std::string _host;
 
     std::unique_ptr<ecs::system::ButtonInteraction> _buttonSystem;
     std::unique_ptr<ecs::system::DrawSprite> _drawSpriteSystem;

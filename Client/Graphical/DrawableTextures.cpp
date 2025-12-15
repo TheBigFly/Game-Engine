@@ -12,7 +12,7 @@
 DrawableTextures::DrawableTextures(std::string _sprite_path)
 {
     this->sprite_path = _sprite_path;
-    
+
     if (!this->drawable_texture.loadFromFile(this->sprite_path)) {
         std::cerr << "Erreur: Impossible de charger la texture dans le constructeur : " << this->sprite_path << std::endl;
     }

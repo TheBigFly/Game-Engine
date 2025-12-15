@@ -28,10 +28,10 @@ class GraphicalLibrary : public IGraphicalLIbrary{
         void drawText(std::string text, float pos_x, float pos_y, float scale) override;
         std::pair<int , int> getMousePosition() override;
         bool isBeingPressed(int key) override;
-        bool isOpen() const;
-        void pollEvents();
-        bool isMouseButtonPressed(int button);
-        void closeWindow();
+        bool isOpen() const override;
+        void pollEvents() override;
+        bool isMouseButtonPressed(int button) override;
+        void closeWindow() override;
         
     protected:
     private:
