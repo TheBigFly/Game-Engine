@@ -1,0 +1,244 @@
+RFC-001: Lobby Management Protocol (LMP) & Running Game Protocol
+================================================================
+
+Project:      R-Type
+Status:       Draft
+Author:       R-Type Dev Team
+Last Updated: 2025-12-14
+
+-------------------------------------------------------------------------------
+
+1. ABSTRACT
+
+This document describes the networking protocol used for the R-Type project. 
+It is divided into two distinct phases:
+
+1. LMP (Lobby Management Protocol): A TCP-based protocol for connection, 
+   lobby listing, room creation, and player grouping.
+2. RGP (Running Game Protocol): A UDP-based protocol for real-time game 
+   state synchronization.
+
+-------------------------------------------------------------------------------
+
+2. DATA TYPES & STRUCTURES
+
+All multi-byte types are sent in Big-Endian (Network Byte Order) unless 
+otherwise specified.
+
+2.1. Primitives
+-------------------------------------------
+Type      Size      Description
+-------------------------------------------
+uint8     1 byte    Unsigned 8-bit integer
+uint16    2 bytes   Unsigned 16-bit integer
+char      1 byte    ASCII Character
+-------------------------------------------
+
+2.2. LobbyData Structure
+The core structure defining a game room. This structure must be PACKED 
+(no compiler padding bytes allowed) to ensure a consistent size of 130 bytes.
+
+Total Size: 130 Bytes
+
+    // Implementation note: use #pragma pack(push, 1) in C++
+    struct LobbyData {
+        uint8_t id;              // Lobby ID
+        uint8_t status;          // 0 = WAITING, 1 = RUNNING
+        char playerNames[4][32]; // Fixed size: 4 slots x 32 chars
+                                 // Unused slots/chars must be zero-filled
+    };
+
+-------------------------------------------------------------------------------
+
+3. TCP PROTOCOL (LOBBY PHASE)
+
+Header Format: [PAKAGE SIZE (4 bytes)] + [OPCODE (1 byte)] + [PAYLOAD (Variable)]
+
+3.1. Command Summary
+-------------------------------------------------------------------
+Opcode  Mnemonic       Direction        Description
+-------------------------------------------------------------------
+0x01    CONNECT        Client -> Server Handshake to establish conn.
+0x02    LOBBY_LIST     Server -> Client Broadcast available lobbies.
+0x03    CREATE_LOBBY   Client -> Server Request new lobby.
+0x04    JOIN_LOBBY     Client -> Server Request to enter lobby.
+0x05    GAME_START     Server -> Client Notify UDP phase start.
+0x06    GAME_END       Server -> Client Notify game result.
+0x07    LAUNCH_GAME    Client -> Server Request to start match.
+0x08    LEAVE_LOBBY    Client -> Server Request to exit lobby.
+-------------------------------------------------------------------
+
+3.2. Detailed Packet Definitions
+
+[0x01] CONNECT
+Establishes the initial session with the Lobby Manager.
+    Request:  [0x01]
+    Response:
+        OK: [0x01, 0x01]
+        KO: [0x01, 0x00]
+
+[0x02] LOBBY_LIST
+Sent automatically by server when lobby list changes.
+    Packet: [0x02, NbOfLobbies, LobbyData[], ...]
+        NbOfLobbies (uint8): Number of structures following.
+        LobbyData: 130-byte structure array.
+
+[0x03] CREATE_LOBBY
+Asks the server to generate a new lobby instance.
+    Request:  [0x03]
+    Response:
+        OK: [0x03, 0x01, LobbyData] (Returns new lobby info)
+        KO: [0x03, 0x00]
+    Note: Created lobby is empty. Creator must send JOIN_LOBBY after.
+
+[0x04] JOIN_LOBBY
+Asks to join a specific lobby slot.
+    Request: [0x04, LobbyID, NameSize, NameChars...]
+        LobbyID (uint8): ID of target lobby.
+        NameSize (uint8): Length of name (< 32).
+        NameChars: String characters.
+    Response:
+        OK: [0x04, 0x01]
+        KO: [0x04, 0x00]
+
+[0x05] GAME_START
+Notify clients to bind UDP sockets.
+    Packet: [0x05, UDP_Port]
+        UDP_Port (uint16): Big-Endian port number.
+
+[0x06] GAME_END
+Notify match finished.
+    Packet: [0x06, ResultCode]
+        ResultCode (uint8): 0x00 = Defeat, 0x01 = Victory.
+
+[0x07] LAUNCH_GAME
+Request game start.
+    Request: [0x07, LobbyID]
+
+[0x08] LEAVE_LOBBY
+Request to exit current lobby.
+    Request:  [0x08, LobbyID]
+    Response: OK: [0x08, 0x01] | KO: [0x08, 0x00]
+
+-------------------------------------------------------------------------------
+
+4. WORKFLOW LOGIC
+
+4.1. Connection & Updates
+1. Client connects (TCP).
+2. Server acknowledges (0x01).
+3. Server automatically sends current LOBBY_LIST (0x02).
+4. Server broadcasts LOBBY_LIST on any change.
+
+4.2. Creation Sequence
+1. Client A sends CREATE_LOBBY.
+2. Server creates lobby and returns OK + Struct.
+3. Client A sends JOIN_LOBBY to enter the room.
+
+4.3. Launch Sequence
+1. Client in Lobby X sends LAUNCH_GAME.
+2. Server updates Lobby X status to RUNNING (1).
+3. Server broadcasts LOBBY_LIST.
+4. Server sends GAME_START (0x05) + UDP Port to Lobby X clients.
+5. Clients switch to UDP.
+
+4.4. Disconnection Handling
+If TCP socket closes:
+1. Server detects closure.
+2. Server removes player from lobby.
+3. Server broadcasts updated LOBBY_LIST.
+
+-------------------------------------------------------------------------------
+
+5. UDP PROTOCOL (RUNNING GAME PHASE)
+
+The Running Game Protocol (RGP) handles real-time synchronization.
+
+5.1. Packet Structure
+Header Format: Fixed 19-byte header + variable payload.
+
+    // All multi-byte values are Little-Endian for UDP packets
+    #pragma pack(push, 1)
+    struct PacketHeader {
+        uint32_t magic;        // 0x52545950 ("RTYP")
+        uint8_t  type;         // PacketType enum
+        uint16_t payloadSize;  // Size of payload in bytes
+        uint32_t sequence;     // Packet sequence number
+        uint32_t timestamp;    // Milliseconds since connection
+        uint32_t clientId;     // Client identifier (0 for server)
+    };
+    #pragma pack(pop)
+
+5.2. Packet Type Summary (Selected)
+    0x09 CONNECT           0x12 PLAYER_SHOOT
+    0x0A CONNECT_ACK       0x13 PLAYER_DEATH
+    0x0B DISCONNECT        0x20 ENTITY_SPAWN
+    0x0C PING              0x21 ENTITY_DESTROY
+    0x0D PONG              0x22 ENTITY_POSITION
+    0x10 PLAYER_INPUT      0x30 GAME_START
+    0x11 PLAYER_POSITION   0x31 GAME_END
+
+5.3. Entity Types
+    0  PLAYER             20 ENEMY_BASIC
+    10 PLAYER_MISSILE     24 ENEMY_BOSS
+    ...                   40 POWERUP_*
+
+5.4. Detailed Packet Definitions
+
+[0x09] CONNECT
+    Payload: struct Connect { char playerName[32]; }; (32 bytes)
+
+[0x0A] CONNECT_ACK
+    Payload: struct ConnectAck { uint32_t clientId; uint32_t tickRate; };
+
+[0x10] PLAYER_INPUT (Client -> Server)
+    Payload:
+    struct PlayerInput {
+        uint8_t  playerId;
+        int8_t   moveX;       // -1, 0, 1
+        int8_t   moveY;       // -1, 0, 1
+        bool     shoot;
+        uint32_t sequence;
+    };
+
+[0x20] ENTITY_SPAWN
+    Payload:
+    struct EntitySpawn {
+        uint32_t entityId;
+        uint8_t  type;
+        float    x, y;
+        float    velX, velY;
+        int32_t  health;
+    };
+
+[0x22] ENTITY_POSITION (Server -> Client, 20Hz)
+    Payload:
+    struct EntityPosition {
+        uint32_t entityId;
+        float    x, y;
+        float    velX, velY;
+    };
+
+5.5. Server Game Loop (60 Hz)
++-------------------------------------------------------------+
+|                    SERVER TICK (16.67ms)                    |
++-------------------------------------------------------------+
+|  1. Network Poll (Process INPUT packets)                    |
+|  2. Wave Manager Update (Spawn enemies)                     |
+|  3. Systems Update (Move, AI, Collision, Bounds)            |
+|  4. Collision Processing (Damage, Destroy, Score)           |
+|  5. Position Sync (Broadcast ENTITY_POSITION every 50ms)    |
+|  6. State Check (Victory/Defeat conditions)                 |
++-------------------------------------------------------------+
+
+5.7. Entity Synchronization
+Network ID Mapping:
+    SERVER (NetID: 1) <-----> CLIENT (NetID: 1 mapped to LocalID: 0)
+
+5.9. Configuration Constants
+    TICK_RATE: 60           PLAYER_SPEED: 200
+    SYNC_INTERVAL: 50ms     MISSILE_SPEED: 500
+    SCREEN: 800x600         FIRE_COOLDOWN: 0.25s
+
+-------------------------------------------------------------------------------
+END OF RFC-001
