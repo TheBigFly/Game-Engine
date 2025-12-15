@@ -53,7 +53,7 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title)
     }
 
     if (!fontLoaded) {
-        std::cerr << "Erreur: Impossible de charger une police. Le texte ne sera pas affiché." << std::endl;
+        std::cerr << "Erreur: Impossible de charger une police. Le texte ne sera pas affichÃ©." << std::endl;
     }
 
     this->impl->display_window.create(sf::VideoMode(sf::Vector2u(width, height)), title);
@@ -153,18 +153,38 @@ bool GraphicalLibrary::isBeingPressed(int key)
         case 58:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter);
         case 57:
+        case 49:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
         case 59:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Backspace);
         case 11:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::L);
+        case 13:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W);
+        case 0:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A);
+        case 1:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S);
+        case 2:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D);
+        case 126:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up);
+        case 123:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left);
+        case 125:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down);
+        case 124:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right);
         default:
             if (key >= 0 && key <= 25) {
+                if (key == 13 || key == 0 || key == 1 || key == 2) {
+                    return false;
+                }
                 return sf::Keyboard::isKeyPressed(
                     sf::Keyboard::Key((int)sf::Keyboard::Key::A + key)
                 );
             }
-            break;
+            return false;
     }
 
     return false;
