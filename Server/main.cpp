@@ -4,14 +4,15 @@
 #include <atomic>
 #include <csignal>
 #include <string>
-#include "../Network/Asio/AsioNetworkFactory.hpp"
+#include "LobbyManager.hpp"
 
-std::atomic<bool> g_running(true);
+volatile sig_atomic_t g_running = 1;
 
 void signalHandler(int signum) {
     (void)signum;
     std::cout << "\n[System] Interrupt signal (" << signum << ") received. Stopping..." << std::endl;
-    g_running = false;
+    std::cout.flush();
+    g_running = 0;
 }
 
 void setupSignalHandlers(uint16_t port) {
@@ -40,28 +41,22 @@ uint16_t parsePort(int argc, char** argv) {
 }
 
 int launchServer(uint16_t port) {
-    auto factory = std::make_unique<network::AsioNetworkFactory>();    
-    auto server = factory->createTcpServer(); 
+    auto lobbyManager = std::make_unique<server::LobbyManager>();
 
-    if (!server) {
-        std::cerr << "[Main] Failed to create TCP server instance." << std::endl;
-        return 84;
-    }
-
-    if (!server->start(port)) {
-        std::cerr << "[Main] Failed to bind/start server on port " << port << std::endl;
+    if (!lobbyManager->start(port)) {
+        std::cerr << "[Main] Failed to bind/start lobby server on port " << port << std::endl;
         return 84;
     }
 
     setupSignalHandlers(port);
 
-    while (g_running && server->isRunning()) {
-        server->poll();
+    while (g_running && lobbyManager->isRunning()) {
+        lobbyManager->poll();  // Now polls both lobby TCP and all game servers UDP
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
-    
+
     std::cout << "[Main] Shutting down services..." << std::endl;
-    server->stop();
+    lobbyManager->stop();
     std::cout << "[Main] Goodbye." << std::endl;
     return 0;
 }

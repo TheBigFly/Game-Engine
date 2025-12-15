@@ -1,8 +1,10 @@
 #include "LobbyManager.hpp"
+#include <ctime>
 
 namespace server {
 
     LobbyManager::LobbyManager() {
+        std::cout << "[LobbyManager] Constructor called - AsioNetworkFactory initialized" << std::endl;
     }
 
     bool LobbyManager::start(uint16_t port) {
@@ -19,6 +21,36 @@ namespace server {
         });
 
         return network::AsioTcpServer::start(port);
+    }
+
+    void LobbyManager::stop() {
+        std::cout << "[LobbyManager] Stopping all game servers..." << std::endl;
+
+        // Stop all UDP game servers
+        for (auto& [lobbyId, gameServer] : _gameServers) {
+            if (gameServer) {
+                std::cout << "[LobbyManager] Stopping game server for lobby " << (int)lobbyId << std::endl;
+                gameServer->stop();
+            }
+        }
+        _gameServers.clear();
+
+        // Stop the TCP lobby server
+        std::cout << "[LobbyManager] Stopping lobby TCP server..." << std::endl;
+        network::AsioTcpServer::stop();
+        std::cout << "[LobbyManager] All servers stopped" << std::endl;
+    }
+
+    void LobbyManager::poll() {
+        // Poll lobby TCP server
+        network::AsioTcpServer::poll();
+
+        // Update all active game servers
+        for (auto& [lobbyId, gameServer] : _gameServers) {
+            if (gameServer && gameServer->isRunning()) {
+                gameServer->update(0.016f); // ~60 FPS
+            }
+        }
     }
 
     void LobbyManager::handleConnect(network::TcpClientId clientId) {
@@ -200,11 +232,40 @@ namespace server {
 
             lobby.status = static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING);
 
-            // Temporary generated UDP port -----------------------------------------------------------------------------------------(change)
+            // UDP port for this game
             uint16_t gamePort = 4200 + lobbyId;
 
-            std::cout << "[LobbyManager] Game launched for Lobby " << (int)lobbyId 
+            std::cout << "[LobbyManager] Game launched for Lobby " << (int)lobbyId
                       << " by Client " << clientId << " on Port " << gamePort << std::endl;
+
+            // Create and start game server
+            std::cout << "[LobbyManager] Creating RTypeServer..." << std::endl;
+            auto gameServer = std::make_unique<rtype::RTypeServer>(_networkFactory);
+            std::cout << "[LobbyManager] RTypeServer created successfully" << std::endl;
+
+            // Collect player names from lobby
+            std::vector<std::string> playerNames;
+            for (int i = 0; i < 4; i++) {
+                if (lobby.playerNames[i][0] != '\0') {
+                    playerNames.push_back(std::string(lobby.playerNames[i]));
+                }
+            }
+
+            std::cout << "[LobbyManager] Setting expected players..." << std::endl;
+            gameServer->setExpectedPlayers(playerNames);
+            std::cout << "[LobbyManager] Setting level..." << std::endl;
+            gameServer->setLevel(1);  // Default level
+            std::cout << "[LobbyManager] Setting seed..." << std::endl;
+            gameServer->setSeed(static_cast<uint32_t>(std::time(nullptr)));
+            std::cout << "[LobbyManager] Configuration complete, starting server..." << std::endl;
+
+            if (gameServer->start(gamePort)) {
+                _gameServers[lobbyId] = std::move(gameServer);
+                std::cout << "[LobbyManager] Game server started on port " << gamePort << std::endl;
+            } else {
+                std::cerr << "[LobbyManager] Failed to start game server on port " << gamePort << std::endl;
+                return;
+            }
 
             // GAME_START
             auto startPacket = network::lobby::ProtocolBuilder::gameStart(gamePort);
@@ -217,7 +278,11 @@ namespace server {
 
             broadcastLobbyList();
 
-        } catch (...) {}
+        } catch (const std::exception& e) {
+            std::cerr << "[LobbyManager] Exception in onLaunchGame: " << e.what() << std::endl;
+        } catch (...) {
+            std::cerr << "[LobbyManager] Unknown exception in onLaunchGame" << std::endl;
+        }
     }
 
     void LobbyManager::removePlayerFromLobby(network::TcpClientId clientId) {

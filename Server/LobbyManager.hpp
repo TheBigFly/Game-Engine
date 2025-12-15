@@ -2,10 +2,13 @@
 #define LOBBY_MANAGER_HPP
 
 #include "../Network/Asio/AsioTcpServer.hpp"
+#include "../Network/Asio/AsioNetworkFactory.hpp"
 #include "../Network/Protocol/LobbyTypes.hpp"
+#include "RTypeServer.hpp"
 #include <unordered_map>
 #include <mutex>
 #include <iostream>
+#include <memory>
 
 namespace server {
 
@@ -15,6 +18,8 @@ namespace server {
         ~LobbyManager() override = default;
 
         bool start(uint16_t port) override;
+        void stop() override;
+        void poll() override;
 
     private:
         // lobby data
@@ -48,7 +53,10 @@ namespace server {
         // LOBBY_LIST
         void broadcastLobbyList();
         void removePlayerFromLobby(network::TcpClientId clientId);
-    
+
+        // Game servers
+        network::AsioNetworkFactory _networkFactory;
+        std::unordered_map<uint8_t, std::unique_ptr<rtype::RTypeServer>> _gameServers;
     };
 }
 
