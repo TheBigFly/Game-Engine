@@ -234,24 +234,24 @@ namespace server {
             rtype::RTypeServer gameServer(networkFactory);
 
             gameServer.setExpectedPlayers(playerNames);
-            gameServer.setLevel(1); // Default level ? Achille will tell me
+            gameServer.setLevel(1);
             gameServer.setSeed(static_cast<uint32_t>(std::time(nullptr)) + lobbyId);
 
             // start
             if (gameServer.start(port)) {
                 std::cout << "[Thread-Lobby-" << (int)lobbyId << "] RTypeServer running." << std::endl;
 
+                auto now = std::chrono::steady_clock::now();
                 auto lastTime = std::chrono::steady_clock::now();
+                float deltaTime = 16.0;
                 
                 while (gameServer.isRunning()) {
-                    auto now = std::chrono::steady_clock::now();
-                    float deltaTime = std::chrono::duration<float>(now - lastTime).count();
-                    lastTime = now;
+                    lastTime = std::chrono::steady_clock::now();
 
-                    gameServer.update(deltaTime);
-
-                    // Cap at ~60 FPS (16ms) like on the RFC
-                    std::this_thread::sleep_for(std::chrono::milliseconds(16));
+                    gameServer.update(deltaTime); // will not take this when achille fix his server
+                    
+                    now = std::chrono::steady_clock::now();
+                    std::this_thread::sleep_for(deltaTime - std::chrono::duration<float>(now - lastTime).count());
                 }
 
                 gameServer.stop();
