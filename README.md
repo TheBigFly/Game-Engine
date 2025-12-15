@@ -1,93 +1,142 @@
-# R-Type
+# 🚀 R-Type ECS
 
-A cross-platform implementation of the R-Type game using C++17 and SFML, featuring a custom ECS (Entity Component System) architecture.
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B17)
+[![Graphics](https://img.shields.io/badge/SFML-2.6.x-green.svg)](https://www.sfml-dev.org/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) 
+[![Project Status](https://img.shields.io/badge/Status-In%20Development-red.svg)]()
 
-## 🛠️ Supported Platforms
+> A cross-platform implementation of the classic R-Type game, featuring a custom **Entity Component System (ECS)** architecture.
 
-* **Windows 10/11** (MinGW w/ MSYS2)
-* **Linux (Debian/Ubuntu)** (via `apt`)
-* **Linux (Fedora/RHEL)** (via `dnf`)
+## 🎯 Project Purpose
 
-## 🚀 Getting Started
+This project is a multi-platform re-implementation of the classic arcade game **R-Type** using modern C++17 standards. Our main technical goal is to design an extensible and high-performance game architecture based on a custom **ECS (Entity Component System)**.
 
-### 1. Prerequisites
-Ensure you have the following tools installed globally on your machine:
-* **Git**
+The ECS ensures clear and efficient management of game logic, network synchronization, and physics processing.
+
+## 🛠️ Requirements & Supported Platforms
+
+The project relies on **SFML** for graphics/audio and **Vcpkg** (included as a submodule) for C++ dependency management.
+
+### Global Prerequisites
+
+* **Git** (requires submodule support)
 * **CMake** (Version 3.14+)
 * **Make** (or `mingw32-make` on Windows)
 
-### 2. Clone the Repository
-It is crucial to clone using the `--recursive` flag to automatically download the **vcpkg** submodule.
+### Supported Platforms
+
+* **Windows 10/11** (MinGW w/ MSYS2)
+* **Linux (Debian/Ubuntu)**
+* **Linux (Fedora/RHEL)**
+
+## 🚀 Quick-Start & Build Instructions
+
+### 1. Clone (Recursive Clone Required)
+
+It is **crucial** to use the `--recursive` flag to automatically download the **vcpkg** package manager, which manages the SFML library.
 
 ```bash
 git clone --recursive git@github.com:EpitechPGE3-2025/G-CPP-500-PAR-5-2-rtype-10.git
-cd RType
 ```
-Forgot the --recursive flag?
-If you cloned the repo normally and the vcpkg folder is empty, run this command to fix it:
+
+Forgot the --recursive flag?If the vcpkg folder is empty, fix it by running:
 
 ```bash
-git submodule update --init --recursive
+git submodule update --init --recursive2.
 ```
 
-### 3. Install Dependencies
-This project includes a smart Makefile that detects your OS and installs the necessary system libraries (SFML requirements, compilers, etc.).
+### 1. Setup and Build
+
+The deps target automatically handles the installation of required system libraries (like SFML dependencies) based on your OS. The re (rebuild) target configures and compiles the project in one step.Bash
+
+#### 1. Install system prerequisites (e.g., libsfml-dev on Ubuntu)
 
 ```bash
 make deps
 ```
 
-### 4. Build the Project
-Configure and compile the game in one step:
+#### 2. Configure and compile the project (recommended for the first build)
+
 
 ```bash
 make re
 ```
 
-### 📋 Make Command Reference (Linux)
-The project utilizes a Universal Makefile to handle build automation across different operating systems.
-```bash
-| make deps | **First Setup.** Detects OS (Ubuntu vs Fedora) and installs system dependencies required for SFML.
-| make config | Runs CMake generation using the Vcpkg toolchain. <br>• **Windows:** Uses `MinGW Makefiles`. <br>• **Linux:** Uses `Unix Makefiles`.
-| make build | Compiles the source code and copies the binary to the root directory.
-| make all | Runs config and build
-| make run | Launches the game executable (`./RType` or `RType.exe`).
-| make re | **Rebuild.** Performs a full clean, re-configuration, and fresh build. (Recommended after changing CMake files).
-| make clean | Deletes the `build/` directory (removes all object files).
-| make fclean | Performs `clean` AND removes the final executable from the root.
-```
-### 📋 Make Command Reference (Windows)
-```bash
-mingw32-make config
-mingw32-make build
-mingw32-make run
-mingw32-make re
-mingw32-make clean
-mingw32-make fclean
-mingw32-make all
-```
-
-
-### 🔧 Troubleshooting
-"Toolchain file not found"
-If CMake complains it cannot find vcpkg.cmake, your submodule is likely empty. Run:
+#### 3. Launch the game
 
 ```bash
-
-git submodule update --init --recursive
-./vcpkg/bootstrap-vcpkg.sh  # (On Linux/Mac)
-./vcpkg/bootstrap-vcpkg.bat # (On Windows)
-SFML Build Fails (Linux)
-If the build fails while compiling SFML, you are likely missing system headers.
-
-Run make deps again and ensure it completes successfully.
-
-Run make fclean followed by make re to reset the cache.
+make run
 ```
 
-## Technical Documentation
+### 3.📋 Make Command Reference
+
+The Universal Makefile is designed to manage the build process across all supported operating systems.
+
+First Setup. Detects OS and installs necessary system dependencies (SFML requirements).
+
+```bash
+make deps
+```
+
+Full Rebuild. Cleans, reconfigures (using CMake via Vcpkg), and recompiles the project.
+
+```bash
+make re
+```
+
+Launches the game executable (./RType or RType.exe).
+
+```bash
+make run
+```
+
+Executes CMake generation using the Vcpkg toolchain.
+
+```bash
+make config
+```
+
+Deletes the build/ directory (removes all object files).
+
+```bash
+make clean
+```
+
+Performs clean and removes the final executable from the root directory.
+
+```bash
+make fclean
+```
+
+### ⚠️ Windows Users: Remember to replace make with mingw32-make within your MSYS2 environment.
+
+### 🔧 Troubleshooting"Toolchain file not found" :
+
+Your vcpkg submodule is likely empty. Run :
+
+```bash
+git submodule update --init --recursive 
+```
+
+and then execute the appropriate vcpkg bootstrap script (./vcpkg/bootstrap-vcpkg.sh or .bat).
+
+SFML Build Fails (Linux) : You might be missing system headers. Ensure make deps ran successfully, then run make fclean followed by make re to reset the cache.
+
+### 🔗 Useful Links & Contacts
+
+### Technical Documentation
 
 The complete network protocol (TCP/UDP) is documented in RFC-001.
+
 You can view the technical specifications here:
 
 📄 **[See the RFC-001 : Communication Protocols](Documentation/RFC_001_PROTOCOL.md)**
+
+Authors & Contacts
+This project is developed by Team 80%.
+Eun Seong KOH [eun-seong.koh@epitech.eu]
+Yann Zeggour [yann.zeggour@epitech.eu]
+Raoul Bardinet [raoul.bardinet@epitech.eu]
+Aymen Abid [aymen.abid@epitech.eu]
+Achille LeLoup [achille.leloup@epitech.eu]
+Aurélien Delas [aurelien.delas.koh@epitech.eu]
