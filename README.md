@@ -135,7 +135,7 @@ You might be missing system headers. Ensure make deps ran successfully, then run
 
 ## 🔗 Useful Links & Contacts
 
-** [See the Developer documentation HERE](Documentation/DEVELOPER_DOCUMENTATION.md)
+ **[See the Developer documentation HERE](Documentation/DEVELOPER_DOCUMENTATION.md)
 
 ### Technical Documentation
 

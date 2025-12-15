@@ -16,7 +16,7 @@ The codebase is organized into three primary independent libraries:
 
 ### 2.1. ECS (Entity Component System)
 
-**Location:** `Ecs/` | **UML:** [See UML\_ECS.pdf](Documentation/UML_ECS.pdf)
+**Location:** `Ecs/` | **UML:** [See UML\_ECS.pdf](UML_ECS.pdf)
 
 The ECS is the backbone of the game logic. It moves away from Object-Oriented inheritance in favor of data-oriented design (Composition).
 
@@ -38,7 +38,7 @@ The ECS is the backbone of the game logic. It moves away from Object-Oriented in
 
 ### 2.2. Network Library
 
-**Location:** `Network/` | **UML:** [See UML\_Network\_Lib.pdf](Documentation/UML_Network_Lib.pdf) | **Protocol:** [See RFC\_001\_PROTOCOL.md](Documentation/RFC_001_PROTOCOL.md) [See RFC\_001\_PROTOCOL.txt](Documentation/RFC_001_PROTOCOL.txt)
+**Location:** `Network/` | **UML:** [See UML\_Network\_Lib.pdf](UML_Network_Lib.pdf) | **Protocol:** [See RFC\_001\_PROTOCOL.md](RFC_001_PROTOCOL.md) [See RFC\_001\_PROTOCOL.txt](RFC_001_PROTOCOL.txt)
 
 [cite_start]The Network library encapsulates **Asio** to provide a unified interface for server/client communication.
 
@@ -56,7 +56,7 @@ The ECS is the backbone of the game logic. It moves away from Object-Oriented in
 
 ### 2.3. Graphical Library
 
-**Location:** `Client/Graphical/` | **UML:** [See UML\_Graphical.pdf](Documentation/UML_Graphical.pdf)
+**Location:** `Client/Graphical/` | **UML:** [See UML\_Graphical.pdf](UML_Graphical.pdf)
 
 This library provides an abstraction over **SFML 3.0**. [cite_start]The game logic never calls SFML directly; it calls the `IGraphicalLibrary` interface.
 
