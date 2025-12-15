@@ -68,6 +68,9 @@ build:
 run:
 	./$(BUILD_DIR)/$(NAME)
 
+serv:
+	./$(BUILD_DIR)/Server/$(SNAME)
+
 clean:
 	cmake -E remove_directory $(BUILD_DIR)
 
@@ -79,4 +82,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all config build run clean fclean re deps
+.PHONY: all config build run clean fclean re deps serv

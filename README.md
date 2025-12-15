@@ -1,7 +1,7 @@
 # 🚀 R-Type ECS
 
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B17)
-[![Graphics](https://img.shields.io/badge/SFML-2.6.x-green.svg)](https://www.sfml-dev.org/)
+[![Graphics](https://img.shields.io/badge/SFML-3.x-green.svg)](https://www.sfml-dev.org/)
 
 > A cross-platform implementation of the classic R-Type game, featuring a custom **Entity Component System (ECS)** architecture.
 
@@ -59,7 +59,13 @@ make deps
 make re
 ```
 
-#### 3. Launch the game
+#### 3. Launch the server
+
+```bash
+make serv
+```
+
+#### 4. Launch the game
 
 ```bash
 make run
