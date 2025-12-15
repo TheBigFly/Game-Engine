@@ -153,7 +153,7 @@ This project is developed by Team "Les 80%".
 
 - [Eun Seong KOH](https://github.com/Jeskoh)
 - [Yann ZEGGOUR--GERARD](https://github.com/TheBigFly)
-- [Aymen ABID](htpps://github.com/AymenAbid75)
+- [Aymen ABID](https://github.com/AymenAbid75)
 - [Raoul BARDINET](https://github.com/RaoulBardinet)
 - [Achille LELOUP](https://github.com/BebeTomato)
 - [Aurélien DELAS](https://github.com/BoBoZcloque)
