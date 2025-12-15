@@ -18,8 +18,11 @@ namespace {
     constexpr int ESCAPE = 36;
 }
 
-MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary& _graphical, LobbyClient& lobby)
-    : _graphical(_graphical), _lobby(lobby)
+MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary& _graphical,
+                             LobbyClient& lobby,
+                             network::INetworkFactory& factory,
+                             const std::string& host)
+    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host)
 {
     _registry = std::make_unique<Registry>();
 
@@ -90,12 +93,12 @@ void MainMenuScene::render() {
 
 void MainMenuScene::onCreateLobbyClicked() {
     std::cout << "Create Lobby clicked!" << std::endl;
-    _sceneManager->switchScene(std::make_unique<CreateLobbyScene>(_graphical, _lobby));
+    _sceneManager->switchScene(std::make_unique<CreateLobbyScene>(_graphical, _lobby, _factory, _host));
 }
 
 void MainMenuScene::onJoinLobbyClicked() {
     std::cout << "Join Lobby clicked!" << std::endl;
-    _sceneManager->switchScene(std::make_unique<LobbyListScene>(_graphical, _lobby));
+    _sceneManager->switchScene(std::make_unique<LobbyListScene>(_graphical, _lobby, _factory, _host));
 }
 
 void MainMenuScene::onRefreshListClicked() {
