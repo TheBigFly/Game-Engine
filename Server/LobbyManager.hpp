@@ -51,8 +51,9 @@ namespace server {
         void broadcastLobbyList();
         void removePlayerFromLobby(network::TcpClientId clientId);
 
+        // Runnig game 
         void runGameServer(uint16_t port, uint8_t lobbyId, std::vector<std::string> playerNames);
-    
+        void setLobbyStatus(uint8_t lobbyId, network::lobby::ServerStatus status);
     };
 }
 

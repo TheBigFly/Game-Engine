@@ -195,7 +195,6 @@ namespace server {
 
             lobby.status = static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING);
 
-            // Game configuration
             uint16_t gamePort = 4200 + lobbyId;
             std::vector<std::string> playerNames;
             for(int i=0; i<4; ++i) {
@@ -237,7 +236,6 @@ namespace server {
             gameServer.setLevel(1);
             gameServer.setSeed(static_cast<uint32_t>(std::time(nullptr)) + lobbyId);
 
-            // start
             if (gameServer.start(port)) {
                 std::cout << "[Thread-Lobby-" << (int)lobbyId << "] RTypeServer running." << std::endl;
 
@@ -248,25 +246,34 @@ namespace server {
                 while (gameServer.isRunning()) {
                     lastTime = std::chrono::steady_clock::now();
 
-                    gameServer.update(deltaTime); // will not take this when achille fix his server
+                    gameServer.update(deltaTime); // ACHILLE : gameServer.update();
                     
                     now = std::chrono::steady_clock::now();
                     std::this_thread::sleep_for(deltaTime - std::chrono::duration<float>(now - lastTime).count());
                 }
 
                 gameServer.stop();
+
             } else {
                 std::cerr << "[Thread-Lobby-" << (int)lobbyId << "] Failed to start RTypeServer on port " << port << std::endl;
             }
 
-            /*
-            * Need a Thread safe method to update the Lobby status to call here
-            */
-            
             std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Game finished. Thread exiting." << std::endl;
 
         } catch (const std::exception& e) {
             std::cerr << "[Thread-Lobby-" << (int)lobbyId << "] Exception: " << e.what() << std::endl;
+        }
+
+        setLobbyStatus(lobbyId, network::lobby::ServerStatus::WAITING);
+    }
+
+    void LobbyManager::setLobbyStatus(uint8_t lobbyId, network::lobby::ServerStatus status) {
+        std::lock_guard<std::mutex> lock(_lobbyMutex);
+
+        auto it = _lobbies.find(lobbyId);
+        if (it != _lobbies.end()) {
+            it->second.status = static_cast<uint8_t>(status);
+            broadcastLobbyList();
         }
     }
 
