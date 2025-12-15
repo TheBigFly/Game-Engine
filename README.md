@@ -45,7 +45,7 @@ git submodule update --init --recursive
 
 #### 2. Setup and Build
 
-The deps target automatically handles the installation of required system libraries (like SFML dependencies) based on your OS. The re (rebuild) target configures and compiles the project in one step.Bash
+The deps target automatically handles the installation of required system libraries (like SFML dependencies) based on your OS. The re (rebuild) target configures and compiles the project in one step. These commands are meant to be run in the project's root.
 
 #### 1. Install system prerequisites (e.g., libsfml-dev on Ubuntu)
 
@@ -73,13 +73,13 @@ make serv
 make run
 ```
 
-For Windows you can also launch the .exe from build's root and in the Server folder
+For Windows you can also launch the .exe from build's root and in the Server folder.
 
 ### 3.📋 Make Command Reference
 
 The Universal Makefile is designed to manage the build process across all supported operating systems.
 
-First Setup. Detects OS and installs necessary system dependencies (SFML requirements).
+First Setup. Detects OS and installs necessary system dependencies (SFML requirements). These commands are to be done in the project's root.
 
 ```bash
 make deps
