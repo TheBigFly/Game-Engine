@@ -1,5 +1,7 @@
 #include "WaitingRoomScene.hpp"
 #include "MainMenuScene.hpp"
+#include "GameScene.hpp"
+#include "../Network/Asio/AsioNetworkFactory.hpp"
 #include "../Components/Comp_Position.hpp"
 #include "../Components/Comp_Text.hpp"
 #include "../Components/Comp_Button.hpp"
@@ -14,8 +16,12 @@ namespace {
     constexpr int L = 11;
 }
 
-WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary& _graphical, LobbyClient& lobby)
-    : _graphical(_graphical), _lobby(lobby)
+WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary& _graphical,
+                                   LobbyClient& lobby,
+                                   network::INetworkFactory& factory,
+                                   const std::string& host,
+                                   const std::string& playerName)
+    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host), _playerName(playerName)
 {
     _registry = std::make_unique<Registry>();
     _registry->register_component<ecs::component::Position>();
@@ -54,10 +60,9 @@ void WaitingRoomScene::onEnter() {
     }
 
     _lobby.onGameStart([this](uint16_t udpPort) {
-        std::cout << "Game starting on UDP port " << udpPort << "!" << std::endl;
+        std::cout << "[WaitingRoomScene] Game starting on UDP port " << udpPort << "!" << std::endl;
+        _gamePort = udpPort;
         _shouldStartGame = true;
-        // TODO: Switch to GameScene
-        // _sceneManager->switchScene(std::make_unique<GameScene>(_gfx, _lobby, udpPort));
     });
 }
 
@@ -69,12 +74,24 @@ void WaitingRoomScene::update(float deltaTime) {
     _lobby.update();
     updatePlayerList();
 
+    if (_shouldStartGame && _gamePort != 0) {
+        std::cout << "[WaitingRoom] Switching to GameScene..." << std::endl;
+        _sceneManager->switchScene(std::make_unique<ecs::scene::GameScene>(
+            _graphical,
+            _factory,
+            _host,
+            _gamePort,
+            _playerName
+        ));
+        return;
+    }
+
     if (wasKeyJustPressed(ESCAPE)) {
         const auto* currentLobby = _lobby.getCurrentLobby();
         if (currentLobby) {
             _lobby.leaveLobby(currentLobby->id);
         }
-        _sceneManager->switchScene(std::make_unique<MainMenuScene>(_graphical, _lobby));
+        _sceneManager->switchScene(std::make_unique<MainMenuScene>(_graphical, _lobby, _factory, _host));
         return;
     }
 

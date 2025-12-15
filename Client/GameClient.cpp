@@ -31,7 +31,17 @@ void GameClient::registerEcsComponents() {
 
 bool GameClient::connect(const std::string& host, uint16_t port) {
     std::cout << "[Client] Connecting to " << host << ":" << port << std::endl;
-    return _network->connect(host, port);
+
+    if (!_network->connect(host, port)) {
+        return false;
+    }
+
+    // Send CONNECT packet to server
+    auto connectPacket = network::PacketBuilder::connect("Player");
+    _network->send(connectPacket);
+    std::cout << "[Client] Sent CONNECT packet to server" << std::endl;
+
+    return true;
 }
 
 void GameClient::disconnect() {
@@ -63,6 +73,11 @@ void GameClient::sendInput() {
 
     int8_t moveX = static_cast<int8_t>(_input.right) - static_cast<int8_t>(_input.left);
     int8_t moveY = static_cast<int8_t>(_input.down) - static_cast<int8_t>(_input.up);
+
+    if (moveX != 0 || moveY != 0 || _input.shoot) {
+        std::cout << "[GameClient] Sending input: moveX=" << (int)moveX
+                  << " moveY=" << (int)moveY << " shoot=" << _input.shoot << std::endl;
+    }
 
     auto packet = network::PacketBuilder::playerInput(
         _myNetworkId,
@@ -251,7 +266,23 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn& data) 
 
     std::string sprite = getSpriteForType(data.type);
     if (!sprite.empty()) {
-        _registry.add_component(entity, ecs::component::Drawable{sprite});
+        // Create Drawable with proper texture dimensions
+        // layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale
+        _registry.add_component(entity, ecs::component::Drawable{
+            sprite,      // texturePath
+            0,           // layer
+            88,          // width
+            31,          // height
+            31,          // rect_height (full sprite height)
+            88,          // rect_width (full sprite width)
+            0,           // left_corner_width
+            0,           // left_corner_height
+            1.0f         // scale
+        });
+        std::cout << "[GameClient] Created entity " << data.entityId
+                  << " at (" << data.x << "," << data.y << ") with sprite: " << sprite << std::endl;
+    } else {
+        std::cout << "[GameClient] WARNING: No sprite for entity type " << static_cast<int>(data.type) << std::endl;
     }
 
     _networkToEntity[data.entityId] = entity;
@@ -272,4 +303,3 @@ std::string GameClient::getSpriteForType(network::payload::EntityType type) cons
         default:
             return "";
     }
-}
