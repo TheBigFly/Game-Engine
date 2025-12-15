@@ -65,6 +65,10 @@ void LobbyListScene::update(float deltaTime) {
     }
 
     _buttonSystem->tick_run(*_registry);
+    if (_requestWatingRoom) {
+        _requestWatingRoom = false;
+        _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, "Player"));
+    }
 }
 
 void LobbyListScene::render() {
@@ -128,7 +132,8 @@ void LobbyListScene::onLobbyClicked(uint8_t lobbyId) {
 
 void LobbyListScene::onLobbyJoined(const network::lobby::LobbyData& lobbyInfo) {
     std::cout << "Lobby joined! Switching to waiting room..." << std::endl;
-    _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, "Player"));
+    _requestWatingRoom = true;
+    //_sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, "Player"));
 }
 
 bool LobbyListScene::wasKeyJustPressed(int key) {
