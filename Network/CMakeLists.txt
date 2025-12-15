@@ -17,12 +17,25 @@ add_library(RTypeNetworkLib SHARED ${ASIO_LIB_SOURCES})
 
 target_compile_definitions(RTypeNetworkLib PUBLIC ASIO_STANDALONE)
 
-target_link_libraries(RTypeNetworkLib PUBLIC
-    ProtocolLib
-    InterfaceLib
-    asio::asio
-    Threads::Threads
-)
+if(WIN32)
+    target_link_libraries(RTypeNetworkLib PUBLIC
+        ProtocolLib
+        InterfaceLib
+        asio::asio
+        Threads::Threads
+        ws2_32
+        mswsock
+    )
+endif()
+
+if(UNIX)
+    target_link_libraries(RTypeNetworkLib PUBLIC
+        ProtocolLib
+        InterfaceLib
+        asio::asio
+        Threads::Threads
+    )
+endif()
 
 target_include_directories(RTypeNetworkLib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Interface
