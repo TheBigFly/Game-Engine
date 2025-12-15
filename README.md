@@ -61,6 +61,8 @@ make re
 
 #### 3. Launch the server
 
+Must be done on a different terminal/console
+
 ```bash
 make serv
 ```
@@ -70,6 +72,8 @@ make serv
 ```bash
 make run
 ```
+
+For Windows you can also launch the .exe from build's root and in the Server folder
 
 ### 3.📋 Make Command Reference
 
