@@ -133,7 +133,54 @@ and then execute the appropriate vcpkg bootstrap script (./vcpkg/bootstrap-vcpkg
 
 You might be missing system headers. Ensure make deps ran successfully, then run make fclean followed by make re to reset the cache.
 
-### Technical Documentation
+Here is the raw Markdown code. You can copy the content inside the box below and paste it directly into your `README.md` file.
+
+## Launch
+
+### 🐧 Linux
+
+**Get your IP:**
+```bash
+ifconfig | grep "inet "
+````
+
+**Run Server:**
+
+```bash
+./R-Type_Server [port or default(8080)]
+```
+
+**Run Client:**
+
+```bash
+./R-Type [IP or default(127.0.0.1)]
+```
+
+-----
+
+### 🪟 Windows
+
+**Get your IP:**
+
+```cmd
+ipconfig | findstr "IPv4"
+```
+
+*Or via PowerShell:* `Get-NetIPAddress -AddressFamily IPv4`
+
+**Run Server:**
+
+```cmd
+R-Type_Server.exe [port or default(8080)]
+```
+
+**Run Client:**
+
+```cmd
+R-Type.exe [IP or default(127.0.0.1)]
+```
+
+## Technical Documentation
 
 📄 **[See the Developer documentation](Documentation/DEVELOPER_DOCUMENTATION.md)**
 
@@ -143,7 +190,7 @@ You might be missing system headers. Ensure make deps ran successfully, then run
 
 📄 **[See the Technical and comparative study](Documentation/TECHNICAL_AND_COMPARATIVE_STUDY.md)**
 
-### Authors & Contacts
+## Authors & Contacts
 
 This project is developed by Team "Les 80%".
 
@@ -153,3 +200,25 @@ This project is developed by Team "Les 80%".
 - [Raoul BARDINET](https://github.com/RaoulBardinet)
 - [Achille LELOUP](https://github.com/BebeTomato)
 - [Aurélien DELAS](https://github.com/BoBoZcloque)
+
+## ⚖️ License
+
+Copyright (c) 2025 R-Type Dev Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
