@@ -30,7 +30,7 @@ struct InputState {
 class GameClient {
 public:
     GameClient(network::INetworkFactory& factory);
-    ~GameClient() = default;
+    ~GameClient();
 
     bool connect(const std::string& host, uint16_t port);
     void disconnect();

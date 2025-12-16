@@ -21,6 +21,17 @@ GameClient::GameClient(network::INetworkFactory& factory) {
     });
 }
 
+GameClient::~GameClient() {
+    _onEntitySpawn = nullptr;
+    _onEntityDestroy = nullptr;
+    _onScoreUpdate = nullptr;
+    _onGameEnd = nullptr;
+
+    if (_network && _network->isConnected()) {
+        _network->disconnect();
+    }
+}
+
 void GameClient::registerEcsComponents() {
     _registry.register_component<ecs::component::Position>();
     _registry.register_component<ecs::component::Velocity>();
@@ -69,14 +80,23 @@ void GameClient::setInput(const InputState& input) {
 }
 
 void GameClient::sendInput() {
-    if (!isConnected() || _myNetworkId == 0) return;
+    if (!isConnected()) {
+        return;
+    }
+
+    if (_myNetworkId == 0) {
+        return;
+    }
 
     int8_t moveX = static_cast<int8_t>(_input.right) - static_cast<int8_t>(_input.left);
     int8_t moveY = static_cast<int8_t>(_input.down) - static_cast<int8_t>(_input.up);
 
-    if (moveX != 0 || moveY != 0 || _input.shoot) {
-        std::cout << "[GameClient] Sending input: moveX=" << (int)moveX
-                  << " moveY=" << (int)moveY << " shoot=" << _input.shoot << std::endl;
+    static int frameCount = 0;
+    if (_input.shoot || frameCount++ % 60 == 0) {
+        std::cout << "[GameClient] sendInput: up=" << _input.up
+                  << " down=" << _input.down << " left=" << _input.left
+                  << " right=" << _input.right << " SHOOT=" << _input.shoot
+                  << " => moveX=" << (int)moveX << " moveY=" << (int)moveY << std::endl;
     }
 
     auto packet = network::PacketBuilder::playerInput(
