@@ -10,10 +10,10 @@
 namespace ecs {
     namespace system {
 
-        DrawText::DrawText(graphical_rtype::GraphicalLibrary& graphLib)
+        TextRenderer::TextRenderer(graphical_rtype::GraphicalLibrary& graphLib)
             : _graphicalLib(graphLib) {}
 
-        void DrawText::tick_run(Registry &registry) {
+        void TextRenderer::tick_run(Registry &registry) {
             auto &positions = registry.get_components<component::Position>();
             auto &texts = registry.get_components<component::Text>();
             auto &buttons = registry.get_components<component::Button>();
@@ -37,12 +37,17 @@ namespace ecs {
 
             for (auto const& [layer, entities] : layers) {
                 for (size_t i : entities) {
+                    if (i >= positions.size() || !positions[i].has_value() ||
+                        i >= texts.size() || !texts[i].has_value()) {
+                        continue;
+                    }
+
                     auto &pos = positions[i].value();
                     auto &text = texts[i].value();
 
                     std::string displayText = text.content;
-                    if (i < buttons.size() && buttons[i]) {
-                        auto &button = buttons[i].value();
+                    if (i < buttons.size() && buttons[i].has_value()) {
+                        auto &button = *buttons[i];
                         if (button.isHovered && button.isEnabled) {
                             displayText = button.hoverPrefix + displayText + button.hoverSuffix;
                         }

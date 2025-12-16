@@ -2,13 +2,14 @@
 #define LOBBY_MANAGER_HPP
 
 #include "../Network/Asio/AsioTcpServer.hpp"
-#include "../Network/Asio/AsioNetworkFactory.hpp"
 #include "../Network/Protocol/LobbyTypes.hpp"
-#include "RTypeServer.hpp"
 #include <unordered_map>
+#include <unordered_set>
 #include <mutex>
 #include <iostream>
-#include <memory>
+#include <vector>
+#include <string>
+#include <future>
 
 namespace server {
 
@@ -18,8 +19,6 @@ namespace server {
         ~LobbyManager() override = default;
 
         bool start(uint16_t port) override;
-        void stop() override;
-        void poll() override;
 
     private:
         // lobby data
@@ -34,6 +33,15 @@ namespace server {
 
         uint8_t _nextLobbyId = 1;
         std::mutex _lobbyMutex;
+
+        // Port management for game servers
+        static constexpr uint16_t BASE_GAME_PORT = 4200;
+        static constexpr uint16_t MAX_GAME_PORTS = 50;
+        std::unordered_set<uint16_t> _usedPorts;
+        std::mutex _portMutex;
+
+        uint16_t allocateGamePort();
+        void releaseGamePort(uint16_t port);
 
         // Protocol Handling
         void handleMessages(network::TcpClientId clientId, const std::vector<uint8_t>& data);
@@ -54,9 +62,11 @@ namespace server {
         void broadcastLobbyList();
         void removePlayerFromLobby(network::TcpClientId clientId);
 
-        // Game servers
-        network::AsioNetworkFactory _networkFactory;
-        std::unordered_map<uint8_t, std::unique_ptr<rtype::RTypeServer>> _gameServers;
+        // Running game
+        void runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
+                                     std::vector<std::string> playerNames,
+                                     std::promise<bool> serverReady);
+        void setLobbyStatus(uint8_t lobbyId, network::lobby::ServerStatus status);
     };
 }
 

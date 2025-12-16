@@ -37,7 +37,7 @@ private:
     std::string _host;
     std::string _playerName;
 
-    std::unique_ptr<ecs::system::DrawText> _drawTextSystem;
+    std::unique_ptr<ecs::system::TextRenderer> _drawTextSystem;
     std::map<int, bool> _previousKeyState;
 
     bool _entitiesCreated = false;

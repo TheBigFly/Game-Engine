@@ -23,8 +23,10 @@ namespace network {
 
             _running = true;
             startReceive();
+            std::cout << "[AsioServer] UDP Server listening on port " << port << std::endl;
             return true;
         } catch (const std::exception& e) {
+            std::cerr << "[AsioServer] Failed to start on port " << port << ": " << e.what() << std::endl;
             if (_errorCallback) {
                 _errorCallback(std::string("Server start failed: ") + e.what());
             }
@@ -60,7 +62,10 @@ namespace network {
 
         std::lock_guard<std::mutex> lock(_clientsMutex);
         auto it = _clients.find(client);
-        if (it == _clients.end()) return;
+        if (it == _clients.end()) {
+            std::cerr << "[AsioServer] send: client " << client << " not found!" << std::endl;
+            return;
+        }
 
         try {
             Packet mutablePacket = packet;
@@ -70,7 +75,12 @@ namespace network {
 
             auto buffer = mutablePacket.serialize();
             _socket->send_to(asio::buffer(buffer), it->second.endpoint);
+            std::cout << "[AsioServer] Sent packet type " << static_cast<int>(packet.getType())
+                      << " to client " << client << " at "
+                      << it->second.endpoint.address().to_string() << ":"
+                      << it->second.endpoint.port() << std::endl;
         } catch (const std::exception& e) {
+            std::cerr << "[AsioServer] Send failed: " << e.what() << std::endl;
             if (_errorCallback) {
                 _errorCallback(std::string("Send failed: ") + e.what());
             }
@@ -152,7 +162,7 @@ namespace network {
     }
 
     void AsioServer::poll() {
-        size_t handlers = _ioContext.poll();
+        _ioContext.poll();
         _ioContext.restart();
 
         processReceivedPackets();
@@ -160,9 +170,7 @@ namespace network {
     }
 
     void AsioServer::startReceive() {
-        if (!_running || !_socket) {
-            return;
-        }
+        if (!_running || !_socket) return;
 
         _socket->async_receive_from(
             asio::buffer(_receiveBuffer),
@@ -177,10 +185,15 @@ namespace network {
         if (!_running) return;
 
         if (!error && bytes > 0) {
+            std::cout << "[AsioServer] *** Received " << bytes << " bytes from "
+                      << _senderEndpoint.address().to_string() << ":"
+                      << _senderEndpoint.port() << " ***" << std::endl;
             try {
                 std::vector<uint8_t> data(_receiveBuffer.begin(),
                                           _receiveBuffer.begin() + bytes);
                 Packet packet = Packet::deserialize(data);
+
+                std::cout << "[AsioServer] Packet type: " << static_cast<int>(packet.getType()) << std::endl;
 
                 ClientId clientId = findOrCreateClient(_senderEndpoint);
 
@@ -191,17 +204,18 @@ namespace network {
                     }
                 }
 
-                if (packet.getType() == PacketType::CONNECT) {
-                    Packet ack(PacketType::CONNECT_ACK);
-                    ack.setClientId(clientId);
-                    send(clientId, ack);
-                } else if (packet.getType() == PacketType::PING) {
+                PacketType ptype = packet.getType();
+
+                if (ptype == PacketType::CONNECT) {
+                    std::cout << "[AsioServer] CONNECT packet received, client " << clientId << " registered" << std::endl;
+                } else if (ptype == PacketType::PING) {
                     Packet pong(PacketType::PONG);
                     pong << packet.getTimestamp();
                     send(clientId, pong);
-                } else if (packet.getType() == PacketType::DISCONNECT) {
+                } else if (ptype == PacketType::DISCONNECT) {
                     kick(clientId);
                 } else {
+                    std::cout << "[AsioServer] Queuing packet type " << static_cast<int>(ptype) << " for processing" << std::endl;
                     std::lock_guard<std::mutex> lock(_queueMutex);
                     _receivedPackets.push({clientId, std::move(packet)});
                 }
@@ -210,29 +224,14 @@ namespace network {
                     _errorCallback(std::string("Invalid packet: ") + e.what());
                 }
             }
-        } else if (error) {
-            if (_errorCallback) {
-                _errorCallback(std::string("Receive error: ") + error.message());
-            }
         }
 
         startReceive();
     }
 
     void AsioServer::processReceivedPackets() {
-        // Process pending connects first (so they can receive packets)
-        {
-            std::lock_guard<std::mutex> lock(_connectMutex);
-            for (ClientId clientId : _pendingConnects) {
-                if (_connectCallback) {
-                    _connectCallback(clientId);
-                }
-            }
-            _pendingConnects.clear();
-        }
-
-        // Process received packets
         std::lock_guard<std::mutex> lock(_queueMutex);
+
         while (!_receivedPackets.empty()) {
             if (_receiveCallback) {
                 auto& rp = _receivedPackets.front();
@@ -267,26 +266,29 @@ namespace network {
         std::string key = endpoint.address().to_string()
                         + ":" + std::to_string(endpoint.port());
 
-        std::lock_guard<std::mutex> lock(_clientsMutex);
+        ClientId newId = 0;
+        bool isNewClient = false;
 
-        auto it = _endpointToClient.find(key);
-        if (it != _endpointToClient.end()) {
-            return it->second;
+        {
+            std::lock_guard<std::mutex> lock(_clientsMutex);
+
+            auto it = _endpointToClient.find(key);
+            if (it != _endpointToClient.end()) {
+                return it->second;
+            }
+
+            newId = generateClientId();
+            ClientInfo info;
+            info.endpoint = endpoint;
+            info.lastActivity = std::chrono::steady_clock::now();
+
+            _clients[newId] = info;
+            _endpointToClient[key] = newId;
+            isNewClient = true;
         }
 
-        ClientId newId = generateClientId();
-        ClientInfo info;
-        info.endpoint = endpoint;
-        info.lastActivity = std::chrono::steady_clock::now();
-
-        _clients[newId] = info;
-        _endpointToClient[key] = newId;
-
-        // Queue the connect callback to be called from poll() thread, not async handler thread
-        {
-            std::lock_guard<std::mutex> lock(_connectMutex);
-            _pendingConnects.push_back(newId);
-            std::cout << "[AsioServer] Queued connectCallback for clientId=" << newId << std::endl;
+        if (isNewClient && _connectCallback) {
+            _connectCallback(newId);
         }
 
         return newId;

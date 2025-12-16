@@ -20,32 +20,22 @@ ifeq ($(OS),Windows_NT)
     DEPS_CMD     = echo "On Windows, please ensure MinGW and CMake are installed manually."
 else
     UNAME_S := $(shell uname -s)
-    NAME    = $(NAME_RAW)
-    GEN     = "Unix Makefiles"
 
     ifeq ($(UNAME_S),Darwin)
-        # macOS
-        UNAME_M := $(shell uname -m)
-        ifeq ($(UNAME_M),arm64)
-            TRIPLET      = arm64-osx
-            HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=arm64-osx
-        else
-            TRIPLET      = x64-osx
-            HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-osx
-        endif
-        DEPS_CMD = echo "On macOS, please ensure Xcode Command Line Tools are installed: xcode-select --install"
+        $(error macOS is not supported. Please use Windows or Linux.)
+    endif
+
+    NAME         = $(NAME_RAW)
+    SNAME        = $(NAME_RAW)_Server
+    GEN          = "Unix Makefiles"
+    TRIPLET      = x64-linux
+    HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-linux
+
+    HAS_DNF := $(shell command -v dnf 2> /dev/null)
+    ifdef HAS_DNF
+        DEPS_CMD = sudo dnf install -y $(DEPS_DNF)
     else
-        # Linux
-        TRIPLET      = x64-linux
-        HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-linux
-
-        HAS_DNF := $(shell command -v dnf 2> /dev/null)
-
-        ifdef HAS_DNF
-            DEPS_CMD = sudo dnf install -y $(DEPS_DNF)
-        else
-            DEPS_CMD = sudo apt-get update && sudo apt-get install -y $(DEPS_APT)
-        endif
+        DEPS_CMD = sudo apt-get update && sudo apt-get install -y $(DEPS_APT)
     endif
 endif
 
@@ -64,12 +54,10 @@ config:
 build:
 	cmake --build $(BUILD_DIR)
 	cmake -E copy $(BUILD_DIR)/$(NAME) .
-
-run:
-	./$(BUILD_DIR)/$(NAME)
-
-serv:
-	./$(BUILD_DIR)/Server/$(SNAME)
+ifeq ($(OS),Windows_NT)
+	cmake -E copy $(BUILD_DIR)/Server/$(SNAME) .
+	cmd /c "copy /Y build\*.dll ."
+endif
 
 clean:
 	cmake -E remove_directory $(BUILD_DIR)
@@ -77,9 +65,15 @@ clean:
 fclean: clean
 	cmake -E remove -f $(NAME)
 	cmake -E remove -f $(NAME_RAW)_Server.exe
+	cmake -E remove -f $(NAME_RAW)_Server
 	cmake -E remove -f libRTypeECS.a
+	cmake -E remove -f libRTypeNetworkLib.a
 	cmake -E remove -f libRTypeNetworkLib.dll
+	cmake -E remove -f nul
+ifeq ($(OS),Windows_NT)
+	-cmd /c "del /Q *.dll 2>nul"
+endif
 
 re: fclean all
 
-.PHONY: all config build run clean fclean re deps serv
+.PHONY: all config build clean fclean re deps

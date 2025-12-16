@@ -33,7 +33,7 @@ MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary& _graphical,
 
     _buttonSystem = std::make_unique<ecs::system::ButtonInteraction>(_graphical);
     _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
-    _drawTextSystem = std::make_unique<ecs::system::DrawText>(_graphical);
+    _drawTextSystem = std::make_unique<ecs::system::TextRenderer>(_graphical);
 }
 
 void MainMenuScene::onEnter() {
@@ -57,8 +57,7 @@ void MainMenuScene::onEnter() {
 
             _instructionEntity = createTextEntity("Press ESC to quit", 250, 500, 0.8f);
 
-            _sprite1Entity = createSpriteEntity("r-typesheet30a.gif", 50, 50, 800, 600, 33, 33, 0, 0, 2.0f);
-            _sprite2Entity = createSpriteEntity("r-typesheet30a.gif", 700, 50, 800, 600, 33, 33, 33, 0, 2.0f);
+            // TODO: Add r-typesheet30a.gif asset to project root
         } else {
             _instructionEntity = createTextEntity("Connecting to server...", 250, 300, 1.0f);
         }
@@ -85,10 +84,6 @@ void MainMenuScene::update(float deltaTime) {
 }
 
 void MainMenuScene::render() {
-    if (!_graphical.isOpen()) {
-        return;
-    }
-
     _graphical.clearWindow();
     _drawSpriteSystem->tick_run(*_registry);
     _drawTextSystem->tick_run(*_registry);

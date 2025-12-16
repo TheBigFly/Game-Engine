@@ -21,17 +21,6 @@ GameClient::GameClient(network::INetworkFactory& factory) {
     });
 }
 
-GameClient::~GameClient() {
-    _onEntitySpawn = nullptr;
-    _onEntityDestroy = nullptr;
-    _onScoreUpdate = nullptr;
-    _onGameEnd = nullptr;
-
-    if (_network && _network->isConnected()) {
-        _network->disconnect();
-    }
-}
-
 void GameClient::registerEcsComponents() {
     _registry.register_component<ecs::component::Position>();
     _registry.register_component<ecs::component::Velocity>();
@@ -46,11 +35,6 @@ bool GameClient::connect(const std::string& host, uint16_t port) {
     if (!_network->connect(host, port)) {
         return false;
     }
-
-    // Send CONNECT packet to server
-    auto connectPacket = network::PacketBuilder::connect("Player");
-    _network->send(connectPacket);
-    std::cout << "[Client] Sent CONNECT packet to server" << std::endl;
 
     return true;
 }
@@ -80,23 +64,14 @@ void GameClient::setInput(const InputState& input) {
 }
 
 void GameClient::sendInput() {
-    if (!isConnected()) {
-        return;
-    }
-
-    if (_myNetworkId == 0) {
-        return;
-    }
+    if (!isConnected() || _myNetworkId == 0) return;
 
     int8_t moveX = static_cast<int8_t>(_input.right) - static_cast<int8_t>(_input.left);
     int8_t moveY = static_cast<int8_t>(_input.down) - static_cast<int8_t>(_input.up);
 
-    static int frameCount = 0;
-    if (_input.shoot || frameCount++ % 60 == 0) {
-        std::cout << "[GameClient] sendInput: up=" << _input.up
-                  << " down=" << _input.down << " left=" << _input.left
-                  << " right=" << _input.right << " SHOOT=" << _input.shoot
-                  << " => moveX=" << (int)moveX << " moveY=" << (int)moveY << std::endl;
+    if (moveX != 0 || moveY != 0 || _input.shoot) {
+        std::cout << "[GameClient] Sending input: moveX=" << (int)moveX
+                  << " moveY=" << (int)moveY << " shoot=" << _input.shoot << std::endl;
     }
 
     auto packet = network::PacketBuilder::playerInput(
@@ -112,10 +87,7 @@ void GameClient::sendInput() {
 }
 
 void GameClient::onConnected() {
-    std::cout << "[Client] Connected!" << std::endl;
-
-    auto packet = network::PacketBuilder::connect("Player");
-    _network->send(packet);
+    std::cout << "[Client] Connected callback fired" << std::endl;
 }
 
 void GameClient::onDisconnected() {

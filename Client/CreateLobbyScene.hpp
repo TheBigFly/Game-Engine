@@ -36,7 +36,7 @@ private:
     network::INetworkFactory& _factory;
     std::string _host;
 
-    std::unique_ptr<ecs::system::DrawText> _drawTextSystem;
+    std::unique_ptr<ecs::system::TextRenderer> _drawTextSystem;
 
     std::string _textInput;
     std::string _playerName;
@@ -49,7 +49,6 @@ private:
     size_t _inputEntity;
     size_t _instructionEntity;
     size_t _backInstructionEntity;
-    bool _lobbyjoin = false;
 };
 
 }

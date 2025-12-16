@@ -6,13 +6,12 @@
 #include <string>
 #include "LobbyManager.hpp"
 
-volatile sig_atomic_t g_running = 1;
+std::atomic<bool> g_running(true);
 
 void signalHandler(int signum) {
     (void)signum;
     std::cout << "\n[System] Interrupt signal (" << signum << ") received. Stopping..." << std::endl;
-    std::cout.flush();
-    g_running = 0;
+    g_running = false;
 }
 
 void setupSignalHandlers(uint16_t port) {
@@ -41,22 +40,22 @@ uint16_t parsePort(int argc, char** argv) {
 }
 
 int launchServer(uint16_t port) {
-    auto lobbyManager = std::make_unique<server::LobbyManager>();
+    server::LobbyManager lobbyManager;
 
-    if (!lobbyManager->start(port)) {
-        std::cerr << "[Main] Failed to bind/start lobby server on port " << port << std::endl;
+    if (!lobbyManager.start(port)) {
+        std::cerr << "[Main] Failed to bind/start server on port " << port << std::endl;
         return 84;
     }
 
     setupSignalHandlers(port);
 
-    while (g_running && lobbyManager->isRunning()) {
-        lobbyManager->poll();  // Now polls both lobby TCP and all game servers UDP
+    while (g_running && lobbyManager.isRunning()) {
+        lobbyManager.poll();
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
 
     std::cout << "[Main] Shutting down services..." << std::endl;
-    lobbyManager->stop();
+    lobbyManager.stop();
     std::cout << "[Main] Goodbye." << std::endl;
     return 0;
 }
@@ -64,7 +63,7 @@ int launchServer(uint16_t port) {
 int main(int argc, char** argv) {
     try {
         uint16_t port = 8080;
-        
+
         try {
             port = parsePort(argc, argv);
         } catch (const std::exception& e) {

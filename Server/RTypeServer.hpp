@@ -25,6 +25,7 @@
 #include "Systems/Sys_ServerCollision.hpp"
 #include "Systems/Sys_Bounds.hpp"
 #include "Systems/Sys_ServerLifetime.hpp"
+#include "../Ecs/Systems/Sys_Movement.hpp"
 
 #include <unordered_map>
 #include <unordered_set>
@@ -124,6 +125,7 @@ namespace rtype {
         std::shared_ptr<system::ServerCollision> _collision;
         std::shared_ptr<system::Bounds> _bounds;
         std::shared_ptr<system::ServerLifetime> _lifetime;
+        std::shared_ptr<ecs::system::Movement> _movement;
 
         GameState _state = GameState::WAITING_PLAYERS;
         WaveManager _waveManager;

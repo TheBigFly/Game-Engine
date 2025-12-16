@@ -42,7 +42,7 @@ private:
     network::INetworkFactory& _factory;
     std::string _host;
 
-    std::unique_ptr<ecs::system::DrawText> _drawTextSystem;
+    std::unique_ptr<ecs::system::TextRenderer> _drawTextSystem;
     std::unique_ptr<ecs::system::ButtonInteraction> _buttonSystem;
 
     std::map<int, bool> _previousKeyState;
@@ -54,7 +54,6 @@ private:
     size_t _instructionEntity;
     size_t _backInstructionEntity;
     std::vector<size_t> _lobbyEntities;
-    bool _requestWatingRoom = false;
 };
 
 }

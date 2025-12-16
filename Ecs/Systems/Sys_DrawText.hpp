@@ -3,19 +3,15 @@
 
 #include "ISystem.hpp"
 
-#ifdef DrawText
-#undef DrawText
-#endif
-
 namespace graphical_rtype {
     class GraphicalLibrary;
 }
 
 namespace ecs {
     namespace system {
-        class DrawText : public ISystem {
+        class TextRenderer : public ISystem {
             public:
-                DrawText(graphical_rtype::GraphicalLibrary& graphLib);
+                TextRenderer(graphical_rtype::GraphicalLibrary& graphLib);
                 void tick_run(Registry &registry) override;
 
             private:

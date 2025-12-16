@@ -16,7 +16,7 @@ namespace network {
     #pragma pack(push, 1)
     struct PacketHeader {
         uint32_t magic = PACKET_MAGIC;
-        PacketType type = PacketType::ERR_INVALID;
+        PacketType type = PacketType::PKT_ERROR_INVALID;
         uint16_t payloadSize = 0;
         uint32_t sequence = 0;
         uint32_t timestamp = 0;

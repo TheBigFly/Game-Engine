@@ -15,8 +15,6 @@ namespace {
     constexpr int ENTER = 58;
     constexpr int SPACE = ' ';
     constexpr int BACKSPACE = 59;
-    constexpr int A = 0;
-    constexpr int Z = 25;
 }
 
 CreateLobbyScene::CreateLobbyScene(graphical_rtype::GraphicalLibrary& _graphical,
@@ -30,7 +28,7 @@ CreateLobbyScene::CreateLobbyScene(graphical_rtype::GraphicalLibrary& _graphical
     _registry->register_component<ecs::component::Text>();
     _registry->register_component<ecs::component::Button>();
 
-    _drawTextSystem = std::make_unique<ecs::system::DrawText>(_graphical);
+    _drawTextSystem = std::make_unique<ecs::system::TextRenderer>(_graphical);
 }
 
 void CreateLobbyScene::onEnter() {
@@ -55,6 +53,7 @@ void CreateLobbyScene::onEnter() {
 
 void CreateLobbyScene::onExit() {
     std::cout << "Exiting Create Lobby Scene" << std::endl;
+    _lobby.onLobbyJoined(nullptr);
 }
 
 void CreateLobbyScene::update(float deltaTime) {
@@ -63,10 +62,6 @@ void CreateLobbyScene::update(float deltaTime) {
 }
 
 void CreateLobbyScene::render() {
-    if (!_graphical.isOpen()) {
-        return;
-    }
-
     _graphical.clearWindow();
     _drawTextSystem->tick_run(*_registry);
     _graphical.display_game_window();
@@ -80,10 +75,10 @@ void CreateLobbyScene::handleTextInput() {
 
     bool inputChanged = false;
 
-    for (int key = A; key <= Z; key++) {
-        if (wasKeyJustPressed(key)) {
+    for (char c = 'A'; c <= 'Z'; c++) {
+        if (wasKeyJustPressed(c)) {
             if (_textInput.length() < 31) {
-                _textInput += static_cast<char>('A' + (key - A));
+                _textInput += c;
                 inputChanged = true;
             }
         }
