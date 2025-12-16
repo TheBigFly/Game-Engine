@@ -82,21 +82,13 @@ void MainMenuScene::update(float deltaTime) {
     }
 
     _buttonSystem->tick_run(*_registry);
-    if (_requestCreateLobby) {
-        _requestCreateLobby = false;
-        _sceneManager->switchScene(
-            std::make_unique<CreateLobbyScene>(_graphical, _lobby, _factory, _host)
-        );
-    }
-    if (_requestLobbyClicked) {
-        _requestLobbyClicked = false;
-        _sceneManager->switchScene(
-            std::make_unique<LobbyListScene>(_graphical, _lobby, _factory, _host)
-        );
-    }
 }
 
 void MainMenuScene::render() {
+    if (!_graphical.isOpen()) {
+        return;
+    }
+
     _graphical.clearWindow();
     _drawSpriteSystem->tick_run(*_registry);
     _drawTextSystem->tick_run(*_registry);
@@ -105,14 +97,12 @@ void MainMenuScene::render() {
 
 void MainMenuScene::onCreateLobbyClicked() {
     std::cout << "Create Lobby clicked!" << std::endl;
-    _requestCreateLobby = true;
-    //_sceneManager->switchScene(std::make_unique<CreateLobbyScene>(_graphical, _lobby, _factory, _host));
+    _sceneManager->switchScene(std::make_unique<CreateLobbyScene>(_graphical, _lobby, _factory, _host));
 }
 
 void MainMenuScene::onJoinLobbyClicked() {
     std::cout << "Join Lobby clicked!" << std::endl;
-    _requestLobbyClicked = true;
-    //_sceneManager->switchScene(std::make_unique<LobbyListScene>(_graphical, _lobby, _factory, _host));
+    _sceneManager->switchScene(std::make_unique<LobbyListScene>(_graphical, _lobby, _factory, _host));
 }
 
 void MainMenuScene::onRefreshListClicked() {
