@@ -21,6 +21,10 @@ GameClient::GameClient(network::INetworkFactory& factory) {
     });
 }
 
+GameClient::~GameClient() {
+    disconnect();
+}
+
 void GameClient::registerEcsComponents() {
     _registry.register_component<ecs::component::Position>();
     _registry.register_component<ecs::component::Velocity>();
