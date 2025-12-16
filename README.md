@@ -133,19 +133,19 @@ and then execute the appropriate vcpkg bootstrap script (./vcpkg/bootstrap-vcpkg
 
 You might be missing system headers. Ensure make deps ran successfully, then run make fclean followed by make re to reset the cache.
 
-## 🔗 Useful Links & Contacts
-
-[See the Developer documentation HERE](Documentation/DEVELOPER_DOCUMENTATION.md)
-
 ### Technical Documentation
 
 The complete network protocol (TCP/UDP) is documented in RFC-001.
 
 You can view the technical specifications here:
+📄 **[See the Developer documentation](Documentation/DEVELOPER_DOCUMENTATION.md)**
+
 📄 **[See the RFC-001 : Communication Protocols](Documentation/RFC_001_PROTOCOL.md)**
 
 or the txt version here:
 📄 **[See the RFC-001 (TEXT) : Communication Protocols](Documentation/RFC_001_PROTOCOL.txt)**
+
+📄 **[See the Technical and comparative study](Documentation/TECHNICAL_AND_COMPARATIVE_STUDY.md)**
 
 ### Authors & Contacts
 
