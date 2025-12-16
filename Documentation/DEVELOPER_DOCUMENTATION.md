@@ -20,19 +20,19 @@ The codebase is organized into three primary independent libraries:
 
 The ECS is the backbone of the game logic. It moves away from Object-Oriented inheritance in favor of data-oriented design (Composition).
 
-  * **Registry (`Registry.hpp`):** The manager class. [cite_start]It creates entities, holds component arrays (Sparse Arrays), and runs systems. It is the "God object" of the ECS.
-  * [cite_start]**Entity (`Entity_Manager.hpp`):** A simple ID (`size_t`). It has no data or logic itself; it is merely an index used to map components together.
+  * **Registry (`Registry.hpp`):** The manager class. It creates entities, holds component arrays (Sparse Arrays), and runs systems. It is the "God object" of the ECS.
+  * **Entity (`Entity_Manager.hpp`):** A simple ID (`size_t`). It has no data or logic itself; it is merely an index used to map components together.
   * **Component (`Ecs/Components/`):** Pure data structures (structs). They contain **no logic**.
-      * [cite_start]*Examples:* `Position`, `Velocity`, `Health`, `NetworkId`.
-  * **System (`Ecs/Systems/`):** The logic. [cite_start]Systems inherit from `ISystem`. [cite_start]They iterate over the Registry, select entities possessing specific Components, and modify the data.
-      * *Examples:* `Sys_Movement` updates position based on velocity; [cite_start]`Sys_Collision` checks AABB overlaps.
+      * *Examples:* `Position`, `Velocity`, `Health`, `NetworkId`.
+  * **System (`Ecs/Systems/`):** The logic. Systems inherit from `ISystem`. They iterate over the Registry, select entities possessing specific Components, and modify the data.
+      * *Examples:* `Sys_Movement` updates position based on velocity; `Sys_Collision` checks AABB overlaps.
 
 #### How to add a new feature (e.g., Gravity):
 
 1.  **Create Component:** Create `Comp_Gravity.hpp` containing `float force;`.
-2.  [cite_start]**Register:** In `GameClient::registerEcsComponents` and `RTypeServer::registerComponents`, add `_registry.register_component<Gravity>();`.
+2.  **Register:** In `GameClient::registerEcsComponents` and `RTypeServer::registerComponents`, add `_registry.register_component<Gravity>();`.
 3.  **Create System:** Create `Sys_Gravity.cpp` that iterates over entities with `Position` and `Gravity`, modifying the Y position.
-4.  [cite_start]**Add System:** Add the system to the manager in the Server/Client initialization.
+4.  **Add System:** Add the system to the manager in the Server/Client initialization.
 
 -----
 
@@ -40,17 +40,17 @@ The ECS is the backbone of the game logic. It moves away from Object-Oriented in
 
 **Location:** `Network/` | **UML:** [See UML\_Network\_Lib.pdf](UML_Network_Lib.pdf) | **Protocol:** [See RFC\_001\_PROTOCOL.md](RFC_001_PROTOCOL.md) [See RFC\_001\_PROTOCOL.txt](RFC_001_PROTOCOL.txt)
 
-[cite_start]The Network library encapsulates **Asio** to provide a unified interface for server/client communication.
+The Network library encapsulates **Asio** to provide a unified interface for server/client communication.
 
   * **Transport Layer:**
-      * [cite_start]**TCP (`ITcpClient`/`ITcpServer`):** Used for the **Lobby Phase** (Reliable). [cite_start]Handles creating rooms, chatting, and player slots.
-      * [cite_start]**UDP (`IClient`/`IServer`):** Used for the **Game Phase** (Fast/Unreliable). [cite_start]Handles real-time position updates and inputs.
+      * **TCP (`ITcpClient`/`ITcpServer`):** Used for the **Lobby Phase** (Reliable). Handles creating rooms, chatting, and player slots.
+      * **UDP (`IClient`/`IServer`):** Used for the **Game Phase** (Fast/Unreliable). Handles real-time position updates and inputs.
   * **Serialization:**
-      * [cite_start]We use a binary serialization approach via the `Packet` class (`Network/Protocol/Packet.hpp`).
-      * [cite_start]**PacketBuilder:** Helper functions to construct standardized packets (Connect, Input, Spawn).
+      * We use a binary serialization approach via the `Packet` class (`Network/Protocol/Packet.hpp`).
+      * **PacketBuilder:** Helper functions to construct standardized packets (Connect, Input, Spawn).
       * **PacketReader:** Helper functions to safely extract data from packets.
 
-> **Note:** The protocol is strictly defined in **RFC-001**. [cite_start]Always check the RFC before adding new packet types to ensure byte alignment and header consistency.
+> **Note:** The protocol is strictly defined in **RFC-001**. Always check the RFC before adding new packet types to ensure byte alignment and header consistency.
 
 -----
 
@@ -58,10 +58,10 @@ The ECS is the backbone of the game logic. It moves away from Object-Oriented in
 
 **Location:** `Client/Graphical/` | **UML:** [See UML\_Graphical.pdf](UML_Graphical.pdf)
 
-This library provides an abstraction over **SFML 3.0**. [cite_start]The game logic never calls SFML directly; it calls the `IGraphicalLibrary` interface.
+This library provides an abstraction over **SFML 3.0**. The game logic never calls SFML directly; it calls the `IGraphicalLibrary` interface.
 
-  * [cite_start]**IGraphicalLibrary:** The pure virtual interface defining methods like `drawSprite`, `drawText`, `pollEvents`, and `isBeingPressed`.
-  * [cite_start]**GraphicalLibrary:** The concrete implementation using SFML.
+  * **IGraphicalLibrary:** The pure virtual interface defining methods like `drawSprite`, `drawText`, `pollEvents`, and `isBeingPressed`.
+  * **GraphicalLibrary:** The concrete implementation using SFML.
   * **DrawableTextures:** Manages texture loading and sprite generation.
 
 -----
@@ -106,7 +106,7 @@ This section guides you through adding a new feature (Gravity) by creating a **C
 
 ### 4.1. Step 1: Create a Component
 
-**Pattern:** Components are simple structs containing data only. [cite_start]They must be defined in the `ecs::component` namespace.
+**Pattern:** Components are simple structs containing data only. They must be defined in the `ecs::component` namespace.
 
 Create `Comp_Gravity.hpp`:
 
@@ -129,7 +129,7 @@ namespace ecs {
 
 ### 4.2. Step 2: Create a System
 
-[cite_start]**Pattern:** Systems must inherit from `ISystem`, implement `tick_run`, and be defined in the `ecs::system` namespace. [cite_start]They manipulate data by accessing the Registry.
+**Pattern:** Systems must inherit from `ISystem`, implement `tick_run`, and be defined in the `ecs::system` namespace. They manipulate data by accessing the Registry.
 
 Create `Sys_Gravity.hpp`:
 
@@ -161,7 +161,7 @@ Create `Sys_Gravity.cpp`:
 namespace ecs {
     namespace system {
         void GravitySystem::tick_run(Registry &registry) {
-            [cite_start]// 1. Access component arrays from the registry 
+            // 1. Access component arrays from the registry 
             auto &velocities = registry.get_components<component::Velocity>();
             auto &gravities = registry.get_components<component::Gravity>();
 
@@ -184,7 +184,7 @@ namespace ecs {
 
 ### 4.3. Step 3: Registration & The Window Loop
 
-**Pattern:** The `Registry` manages entities and systems. [cite_start]The `GraphicalLibrary` abstraction handles the window and event polling.
+**Pattern:** The `Registry` manages entities and systems. The `GraphicalLibrary` abstraction handles the window and event polling.
 
 Here is how to wire it all together in `main.cpp`:
 
@@ -196,27 +196,27 @@ Here is how to wire it all together in `main.cpp`:
 // ... include other components
 
 int main() {
-    [cite_start]// 1. Initialize Graphical Library 
+    // 1. Initialize Graphical Library 
     graphical_rtype::GraphicalLibrary lib;
     lib.createWindow(800, 600, "R-Type Tutorial");
 
-    [cite_start]// 2. Initialize ECS Registry 
+    // 2. Initialize ECS Registry 
     Registry registry;
 
-    [cite_start]// 3. Register Components (Crucial: ECS crashes if components aren't registered) 
+    // 3. Register Components (Crucial: ECS crashes if components aren't registered) 
     registry.register_component<ecs::component::Position>();
     registry.register_component<ecs::component::Velocity>();
     registry.register_component<ecs::component::Gravity>(); // Our new component
 
-    [cite_start]// 4. Add Systems to Manager 
+    // 4. Add Systems to Manager 
     // Systems run in the order they are added.
     registry.get_system_manager().add_system(std::make_shared<ecs::system::GravitySystem>());
     registry.get_system_manager().add_system(std::make_shared<ecs::system::Movement>());
 
-    [cite_start]// 5. Spawn an Entity 
+    // 5. Spawn an Entity 
     size_t player = registry.spawn_entity();
     
-    [cite_start]// 6. Add Components to Entity 
+    // 6. Add Components to Entity 
     registry.add_component(player, ecs::component::Position(400, 0));
     registry.add_component(player, ecs::component::Velocity(0, 0));
     registry.add_component(player, ecs::component::Gravity(20.0f));
@@ -224,11 +224,11 @@ int main() {
     // 7. The Game Loop
     while (lib.isOpen()) {
         // A. Input / Events
-        lib.pollEvents(); [cite_start]// Handles window closing 
+        lib.pollEvents(); // Handles window closing 
 
         // B. Logic (Run all ECS systems)
         // This calls tick_run() on GravitySystem, then Movement, etc.
-        [cite_start]registry.get_system_manager().run(registry); 
+        registry.get_system_manager().run(registry); 
 
         // C. Rendering
         lib.clearWindow();
@@ -243,7 +243,7 @@ int main() {
 
 ### Key Takeaways for Implementation:
 
-  * [cite_start]**Sparse Arrays:** Always check `.has_value()` when iterating components. The index `i` represents the Entity ID.
+  * **Sparse Arrays:** Always check `.has_value()` when iterating components. The index `i` represents the Entity ID.
   * **System Order:** Logic systems (Input, Physics) should be added before Render systems.
   * **Data-Driven:** Keep logic out of Components and data out of Systems.
 
@@ -255,7 +255,7 @@ This guide provides a practical overview of how to integrate the **R-Type Networ
 
 ### 5.1. Initialization & Factory Pattern
 
-Do not instantiate `AsioClient` or `AsioServer` directly. [cite_start]Instead, use the **Factory Pattern** provided by the library to ensure abstraction.
+Do not instantiate `AsioClient` or `AsioServer` directly. Instead, use the **Factory Pattern** provided by the library to ensure abstraction.
 
 **Required Include:**
 
@@ -267,21 +267,21 @@ Do not instantiate `AsioClient` or `AsioServer` directly. [cite_start]Instead, u
 
 ```cpp
 // 1. Create the Factory
-[cite_start]auto factory = std::make_unique<network::AsioNetworkFactory>(); 
+auto factory = std::make_unique<network::AsioNetworkFactory>(); 
 
 // 2. Create a UDP Client (For Game Logic)
-[cite_start]std::unique_ptr<network::IClient> udpClient = factory->createClient(); 
+std::unique_ptr<network::IClient> udpClient = factory->createClient(); 
 
 // OR Create a UDP Server
-[cite_start]std::unique_ptr<network::IServer> udpServer = factory->createServer(); 
+std::unique_ptr<network::IServer> udpServer = factory->createServer(); 
 
 // OR Create TCP components (For Lobby)
-[cite_start]std::unique_ptr<network::ITcpClient> tcpClient = factory->createTcpClient(); 
+std::unique_ptr<network::ITcpClient> tcpClient = factory->createTcpClient(); 
 ```
 
 ### 5.2. The Protocol: Working with Packets
 
-[cite_start]The library uses a specific `Packet` structure with a header (Magic Number, Type, Sequence, etc.) and a dynamic payload.
+The library uses a specific `Packet` structure with a header (Magic Number, Type, Sequence, etc.) and a dynamic payload.
 
 #### Constructing Packets (Sending)
 
@@ -300,7 +300,7 @@ auto packet = network::PacketBuilder::playerInput(
 );
 
 // Example: Sending the packet
-[cite_start]client->send(packet); 
+client->send(packet); 
 ```
 
 #### Reading Packets (Receiving)
@@ -325,13 +325,13 @@ void onPacketReceived(const network::Packet& packet) {
 
 ### 5.3. Client Implementation (UDP)
 
-The Client interface (`IClient`) is non-blocking. [cite_start]You must poll it periodically to process network events.
+The Client interface (`IClient`) is non-blocking. You must poll it periodically to process network events.
 
 **Key Methods:**
 
-  * [cite_start]`connect(host, port)`: Starts the handshake.
-  * [cite_start]`onReceive(callback)`: Registers a lambda to handle incoming data.
-  * [cite_start]`poll()`: Must be called in your game loop.
+  * `connect(host, port)`: Starts the handshake.
+  * `onReceive(callback)`: Registers a lambda to handle incoming data.
+  * `poll()`: Must be called in your game loop.
 
 **Code Example:**
 
@@ -343,19 +343,19 @@ void runClient() {
     // 1. Setup Callbacks BEFORE connecting
     client->onReceive([](const network::Packet& packet) {
         std::cout << "Received packet type: " << (int)packet.getType() << std::endl;
-    [cite_start]}); 
+    }); 
 
     client->onConnect([]() {
         std::cout << "Connected to server!" << std::endl;
-    [cite_start]}); 
+    }); 
 
     // 2. Connect
-    [cite_start]client->connect("127.0.0.1", 4242); 
+    client->connect("127.0.0.1", 4242); 
 
     // 3. Game Loop
     while (true) {
         // ESSENTIAL: Process network events (receives data, triggers callbacks)
-        [cite_start]client->poll(); 
+        client->poll(); 
         
         // Your Game Logic Here...
     }
@@ -364,13 +364,13 @@ void runClient() {
 
 ### 5.4. Server Implementation (UDP)
 
-[cite_start]The Server interface (`IServer`) manages multiple clients via `ClientId` (uint32\_t).
+The Server interface (`IServer`) manages multiple clients via `ClientId` (uint32\_t).
 
 **Key Methods:**
 
-  * [cite_start]`start(port)`: Opens the socket.
-  * [cite_start]`broadcast(packet)`: Sends data to all connected clients.
-  * [cite_start]`send(clientId, packet)`: Sends data to a specific client.
+  * `start(port)`: Opens the socket.
+  * `broadcast(packet)`: Sends data to all connected clients.
+  * `send(clientId, packet)`: Sends data to a specific client.
 
 **Code Example:**
 
@@ -386,34 +386,34 @@ void runServer() {
         // Example: Pong back to the specific client
         if (packet.getType() == network::PacketType::PING) {
              auto pong = network::PacketBuilder::pong(...);
-             [cite_start]server->send(id, pong); 
+             server->send(id, pong); 
         }
-    [cite_start]}); 
+    }); 
 
     // 2. Handle connections
     server->onConnect([](network::ClientId id) {
         std::cout << "New client: " << id << std::endl;
-    [cite_start]}); 
+    }); 
 
     // 3. Start listening
-    [cite_start]server->start(4242); 
+    server->start(4242); 
 
     // 4. Server Loop
     while (server->isRunning()) {
-        [cite_start]server->poll(); 
+        server->poll(); 
     }
 }
 ```
 
 ### 5.5. TCP Implementation (Lobby)
 
-For the Lobby phase (chat, room creation), use the `ITcpClient` and `ITcpServer`. [cite_start]These work with `std::vector<uint8_t>` or specific Lobby Protocol payloads rather than the Game Packet structure.
+For the Lobby phase (chat, room creation), use the `ITcpClient` and `ITcpServer`. These work with `std::vector<uint8_t>` or specific Lobby Protocol payloads rather than the Game Packet structure.
 
-  * [cite_start]**TCP Client:** Uses `send(vector<uint8_t>)` and receives vectors via callback.
-  * [cite_start]**TCP Server:** Manages `TcpClientId` and creates `ClientSession` objects internally to handle persistent connections.
+  * **TCP Client:** Uses `send(vector<uint8_t>)` and receives vectors via callback.
+  * **TCP Server:** Manages `TcpClientId` and creates `ClientSession` objects internally to handle persistent connections.
 
 ### ⚠️ Important Notes
 
-1.  [cite_start]**Endianness:** The library handles serialization, but the Protocol definition specifies that multi-byte types are usually Big-Endian for TCP and Little-Endian for UDP (check `LobbyTypes.hpp` vs `Packet.hpp`).
+1.  **Endianness:** The library handles serialization, but the Protocol definition specifies that multi-byte types are usually Big-Endian for TCP and Little-Endian for UDP (check `LobbyTypes.hpp` vs `Packet.hpp`).
 2.  **Thread Safety:** The `poll()` method is not thread-safe by default. Ensure you call it from the main thread or handle synchronization if using a multi-threaded architecture.
-3.  [cite_start]**Packet Magic:** Every UDP packet is validated against a Magic Number (`0x52545950` - "RTYP") automatically during deserialization. If the magic number doesn't match, the packet is discarded/throws an error.
+3.  **Packet Magic:** Every UDP packet is validated against a Magic Number (`0x52545950` - "RTYP") automatically during deserialization. If the magic number doesn't match, the packet is discarded/throws an error.
