@@ -135,9 +135,6 @@ You might be missing system headers. Ensure make deps ran successfully, then run
 
 ### Technical Documentation
 
-The complete network protocol (TCP/UDP) is documented in RFC-001.
-
-You can view the technical specifications here:
 📄 **[See the Developer documentation](Documentation/DEVELOPER_DOCUMENTATION.md)**
 
 📄 **[See the RFC-001 : Communication Protocols](Documentation/RFC_001_PROTOCOL.md)**
