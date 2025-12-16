@@ -20,7 +20,7 @@ namespace {
     constexpr int A_KEY = 0;
     constexpr int S_KEY = 1;
     constexpr int D_KEY = 2;
-    constexpr int SPACE = ' ';  // Use space character directly (ASCII 32)
+    constexpr int SPACE = ' ';
     constexpr int UP = 126;
     constexpr int LEFT = 123;
     constexpr int DOWN = 125;
