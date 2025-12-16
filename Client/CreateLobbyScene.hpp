@@ -49,6 +49,7 @@ private:
     size_t _inputEntity;
     size_t _instructionEntity;
     size_t _backInstructionEntity;
+    bool _lobbyjoin = false;
 };
 
 }

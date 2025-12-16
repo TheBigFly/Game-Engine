@@ -47,7 +47,8 @@ void CreateLobbyScene::onEnter() {
 
     _lobby.onLobbyJoined([this](const auto& lobbyInfo) {
         std::cout << "Lobby created! Switching to waiting room..." << std::endl;
-        _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, _playerName));
+        _lobbyjoin = true;
+        //_sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, _playerName));
     });
 }
 
@@ -115,6 +116,11 @@ void CreateLobbyScene::handleTextInput() {
             }
             textComponents[_inputEntity]->content = displayText;
         }
+    }
+    
+    if (_lobbyjoin) {
+        _lobbyjoin = false;
+        _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, _playerName));
     }
 }
 

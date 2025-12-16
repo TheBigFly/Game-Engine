@@ -54,6 +54,7 @@ private:
     size_t _instructionEntity;
     size_t _backInstructionEntity;
     std::vector<size_t> _lobbyEntities;
+    bool _requestWatingRoom = false;
 };
 
 }

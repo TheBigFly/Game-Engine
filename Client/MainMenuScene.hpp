@@ -63,6 +63,8 @@ private:
 
     bool _entitiesCreated = false;
     std::map<int, bool> _previousKeyState;
+    bool _requestCreateLobby = false;
+    bool _requestLobbyClicked = false;
 };
 
 }
