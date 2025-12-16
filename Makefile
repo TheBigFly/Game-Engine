@@ -59,6 +59,12 @@ ifeq ($(OS),Windows_NT)
 	cmd /c "copy /Y build\*.dll ."
 endif
 
+run:
+	./$(BUILD_DIR)/$(NAME)
+
+serv:
+	./$(BUILD_DIR)/Server/$(SNAME)
+
 clean:
 	cmake -E remove_directory $(BUILD_DIR)
 
@@ -76,4 +82,4 @@ endif
 
 re: fclean all
 
-.PHONY: all config build clean fclean re deps
+.PHONY: all config build run serv clean fclean re deps
