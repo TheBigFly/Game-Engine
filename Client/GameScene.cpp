@@ -20,7 +20,7 @@ namespace {
     constexpr int A_KEY = 0;
     constexpr int S_KEY = 1;
     constexpr int D_KEY = 2;
-    constexpr int SPACE = 49;
+    constexpr int SPACE = ' ';  // Use space character directly (ASCII 32)
     constexpr int UP = 126;
     constexpr int LEFT = 123;
     constexpr int DOWN = 125;
@@ -112,14 +112,12 @@ void GameScene::update(float deltaTime) {
 }
 
 void GameScene::render() {
-    static int renderCount = 0;
-    if (renderCount++ % 60 == 0) {
-        std::cout << "[GameScene] render() called, clearing and displaying window" << std::endl;
+    if (!_graphical.isOpen()) {
+        return;
     }
 
     _graphical.clearWindow();
 
-    // Render game entities
     if (_gameClient && _drawSpriteSystem) {
         auto& registry = _gameClient->getRegistry();
         _drawSpriteSystem->tick_run(registry);
@@ -129,24 +127,40 @@ void GameScene::render() {
 }
 
 void GameScene::handleInput() {
-    static int focusCheckCount = 0;
-    if (focusCheckCount++ == 0) {
-        // Log window focus state once at startup
-        bool hasW = _graphical.isBeingPressed(W_KEY);
-        std::cout << "[GameScene] Testing input: W_KEY(" << W_KEY << ")=" << hasW << std::endl;
-        std::cout << "[GameScene] Press W/A/S/D or arrow keys to test input detection" << std::endl;
+    static bool debugPrinted = false;
+    if (!debugPrinted) {
+        std::cout << "[GameScene] SPACE constant value = " << SPACE << std::endl;
+        debugPrinted = true;
     }
 
-    _currentInput.up = _graphical.isBeingPressed(W_KEY) || _graphical.isBeingPressed(UP);
-    _currentInput.down = _graphical.isBeingPressed(S_KEY) || _graphical.isBeingPressed(DOWN);
-    _currentInput.left = _graphical.isBeingPressed(A_KEY) || _graphical.isBeingPressed(LEFT);
-    _currentInput.right = _graphical.isBeingPressed(D_KEY) || _graphical.isBeingPressed(RIGHT);
-    _currentInput.shoot = _graphical.isBeingPressed(SPACE);
+    bool w = _graphical.isBeingPressed(W_KEY);
+    bool s = _graphical.isBeingPressed(S_KEY);
+    bool a = _graphical.isBeingPressed(A_KEY);
+    bool d = _graphical.isBeingPressed(D_KEY);
 
-    static int callCount = 0;
-    if (callCount++ % 60 == 0 && (_currentInput.up || _currentInput.down || _currentInput.left || _currentInput.right)) {
-        std::cout << "[GameScene] handleInput: up=" << _currentInput.up << " down=" << _currentInput.down
-                  << " left=" << _currentInput.left << " right=" << _currentInput.right << std::endl;
+    static int debugCount = 0;
+    if (debugCount++ % 60 == 0) {
+        std::cout << "[GameScene] Calling isBeingPressed(" << SPACE << ") for SPACE" << std::endl;
+    }
+
+    bool space = _graphical.isBeingPressed(SPACE);
+    bool up = _graphical.isBeingPressed(UP);
+    bool down = _graphical.isBeingPressed(DOWN);
+    bool left = _graphical.isBeingPressed(LEFT);
+    bool right = _graphical.isBeingPressed(RIGHT);
+
+    if (space) {
+        std::cout << "[GameScene] SPACE key detected! (code=" << SPACE << ")" << std::endl;
+    }
+
+    _currentInput.up = w || up;
+    _currentInput.down = s || down;
+    _currentInput.left = a || left;
+    _currentInput.right = d || right;
+    _currentInput.shoot = space;
+
+    if (_currentInput.shoot) {
+        std::cout << "[GameScene] SHOOT input set to TRUE!" << std::endl;
     }
 }
 
