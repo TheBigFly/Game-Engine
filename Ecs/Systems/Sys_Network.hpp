@@ -4,11 +4,11 @@
 #include "ISystem.hpp"
 
 namespace ecs {
-    namespace system {
-        class Network : public ISystem {
-            public:
-                void tick_run(Registry &registry) override;
-        };
-    }
-}
+namespace system {
+class Network : public ISystem {
+public:
+    void tick_run(Registry &registry) override;
+};
+} // namespace system
+} // namespace ecs
 #endif

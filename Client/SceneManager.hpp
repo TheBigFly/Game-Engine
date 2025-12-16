@@ -1,8 +1,8 @@
 #ifndef SCENEMANAGER_HPP
 #define SCENEMANAGER_HPP
-    #include "AScene.hpp"
-    #include <memory>
-    #include <iostream>
+#include "AScene.hpp"
+#include <iostream>
+#include <memory>
 
 class SceneManager {
 public:
@@ -32,7 +32,8 @@ public:
         if (_currentScene) {
             _currentScene->update(deltaTime);
         } else {
-            std::cout << "[SceneManager] WARNING: update() called but _currentScene is null!" << std::endl;
+            std::cout << "[SceneManager] WARNING: update() called but _currentScene is null!"
+                      << std::endl;
         }
     }
 
@@ -40,7 +41,8 @@ public:
         if (_currentScene) {
             _currentScene->render();
         } else {
-            std::cout << "[SceneManager] WARNING: render() called but _currentScene is null!" << std::endl;
+            std::cout << "[SceneManager] WARNING: render() called but _currentScene is null!"
+                      << std::endl;
         }
     }
 

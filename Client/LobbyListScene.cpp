@@ -1,10 +1,10 @@
 #include "LobbyListScene.hpp"
-#include "MainMenuScene.hpp"
-#include "WaitingRoomScene.hpp"
-#include "../Components/Comp_Position.hpp"
-#include "../Components/Comp_Text.hpp"
 #include "../Components/Comp_Button.hpp"
 #include "../Components/Comp_Drawable.hpp"
+#include "../Components/Comp_Position.hpp"
+#include "../Components/Comp_Text.hpp"
+#include "MainMenuScene.hpp"
+#include "WaitingRoomScene.hpp"
 #include <iostream>
 #include <sstream>
 
@@ -12,16 +12,13 @@ namespace ecs {
 namespace scene {
 
 namespace {
-    constexpr int ESCAPE = 36;
-    constexpr int R = 13;
-}
+constexpr int ESCAPE = 36;
+constexpr int R = 13;
+} // namespace
 
-LobbyListScene::LobbyListScene(graphical_rtype::GraphicalLibrary& _graphical,
-                               LobbyClient& lobby,
-                               network::INetworkFactory& factory,
-                               const std::string& host)
-    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host)
-{
+LobbyListScene::LobbyListScene(graphical_rtype::GraphicalLibrary &_graphical, LobbyClient &lobby,
+                               network::INetworkFactory &factory, const std::string &host)
+    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host) {
     _registry = std::make_unique<Registry>();
     _registry->register_component<ecs::component::Position>();
     _registry->register_component<ecs::component::Text>();
@@ -38,7 +35,8 @@ void LobbyListScene::onEnter() {
     if (!_entitiesCreated) {
         _titleEntity = createTextEntity("AVAILABLE LOBBIES", 250, 50, 2.0f);
         _instructionEntity = createTextEntity("Click on a lobby to join", 220, 120, 0.8f);
-        _backInstructionEntity = createTextEntity("Press ESC to go back | Press R to refresh", 150, 550, 0.8f);
+        _backInstructionEntity =
+            createTextEntity("Press ESC to go back | Press R to refresh", 150, 550, 0.8f);
 
         _entitiesCreated = true;
     }
@@ -58,7 +56,8 @@ void LobbyListScene::update(float deltaTime) {
     _lobby.update();
 
     if (wasKeyJustPressed(ESCAPE)) {
-        _sceneManager->switchScene(std::make_unique<MainMenuScene>(_graphical, _lobby, _factory, _host));
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _factory, _host));
         return;
     }
 
@@ -69,7 +68,8 @@ void LobbyListScene::update(float deltaTime) {
     _buttonSystem->tick_run(*_registry);
     if (_requestWatingRoom) {
         _requestWatingRoom = false;
-        _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, "Player"));
+        _sceneManager->switchScene(
+            std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, "Player"));
     }
 }
 
@@ -86,13 +86,13 @@ void LobbyListScene::refreshLobbyList() {
     _lobbyEntities.clear();
     _buttonToLobbyId.clear();
 
-    const auto& lobbies = _lobby.getLobbies();
+    const auto &lobbies = _lobby.getLobbies();
 
     float startY = 180.0f;
     float spacing = 80.0f;
     int buttonId = 1000;
 
-    for (const auto& lobbyInfo : lobbies) {
+    for (const auto &lobbyInfo : lobbies) {
         std::ostringstream oss;
         oss << "Lobby #" << (int)lobbyInfo.id << " - ";
 
@@ -113,8 +113,8 @@ void LobbyListScene::refreshLobbyList() {
 
         _buttonToLobbyId[buttonId] = lobbyInfo.id;
 
-        _buttonSystem->registerCallback(buttonId,
-            std::bind(&LobbyListScene::onLobbyClicked, this, lobbyInfo.id));
+        _buttonSystem->registerCallback(
+            buttonId, std::bind(&LobbyListScene::onLobbyClicked, this, lobbyInfo.id));
 
         buttonId++;
         startY += spacing;
@@ -125,7 +125,8 @@ void LobbyListScene::refreshLobbyList() {
     }
 
     if (lobbies.empty()) {
-        size_t noLobbiesEntity = createTextEntity("No lobbies available. Press R to refresh.", 150, 250, 1.0f);
+        size_t noLobbiesEntity =
+            createTextEntity("No lobbies available. Press R to refresh.", 150, 250, 1.0f);
         _lobbyEntities.push_back(noLobbiesEntity);
     }
 }
@@ -135,10 +136,11 @@ void LobbyListScene::onLobbyClicked(uint8_t lobbyId) {
     _lobby.joinLobby(lobbyId);
 }
 
-void LobbyListScene::onLobbyJoined(const network::lobby::LobbyData& lobbyInfo) {
+void LobbyListScene::onLobbyJoined(const network::lobby::LobbyData &lobbyInfo) {
     std::cout << "Lobby joined! Switching to waiting room..." << std::endl;
     _requestWatingRoom = true;
-    //_sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, "Player"));
+    //_sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory,
+    //_host, "Player"));
 }
 
 bool LobbyListScene::wasKeyJustPressed(int key) {
@@ -148,21 +150,22 @@ bool LobbyListScene::wasKeyJustPressed(int key) {
     return currentState && !previousState;
 }
 
-size_t LobbyListScene::createTextEntity(const std::string& text, float x, float y, float scale) {
+size_t LobbyListScene::createTextEntity(const std::string &text, float x, float y, float scale) {
     size_t entity = _registry->spawn_entity();
     _registry->add_component<ecs::component::Position>(entity, ecs::component::Position(x, y));
     _registry->add_component<ecs::component::Text>(entity, ecs::component::Text(text, scale));
     return entity;
 }
 
-size_t LobbyListScene::createButtonEntity(const std::string& text, float x, float y,
-                                           int buttonId, float width, float height, float scale) {
+size_t LobbyListScene::createButtonEntity(const std::string &text, float x, float y, int buttonId,
+                                          float width, float height, float scale) {
     size_t entity = _registry->spawn_entity();
     _registry->add_component<ecs::component::Position>(entity, ecs::component::Position(x, y));
-    _registry->add_component<ecs::component::Button>(entity, ecs::component::Button(width, height, buttonId));
+    _registry->add_component<ecs::component::Button>(
+        entity, ecs::component::Button(width, height, buttonId));
     _registry->add_component<ecs::component::Text>(entity, ecs::component::Text(text, 30, scale));
     return entity;
 }
 
-}
-}
+} // namespace scene
+} // namespace ecs

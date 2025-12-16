@@ -2,14 +2,13 @@
 #define COMP_DESTRUCTIBLE_HPP
 
 namespace ecs {
-    namespace component {
+namespace component {
 
-        struct Destructible {
-            bool isAlive;
+struct Destructible {
+    bool isAlive;
 
-            Destructible(bool _isAlive = true)
-                : isAlive(_isAlive) {}
-        };
-    }
-}
+    Destructible(bool _isAlive = true) : isAlive(_isAlive) {}
+};
+} // namespace component
+} // namespace ecs
 #endif

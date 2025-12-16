@@ -1,10 +1,10 @@
 #include "WaitingRoomScene.hpp"
-#include "MainMenuScene.hpp"
-#include "GameScene.hpp"
-#include "../Network/Asio/AsioNetworkFactory.hpp"
+#include "../Components/Comp_Button.hpp"
 #include "../Components/Comp_Position.hpp"
 #include "../Components/Comp_Text.hpp"
-#include "../Components/Comp_Button.hpp"
+#include "../Network/Asio/AsioNetworkFactory.hpp"
+#include "GameScene.hpp"
+#include "MainMenuScene.hpp"
 #include <iostream>
 #include <sstream>
 
@@ -12,17 +12,15 @@ namespace ecs {
 namespace scene {
 
 namespace {
-    constexpr int ESCAPE = 36;
-    constexpr int L = 11;
-}
+constexpr int ESCAPE = 36;
+constexpr int L = 11;
+} // namespace
 
-WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary& _graphical,
-                                   LobbyClient& lobby,
-                                   network::INetworkFactory& factory,
-                                   const std::string& host,
-                                   const std::string& playerName)
-    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host), _playerName(playerName)
-{
+WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary &_graphical,
+                                   LobbyClient &lobby, network::INetworkFactory &factory,
+                                   const std::string &host, const std::string &playerName)
+    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host),
+      _playerName(playerName) {
     _registry = std::make_unique<Registry>();
     _registry->register_component<ecs::component::Position>();
     _registry->register_component<ecs::component::Text>();
@@ -37,7 +35,7 @@ void WaitingRoomScene::onEnter() {
     if (!_entitiesCreated) {
         _titleEntity = createTextEntity("WAITING ROOM", 280, 100, 2.0f);
 
-        const auto* currentLobby = _lobby.getCurrentLobby();
+        const auto *currentLobby = _lobby.getCurrentLobby();
         if (currentLobby) {
             std::ostringstream oss;
             oss << "Lobby #" << (int)currentLobby->id;
@@ -78,26 +76,22 @@ void WaitingRoomScene::update(float deltaTime) {
     if (_shouldStartGame && _gamePort != 0) {
         std::cout << "[WaitingRoom] Switching to GameScene..." << std::endl;
         _sceneManager->switchScene(std::make_unique<ecs::scene::GameScene>(
-            _graphical,
-            _factory,
-            _host,
-            _gamePort,
-            _playerName
-        ));
+            _graphical, _factory, _host, _gamePort, _playerName));
         return;
     }
 
     if (wasKeyJustPressed(ESCAPE)) {
-        const auto* currentLobby = _lobby.getCurrentLobby();
+        const auto *currentLobby = _lobby.getCurrentLobby();
         if (currentLobby) {
             _lobby.leaveLobby(currentLobby->id);
         }
-        _sceneManager->switchScene(std::make_unique<MainMenuScene>(_graphical, _lobby, _factory, _host));
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _factory, _host));
         return;
     }
 
     if (wasKeyJustPressed(L)) {
-        const auto* currentLobby = _lobby.getCurrentLobby();
+        const auto *currentLobby = _lobby.getCurrentLobby();
         if (currentLobby) {
             int playerCount = 0;
             for (int i = 0; i < 4; i++) {
@@ -120,15 +114,16 @@ void WaitingRoomScene::render() {
 }
 
 void WaitingRoomScene::updatePlayerList() {
-    const auto* currentLobby = _lobby.getCurrentLobby();
-    if (!currentLobby) return;
+    const auto *currentLobby = _lobby.getCurrentLobby();
+    if (!currentLobby)
+        return;
 
-    auto& textComponents = _registry->get_components<ecs::component::Text>();
+    auto &textComponents = _registry->get_components<ecs::component::Text>();
 
     size_t playerEntities[] = {_player1Entity, _player2Entity, _player3Entity, _player4Entity};
     for (int i = 0; i < 4; i++) {
         if (playerEntities[i] < textComponents.size() && textComponents[playerEntities[i]]) {
-            const char* name = currentLobby->playerNames[i];
+            const char *name = currentLobby->playerNames[i];
             std::string displayName = (name[0] != '\0') ? name : "...";
             std::ostringstream oss;
             oss << (i + 1) << ". " << displayName;
@@ -158,12 +153,12 @@ bool WaitingRoomScene::wasKeyJustPressed(int key) {
     return currentState && !previousState;
 }
 
-size_t WaitingRoomScene::createTextEntity(const std::string& text, float x, float y, float scale) {
+size_t WaitingRoomScene::createTextEntity(const std::string &text, float x, float y, float scale) {
     size_t entity = _registry->spawn_entity();
     _registry->add_component<ecs::component::Position>(entity, ecs::component::Position(x, y));
     _registry->add_component<ecs::component::Text>(entity, ecs::component::Text(text, scale));
     return entity;
 }
 
-}
-}
+} // namespace scene
+} // namespace ecs

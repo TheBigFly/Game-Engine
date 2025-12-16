@@ -1,9 +1,9 @@
 #include "CreateLobbyScene.hpp"
-#include "MainMenuScene.hpp"
-#include "WaitingRoomScene.hpp"
+#include "../Components/Comp_Button.hpp"
 #include "../Components/Comp_Position.hpp"
 #include "../Components/Comp_Text.hpp"
-#include "../Components/Comp_Button.hpp"
+#include "MainMenuScene.hpp"
+#include "WaitingRoomScene.hpp"
 #include <iostream>
 #include <sstream>
 
@@ -11,18 +11,16 @@ namespace ecs {
 namespace scene {
 
 namespace {
-    constexpr int ESCAPE = 36;
-    constexpr int ENTER = 58;
-    constexpr int SPACE = ' ';
-    constexpr int BACKSPACE = 59;
-}
+constexpr int ESCAPE = 36;
+constexpr int ENTER = 58;
+constexpr int SPACE = ' ';
+constexpr int BACKSPACE = 59;
+} // namespace
 
-CreateLobbyScene::CreateLobbyScene(graphical_rtype::GraphicalLibrary& _graphical,
-                                   LobbyClient& lobby,
-                                   network::INetworkFactory& factory,
-                                   const std::string& host)
-    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host)
-{
+CreateLobbyScene::CreateLobbyScene(graphical_rtype::GraphicalLibrary &_graphical,
+                                   LobbyClient &lobby, network::INetworkFactory &factory,
+                                   const std::string &host)
+    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host) {
     _registry = std::make_unique<Registry>();
     _registry->register_component<ecs::component::Position>();
     _registry->register_component<ecs::component::Text>();
@@ -45,10 +43,11 @@ void CreateLobbyScene::onEnter() {
         _entitiesCreated = true;
     }
 
-    _lobby.onLobbyJoined([this](const auto& lobbyInfo) {
+    _lobby.onLobbyJoined([this](const auto &lobbyInfo) {
         std::cout << "Lobby created! Switching to waiting room..." << std::endl;
         _lobbyjoin = true;
-        //_sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, _playerName));
+        //_sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby,
+        //_factory, _host, _playerName));
     });
 }
 
@@ -70,7 +69,8 @@ void CreateLobbyScene::render() {
 
 void CreateLobbyScene::handleTextInput() {
     if (wasKeyJustPressed(ESCAPE)) {
-        _sceneManager->switchScene(std::make_unique<MainMenuScene>(_graphical, _lobby, _factory, _host));
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _factory, _host));
         return;
     }
 
@@ -108,7 +108,7 @@ void CreateLobbyScene::handleTextInput() {
     }
 
     if (inputChanged || _isTyping) {
-        auto& textComponents = _registry->get_components<ecs::component::Text>();
+        auto &textComponents = _registry->get_components<ecs::component::Text>();
         if (_inputEntity < textComponents.size() && textComponents[_inputEntity]) {
             std::string displayText = "> " + _textInput;
             if (_isTyping && (static_cast<int>(_textInput.length()) % 2 == 0)) {
@@ -117,10 +117,11 @@ void CreateLobbyScene::handleTextInput() {
             textComponents[_inputEntity]->content = displayText;
         }
     }
-    
+
     if (_lobbyjoin) {
         _lobbyjoin = false;
-        _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, _playerName));
+        _sceneManager->switchScene(
+            std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, _playerName));
     }
 }
 
@@ -131,12 +132,12 @@ bool CreateLobbyScene::wasKeyJustPressed(int key) {
     return currentState && !previousState;
 }
 
-size_t CreateLobbyScene::createTextEntity(const std::string& text, float x, float y, float scale) {
+size_t CreateLobbyScene::createTextEntity(const std::string &text, float x, float y, float scale) {
     size_t entity = _registry->spawn_entity();
     _registry->add_component<ecs::component::Position>(entity, ecs::component::Position(x, y));
     _registry->add_component<ecs::component::Text>(entity, ecs::component::Text(text, scale));
     return entity;
 }
 
-}
-}
+} // namespace scene
+} // namespace ecs

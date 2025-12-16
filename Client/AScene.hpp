@@ -19,20 +19,20 @@ public:
     virtual void update(float deltaTime) = 0;
     virtual void render() = 0;
 
-    SceneManager* getSceneManager() const {
+    SceneManager *getSceneManager() const {
         return _sceneManager;
     }
 
-    void setSceneManager(SceneManager* manager) {
+    void setSceneManager(SceneManager *manager) {
         _sceneManager = manager;
     }
 
 protected:
     std::unique_ptr<Registry> _registry;
-    SceneManager* _sceneManager = nullptr;
+    SceneManager *_sceneManager = nullptr;
 };
 
-}
-}
+} // namespace scene
+} // namespace ecs
 
-#endif //ASCENE_HPP
+#endif // ASCENE_HPP

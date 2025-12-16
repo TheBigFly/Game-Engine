@@ -4,16 +4,15 @@
 #include <cstdint>
 
 namespace ecs {
-    namespace component {
+namespace component {
 
-        struct Damage {
-            int32_t amount;
+struct Damage {
+    int32_t amount;
 
-            Damage(int32_t _amount = 10)
-                : amount(_amount) {}
-        };
+    Damage(int32_t _amount = 10) : amount(_amount) {}
+};
 
-    }
-}
+} // namespace component
+} // namespace ecs
 
 #endif

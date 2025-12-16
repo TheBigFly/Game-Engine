@@ -4,16 +4,15 @@
 #include <cstdint>
 
 namespace ecs {
-    namespace component {
+namespace component {
 
-        struct Owner {
-            uint32_t networkId;
+struct Owner {
+    uint32_t networkId;
 
-            Owner(uint32_t _networkId = 0)
-                : networkId(_networkId) {}
-        };
+    Owner(uint32_t _networkId = 0) : networkId(_networkId) {}
+};
 
-    }
-}
+} // namespace component
+} // namespace ecs
 
 #endif

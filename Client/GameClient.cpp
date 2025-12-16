@@ -1,22 +1,16 @@
 #include "GameClient.hpp"
 
-GameClient::GameClient(network::INetworkFactory& factory) {
+GameClient::GameClient(network::INetworkFactory &factory) {
     _network = factory.createClient();
     registerEcsComponents();
 
-    _network->onConnect([this]() {
-        onConnected();
-    });
+    _network->onConnect([this]() { onConnected(); });
 
-    _network->onDisconnect([this]() {
-        onDisconnected();
-    });
+    _network->onDisconnect([this]() { onDisconnected(); });
 
-    _network->onReceive([this](const network::Packet& packet) {
-        onPacketReceived(packet);
-    });
+    _network->onReceive([this](const network::Packet &packet) { onPacketReceived(packet); });
 
-    _network->onError([](const std::string& error) {
+    _network->onError([](const std::string &error) {
         std::cerr << "[Client] Network error: " << error << std::endl;
     });
 }
@@ -33,7 +27,7 @@ void GameClient::registerEcsComponents() {
     _registry.register_component<ecs::component::Drawable>();
 }
 
-bool GameClient::connect(const std::string& host, uint16_t port) {
+bool GameClient::connect(const std::string &host, uint16_t port) {
     std::cout << "[Client] Connecting to " << host << ":" << port << std::endl;
 
     if (!_network->connect(host, port)) {
@@ -63,28 +57,24 @@ void GameClient::update(float deltaTime) {
     _registry.get_system_manager().run(_registry);
 }
 
-void GameClient::setInput(const InputState& input) {
+void GameClient::setInput(const InputState &input) {
     _input = input;
 }
 
 void GameClient::sendInput() {
-    if (!isConnected() || _myNetworkId == 0) return;
+    if (!isConnected() || _myNetworkId == 0)
+        return;
 
     int8_t moveX = static_cast<int8_t>(_input.right) - static_cast<int8_t>(_input.left);
     int8_t moveY = static_cast<int8_t>(_input.down) - static_cast<int8_t>(_input.up);
 
     if (moveX != 0 || moveY != 0 || _input.shoot) {
-        std::cout << "[GameClient] Sending input: moveX=" << (int)moveX
-                  << " moveY=" << (int)moveY << " shoot=" << _input.shoot << std::endl;
+        std::cout << "[GameClient] Sending input: moveX=" << (int)moveX << " moveY=" << (int)moveY
+                  << " shoot=" << _input.shoot << std::endl;
     }
 
-    auto packet = network::PacketBuilder::playerInput(
-        _myNetworkId,
-        moveX,
-        moveY,
-        _input.shoot,
-        _inputSequence++
-    );
+    auto packet = network::PacketBuilder::playerInput(_myNetworkId, moveX, moveY, _input.shoot,
+                                                      _inputSequence++);
 
     _network->send(packet);
     _lastSentInput = _input;
@@ -102,40 +92,40 @@ void GameClient::onDisconnected() {
     _myClientId = 0;
 }
 
-void GameClient::onPacketReceived(const network::Packet& packet) {
+void GameClient::onPacketReceived(const network::Packet &packet) {
     network::Packet pkt = packet;
 
     switch (pkt.getType()) {
-        case network::PacketType::CONNECT_ACK:
-            handleConnectAck(pkt);
-            break;
+    case network::PacketType::CONNECT_ACK:
+        handleConnectAck(pkt);
+        break;
 
-        case network::PacketType::ENTITY_SPAWN:
-            handleEntitySpawn(pkt);
-            break;
+    case network::PacketType::ENTITY_SPAWN:
+        handleEntitySpawn(pkt);
+        break;
 
-        case network::PacketType::ENTITY_DESTROY:
-            handleEntityDestroy(pkt);
-            break;
+    case network::PacketType::ENTITY_DESTROY:
+        handleEntityDestroy(pkt);
+        break;
 
-        case network::PacketType::ENTITY_POSITION:
-            handleEntityPosition(pkt);
-            break;
+    case network::PacketType::ENTITY_POSITION:
+        handleEntityPosition(pkt);
+        break;
 
-        case network::PacketType::ENTITY_HEALTH:
-            handleEntityHealth(pkt);
-            break;
+    case network::PacketType::ENTITY_HEALTH:
+        handleEntityHealth(pkt);
+        break;
 
-        case network::PacketType::SCORE_UPDATE:
-            handleScoreUpdate(pkt);
-            break;
+    case network::PacketType::SCORE_UPDATE:
+        handleScoreUpdate(pkt);
+        break;
 
-        case network::PacketType::GAME_END:
-            handleGameEnd(pkt);
-            break;
+    case network::PacketType::GAME_END:
+        handleGameEnd(pkt);
+        break;
 
-        default:
-            break;
+    default:
+        break;
     }
 }
 
@@ -187,10 +177,11 @@ void GameClient::handleEntityPosition(network::Packet packet) {
     packet >> data;
 
     size_t entity = findEntityByNetworkId(data.entityId);
-    if (entity == SIZE_MAX) return;
+    if (entity == SIZE_MAX)
+        return;
 
-    auto& positions = _registry.get_components<ecs::component::Position>();
-    auto& velocities = _registry.get_components<ecs::component::Velocity>();
+    auto &positions = _registry.get_components<ecs::component::Position>();
+    auto &velocities = _registry.get_components<ecs::component::Velocity>();
 
     if (positions[entity].has_value()) {
         positions[entity]->x = data.x;
@@ -208,9 +199,10 @@ void GameClient::handleEntityHealth(network::Packet packet) {
     packet >> data;
 
     size_t entity = findEntityByNetworkId(data.entityId);
-    if (entity == SIZE_MAX) return;
+    if (entity == SIZE_MAX)
+        return;
 
-    auto& healths = _registry.get_components<ecs::component::Health>();
+    auto &healths = _registry.get_components<ecs::component::Health>();
 
     if (healths[entity].has_value()) {
         healths[entity]->current = data.currentHealth;
@@ -248,7 +240,7 @@ size_t GameClient::findEntityByNetworkId(uint32_t networkId) const {
     return SIZE_MAX;
 }
 
-size_t GameClient::createLocalEntity(const network::payload::EntitySpawn& data) {
+size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) {
     if (findEntityByNetworkId(data.entityId) != SIZE_MAX) {
         return findEntityByNetworkId(data.entityId);
     }
@@ -263,22 +255,24 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn& data) 
     std::string sprite = getSpriteForType(data.type);
     if (!sprite.empty()) {
         // Create Drawable with proper texture dimensions
-        // layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale
+        // layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height,
+        // scale
         _registry.add_component(entity, ecs::component::Drawable{
-            sprite,      // texturePath
-            0,           // layer
-            88,          // width
-            31,          // height
-            31,          // rect_height (full sprite height)
-            88,          // rect_width (full sprite width)
-            0,           // left_corner_width
-            0,           // left_corner_height
-            1.0f         // scale
-        });
-        std::cout << "[GameClient] Created entity " << data.entityId
-                  << " at (" << data.x << "," << data.y << ") with sprite: " << sprite << std::endl;
+                                            sprite, // texturePath
+                                            0,      // layer
+                                            88,     // width
+                                            31,     // height
+                                            31,     // rect_height (full sprite height)
+                                            88,     // rect_width (full sprite width)
+                                            0,      // left_corner_width
+                                            0,      // left_corner_height
+                                            1.0f    // scale
+                                        });
+        std::cout << "[GameClient] Created entity " << data.entityId << " at (" << data.x << ","
+                  << data.y << ") with sprite: " << sprite << std::endl;
     } else {
-        std::cout << "[GameClient] WARNING: No sprite for entity type " << static_cast<int>(data.type) << std::endl;
+        std::cout << "[GameClient] WARNING: No sprite for entity type "
+                  << static_cast<int>(data.type) << std::endl;
     }
 
     _networkToEntity[data.entityId] = entity;
@@ -288,15 +282,15 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn& data) 
 
 std::string GameClient::getSpriteForType(network::payload::EntityType type) const {
     switch (type) {
-        case network::payload::EntityType::PLAYER:
-            return "player.png";
-        case network::payload::EntityType::PLAYER_MISSILE:
-            return "missile.png";
-        case network::payload::EntityType::ENEMY_BASIC:
-            return "enemy.png";
-        case network::payload::EntityType::ENEMY_BOSS:
-            return "boss.png";
-        default:
-            return "";
+    case network::payload::EntityType::PLAYER:
+        return "player.png";
+    case network::payload::EntityType::PLAYER_MISSILE:
+        return "missile.png";
+    case network::payload::EntityType::ENEMY_BASIC:
+        return "enemy.png";
+    case network::payload::EntityType::ENEMY_BOSS:
+        return "boss.png";
+    default:
+        return "";
     }
 }

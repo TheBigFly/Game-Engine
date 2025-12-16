@@ -2,15 +2,14 @@
 #define COMP_WEAPONS_HPP
 
 namespace ecs {
-    namespace component {
+namespace component {
 
-        struct Weapon {
-            float damage;
-            float fireRate;
+struct Weapon {
+    float damage;
+    float fireRate;
 
-            Weapon(float _damage = 10.0f, float _fireRate = 1.0f)
-                : damage(_damage), fireRate(_fireRate) {}
-        };
-    }
-}
+    Weapon(float _damage = 10.0f, float _fireRate = 1.0f) : damage(_damage), fireRate(_fireRate) {}
+};
+} // namespace component
+} // namespace ecs
 #endif

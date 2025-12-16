@@ -2,14 +2,14 @@
 #define ENTITY_MANAGER_HPP
 
 #include <cstddef>
-#include <vector>
 #include <unordered_set>
+#include <vector>
 
 class Registry;
 
 class Entity_Manager {
 private:
-    std::unordered_set<size_t> _entity; 
+    std::unordered_set<size_t> _entity;
     std::vector<size_t> _dead_entity;
     size_t _next_entity_value;
 

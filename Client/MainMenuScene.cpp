@@ -1,10 +1,10 @@
 #include "MainMenuScene.hpp"
+#include "../Components/Comp_Button.hpp"
+#include "../Components/Comp_Drawable.hpp"
+#include "../Components/Comp_Position.hpp"
+#include "../Components/Comp_Text.hpp"
 #include "CreateLobbyScene.hpp"
 #include "LobbyListScene.hpp"
-#include "../Components/Comp_Position.hpp"
-#include "../Components/Comp_Button.hpp"
-#include "../Components/Comp_Text.hpp"
-#include "../Components/Comp_Drawable.hpp"
 #include <functional>
 #include <iostream>
 
@@ -12,18 +12,15 @@ namespace ecs {
 namespace scene {
 
 namespace {
-    constexpr int BTN_CREATE_LOBBY = 1;
-    constexpr int BTN_JOIN_LOBBY = 2;
-    constexpr int BTN_REFRESH_LIST = 3;
-    constexpr int ESCAPE = 36;
-}
+constexpr int BTN_CREATE_LOBBY = 1;
+constexpr int BTN_JOIN_LOBBY = 2;
+constexpr int BTN_REFRESH_LIST = 3;
+constexpr int ESCAPE = 36;
+} // namespace
 
-MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary& _graphical,
-                             LobbyClient& lobby,
-                             network::INetworkFactory& factory,
-                             const std::string& host)
-    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host)
-{
+MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary &_graphical, LobbyClient &lobby,
+                             network::INetworkFactory &factory, const std::string &host)
+    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host) {
     _registry = std::make_unique<Registry>();
 
     _registry->register_component<ecs::component::Position>();
@@ -49,11 +46,11 @@ void MainMenuScene::onEnter() {
             _refreshButtonEntity = createButtonEntity("Refresh List", 300, 390, BTN_REFRESH_LIST);
 
             _buttonSystem->registerCallback(BTN_CREATE_LOBBY,
-                std::bind(&MainMenuScene::onCreateLobbyClicked, this));
+                                            std::bind(&MainMenuScene::onCreateLobbyClicked, this));
             _buttonSystem->registerCallback(BTN_JOIN_LOBBY,
-                std::bind(&MainMenuScene::onJoinLobbyClicked, this));
+                                            std::bind(&MainMenuScene::onJoinLobbyClicked, this));
             _buttonSystem->registerCallback(BTN_REFRESH_LIST,
-                std::bind(&MainMenuScene::onRefreshListClicked, this));
+                                            std::bind(&MainMenuScene::onRefreshListClicked, this));
 
             _instructionEntity = createTextEntity("Press ESC to quit", 250, 500, 0.8f);
 
@@ -84,14 +81,12 @@ void MainMenuScene::update(float deltaTime) {
     if (_requestCreateLobby) {
         _requestCreateLobby = false;
         _sceneManager->switchScene(
-            std::make_unique<CreateLobbyScene>(_graphical, _lobby, _factory, _host)
-        );
+            std::make_unique<CreateLobbyScene>(_graphical, _lobby, _factory, _host));
     }
     if (_requestLobbyClicked) {
         _requestLobbyClicked = false;
         _sceneManager->switchScene(
-            std::make_unique<LobbyListScene>(_graphical, _lobby, _factory, _host)
-        );
+            std::make_unique<LobbyListScene>(_graphical, _lobby, _factory, _host));
     }
 }
 
@@ -105,43 +100,46 @@ void MainMenuScene::render() {
 void MainMenuScene::onCreateLobbyClicked() {
     std::cout << "Create Lobby clicked!" << std::endl;
     _requestCreateLobby = true;
-    //_sceneManager->switchScene(std::make_unique<CreateLobbyScene>(_graphical, _lobby, _factory, _host));
-    }
+    //_sceneManager->switchScene(std::make_unique<CreateLobbyScene>(_graphical, _lobby, _factory,
+    //_host));
+}
 
 void MainMenuScene::onJoinLobbyClicked() {
     std::cout << "Join Lobby clicked!" << std::endl;
     _requestLobbyClicked = true;
-    //_sceneManager->switchScene(std::make_unique<LobbyListScene>(_graphical, _lobby, _factory, _host));
+    //_sceneManager->switchScene(std::make_unique<LobbyListScene>(_graphical, _lobby, _factory,
+    //_host));
 }
 
 void MainMenuScene::onRefreshListClicked() {
     std::cout << "Refresh List clicked!" << std::endl;
 }
 
-size_t MainMenuScene::createTextEntity(const std::string& text, float x, float y, float scale) {
+size_t MainMenuScene::createTextEntity(const std::string &text, float x, float y, float scale) {
     size_t entity = _registry->spawn_entity();
     _registry->add_component<ecs::component::Position>(entity, ecs::component::Position(x, y));
     _registry->add_component<ecs::component::Text>(entity, ecs::component::Text(text, scale));
     return entity;
 }
 
-size_t MainMenuScene::createButtonEntity(const std::string& text, float x, float y,
-                                          int buttonId, float width, float height, float scale) {
+size_t MainMenuScene::createButtonEntity(const std::string &text, float x, float y, int buttonId,
+                                         float width, float height, float scale) {
     size_t entity = _registry->spawn_entity();
     _registry->add_component<ecs::component::Position>(entity, ecs::component::Position(x, y));
-    _registry->add_component<ecs::component::Button>(entity, ecs::component::Button(width, height, buttonId));
+    _registry->add_component<ecs::component::Button>(
+        entity, ecs::component::Button(width, height, buttonId));
     _registry->add_component<ecs::component::Text>(entity, ecs::component::Text(text, 30, scale));
     return entity;
 }
 
-size_t MainMenuScene::createSpriteEntity(const std::string& texturePath, float x, float y,
-                                          int width, int height, int rect_h, int rect_w,
-                                          int left_corner_w, int left_corner_h, float scale) {
+size_t MainMenuScene::createSpriteEntity(const std::string &texturePath, float x, float y,
+                                         int width, int height, int rect_h, int rect_w,
+                                         int left_corner_w, int left_corner_h, float scale) {
     size_t entity = _registry->spawn_entity();
     _registry->add_component<ecs::component::Position>(entity, ecs::component::Position(x, y));
-    _registry->add_component<ecs::component::Drawable>(entity,
-        ecs::component::Drawable(texturePath, 0, width, height, rect_h, rect_w,
-                                 left_corner_w, left_corner_h, scale));
+    _registry->add_component<ecs::component::Drawable>(
+        entity, ecs::component::Drawable(texturePath, 0, width, height, rect_h, rect_w,
+                                         left_corner_w, left_corner_h, scale));
     return entity;
 }
 
@@ -152,5 +150,5 @@ bool MainMenuScene::wasKeyJustPressed(int key) {
     return currentState && !previousState;
 }
 
-}
-}
+} // namespace scene
+} // namespace ecs

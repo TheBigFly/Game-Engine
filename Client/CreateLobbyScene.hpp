@@ -1,24 +1,22 @@
 #ifndef CREATELOBBYSCENE_HPP
 #define CREATELOBBYSCENE_HPP
 
-#include "AScene.hpp"
-#include "SceneManager.hpp"
-#include "../../Client/LobbyClient.hpp"
 #include "../../Client/Graphical/GraphicalLibrary.hpp"
+#include "../../Client/LobbyClient.hpp"
 #include "../Network/Interface/INetworkFactory.hpp"
 #include "../Systems/Sys_DrawText.hpp"
-#include <string>
+#include "AScene.hpp"
+#include "SceneManager.hpp"
 #include <map>
+#include <string>
 
 namespace ecs {
 namespace scene {
 
 class CreateLobbyScene : public AScene {
 public:
-    CreateLobbyScene(graphical_rtype::GraphicalLibrary& _graphical,
-                     LobbyClient& lobby,
-                     network::INetworkFactory& factory,
-                     const std::string& host);
+    CreateLobbyScene(graphical_rtype::GraphicalLibrary &_graphical, LobbyClient &lobby,
+                     network::INetworkFactory &factory, const std::string &host);
     ~CreateLobbyScene() override = default;
 
     void onEnter() override;
@@ -29,11 +27,11 @@ public:
 private:
     bool wasKeyJustPressed(int key);
     void handleTextInput();
-    size_t createTextEntity(const std::string& text, float x, float y, float scale = 1.0f);
+    size_t createTextEntity(const std::string &text, float x, float y, float scale = 1.0f);
 
-    graphical_rtype::GraphicalLibrary& _graphical;
-    LobbyClient& _lobby;
-    network::INetworkFactory& _factory;
+    graphical_rtype::GraphicalLibrary &_graphical;
+    LobbyClient &_lobby;
+    network::INetworkFactory &_factory;
     std::string _host;
 
     std::unique_ptr<ecs::system::TextRenderer> _drawTextSystem;
@@ -52,7 +50,7 @@ private:
     bool _lobbyjoin = false;
 };
 
-}
-}
+} // namespace scene
+} // namespace ecs
 
 #endif // CREATELOBBYSCENE_HPP

@@ -8,12 +8,12 @@
 #ifndef GAMESCENE_HPP_
 #define GAMESCENE_HPP_
 
-#include "AScene.hpp"
-#include "SceneManager.hpp"
-#include "GameClient.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
 #include "../Ecs/Systems/Sys_DrawSprite.hpp"
 #include "../Network/Asio/AsioNetworkFactory.hpp"
+#include "AScene.hpp"
+#include "GameClient.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
+#include "SceneManager.hpp"
 #include <map>
 #include <memory>
 #include <string>
@@ -23,11 +23,8 @@ namespace scene {
 
 class GameScene : public AScene {
 public:
-    GameScene(graphical_rtype::GraphicalLibrary& graphical,
-              network::INetworkFactory& factory,
-              const std::string& host,
-              uint16_t port,
-              const std::string& playerName);
+    GameScene(graphical_rtype::GraphicalLibrary &graphical, network::INetworkFactory &factory,
+              const std::string &host, uint16_t port, const std::string &playerName);
 
     ~GameScene() override = default;
 
@@ -46,7 +43,7 @@ private:
     void onScoreUpdate(uint32_t playerId, int32_t score);
     void onGameEnd(bool victory, int32_t finalScore);
 
-    graphical_rtype::GraphicalLibrary& _graphical;
+    graphical_rtype::GraphicalLibrary &_graphical;
     std::string _host;
     uint16_t _port;
     std::string _playerName;
@@ -62,7 +59,7 @@ private:
     bool _victory = false;
 };
 
-}
-}
+} // namespace scene
+} // namespace ecs
 
 #endif /* !GAMESCENE_HPP_ */

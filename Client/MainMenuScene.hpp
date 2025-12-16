@@ -1,16 +1,16 @@
 #ifndef MAINMENUSCENE_HPP
 #define MAINMENUSCENE_HPP
 
-#include "AScene.hpp"
-#include "SceneManager.hpp"
-#include "../../Client/LobbyClient.hpp"
 #include "../../Client/Graphical/GraphicalLibrary.hpp"
+#include "../../Client/LobbyClient.hpp"
 #include "../Network/Interface/INetworkFactory.hpp"
 #include "../Systems/Sys_ButtonInteraction.hpp"
 #include "../Systems/Sys_DrawSprite.hpp"
 #include "../Systems/Sys_DrawText.hpp"
-#include <memory>
+#include "AScene.hpp"
+#include "SceneManager.hpp"
 #include <map>
+#include <memory>
 #include <string>
 
 namespace ecs {
@@ -18,10 +18,8 @@ namespace scene {
 
 class MainMenuScene : public AScene {
 public:
-    MainMenuScene(graphical_rtype::GraphicalLibrary& _graphical,
-                  LobbyClient& lobby,
-                  network::INetworkFactory& factory,
-                  const std::string& host);
+    MainMenuScene(graphical_rtype::GraphicalLibrary &_graphical, LobbyClient &lobby,
+                  network::INetworkFactory &factory, const std::string &host);
     ~MainMenuScene() override = default;
 
     void onEnter() override;
@@ -36,17 +34,16 @@ private:
 
     bool wasKeyJustPressed(int key);
 
-    size_t createTextEntity(const std::string& text, float x, float y, float scale = 1.0f);
-    size_t createButtonEntity(const std::string& text, float x, float y,
-                               int buttonId, float width = 300.0f, float height = 50.0f,
-                               float scale = 1.0f);
-    size_t createSpriteEntity(const std::string& texturePath, float x, float y,
-                               int width, int height, int rect_h, int rect_w,
-                               int left_corner_w, int left_corner_h, float scale = 1.0f);
+    size_t createTextEntity(const std::string &text, float x, float y, float scale = 1.0f);
+    size_t createButtonEntity(const std::string &text, float x, float y, int buttonId,
+                              float width = 300.0f, float height = 50.0f, float scale = 1.0f);
+    size_t createSpriteEntity(const std::string &texturePath, float x, float y, int width,
+                              int height, int rect_h, int rect_w, int left_corner_w,
+                              int left_corner_h, float scale = 1.0f);
 
-    graphical_rtype::GraphicalLibrary& _graphical;
-    LobbyClient& _lobby;
-    network::INetworkFactory& _factory;
+    graphical_rtype::GraphicalLibrary &_graphical;
+    LobbyClient &_lobby;
+    network::INetworkFactory &_factory;
     std::string _host;
 
     std::unique_ptr<ecs::system::ButtonInteraction> _buttonSystem;
@@ -67,7 +64,7 @@ private:
     bool _requestLobbyClicked = false;
 };
 
-}
-}
+} // namespace scene
+} // namespace ecs
 
 #endif // MAINMENUSCENE_HPP

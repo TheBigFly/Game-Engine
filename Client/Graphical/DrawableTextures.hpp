@@ -9,23 +9,23 @@
 #define DRAWABLETEXTURES_HPP_
 
 #include <SFML/Graphics.hpp>
-#include <string>
 #include <iostream>
+#include <string>
 
 class DrawableTextures {
-    public:
-        DrawableTextures(std::string _sprite_path);
-        ~DrawableTextures() = default; 
-        
-        void addTexturePath(std::string sprite_path);
-        void generateTexture();
+public:
+    DrawableTextures(std::string _sprite_path);
+    ~DrawableTextures() = default;
 
-        const sf::Texture& get_texture() const;
+    void addTexturePath(std::string sprite_path);
+    void generateTexture();
 
-    protected:
-    private:
-        std::string sprite_path;
-        sf::Texture drawable_texture;
+    const sf::Texture &get_texture() const;
+
+protected:
+private:
+    std::string sprite_path;
+    sf::Texture drawable_texture;
 };
 
 #endif

@@ -4,16 +4,16 @@
 #include "../../Network/Protocol/PayloadTypes.hpp"
 
 namespace ecs {
-    namespace component {
+namespace component {
 
-        struct EntityTypeComp {
-            network::payload::EntityType type;
+struct EntityTypeComp {
+    network::payload::EntityType type;
 
-            EntityTypeComp(network::payload::EntityType _type = network::payload::EntityType::PLAYER)
-                : type(_type) {}
-        };
+    EntityTypeComp(network::payload::EntityType _type = network::payload::EntityType::PLAYER)
+        : type(_type) {}
+};
 
-    }
-}
+} // namespace component
+} // namespace ecs
 
 #endif

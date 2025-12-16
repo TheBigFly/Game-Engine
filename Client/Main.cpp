@@ -6,11 +6,10 @@
 */
 
 #include "Client.hpp"
-#include <string>
 #include <iostream>
+#include <string>
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char *argv[]) {
     try {
         std::cout << "R-Type Client Starting..." << std::endl;
 
@@ -27,7 +26,7 @@ int main(int argc, char* argv[])
 
         std::cout << "Client finished normally" << std::endl;
         return 0;
-    } catch (const std::exception& e) {
+    } catch (const std::exception &e) {
         std::cerr << "Fatal error: " << e.what() << std::endl;
         return 1;
     } catch (...) {

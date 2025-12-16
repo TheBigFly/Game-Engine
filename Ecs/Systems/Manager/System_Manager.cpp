@@ -1,8 +1,6 @@
 #include "System_Manager.hpp"
 
-
-System_Manager::System_Manager() {
-}
+System_Manager::System_Manager() {}
 
 System_Manager::~System_Manager() {
     _system_manager.clear();

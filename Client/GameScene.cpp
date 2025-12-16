@@ -6,37 +6,31 @@
 */
 
 #include "GameScene.hpp"
-#include "MainMenuScene.hpp"
-#include "../Ecs/Components/Comp_Position.hpp"
 #include "../Ecs/Components/Comp_Drawable.hpp"
+#include "../Ecs/Components/Comp_Position.hpp"
+#include "MainMenuScene.hpp"
 #include <iostream>
 
 namespace ecs {
 namespace scene {
 
 namespace {
-    constexpr int ESCAPE = 36;
-    constexpr int W_KEY = 13;
-    constexpr int A_KEY = 0;
-    constexpr int S_KEY = 1;
-    constexpr int D_KEY = 2;
-    constexpr int SPACE = ' ';
-    constexpr int UP = 126;
-    constexpr int LEFT = 123;
-    constexpr int DOWN = 125;
-    constexpr int RIGHT = 124;
-}
+constexpr int ESCAPE = 36;
+constexpr int W_KEY = 13;
+constexpr int A_KEY = 0;
+constexpr int S_KEY = 1;
+constexpr int D_KEY = 2;
+constexpr int SPACE = ' ';
+constexpr int UP = 126;
+constexpr int LEFT = 123;
+constexpr int DOWN = 125;
+constexpr int RIGHT = 124;
+} // namespace
 
-GameScene::GameScene(graphical_rtype::GraphicalLibrary& graphical,
-                     network::INetworkFactory& factory,
-                     const std::string& host,
-                     uint16_t port,
-                     const std::string& playerName)
-    : _graphical(graphical)
-    , _host(host)
-    , _port(port)
-    , _playerName(playerName)
-{
+GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical,
+                     network::INetworkFactory &factory, const std::string &host, uint16_t port,
+                     const std::string &playerName)
+    : _graphical(graphical), _host(host), _port(port), _playerName(playerName) {
     _registry = std::make_unique<Registry>();
     _registry->register_component<ecs::component::Position>();
     _registry->register_component<ecs::component::Drawable>();
@@ -51,21 +45,16 @@ void GameScene::onEnter() {
     std::cout << "[GameScene] Connecting to game server at " << _host << ":" << _port << std::endl;
 
     // Register callbacks
-    _gameClient->onEntitySpawn([this](uint32_t entityId, network::payload::EntityType type, float x, float y) {
-        onEntitySpawn(entityId, type, x, y);
-    });
+    _gameClient->onEntitySpawn([this](uint32_t entityId, network::payload::EntityType type, float x,
+                                      float y) { onEntitySpawn(entityId, type, x, y); });
 
-    _gameClient->onEntityDestroy([this](uint32_t entityId) {
-        onEntityDestroy(entityId);
-    });
+    _gameClient->onEntityDestroy([this](uint32_t entityId) { onEntityDestroy(entityId); });
 
-    _gameClient->onScoreUpdate([this](uint32_t playerId, int32_t score) {
-        onScoreUpdate(playerId, score);
-    });
+    _gameClient->onScoreUpdate(
+        [this](uint32_t playerId, int32_t score) { onScoreUpdate(playerId, score); });
 
-    _gameClient->onGameEnd([this](bool victory, int32_t finalScore) {
-        onGameEnd(victory, finalScore);
-    });
+    _gameClient->onGameEnd(
+        [this](bool victory, int32_t finalScore) { onGameEnd(victory, finalScore); });
 
     // Connect to game server
     std::cout << "[GameScene] Attempting connection..." << std::endl;
@@ -121,7 +110,7 @@ void GameScene::render() {
 
     // Render game entities
     if (_gameClient && _drawSpriteSystem) {
-        auto& registry = _gameClient->getRegistry();
+        auto &registry = _gameClient->getRegistry();
         _drawSpriteSystem->tick_run(registry);
     }
 
@@ -144,9 +133,11 @@ void GameScene::handleInput() {
     _currentInput.shoot = _graphical.isBeingPressed(SPACE);
 
     static int callCount = 0;
-    if (callCount++ % 60 == 0 && (_currentInput.up || _currentInput.down || _currentInput.left || _currentInput.right)) {
-        std::cout << "[GameScene] handleInput: up=" << _currentInput.up << " down=" << _currentInput.down
-                  << " left=" << _currentInput.left << " right=" << _currentInput.right << std::endl;
+    if (callCount++ % 60 == 0 &&
+        (_currentInput.up || _currentInput.down || _currentInput.left || _currentInput.right)) {
+        std::cout << "[GameScene] handleInput: up=" << _currentInput.up
+                  << " down=" << _currentInput.down << " left=" << _currentInput.left
+                  << " right=" << _currentInput.right << std::endl;
     }
 }
 
@@ -157,9 +148,9 @@ bool GameScene::wasKeyJustPressed(int key) {
     return currentState && !previousState;
 }
 
-void GameScene::onEntitySpawn(uint32_t entityId, network::payload::EntityType type, float x, float y) {
-    std::cout << "[GameScene] Entity spawned: ID=" << entityId
-              << " Type=" << static_cast<int>(type)
+void GameScene::onEntitySpawn(uint32_t entityId, network::payload::EntityType type, float x,
+                              float y) {
+    std::cout << "[GameScene] Entity spawned: ID=" << entityId << " Type=" << static_cast<int>(type)
               << " Position=(" << x << ", " << y << ")" << std::endl;
 }
 
@@ -175,11 +166,12 @@ void GameScene::onScoreUpdate(uint32_t playerId, int32_t score) {
 }
 
 void GameScene::onGameEnd(bool victory, int32_t finalScore) {
-    std::cout << "[GameScene] Game ended! Victory=" << victory << " Final Score=" << finalScore << std::endl;
+    std::cout << "[GameScene] Game ended! Victory=" << victory << " Final Score=" << finalScore
+              << std::endl;
     _gameEnded = true;
     _victory = victory;
     _currentScore = finalScore;
 }
 
-}
-}
+} // namespace scene
+} // namespace ecs

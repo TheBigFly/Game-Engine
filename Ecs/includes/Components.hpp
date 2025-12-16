@@ -2,10 +2,10 @@
 #define COMPONENTS_HPP
 
 // Basic Attributes
-#include "Comp_Position.hpp"
-#include "Comp_Velocity.hpp"
 #include "Comp_Health.hpp"
 #include "Comp_Lifetime.hpp"
+#include "Comp_Position.hpp"
+#include "Comp_Velocity.hpp"
 
 // Logic & Interaction
 #include "Comp_Collision.hpp"
