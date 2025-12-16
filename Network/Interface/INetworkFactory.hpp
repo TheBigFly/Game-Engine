@@ -1,0 +1,26 @@
+#ifndef INETWORK_FACTORY_HPP
+#define INETWORK_FACTORY_HPP
+
+#include "IClient.hpp"
+#include "IServer.hpp"
+#include "ITcpClient.hpp"
+#include "ITcpServer.hpp"
+#include <memory>
+
+namespace network {
+
+class INetworkFactory {
+public:
+    virtual ~INetworkFactory() = default;
+
+    virtual IClientPtr createClient() = 0;
+    virtual IServerPtr createServer() = 0;
+
+    virtual ITcpClientPtr createTcpClient() = 0;
+    virtual ITcpServerPtr createTcpServer() = 0;
+};
+
+using INetworkFactoryPtr = std::unique_ptr<INetworkFactory>;
+} // namespace network
+
+#endif
