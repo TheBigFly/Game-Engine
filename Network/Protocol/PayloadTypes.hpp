@@ -125,8 +125,8 @@ namespace network::payload {
 
     struct GameStart {
         uint8_t levelId = 0;
-        uint8_t maxPlayers = 0;
-        uint8_t connectedPlayers = 0;
+        uint8_t maxPlayers = 4;
+        uint8_t currentPlayers = 0;
         uint32_t seed = 0;
     };
 

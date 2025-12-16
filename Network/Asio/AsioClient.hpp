@@ -7,6 +7,7 @@
 #include <mutex>
 #include <atomic>
 #include <chrono>
+#include <memory>
 
 namespace network {
 
@@ -37,7 +38,7 @@ namespace network {
         uint32_t getCurrentTimestamp() const;
 
         asio::io_context _ioContext;
-        asio::ip::udp::socket _socket;
+        std::unique_ptr<asio::ip::udp::socket> _socket;
         asio::ip::udp::endpoint _serverEndpoint;
         asio::ip::udp::endpoint _senderEndpoint;
 

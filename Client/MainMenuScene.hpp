@@ -51,7 +51,7 @@ private:
 
     std::unique_ptr<ecs::system::ButtonInteraction> _buttonSystem;
     std::unique_ptr<ecs::system::DrawSprite> _drawSpriteSystem;
-    std::unique_ptr<ecs::system::DrawText> _drawTextSystem;
+    std::unique_ptr<ecs::system::TextRenderer> _drawTextSystem;
 
     size_t _titleEntity;
     size_t _createButtonEntity;
@@ -63,8 +63,6 @@ private:
 
     bool _entitiesCreated = false;
     std::map<int, bool> _previousKeyState;
-    bool _requestCreateLobby = false;
-    bool _requestLobbyClicked = false;
 };
 
 }

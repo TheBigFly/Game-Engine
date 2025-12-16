@@ -38,6 +38,11 @@ namespace ecs {
             int entityCount = 0;
             for (auto const& [layer, entities] : layers) {
                 for (size_t i : entities) {
+                    if (i >= positions.size() || !positions[i].has_value() ||
+                        i >= drawables.size() || !drawables[i].has_value()) {
+                        continue;
+                    }
+
                     auto &pos = positions[i].value();
                     auto &draw = drawables[i].value();
 

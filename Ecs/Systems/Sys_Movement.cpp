@@ -14,8 +14,8 @@ namespace ecs {
                 auto &vel_opt = velocities[i];
 
                 if (pos_opt && vel_opt) {
-                    pos_opt->x += vel_opt->x;
-                    pos_opt->y += vel_opt->y;
+                    pos_opt->x += vel_opt->x * _deltaTime;
+                    pos_opt->y += vel_opt->y * _deltaTime;
                 }
             }
         }

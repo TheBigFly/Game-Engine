@@ -4,8 +4,7 @@
 namespace network {
 
     AsioClient::AsioClient()
-        : _socket(_ioContext, asio::ip::udp::v4())
-        , _startTime(std::chrono::steady_clock::now())
+        : _startTime(std::chrono::steady_clock::now())
     {
     }
 
@@ -15,21 +14,42 @@ namespace network {
 
     bool AsioClient::connect(const std::string& host, uint16_t port) {
         try {
+            std::cout << "[AsioClient] Connecting to " << host << ":" << port << std::endl;
+
             asio::ip::udp::resolver resolver(_ioContext);
-            auto endpoints = resolver.resolve(host, std::to_string(port));
+            asio::ip::udp::resolver::query query(
+                asio::ip::udp::v4(), host, std::to_string(port)
+            );
+            auto endpoints = resolver.resolve(query);
             _serverEndpoint = *endpoints.begin();
 
+            std::cout << "[AsioClient] Resolved server endpoint: "
+                      << _serverEndpoint.address().to_string() << ":"
+                      << _serverEndpoint.port() << std::endl;
+
+            _socket = std::make_unique<asio::ip::udp::socket>(_ioContext);
+            _socket->open(asio::ip::udp::v4());
+
+            _socket->bind(asio::ip::udp::endpoint(asio::ip::udp::v4(), 0));
+
+            std::cout << "[AsioClient] Local socket bound to port "
+                      << _socket->local_endpoint().port() << std::endl;
+
             _connected = true;
-            startReceive();
 
             Packet connectPacket(PacketType::CONNECT);
-            send(connectPacket);
+            auto buffer = connectPacket.serialize();
+            _socket->send_to(asio::buffer(buffer), _serverEndpoint);
+            std::cout << "[AsioClient] Sent CONNECT packet to server" << std::endl;
+
+            startReceive();
 
             if (_connectCallback) {
                 _connectCallback();
             }
             return true;
         } catch (const std::exception& e) {
+            std::cerr << "[AsioClient] Connection failed: " << e.what() << std::endl;
             if (_errorCallback) {
                 _errorCallback(std::string("Connection failed: ") + e.what());
             }
@@ -43,17 +63,20 @@ namespace network {
             disconnectPacket.setClientId(_clientId);
 
             try {
-                auto buffer = disconnectPacket.serialize();
-                _socket.send_to(asio::buffer(buffer), _serverEndpoint);
+                if (_socket) {
+                    auto buffer = disconnectPacket.serialize();
+                    _socket->send_to(asio::buffer(buffer), _serverEndpoint);
+                }
             } catch (...) {
             }
 
             _connected = false;
 
-            if (_socket.is_open()) {
+            if (_socket && _socket->is_open()) {
                 asio::error_code ec;
-                _socket.close(ec);
+                _socket->close(ec);
             }
+            _socket.reset();
 
             if (_disconnectCallback) {
                 _disconnectCallback();
@@ -66,7 +89,7 @@ namespace network {
     }
 
     void AsioClient::send(const Packet& packet) {
-        if (!_connected) return;
+        if (!_connected || !_socket) return;
 
         try {
             Packet mutablePacket = packet;
@@ -75,7 +98,7 @@ namespace network {
             mutablePacket.setClientId(_clientId);
 
             auto buffer = mutablePacket.serialize();
-            _socket.send_to(asio::buffer(buffer), _serverEndpoint);
+            _socket->send_to(asio::buffer(buffer), _serverEndpoint);
         } catch (const std::exception& e) {
             if (_errorCallback) {
                 _errorCallback(std::string("Send failed: ") + e.what());
@@ -91,9 +114,9 @@ namespace network {
     }
 
     void AsioClient::startReceive() {
-        if (!_connected) return;
+        if (!_connected || !_socket) return;
 
-        _socket.async_receive_from(
+        _socket->async_receive_from(
             asio::buffer(_receiveBuffer),
             _senderEndpoint,
             [this](const asio::error_code& error, std::size_t bytes) {
@@ -103,7 +126,7 @@ namespace network {
     }
 
     void AsioClient::handleReceive(const asio::error_code& error, std::size_t bytes) {
-        if (!_connected) return;
+        if (!_connected || !_socket) return;
 
         if (!error && bytes > 0) {
             try {
@@ -111,8 +134,14 @@ namespace network {
                                           _receiveBuffer.begin() + bytes);
                 Packet packet = Packet::deserialize(data);
 
+                std::cout << "[AsioClient] Received packet type: " << static_cast<int>(packet.getType())
+                          << " (" << bytes << " bytes)" << std::endl;
+
                 if (packet.getType() == PacketType::CONNECT_ACK) {
                     _clientId = packet.getClientId();
+                    std::cout << "[AsioClient] CONNECT_ACK received! clientId=" << _clientId << std::endl;
+                    std::lock_guard<std::mutex> lock(_queueMutex);
+                    _receivedPackets.push(std::move(packet));
                 } else if (packet.getType() == PacketType::PONG) {
                     uint32_t sentTime;
                     packet >> sentTime;
@@ -122,17 +151,21 @@ namespace network {
                     _receivedPackets.push(std::move(packet));
                 }
             } catch (const std::exception& e) {
+                std::cerr << "[AsioClient] Invalid packet received: " << e.what() << std::endl;
                 if (_errorCallback) {
                     _errorCallback(std::string("Invalid packet: ") + e.what());
                 }
             }
         } else if (error) {
-            if (_errorCallback) {
-                _errorCallback(std::string("Receive error: ") + error.message());
+            if (error != asio::error::operation_aborted) {
+                std::cerr << "[AsioClient] UDP error (code " << error.value() << "): "
+                          << error.message() << std::endl;
             }
         }
 
-        startReceive();
+        if (_connected && _socket) {
+            startReceive();
+        }
     }
 
     void AsioClient::processReceivedPackets() {

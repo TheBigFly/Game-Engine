@@ -28,7 +28,7 @@ LobbyListScene::LobbyListScene(graphical_rtype::GraphicalLibrary& _graphical,
     _registry->register_component<ecs::component::Button>();
     _registry->register_component<ecs::component::Drawable>();
 
-    _drawTextSystem = std::make_unique<ecs::system::DrawText>(_graphical);
+    _drawTextSystem = std::make_unique<ecs::system::TextRenderer>(_graphical);
     _buttonSystem = std::make_unique<ecs::system::ButtonInteraction>(_graphical);
 }
 
@@ -50,6 +50,8 @@ void LobbyListScene::onEnter() {
 
 void LobbyListScene::onExit() {
     std::cout << "Exiting Lobby List Scene" << std::endl;
+    _lobby.onLobbyJoined(nullptr);
+    _buttonSystem->clearCallbacks();
 }
 
 void LobbyListScene::update(float deltaTime) {
@@ -68,16 +70,15 @@ void LobbyListScene::update(float deltaTime) {
 }
 
 void LobbyListScene::render() {
-    if (!_graphical.isOpen()) {
-        return;
-    }
-
     _graphical.clearWindow();
     _drawTextSystem->tick_run(*_registry);
     _graphical.display_game_window();
 }
 
 void LobbyListScene::refreshLobbyList() {
+    for (size_t entity : _lobbyEntities) {
+        _registry->kill_entity(entity);
+    }
     _lobbyEntities.clear();
     _buttonToLobbyId.clear();
 

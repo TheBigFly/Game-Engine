@@ -3,10 +3,6 @@
 
 #include <cstdint>
 
-#ifdef ERROR_TIMEOUT
-#undef ERROR_TIMEOUT
-#endif
-
 namespace network {
     enum class PacketType : uint8_t {
         LOBBY_CONNECT       = 0x01,
@@ -41,9 +37,9 @@ namespace network {
         SCORE_UPDATE    = 0x33,
         LEVEL_CHANGE    = 0x34,
 
-        ERR_INVALID   = 0xF0,
-        ERR_FULL      = 0xF1,
-        ERR_TIMEOUT   = 0xF2
+        PKT_ERROR_INVALID   = 0xF0,
+        PKT_ERROR_FULL      = 0xF1,
+        PKT_ERROR_TIMEOUT   = 0xF2
     };
 }
 

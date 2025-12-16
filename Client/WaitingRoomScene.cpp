@@ -28,7 +28,7 @@ WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary& _graphical
     _registry->register_component<ecs::component::Text>();
     _registry->register_component<ecs::component::Button>();
 
-    _drawTextSystem = std::make_unique<ecs::system::DrawText>(_graphical);
+    _drawTextSystem = std::make_unique<ecs::system::TextRenderer>(_graphical);
 }
 
 void WaitingRoomScene::onEnter() {
@@ -68,6 +68,7 @@ void WaitingRoomScene::onEnter() {
 
 void WaitingRoomScene::onExit() {
     std::cout << "Exiting Waiting Room Scene" << std::endl;
+    _lobby.onGameStart(nullptr);
 }
 
 void WaitingRoomScene::update(float deltaTime) {
@@ -113,10 +114,6 @@ void WaitingRoomScene::update(float deltaTime) {
 }
 
 void WaitingRoomScene::render() {
-    if (!_graphical.isOpen()) {
-        return;
-    }
-
     _graphical.clearWindow();
     _drawTextSystem->tick_run(*_registry);
     _graphical.display_game_window();

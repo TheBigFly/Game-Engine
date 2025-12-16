@@ -7,19 +7,15 @@ namespace rtype {
         : _waveManager(0)
     {
         _network = factory.createServer();
-
-        if (!_network) {
-            throw std::runtime_error("[RTypeServer] Failed to create network server");
-        }
-
         registerComponents();
 
         _enemyAI = std::make_shared<system::EnemyAI>();
         _collision = std::make_shared<system::ServerCollision>();
         _bounds = std::make_shared<system::Bounds>();
         _lifetime = std::make_shared<system::ServerLifetime>();
+        _movement = std::make_shared<ecs::system::Movement>();
 
-        _registry.get_system_manager().add_system(std::make_shared<ecs::system::Movement>());
+        _registry.get_system_manager().add_system(_movement);
 
         _enemyAI->setShootCallback([this](uint32_t enemyNetId, float x, float y) {
             spawnEnemyMissile(enemyNetId, x, y);
@@ -153,6 +149,7 @@ namespace rtype {
     void RTypeServer::updateSystems(float deltaTime) {
         _enemyAI->setDeltaTime(deltaTime);
         _lifetime->setDeltaTime(deltaTime);
+        _movement->setDeltaTime(deltaTime);
 
         _registry.get_system_manager().run(_registry);
 
@@ -289,25 +286,14 @@ namespace rtype {
     void RTypeServer::onClientConnect(network::ClientId clientId) {
         std::cout << "[RTypeServer] Client " << clientId << " connected" << std::endl;
 
-        std::cout << "[RTypeServer] Determining player name..." << std::endl;
         std::string playerName = "Player" + std::to_string(clientId);
-        if (clientId <= _expectedPlayers.size() && clientId > 0) {
+        if (clientId > 0 && (clientId - 1) < _expectedPlayers.size()) {
             playerName = _expectedPlayers[clientId - 1];
         }
-        std::cout << "[RTypeServer] Player name: " << playerName << std::endl;
 
-        std::cout << "[RTypeServer] Calling spawnPlayer()..." << std::endl;
         spawnPlayer(clientId, playerName);
-        std::cout << "[RTypeServer] spawnPlayer() returned" << std::endl;
-
         _connectedPlayers++;
-        std::cout << "[RTypeServer] Connected players: " << (int)_connectedPlayers << std::endl;
-
-        std::cout << "[RTypeServer] Calling sendGameStateToClient()..." << std::endl;
         sendGameStateToClient(clientId);
-        std::cout << "[RTypeServer] sendGameStateToClient() returned" << std::endl;
-
-        std::cout << "[RTypeServer] onClientConnect() FINISHED for client " << clientId << std::endl;
     }
 
     void RTypeServer::onClientDisconnect(network::ClientId clientId) {
@@ -341,35 +327,21 @@ namespace rtype {
     }
 
     void RTypeServer::handlePlayerInput(network::ClientId clientId, network::Packet& packet) {
-        if (_state != GameState::RUNNING) {
-            std::cout << "[RTypeServer] handlePlayerInput: state not RUNNING, ignoring input" << std::endl;
-            return;
-        }
+        if (_state != GameState::RUNNING) return;
 
         network::payload::PlayerInput input;
         packet >> input;
 
-        std::cout << "[RTypeServer] Input from client " << clientId << ": moveX=" << (int)input.moveX
-                  << " moveY=" << (int)input.moveY << " shoot=" << input.shoot << std::endl;
-
         auto* player = getPlayerByClientId(clientId);
-        if (!player) {
-            std::cout << "[RTypeServer] Player not found for clientId " << clientId << std::endl;
-            return;
-        }
+        if (!player) return;
 
         size_t entity = findEntityByNetworkId(player->networkId);
-        if (entity == SIZE_MAX) {
-            std::cout << "[RTypeServer] Entity not found for networkId " << player->networkId << std::endl;
-            return;
-        }
+        if (entity == SIZE_MAX) return;
 
         auto& velocities = _registry.get_components<ecs::component::Velocity>();
         if (entity < velocities.size() && velocities[entity].has_value()) {
             velocities[entity]->x = static_cast<float>(input.moveX) * config::PLAYER_SPEED;
             velocities[entity]->y = static_cast<float>(input.moveY) * config::PLAYER_SPEED;
-            std::cout << "[RTypeServer] Set velocity to (" << velocities[entity]->x << ","
-                      << velocities[entity]->y << ")" << std::endl;
         }
 
         if (input.shoot && player->fireCooldown <= 0) {
@@ -435,11 +407,7 @@ namespace rtype {
         _networkToEntity[netId] = entity;
         _entityTypes[netId] = type;
 
-        // Broadcast entity spawn to all clients
-        // This is now safe because callbacks are executed in poll() thread, not async handler thread
         broadcastEntitySpawn(netId, type, x, y, vx, vy, health);
-
-        std::cout << "[RTypeServer] spawnEntity() created netId=" << netId << " type=" << static_cast<int>(type) << std::endl;
         return netId;
     }
 
@@ -494,10 +462,8 @@ namespace rtype {
 
         _players[clientId] = player;
 
-        // NOTE: Don't send CONNECT_ACK here - it's already sent by AsioServer::handleReceive()
-        // Sending it here causes a deadlock because we're inside an async callback
-        // auto ack = network::PacketBuilder::connectAck(clientId, config::TICK_RATE);
-        // _network->send(clientId, ack);
+        auto ack = network::PacketBuilder::connectAck(clientId, config::TICK_RATE);
+        _network->send(clientId, ack);
 
         std::cout << "[RTypeServer] Player '" << name << "' spawned (netId=" << netId << ")" << std::endl;
     }
