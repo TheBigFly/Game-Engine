@@ -19,17 +19,33 @@ ifeq ($(OS),Windows_NT)
     HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-mingw-dynamic
     DEPS_CMD     = echo "On Windows, please ensure MinGW and CMake are installed manually."
 else
-    NAME         = $(NAME_RAW)
-    GEN          = "Unix Makefiles"
-    TRIPLET      = x64-linux
-    HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-linux
+    UNAME_S := $(shell uname -s)
+    NAME    = $(NAME_RAW)
+    GEN     = "Unix Makefiles"
 
-    HAS_DNF := $(shell command -v dnf 2> /dev/null)
-
-    ifdef HAS_DNF
-        DEPS_CMD = sudo dnf install -y $(DEPS_DNF)
+    ifeq ($(UNAME_S),Darwin)
+        # macOS
+        UNAME_M := $(shell uname -m)
+        ifeq ($(UNAME_M),arm64)
+            TRIPLET      = arm64-osx
+            HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=arm64-osx
+        else
+            TRIPLET      = x64-osx
+            HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-osx
+        endif
+        DEPS_CMD = echo "On macOS, please ensure Xcode Command Line Tools are installed: xcode-select --install"
     else
-        DEPS_CMD = sudo apt-get update && sudo apt-get install -y $(DEPS_APT)
+        # Linux
+        TRIPLET      = x64-linux
+        HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-linux
+
+        HAS_DNF := $(shell command -v dnf 2> /dev/null)
+
+        ifdef HAS_DNF
+            DEPS_CMD = sudo dnf install -y $(DEPS_DNF)
+        else
+            DEPS_CMD = sudo apt-get update && sudo apt-get install -y $(DEPS_APT)
+        endif
     endif
 endif
 
@@ -52,6 +68,9 @@ build:
 run:
 	./$(BUILD_DIR)/$(NAME)
 
+serv:
+	./$(BUILD_DIR)/Server/$(SNAME)
+
 clean:
 	cmake -E remove_directory $(BUILD_DIR)
 
@@ -63,4 +82,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all config build run clean fclean re deps
+.PHONY: all config build run clean fclean re deps serv
