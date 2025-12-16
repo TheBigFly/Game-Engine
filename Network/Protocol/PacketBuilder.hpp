@@ -96,6 +96,12 @@ namespace network {
             return packet;
         }
 
+        static Packet gameStart(uint8_t levelId, uint8_t maxPlayers, uint8_t connectedPlayers, uint32_t seed) {
+            Packet packet(PacketType::GAME_START);
+            packet << payload::GameStart{levelId, maxPlayers, connectedPlayers, seed};
+            return packet;
+        }
+
         static Packet levelChange(uint8_t newLevelId) {
             Packet packet(PacketType::LEVEL_CHANGE);
             packet << payload::LevelChange{newLevelId};

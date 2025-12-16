@@ -3,6 +3,10 @@
 
 #include "ISystem.hpp"
 
+#ifdef DrawText
+#undef DrawText
+#endif
+
 namespace graphical_rtype {
     class GraphicalLibrary;
 }

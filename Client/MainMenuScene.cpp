@@ -85,6 +85,10 @@ void MainMenuScene::update(float deltaTime) {
 }
 
 void MainMenuScene::render() {
+    if (!_graphical.isOpen()) {
+        return;
+    }
+
     _graphical.clearWindow();
     _drawSpriteSystem->tick_run(*_registry);
     _drawTextSystem->tick_run(*_registry);

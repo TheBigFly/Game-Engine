@@ -2,7 +2,7 @@
 #define RTYPE_SERVER_HPP
 
 #include "../Network/Interface/IServer.hpp"
-#include "../Network/Interface/NetworkFactory.hpp"
+#include "../Network/Interface/INetworkFactory.hpp"
 #include "../Network/Protocol/Packet.hpp"
 #include "../Network/Protocol/PacketBuilder.hpp"
 #include "../Network/Protocol/PayloadTypes.hpp"

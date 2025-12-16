@@ -13,7 +13,7 @@ namespace scene {
 namespace {
     constexpr int ESCAPE = 36;
     constexpr int ENTER = 58;
-    constexpr int SPACE = 57;
+    constexpr int SPACE = ' ';
     constexpr int BACKSPACE = 59;
     constexpr int A = 0;
     constexpr int Z = 25;
@@ -63,6 +63,10 @@ void CreateLobbyScene::update(float deltaTime) {
 }
 
 void CreateLobbyScene::render() {
+    if (!_graphical.isOpen()) {
+        return;
+    }
+
     _graphical.clearWindow();
     _drawTextSystem->tick_run(*_registry);
     _graphical.display_game_window();

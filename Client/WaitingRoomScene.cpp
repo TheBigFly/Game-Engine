@@ -113,6 +113,10 @@ void WaitingRoomScene::update(float deltaTime) {
 }
 
 void WaitingRoomScene::render() {
+    if (!_graphical.isOpen()) {
+        return;
+    }
+
     _graphical.clearWindow();
     _drawTextSystem->tick_run(*_registry);
     _graphical.display_game_window();
