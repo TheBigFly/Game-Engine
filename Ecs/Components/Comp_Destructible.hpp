@@ -5,9 +5,9 @@ namespace ecs {
 namespace component {
 
 struct Destructible {
-    bool isAlive;
+  bool isAlive;
 
-    Destructible(bool _isAlive = true) : isAlive(_isAlive) {}
+  Destructible(bool _isAlive = true) : isAlive(_isAlive) {}
 };
 } // namespace component
 } // namespace ecs

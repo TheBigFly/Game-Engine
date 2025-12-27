@@ -5,53 +5,51 @@
 #include <memory>
 
 class SceneManager {
-public:
-    SceneManager() = default;
-    ~SceneManager() = default;
+  public:
+  SceneManager() = default;
+  ~SceneManager() = default;
 
-    void switchScene(std::unique_ptr<ecs::scene::AScene> newScene) {
-        std::cout << "[SceneManager] switchScene() called" << std::endl;
-        if (_currentScene) {
-            std::cout << "[SceneManager] Exiting old scene" << std::endl;
-            _currentScene->onExit();
-            _currentScene->setSceneManager(nullptr);
-        }
-
-        _currentScene = std::move(newScene);
-        if (_currentScene) {
-            std::cout << "[SceneManager] Entering new scene" << std::endl;
-            _currentScene->setSceneManager(this);
-            _currentScene->onEnter();
-            std::cout << "[SceneManager] New scene entered successfully" << std::endl;
-        } else {
-            std::cout << "[SceneManager] ERROR: New scene is null!" << std::endl;
-        }
+  void switchScene(std::unique_ptr<ecs::scene::AScene> newScene) {
+    std::cout << "[SceneManager] switchScene() called" << std::endl;
+    if (_currentScene) {
+      std::cout << "[SceneManager] Exiting old scene" << std::endl;
+      _currentScene->onExit();
+      _currentScene->setSceneManager(nullptr);
     }
 
-    void update(float deltaTime) {
-        if (_currentScene) {
-            _currentScene->update(deltaTime);
-        } else {
-            std::cout << "[SceneManager] WARNING: update() called but _currentScene is null!"
-                      << std::endl;
-        }
+    _currentScene = std::move(newScene);
+    if (_currentScene) {
+      std::cout << "[SceneManager] Entering new scene" << std::endl;
+      _currentScene->setSceneManager(this);
+      _currentScene->onEnter();
+      std::cout << "[SceneManager] New scene entered successfully" << std::endl;
+    } else {
+      std::cout << "[SceneManager] ERROR: New scene is null!" << std::endl;
     }
+  }
 
-    void render() {
-        if (_currentScene) {
-            _currentScene->render();
-        } else {
-            std::cout << "[SceneManager] WARNING: render() called but _currentScene is null!"
-                      << std::endl;
-        }
+  void update(float deltaTime) {
+    if (_currentScene) {
+      _currentScene->update(deltaTime);
+    } else {
+      std::cout << "[SceneManager] WARNING: update() called but _currentScene is null!"
+                << std::endl;
     }
+  }
 
-    bool hasScene() const {
-        return _currentScene != nullptr;
+  void render() {
+    if (_currentScene) {
+      _currentScene->render();
+    } else {
+      std::cout << "[SceneManager] WARNING: render() called but _currentScene is null!"
+                << std::endl;
     }
+  }
 
-private:
-    std::unique_ptr<ecs::scene::AScene> _currentScene;
+  bool hasScene() const { return _currentScene != nullptr; }
+
+  private:
+  std::unique_ptr<ecs::scene::AScene> _currentScene;
 };
 
 #endif // SCENEMANAGER_HPP

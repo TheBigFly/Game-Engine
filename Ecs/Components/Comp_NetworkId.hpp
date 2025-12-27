@@ -7,9 +7,9 @@ namespace ecs {
 namespace component {
 
 struct NetworkId {
-    uint32_t id;
+  uint32_t id;
 
-    NetworkId(uint32_t _id = 0) : id(_id) {}
+  NetworkId(uint32_t _id = 0) : id(_id) {}
 };
 
 } // namespace component

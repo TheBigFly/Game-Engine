@@ -6,8 +6,8 @@
 namespace ecs {
 namespace system {
 class Destruction : public ISystem {
-public:
-    void tick_run(Registry &registry) override;
+  public:
+  void tick_run(Registry &registry) override;
 };
 } // namespace system
 } // namespace ecs

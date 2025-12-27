@@ -5,16 +5,16 @@ namespace ecs {
 namespace component {
 
 struct Controllable {
-    bool moveUp;
-    bool moveDown;
-    bool moveLeft;
-    bool moveRight;
-    bool shoot;
+  bool moveUp;
+  bool moveDown;
+  bool moveLeft;
+  bool moveRight;
+  bool shoot;
 
-    Controllable(bool _moveUp = false, bool _moveDown = false, bool _moveLeft = false,
-                 bool _moveRight = false, bool _shoot = false)
-        : moveUp(_moveUp), moveDown(_moveDown), moveLeft(_moveLeft), moveRight(_moveRight),
-          shoot(_shoot) {}
+  Controllable(bool _moveUp = false, bool _moveDown = false, bool _moveLeft = false,
+               bool _moveRight = false, bool _shoot = false)
+      : moveUp(_moveUp), moveDown(_moveDown), moveLeft(_moveLeft), moveRight(_moveRight),
+        shoot(_shoot) {}
 };
 } // namespace component
 } // namespace ecs

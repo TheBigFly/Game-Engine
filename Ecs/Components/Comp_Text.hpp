@@ -14,12 +14,12 @@ namespace ecs {
 namespace component {
 
 struct Text {
-    std::string content;
-    int size;
-    int layer;
-    float scale;
-    Text(const std::string &text = "", int font_size = 30, float text_scale = 1.0f)
-        : content(text), size(font_size), scale(text_scale) {}
+  std::string content;
+  int size;
+  int layer;
+  float scale;
+  Text(const std::string &text = "", int font_size = 30, float text_scale = 1.0f)
+      : content(text), size(font_size), scale(text_scale) {}
 };
 
 } // namespace component

@@ -12,26 +12,20 @@ namespace system {
 using OutOfBoundsCallback = std::function<void(uint32_t networkId)>;
 
 class Bounds : public ISystem {
-public:
-    Bounds() = default;
-    ~Bounds() = default;
+  public:
+  Bounds() = default;
+  ~Bounds() = default;
 
-    void tick_run(Registry &registry) override;
+  void tick_run(Registry &registry) override;
 
-    void setOutOfBoundsCallback(OutOfBoundsCallback callback) {
-        _callback = callback;
-    }
+  void setOutOfBoundsCallback(OutOfBoundsCallback callback) { _callback = callback; }
 
-    const std::vector<uint32_t> &getOutOfBoundsEntities() const {
-        return _outOfBounds;
-    }
-    void clearOutOfBounds() {
-        _outOfBounds.clear();
-    }
+  const std::vector<uint32_t> &getOutOfBoundsEntities() const { return _outOfBounds; }
+  void clearOutOfBounds() { _outOfBounds.clear(); }
 
-private:
-    OutOfBoundsCallback _callback;
-    std::vector<uint32_t> _outOfBounds;
+  private:
+  OutOfBoundsCallback _callback;
+  std::vector<uint32_t> _outOfBounds;
 };
 
 } // namespace system

@@ -10,26 +10,22 @@ namespace ecs {
 namespace scene {
 
 class AScene {
-public:
-    virtual ~AScene() = default;
+  public:
+  virtual ~AScene() = default;
 
-    virtual void onEnter() = 0;
-    virtual void onExit() = 0;
+  virtual void onEnter() = 0;
+  virtual void onExit() = 0;
 
-    virtual void update(float deltaTime) = 0;
-    virtual void render() = 0;
+  virtual void update(float deltaTime) = 0;
+  virtual void render() = 0;
 
-    SceneManager *getSceneManager() const {
-        return _sceneManager;
-    }
+  SceneManager *getSceneManager() const { return _sceneManager; }
 
-    void setSceneManager(SceneManager *manager) {
-        _sceneManager = manager;
-    }
+  void setSceneManager(SceneManager *manager) { _sceneManager = manager; }
 
-protected:
-    std::unique_ptr<Registry> _registry;
-    SceneManager *_sceneManager = nullptr;
+  protected:
+  std::unique_ptr<Registry> _registry;
+  SceneManager *_sceneManager = nullptr;
 };
 
 } // namespace scene

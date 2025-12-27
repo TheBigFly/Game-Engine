@@ -13,44 +13,44 @@ namespace ecs {
 namespace scene {
 
 class WaitingRoomScene : public AScene {
-public:
-    WaitingRoomScene(graphical_rtype::GraphicalLibrary &_graphical, LobbyClient &lobby,
-                     network::INetworkFactory &factory, const std::string &host,
-                     const std::string &playerName);
-    ~WaitingRoomScene() override = default;
+  public:
+  WaitingRoomScene(graphical_rtype::GraphicalLibrary &_graphical, LobbyClient &lobby,
+                   network::INetworkFactory &factory, const std::string &host,
+                   const std::string &playerName);
+  ~WaitingRoomScene() override = default;
 
-    void onEnter() override;
-    void onExit() override;
-    void update(float deltaTime) override;
-    void render() override;
+  void onEnter() override;
+  void onExit() override;
+  void update(float deltaTime) override;
+  void render() override;
 
-private:
-    bool wasKeyJustPressed(int key);
-    void updatePlayerList();
-    size_t createTextEntity(const std::string &text, float x, float y, float scale = 1.0f);
+  private:
+  bool wasKeyJustPressed(int key);
+  void updatePlayerList();
+  size_t createTextEntity(const std::string &text, float x, float y, float scale = 1.0f);
 
-    graphical_rtype::GraphicalLibrary &_graphical;
-    LobbyClient &_lobby;
-    network::INetworkFactory &_factory;
-    std::string _host;
-    std::string _playerName;
+  graphical_rtype::GraphicalLibrary &_graphical;
+  LobbyClient &_lobby;
+  network::INetworkFactory &_factory;
+  std::string _host;
+  std::string _playerName;
 
-    std::unique_ptr<ecs::system::TextRenderer> _drawTextSystem;
-    std::map<int, bool> _previousKeyState;
+  std::unique_ptr<ecs::system::TextRenderer> _drawTextSystem;
+  std::map<int, bool> _previousKeyState;
 
-    bool _entitiesCreated = false;
-    bool _shouldStartGame = false;
-    uint16_t _gamePort = 0;
+  bool _entitiesCreated = false;
+  bool _shouldStartGame = false;
+  uint16_t _gamePort = 0;
 
-    size_t _titleEntity;
-    size_t _lobbyIdEntity;
-    size_t _playersLabelEntity;
-    size_t _player1Entity;
-    size_t _player2Entity;
-    size_t _player3Entity;
-    size_t _player4Entity;
-    size_t _instructionEntity;
-    size_t _backInstructionEntity;
+  size_t _titleEntity;
+  size_t _lobbyIdEntity;
+  size_t _playersLabelEntity;
+  size_t _player1Entity;
+  size_t _player2Entity;
+  size_t _player3Entity;
+  size_t _player4Entity;
+  size_t _instructionEntity;
+  size_t _backInstructionEntity;
 };
 
 } // namespace scene

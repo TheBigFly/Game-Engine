@@ -5,12 +5,12 @@ namespace ecs {
 namespace component {
 
 struct Health {
-    int current;
-    int max;
+  int current;
+  int max;
 
-    Health(int amount = 100) : current(amount), max(amount) {}
+  Health(int amount = 100) : current(amount), max(amount) {}
 
-    Health(int _current, int _max) : current(_current), max(_max) {}
+  Health(int _current, int _max) : current(_current), max(_max) {}
 };
 } // namespace component
 } // namespace ecs

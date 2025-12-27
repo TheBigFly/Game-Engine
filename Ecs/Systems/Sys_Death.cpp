@@ -6,20 +6,20 @@
 namespace ecs {
 namespace system {
 void Death::tick_run(Registry &registry) {
-    auto &healths = registry.get_components<ecs::component::Health>();
-    auto &destructibles = registry.get_components<ecs::component::Destructible>();
-    const auto &entities = registry.get_entity_manager().entity_get_all();
+  auto &healths = registry.get_components<ecs::component::Health>();
+  auto &destructibles = registry.get_components<ecs::component::Destructible>();
+  const auto &entities = registry.get_entity_manager().entity_get_all();
 
-    for (size_t entity : entities) {
-        if (entity >= healths.size() || !healths[entity].has_value())
-            continue;
-        if (entity >= destructibles.size() || !destructibles[entity].has_value())
-            continue;
+  for (size_t entity : entities) {
+    if (entity >= healths.size() || !healths[entity].has_value())
+      continue;
+    if (entity >= destructibles.size() || !destructibles[entity].has_value())
+      continue;
 
-        if (healths[entity]->current <= 0) {
-            destructibles[entity]->isAlive = false;
-        }
+    if (healths[entity]->current <= 0) {
+      destructibles[entity]->isAlive = false;
     }
+  }
 }
 } // namespace system
 } // namespace ecs
