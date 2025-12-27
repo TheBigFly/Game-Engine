@@ -12,23 +12,12 @@ DEPS_DNF    = gcc-c++ make cmake git curl zip unzip tar pkgconf-pkg-config \
               openal-soft-devel flac-devel libvorbis-devel
 
 ifeq ($(OS),Windows_NT)
-    STYLE_CMD = powershell -Command "Get-ChildItem -Recurse -Path . -Include *.cpp,*.hpp,*.h,*.c | Where-Object { $$_.FullName -notmatch 'build|vcpkg|.git|.cache' } | ForEach-Object { echo \"Formatting $$($$_.Name)\"; & 'C:\Program Files\LLVM\bin\clang-format.exe' -i -style=file $$_.FullName }"
-    CHECK_CMD = powershell -Command "Get-ChildItem -Recurse -Path . -Include *.cpp,*.hpp,*.h,*.c | Where-Object { $$_.FullName -notmatch 'build|vcpkg|.git|.cache' } | ForEach-Object { & 'C:\Program Files\LLVM\bin\clang-format.exe' --dry-run --Werror -style=file $$_.FullName }"
-else
-    STYLE_EXT    = \( -name "*.cpp" -o -name "*.hpp" -o -name "*.h" -o -name "*.c" \)
-    STYLE_IGNORE = -not -path "./build/*" -not -path "./vcpkg/*" -not -path "./.git/*" -not -path "./.cache/*"    
-    STYLE_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) -i -style=file
-    CHECK_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) --dry-run --Werror -style=file
-endif
-
-ifeq ($(OS),Windows_NT)
     NAME         = $(NAME_RAW).exe
     SNAME        = $(NAME_RAW)_Server.exe
     GEN          = "MinGW Makefiles"
     TRIPLET      = x64-mingw-dynamic
     HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-mingw-dynamic
     DEPS_CMD     = echo "On Windows, please ensure MinGW and CMake are installed manually."
-    CLANG_BIN    = clang-format
 else
     UNAME_S := $(shell uname -s)
 
@@ -41,7 +30,6 @@ else
     GEN          = "Unix Makefiles"
     TRIPLET      = x64-linux
     HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-linux
-    CLANG_BIN    = clang-format
 
     HAS_DNF := $(shell command -v dnf 2> /dev/null)
     ifdef HAS_DNF
@@ -77,16 +65,6 @@ run:
 serv:
 	./$(BUILD_DIR)/Server/$(SNAME)
 
-style:
-	@echo "Applying coding style..."
-	@$(STYLE_CMD)
-	@echo "Style applied."
-
-check-style:
-	@echo "Checking coding style..."
-	@$(CHECK_CMD)
-	@echo "Style check passed."
-
 clean:
 	cmake -E remove_directory $(BUILD_DIR)
 
@@ -104,4 +82,4 @@ endif
 
 re: fclean all
 
-.PHONY: all config build run serv style check-style clean fclean re deps
+.PHONY: all config build run serv clean fclean re deps
