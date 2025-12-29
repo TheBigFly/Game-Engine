@@ -97,4 +97,4 @@ endif
 
 re: fclean all
 
-.PHONY: all config build run serv clean fclean re deps
+.PHONY: all config build run serv style check-style clean fclean re deps
