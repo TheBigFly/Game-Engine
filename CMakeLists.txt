@@ -70,3 +70,77 @@ if(UNIX)
         )
     endforeach()
 endif()
+
+# ... (Ton code existant reste au dessus) ...
+
+# ==============================================================================
+#                               UNIT TESTING
+# ==============================================================================
+
+enable_testing()
+
+# 1. Télécharger et intégrer GoogleTest automatiquement
+include(FetchContent)
+FetchContent_Declare(
+  googletest
+  URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip
+)
+# Force GTest à utiliser les DLLs partagées (important pour Windows/VCPKG)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+# 2. Créer l'exécutable de Test
+# Crée un dossier "tests" à la racine et mets-y un fichier "UnitTests.cpp"
+add_executable(r-type_tests tests/UnitTests.cpp
+    tests/UnitTests_Registry.cpp 
+    tests/UnitTests_SparseArray.cpp
+    )
+
+# 3. Lier les bibliothèques
+target_link_libraries(r-type_tests PRIVATE
+    GTest::gtest_main   # Le main() est fourni par GTest
+    GTest::gmock        # Pour les mocks si besoin
+    
+    # Tes bibliothèques à tester
+    RTypeECS
+    ProtocolLib
+    RTypeNetworkLib
+    # InterfaceLib (Si tu as de la logique pure dedans, sinon évite de tester le GUI)
+    
+    # Dépendances tiers (nécessaire si tes libs les utilisent dans les headers)
+    asio::asio
+    SFML::System
+    SFML::Network
+)
+
+# 4. Intégration à CTest (pour lancer les tests via la commande "ctest")
+include(GoogleTest)
+gtest_discover_tests(r-type_tests)
+
+# ==============================================================================
+#                       COPIE DES DLLs POUR LES TESTS
+# ==============================================================================
+# (On doit refaire la copie des DLLs pour l'exécutable de test, 
+#  sinon il plantera au lancement sur Windows)
+
+if(WIN32)
+    foreach(DLL ${DLLS_REL} ${DLLS_DBG})
+        add_custom_command(TARGET r-type_tests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DLL}"
+            $<TARGET_FILE_DIR:r-type_tests>
+            COMMENT "Copie DLL pour Tests: ${DLL}"
+        )
+    endforeach()
+endif()
+
+if(UNIX)
+    foreach(LIB ${LIBS_REL} ${LIBS_DBG})
+        add_custom_command(TARGET r-type_tests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${LIB}"
+            $<TARGET_FILE_DIR:r-type_tests>
+            COMMENT "Copie Lib Unix pour Tests: ${LIB}"
+        )
+    endforeach()
+endif()
