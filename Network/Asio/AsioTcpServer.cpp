@@ -191,19 +191,19 @@ void AsioTcpServer::startReceive(std::shared_ptr<ClientSession> session) {
                      }
 
                      session->dataBuffer.resize(payloadSize);
-                     asio::async_read(session->socket, asio::buffer(session->dataBuffer),
-                                      [this, session](const asio::error_code &err, std::size_t) {
-                                        if (!_running || !session->connected)
-                                          return;
+                     asio::async_read(
+                         session->socket, asio::buffer(session->dataBuffer),
+                         [this, session](const asio::error_code &err, std::size_t) {
+                           if (!_running || !session->connected)
+                             return;
 
-                                        if (!err) {
-                                          std::lock_guard<std::mutex> lock(_queueMutex);
-                                          _receivedMessages.push(
-                                              {session->id, session->dataBuffer});
-                                        }
+                           if (!err) {
+                             std::lock_guard<std::mutex> lock(_queueMutex);
+                             _receivedMessages.push({session->id, session->dataBuffer});
+                           }
 
-                                        startReceive(session);
-                                      });
+                           startReceive(session);
+                         });
                    });
 }
 

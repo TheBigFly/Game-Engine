@@ -14,16 +14,13 @@ bool AsioServer::start(uint16_t port) {
   try {
     _socket = std::make_unique<asio::ip::udp::socket>(
         _ioContext, asio::ip::udp::endpoint(asio::ip::udp::v4(), port));
-
     _running = true;
     startReceive();
     std::cout << "[AsioServer] UDP Server listening on port " << port << std::endl;
     return true;
   } catch (const std::exception &e) {
     std::cerr << "[AsioServer] Failed to start on port " << port << ": " << e.what() << std::endl;
-    if (_errorCallback) {
-      _errorCallback(std::string("Server start failed: ") + e.what());
-    }
+    onServerError(std::string("Server start failed: ") + e.what());
     return false;
   }
 }
@@ -128,12 +125,11 @@ void AsioServer::kick(ClientId client) {
 
   std::string endpointKey =
       it->second.endpoint.address().to_string() + ":" + std::to_string(it->second.endpoint.port());
+
   _endpointToClient.erase(endpointKey);
   _clients.erase(it);
 
-  if (_disconnectCallback) {
-    _disconnectCallback(client);
-  }
+  this->onClientDisconnect(client);
 }
 
 bool AsioServer::isClientConnected(ClientId client) const {
@@ -174,8 +170,9 @@ void AsioServer::startReceive() {
 }
 
 void AsioServer::handleReceive(const asio::error_code &error, std::size_t bytes) {
-  if (!_running)
+  if (!_running) {
     return;
+  }
 
   if (!error && bytes > 0) {
     std::cout << "[AsioServer] *** Received " << bytes << " bytes from "
@@ -184,9 +181,7 @@ void AsioServer::handleReceive(const asio::error_code &error, std::size_t bytes)
     try {
       std::vector<uint8_t> data(_receiveBuffer.begin(), _receiveBuffer.begin() + bytes);
       Packet packet = Packet::deserialize(data);
-
       std::cout << "[AsioServer] Packet type: " << static_cast<int>(packet.getType()) << std::endl;
-
       ClientId clientId = findOrCreateClient(_senderEndpoint);
 
       {
@@ -214,12 +209,9 @@ void AsioServer::handleReceive(const asio::error_code &error, std::size_t bytes)
         _receivedPackets.push({clientId, std::move(packet)});
       }
     } catch (const std::exception &e) {
-      if (_errorCallback) {
-        _errorCallback(std::string("Invalid packet: ") + e.what());
-      }
+      onServerError(std::string("Invalid packet: ") + e.what());
     }
   }
-
   startReceive();
 }
 
@@ -227,10 +219,8 @@ void AsioServer::processReceivedPackets() {
   std::lock_guard<std::mutex> lock(_queueMutex);
 
   while (!_receivedPackets.empty()) {
-    if (_receiveCallback) {
-      auto &rp = _receivedPackets.front();
-      _receiveCallback(rp.clientId, rp.packet);
-    }
+    auto &rp = _receivedPackets.front();
+    this->onClientReceive(rp.clientId, rp.packet);
     _receivedPackets.pop();
   }
 }
@@ -259,13 +249,11 @@ void AsioServer::checkTimeouts() {
 
 ClientId AsioServer::findOrCreateClient(const asio::ip::udp::endpoint &endpoint) {
   std::string key = endpoint.address().to_string() + ":" + std::to_string(endpoint.port());
-
   ClientId newId = 0;
   bool isNewClient = false;
 
   {
     std::lock_guard<std::mutex> lock(_clientsMutex);
-
     auto it = _endpointToClient.find(key);
     if (it != _endpointToClient.end()) {
       return it->second;
@@ -281,8 +269,8 @@ ClientId AsioServer::findOrCreateClient(const asio::ip::udp::endpoint &endpoint)
     isNewClient = true;
   }
 
-  if (isNewClient && _connectCallback) {
-    _connectCallback(newId);
+  if (isNewClient) {
+    this->onClientConnect(newId);
   }
 
   return newId;
@@ -296,13 +284,31 @@ uint32_t AsioServer::getCurrentTimestamp() const {
   return static_cast<uint32_t>(duration.count());
 }
 
+void AsioServer::onClientConnect(ClientId id) {
+  if (_connectCallback)
+    _connectCallback(id);
+}
+
+void AsioServer::onClientDisconnect(ClientId id) {
+  if (_disconnectCallback)
+    _disconnectCallback(id);
+}
+
+void AsioServer::onClientReceive(ClientId id, const Packet &packet) {
+  if (_receiveCallback)
+    _receiveCallback(id, packet);
+}
+
+void AsioServer::onServerError(const std::string &error) {
+  if (_errorCallback)
+    _errorCallback(error);
+}
+
 void AsioServer::onReceive(ReceiveCallback callback) { _receiveCallback = std::move(callback); }
-
 void AsioServer::onConnect(ConnectCallback callback) { _connectCallback = std::move(callback); }
-
 void AsioServer::onDisconnect(DisconnectCallback callback) {
   _disconnectCallback = std::move(callback);
 }
-
 void AsioServer::onError(ErrorCallback callback) { _errorCallback = std::move(callback); }
+
 } // namespace network
