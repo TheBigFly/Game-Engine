@@ -42,6 +42,12 @@ class AsioServer : public IServer {
   void onDisconnect(DisconnectCallback callback) override;
   void onError(ErrorCallback callback) override;
 
+  protected:
+  virtual void onClientConnect(ClientId id);
+  virtual void onClientDisconnect(ClientId id);
+  virtual void onClientReceive(ClientId id, const Packet &packet);
+  virtual void onServerError(const std::string &error);
+
   private:
   void startReceive();
   void handleReceive(const asio::error_code &error, std::size_t bytes);

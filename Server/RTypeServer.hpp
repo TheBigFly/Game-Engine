@@ -1,7 +1,7 @@
 #ifndef RTYPE_SERVER_HPP
 #define RTYPE_SERVER_HPP
 
-#include "../Network/Interface/INetworkFactory.hpp"
+#include "../Network/Asio/AsioServer.hpp"
 #include "../Network/Interface/IServer.hpp"
 #include "../Network/Protocol/Packet.hpp"
 #include "../Network/Protocol/PacketBuilder.hpp"
@@ -49,18 +49,18 @@ struct PlayerData {
   std::chrono::steady_clock::time_point lastActivity;
 };
 
-class RTypeServer {
+class RTypeServer : public network::AsioServer {
   public:
-  RTypeServer(network::INetworkFactory &factory);
-  ~RTypeServer() = default;
+  RTypeServer();
+  ~RTypeServer() override = default;
 
   void setExpectedPlayers(const std::vector<std::string> &playerNames);
   void setLevel(uint8_t levelId);
   void setSeed(uint32_t seed);
 
-  bool start(uint16_t port);
-  void stop();
-  bool isRunning() const;
+  bool start(uint16_t port) override;
+  void stop() override;
+  bool isRunning() const override;
 
   void update(float deltaTime);
 
@@ -68,11 +68,13 @@ class RTypeServer {
   uint32_t getTotalScore() const;
   uint8_t getAlivePlayerCount() const;
 
-  private:
-  void onClientConnect(network::ClientId clientId);
-  void onClientDisconnect(network::ClientId clientId);
-  void onPacketReceived(network::ClientId clientId, const network::Packet &packet);
+  protected:
+  void onClientConnect(network::ClientId clientId) override;
+  void onClientDisconnect(network::ClientId clientId) override;
+  void onClientReceive(network::ClientId clientId, const network::Packet &packet) override;
+  void onServerError(const std::string &error) override;
 
+  private:
   void handlePlayerInput(network::ClientId clientId, network::Packet &packet);
   void handlePing(network::ClientId clientId, network::Packet &packet);
 
@@ -80,14 +82,12 @@ class RTypeServer {
   void updateSystems(float deltaTime);
   void processCollisions();
   void checkGameState();
-
   uint32_t spawnEntity(float x, float y, network::payload::EntityType type, float vx = 0,
                        float vy = 0, int32_t health = 100, uint32_t ownerId = 0);
   void destroyEntity(uint32_t networkId);
   void spawnPlayerMissile(uint32_t playerNetId);
   void spawnEnemyMissile(uint32_t enemyNetId, float x, float y);
   void spawnPowerup(float x, float y);
-
   void spawnPlayer(network::ClientId clientId, const std::string &name);
   void killPlayer(uint32_t playerNetId);
   void respawnPlayer(uint32_t playerNetId);
@@ -110,8 +110,6 @@ class RTypeServer {
   void registerComponents();
   uint32_t getScoreForEnemy(network::payload::EntityType type);
 
-  network::IServerPtr _network;
-
   Registry _registry;
 
   std::shared_ptr<system::EnemyAI> _enemyAI;
@@ -124,7 +122,6 @@ class RTypeServer {
   WaveManager _waveManager;
   uint8_t _levelId = 1;
   uint32_t _seed = 0;
-
   std::unordered_map<uint32_t, size_t> _networkToEntity;
   uint32_t _nextNetworkId = 1;
 
@@ -133,7 +130,6 @@ class RTypeServer {
   uint8_t _connectedPlayers = 0;
 
   std::unordered_map<uint32_t, network::payload::EntityType> _entityTypes;
-
   float _syncTimer = 0.0f;
   float _gameTime = 0.0f;
 
