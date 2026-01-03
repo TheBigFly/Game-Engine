@@ -3,8 +3,7 @@
 
 namespace rtype {
 
-RTypeServer::RTypeServer(network::INetworkFactory &factory) : _waveManager(0) {
-  _network = factory.createServer();
+RTypeServer::RTypeServer() : _waveManager(0) {
   registerComponents();
 
   _enemyAI = std::make_shared<system::EnemyAI>();
@@ -17,18 +16,6 @@ RTypeServer::RTypeServer(network::INetworkFactory &factory) : _waveManager(0) {
 
   _enemyAI->setShootCallback(
       [this](uint32_t enemyNetId, float x, float y) { spawnEnemyMissile(enemyNetId, x, y); });
-
-  _network->onConnect([this](network::ClientId clientId) { onClientConnect(clientId); });
-
-  _network->onDisconnect([this](network::ClientId clientId) { onClientDisconnect(clientId); });
-
-  _network->onReceive([this](network::ClientId clientId, const network::Packet &packet) {
-    onPacketReceived(clientId, packet);
-  });
-
-  _network->onError([](const std::string &error) {
-    std::cerr << "[RTypeServer] Network error: " << error << std::endl;
-  });
 }
 
 void RTypeServer::registerComponents() {
@@ -57,26 +44,27 @@ void RTypeServer::setSeed(uint32_t seed) {
 }
 
 bool RTypeServer::start(uint16_t port) {
-  if (!_network->start(port))
+  if (!network::AsioServer::start(port))
     return false;
 
   _waveManager.loadLevel(_levelId);
   _state = GameState::WAITING_PLAYERS;
-
   std::cout << "[RTypeServer] Started on port " << port << std::endl;
   std::cout << "[RTypeServer] Level: " << (int)_levelId << ", Seed: " << _seed << std::endl;
   return true;
 }
 
 void RTypeServer::stop() {
-  _network->stop();
+  network::AsioServer::stop();
   std::cout << "[RTypeServer] Stopped" << std::endl;
 }
 
-bool RTypeServer::isRunning() const { return _network->isRunning() && _state != GameState::ENDED; }
+bool RTypeServer::isRunning() const {
+  return network::AsioServer::isRunning() && _state != GameState::ENDED;
+}
 
 void RTypeServer::update(float deltaTime) {
-  _network->poll();
+  this->poll();
 
   for (auto &[clientId, player] : _players) {
     if (player.fireCooldown > 0)
@@ -96,7 +84,6 @@ void RTypeServer::update(float deltaTime) {
         std::cout << "[RTypeServer] Game starting with all expected players" << std::endl;
       }
       break;
-
     case GameState::RUNNING:
       updateGame(deltaTime);
       break;
@@ -107,7 +94,6 @@ void RTypeServer::update(float deltaTime) {
       if (_gameTime > 5.0f)
         _state = GameState::ENDED;
       break;
-
     case GameState::ENDED:
       break;
   }
@@ -290,6 +276,8 @@ void RTypeServer::checkGameState() {
   }
 }
 
+// Network Event Overrides (Replacing old lambda callbacks)
+
 void RTypeServer::onClientConnect(network::ClientId clientId) {
   std::cout << "[RTypeServer] Client " << clientId << " connected" << std::endl;
 
@@ -314,7 +302,7 @@ void RTypeServer::onClientDisconnect(network::ClientId clientId) {
   }
 }
 
-void RTypeServer::onPacketReceived(network::ClientId clientId, const network::Packet &packet) {
+void RTypeServer::onClientReceive(network::ClientId clientId, const network::Packet &packet) {
   network::Packet pkt = packet;
 
   switch (pkt.getType()) {
@@ -333,6 +321,12 @@ void RTypeServer::onPacketReceived(network::ClientId clientId, const network::Pa
     it->second.lastActivity = std::chrono::steady_clock::now();
   }
 }
+
+void RTypeServer::onServerError(const std::string &error) {
+  std::cerr << "[RTypeServer] Network error: " << error << std::endl;
+}
+
+// Packet Handlers
 
 void RTypeServer::handlePlayerInput(network::ClientId clientId, network::Packet &packet) {
   if (_state != GameState::RUNNING)
@@ -371,8 +365,10 @@ void RTypeServer::handlePing(network::ClientId clientId, network::Packet &packet
                                 .count());
 
   auto pong = network::PacketBuilder::pong(pingData.timestamp, serverTime);
-  _network->send(clientId, pong);
+  this->send(clientId, pong);
 }
+
+// Entity Management
 
 uint32_t RTypeServer::spawnEntity(float x, float y, network::payload::EntityType type, float vx,
                                   float vy, int32_t health, uint32_t ownerId) {
@@ -484,7 +480,7 @@ void RTypeServer::spawnPlayer(network::ClientId clientId, const std::string &nam
   _players[clientId] = player;
 
   auto ack = network::PacketBuilder::connectAck(clientId, config::TICK_RATE);
-  _network->send(clientId, ack);
+  this->send(clientId, ack);
 
   std::cout << "[RTypeServer] Player '" << name << "' spawned (netId=" << netId << ")" << std::endl;
 }
@@ -535,42 +531,44 @@ uint8_t RTypeServer::getAlivePlayerCount() const {
   return count;
 }
 
+// Network Broadcast Helpers
+
 void RTypeServer::broadcastEntitySpawn(uint32_t netId, network::payload::EntityType type, float x,
                                        float y, float vx, float vy, int32_t health) {
   auto packet = network::PacketBuilder::entitySpawn(netId, type, x, y, vx, vy, health);
-  _network->broadcast(packet);
+  this->broadcast(packet);
 }
 
 void RTypeServer::broadcastEntityDestroy(uint32_t netId) {
   auto packet = network::PacketBuilder::entityDestroy(netId);
-  _network->broadcast(packet);
+  this->broadcast(packet);
 }
 
 void RTypeServer::broadcastEntityPosition(uint32_t netId, float x, float y, float vx, float vy) {
   auto packet = network::PacketBuilder::entityPosition(netId, x, y, vx, vy);
-  _network->broadcast(packet);
+  this->broadcast(packet);
 }
 
 void RTypeServer::broadcastEntityHealth(uint32_t netId, int32_t current, int32_t max) {
   auto packet = network::PacketBuilder::entityHealth(netId, current, max);
-  _network->broadcast(packet);
+  this->broadcast(packet);
 }
 
 void RTypeServer::broadcastScoreUpdate(uint32_t playerNetId, uint32_t score) {
   auto packet = network::PacketBuilder::scoreUpdate(playerNetId, score);
-  _network->broadcast(packet);
+  this->broadcast(packet);
 }
 
 void RTypeServer::broadcastGameStart() {
   auto packet =
       network::PacketBuilder::gameStart(_levelId, config::MAX_PLAYERS, _connectedPlayers, _seed);
-  _network->broadcast(packet);
+  this->broadcast(packet);
 }
 
 void RTypeServer::broadcastGameEnd(bool victory) {
   auto packet =
       network::PacketBuilder::gameEnd(victory, getTotalScore(), static_cast<uint32_t>(_gameTime));
-  _network->broadcast(packet);
+  this->broadcast(packet);
 }
 
 void RTypeServer::syncAllPositions() {
@@ -615,12 +613,12 @@ void RTypeServer::sendGameStateToClient(network::ClientId clientId) {
 
     auto packet = network::PacketBuilder::entitySpawn(netId, type, positions[entity]->x,
                                                       positions[entity]->y, vx, vy, health);
-    _network->send(clientId, packet);
+    this->send(clientId, packet);
   }
 
   for (const auto &[cid, player] : _players) {
     auto packet = network::PacketBuilder::scoreUpdate(player.networkId, player.score);
-    _network->send(clientId, packet);
+    this->send(clientId, packet);
   }
 }
 
