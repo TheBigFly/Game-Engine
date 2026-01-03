@@ -1,8 +1,6 @@
 #include <gtest/gtest.h>
-#include "../Ecs/Registry/Registry.hpp" // Ajuste le chemin selon ta structure
+#include "../Ecs/Registry/Registry.hpp"
 
-// --- COMPOSANTS DUMMY POUR LES TESTS ---
-// On utilise des structs simples pour vérifier que les données sont bien stockées
 struct Position {
     float x, y;
 };
@@ -15,38 +13,26 @@ struct Health {
     int hp;
 };
 
-// --- TESTS ---
-
-// 1. Test basique de l'enregistrement
 TEST(RegistryTest, RegisterComponent) {
     Registry registry;
 
-    // Au début, ça doit throw car non enregistré
     EXPECT_THROW(registry.get_components<Position>(), std::runtime_error);
 
-    // On enregistre
     registry.register_component<Position>();
 
-    // Maintenant ça ne doit plus throw
     EXPECT_NO_THROW(registry.get_components<Position>());
 }
 
-// 2. Test d'ajout et de récupération de données
 TEST(RegistryTest, AddAndRetrieveComponent) {
     Registry registry;
     registry.register_component<Position>();
 
     size_t entity = registry.spawn_entity();
 
-    // Ajout du composant
     registry.add_component<Position>(entity, Position{10.5f, 20.0f});
 
-    // Récupération via le SparseArray
     auto& positions = registry.get_components<Position>();
-    
-    // NOTE: J'assume ici que ton SparseArray a un opérateur [] 
-    // qui retourne une std::optional ou un objet vérifiable.
-    // Adapte la ligne ci-dessous selon ton SparseArray.hpp :
+
     ASSERT_TRUE(positions[entity].has_value()); 
     
     EXPECT_FLOAT_EQ(positions[entity]->x, 10.5f);
