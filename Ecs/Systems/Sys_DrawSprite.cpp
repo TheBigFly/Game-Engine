@@ -13,48 +13,48 @@ namespace system {
 DrawSprite::DrawSprite(graphical_rtype::GraphicalLibrary &graphLib) : _graphicalLib(graphLib) {}
 
 void DrawSprite::tick_run(Registry &registry) {
-  auto &positions = registry.get_components<component::Position>();
-  auto &drawables = registry.get_components<component::Drawable>();
-  size_t max_size = std::max(positions.size(), drawables.size());
+    auto &positions = registry.get_components<component::Position>();
+    auto &drawables = registry.get_components<component::Drawable>();
+    size_t max_size = std::max(positions.size(), drawables.size());
 
-  static int frameCount = 0;
-  bool shouldLog = (frameCount++ % 60 == 0);
+    static int frameCount = 0;
+    bool shouldLog = (frameCount++ % 60 == 0);
 
-  std::map<int, std::vector<size_t>> layers;
-  for (size_t i = 0; i < max_size; i++) {
-    if (i >= positions.size() || i >= drawables.size()) {
-      continue;
+    std::map<int, std::vector<size_t>> layers;
+    for (size_t i = 0; i < max_size; i++) {
+        if (i >= positions.size() || i >= drawables.size()) {
+            continue;
+        }
+
+        auto &pos_opt = positions[i];
+        auto &draw_opt = drawables[i];
+
+        if (pos_opt && draw_opt) {
+            layers[draw_opt->layer].push_back(i);
+        }
     }
 
-    auto &pos_opt = positions[i];
-    auto &draw_opt = drawables[i];
+    int entityCount = 0;
+    for (auto const &[layer, entities] : layers) {
+        for (size_t i : entities) {
+            if (i >= positions.size() || !positions[i].has_value() || i >= drawables.size() ||
+                !drawables[i].has_value()) {
+                continue;
+            }
 
-    if (pos_opt && draw_opt) {
-      layers[draw_opt->layer].push_back(i);
+            auto &pos = positions[i].value();
+            auto &draw = drawables[i].value();
+
+            _graphicalLib.drawSprite(draw.texturePath, pos.x, pos.y, draw.width, draw.height,
+                                     draw.rect_height, draw.rect_width, draw.left_corner_width,
+                                     draw.left_corner_height, draw.scale);
+            entityCount++;
+        }
     }
-  }
 
-  int entityCount = 0;
-  for (auto const &[layer, entities] : layers) {
-    for (size_t i : entities) {
-      if (i >= positions.size() || !positions[i].has_value() || i >= drawables.size() ||
-          !drawables[i].has_value()) {
-        continue;
-      }
-
-      auto &pos = positions[i].value();
-      auto &draw = drawables[i].value();
-
-      _graphicalLib.drawSprite(draw.texturePath, pos.x, pos.y, draw.width, draw.height,
-                               draw.rect_height, draw.rect_width, draw.left_corner_width,
-                               draw.left_corner_height, draw.scale);
-      entityCount++;
+    if (shouldLog && entityCount > 0) {
+        std::cout << "[DrawSprite] Rendered " << entityCount << " entities" << std::endl;
     }
-  }
-
-  if (shouldLog && entityCount > 0) {
-    std::cout << "[DrawSprite] Rendered " << entityCount << " entities" << std::endl;
-  }
 }
 
 } // namespace system

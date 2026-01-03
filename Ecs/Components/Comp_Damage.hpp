@@ -7,9 +7,9 @@ namespace ecs {
 namespace component {
 
 struct Damage {
-  int32_t amount;
+    int32_t amount;
 
-  Damage(int32_t _amount = 10) : amount(_amount) {}
+    Damage(int32_t _amount = 10) : amount(_amount) {}
 };
 
 } // namespace component

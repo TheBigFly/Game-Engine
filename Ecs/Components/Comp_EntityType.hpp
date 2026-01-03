@@ -7,10 +7,10 @@ namespace ecs {
 namespace component {
 
 struct EntityTypeComp {
-  network::payload::EntityType type;
+    network::payload::EntityType type;
 
-  EntityTypeComp(network::payload::EntityType _type = network::payload::EntityType::PLAYER)
-      : type(_type) {}
+    EntityTypeComp(network::payload::EntityType _type = network::payload::EntityType::PLAYER)
+        : type(_type) {}
 };
 
 } // namespace component
