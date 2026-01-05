@@ -123,5 +123,20 @@ namespace ecs {
 
             return draw;
         }
+        Drawable Generate_Drawable::Generate_Bullet()
+        {
+            std::string texture_path = "Client/Graphical/sprites/bullet.gif";
+            int layer = 5;
+            int width = 14;
+            int height = 16;
+            int rect_height = 16;
+            int rect_width = 14;
+            int left_corner_width = 52;
+            int left_corner_height = 2;
+            float scale = 10.0f;
+            Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
+
+            return draw;
+        }
     }
 }
