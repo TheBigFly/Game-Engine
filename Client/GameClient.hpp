@@ -1,7 +1,7 @@
 #ifndef GAME_CLIENT_HPP
 #define GAME_CLIENT_HPP
 
-#include "../Network/Interface/IClient.hpp"
+#include "../Network/Asio/AsioClient.hpp"
 #include "../Network/Interface/INetworkFactory.hpp"
 #include "../Network/Protocol/Packet.hpp"
 #include "../Network/Protocol/PacketBuilder.hpp"
@@ -27,25 +27,13 @@ struct InputState {
     bool shoot = false;
 };
 
-class GameClient : public network::IClient {
+class GameClient : public network::AsioClient {
   public:
-    GameClient(network::INetworkFactory &factory);
+    explicit GameClient(network::INetworkFactory &factory);
     ~GameClient() override;
 
-    // IClient interface implementation
     bool connect(const std::string &host, uint16_t port) override;
-    void disconnect() override;
-    bool isConnected() const override;
-    void send(const network::Packet &packet) override;
-    void poll() override;
-    void onReceive(ReceiveCallback callback) override;
-    void onConnect(ConnectCallback callback) override;
-    void onDisconnect(DisconnectCallback callback) override;
-    void onError(ErrorCallback callback) override;
-    uint32_t getClientId() const override;
-    uint32_t getPing() const override;
 
-    // Game-specific methods
     void update(float deltaTime);
 
     void setInput(const InputState &input);
@@ -65,11 +53,13 @@ class GameClient : public network::IClient {
     Registry &getRegistry() { return _registry; }
     uint32_t getMyNetworkId() const { return _myNetworkId; }
 
-  private:
-    void onConnected();
-    void onDisconnected();
-    void onPacketReceived(const network::Packet &packet);
+  protected:
+    void onUdpConnect() override;
+    void onUdpDisconnect() override;
+    void onUdpReceive(const network::Packet &packet) override;
+    void onUdpError(const std::string &error) override;
 
+  private:
     void handleConnectAck(network::Packet packet);
     void handleEntitySpawn(network::Packet packet);
     void handleEntityDestroy(network::Packet packet);
@@ -85,12 +75,10 @@ class GameClient : public network::IClient {
     void registerEcsComponents();
     std::string getSpriteForType(network::payload::EntityType type) const;
 
-    network::IClientPtr _network;
     Registry _registry;
 
     std::unordered_map<uint32_t, size_t> _networkToEntity;
 
-    uint32_t _myClientId = 0;
     uint32_t _myNetworkId = 0;
 
     InputState _input;
@@ -104,12 +92,6 @@ class GameClient : public network::IClient {
     EntityDestroyCallback _onEntityDestroy;
     ScoreUpdateCallback _onScoreUpdate;
     GameEndCallback _onGameEnd;
-
-    // IClient callbacks (external)
-    ReceiveCallback _externalReceiveCallback;
-    ConnectCallback _externalConnectCallback;
-    DisconnectCallback _externalDisconnectCallback;
-    ErrorCallback _externalErrorCallback;
 };
 
 #endif

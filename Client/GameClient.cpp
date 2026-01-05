@@ -1,24 +1,12 @@
 #include "GameClient.hpp"
 
-GameClient::GameClient(network::INetworkFactory &factory) {
-    _network = factory.createClient();
-    registerEcsComponents();
+GameClient::GameClient(network::INetworkFactory &factory) { registerEcsComponents(); }
 
-    _network->onConnect([this]() { onConnected(); });
-
-    _network->onDisconnect([this]() { onDisconnected(); });
-
-    _network->onReceive([this](const network::Packet &packet) { onPacketReceived(packet); });
-
-    _network->onError([this](const std::string &error) {
-        std::cerr << "[Client] Network error: " << error << std::endl;
-        if (_externalErrorCallback) {
-            _externalErrorCallback(error);
-        }
-    });
+GameClient::~GameClient() {
+    if (isConnected()) {
+        disconnect();
+    }
 }
-
-GameClient::~GameClient() { disconnect(); }
 
 void GameClient::registerEcsComponents() {
     _registry.register_component<ecs::component::Position>();
@@ -30,59 +18,11 @@ void GameClient::registerEcsComponents() {
 
 bool GameClient::connect(const std::string &host, uint16_t port) {
     std::cout << "[Client] Connecting to " << host << ":" << port << std::endl;
-
-    if (!_network->connect(host, port)) {
-        return false;
-    }
-
-    return true;
-}
-
-void GameClient::disconnect() { _network->disconnect(); }
-
-bool GameClient::isConnected() const { return _network->isConnected(); }
-
-void GameClient::send(const network::Packet &packet) {
-    if (_network) {
-        _network->send(packet);
-    }
-}
-
-void GameClient::poll() {
-    if (_network) {
-        _network->poll();
-    }
-}
-
-void GameClient::onReceive(ReceiveCallback callback) {
-    _externalReceiveCallback = callback;
-}
-
-void GameClient::onConnect(ConnectCallback callback) {
-    _externalConnectCallback = callback;
-}
-
-void GameClient::onDisconnect(DisconnectCallback callback) {
-    _externalDisconnectCallback = callback;
-}
-
-void GameClient::onError(ErrorCallback callback) {
-    _externalErrorCallback = callback;
-}
-
-uint32_t GameClient::getClientId() const {
-    return _myClientId;
-}
-
-uint32_t GameClient::getPing() const {
-    if (_network) {
-        return _network->getPing();
-    }
-    return 0;
+    return network::AsioClient::connect(host, port);
 }
 
 void GameClient::update(float deltaTime) {
-    _network->poll();
+    this->poll();
 
     _inputTimer += deltaTime;
     if (_inputTimer >= INPUT_SEND_INTERVAL) {
@@ -103,41 +43,36 @@ void GameClient::sendInput() {
     int8_t moveY = static_cast<int8_t>(_input.down) - static_cast<int8_t>(_input.up);
 
     if (moveX != 0 || moveY != 0 || _input.shoot) {
-        std::cout << "[GameClient] Sending input: moveX=" << (int)moveX << " moveY=" << (int)moveY
-                  << " shoot=" << _input.shoot << std::endl;
+        // std::cout << "[GameClient] Sending input: moveX=" << (int)moveX << " moveY=" <<
+        // (int)moveY
+        //           << " shoot=" << _input.shoot << std::endl;
     }
 
     auto packet = network::PacketBuilder::playerInput(_myNetworkId, moveX, moveY, _input.shoot,
                                                       _inputSequence++);
-
-    _network->send(packet);
+    this->send(packet);
     _lastSentInput = _input;
 }
 
-void GameClient::onConnected() {
+void GameClient::onUdpConnect() {
     std::cout << "[Client] Connected callback fired" << std::endl;
-    if (_externalConnectCallback) {
-        _externalConnectCallback();
-    }
+    network::AsioClient::onUdpConnect();
 }
 
-void GameClient::onDisconnected() {
+void GameClient::onUdpDisconnect() {
     std::cout << "[Client] Disconnected" << std::endl;
-
     _networkToEntity.clear();
     _myNetworkId = 0;
-    _myClientId = 0;
-
-    if (_externalDisconnectCallback) {
-        _externalDisconnectCallback();
-    }
+    network::AsioClient::onUdpDisconnect();
 }
 
-void GameClient::onPacketReceived(const network::Packet &packet) {
-    // Propagate to external callback if set
-    if (_externalReceiveCallback) {
-        _externalReceiveCallback(packet);
-    }
+void GameClient::onUdpError(const std::string &error) {
+    std::cerr << "[Client] Network error: " << error << std::endl;
+    network::AsioClient::onUdpError(error);
+}
+
+void GameClient::onUdpReceive(const network::Packet &packet) {
+    network::AsioClient::onUdpReceive(packet);
 
     network::Packet pkt = packet;
 
@@ -145,42 +80,36 @@ void GameClient::onPacketReceived(const network::Packet &packet) {
         case network::PacketType::CONNECT_ACK:
             handleConnectAck(pkt);
             break;
-
         case network::PacketType::ENTITY_SPAWN:
             handleEntitySpawn(pkt);
             break;
-
         case network::PacketType::ENTITY_DESTROY:
             handleEntityDestroy(pkt);
             break;
-
         case network::PacketType::ENTITY_POSITION:
             handleEntityPosition(pkt);
             break;
-
         case network::PacketType::ENTITY_HEALTH:
             handleEntityHealth(pkt);
             break;
-
         case network::PacketType::SCORE_UPDATE:
             handleScoreUpdate(pkt);
             break;
-
         case network::PacketType::GAME_END:
             handleGameEnd(pkt);
             break;
-
         default:
             break;
     }
 }
 
+// Packet Handlers
+
 void GameClient::handleConnectAck(network::Packet packet) {
     network::payload::ConnectAck ack;
     packet >> ack;
 
-    _myClientId = ack.clientId;
-    std::cout << "[Client] My ClientId: " << _myClientId << std::endl;
+    std::cout << "[Client] Connect Ack. ClientId: " << ack.clientId << std::endl;
 }
 
 void GameClient::handleEntitySpawn(network::Packet packet) {
@@ -229,12 +158,12 @@ void GameClient::handleEntityPosition(network::Packet packet) {
     auto &positions = _registry.get_components<ecs::component::Position>();
     auto &velocities = _registry.get_components<ecs::component::Velocity>();
 
-    if (positions[entity].has_value()) {
+    if (entity < positions.size() && positions[entity].has_value()) {
         positions[entity]->x = data.x;
         positions[entity]->y = data.y;
     }
 
-    if (velocities[entity].has_value()) {
+    if (entity < velocities.size() && velocities[entity].has_value()) {
         velocities[entity]->x = data.velocityX;
         velocities[entity]->y = data.velocityY;
     }
@@ -250,7 +179,7 @@ void GameClient::handleEntityHealth(network::Packet packet) {
 
     auto &healths = _registry.get_components<ecs::component::Health>();
 
-    if (healths[entity].has_value()) {
+    if (entity < healths.size() && healths[entity].has_value()) {
         healths[entity]->current = data.currentHealth;
         healths[entity]->max = data.maxHealth;
     }
@@ -300,16 +229,13 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
 
     std::string sprite = getSpriteForType(data.type);
     if (!sprite.empty()) {
-        // Create Drawable with proper texture dimensions
-        // layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height,
-        // scale
         _registry.add_component(entity, ecs::component::Drawable{
                                             sprite, // texturePath
                                             0,      // layer
                                             88,     // width
                                             31,     // height
-                                            31,     // rect_height (full sprite height)
-                                            88,     // rect_width (full sprite width)
+                                            31,     // rect_height
+                                            88,     // rect_width
                                             0,      // left_corner_width
                                             0,      // left_corner_height
                                             1.0f    // scale
@@ -322,7 +248,6 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
     }
 
     _networkToEntity[data.entityId] = entity;
-
     return entity;
 }
 

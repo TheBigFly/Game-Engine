@@ -120,7 +120,6 @@ void GameScene::render() {
 void GameScene::handleInput() {
     static int focusCheckCount = 0;
     if (focusCheckCount++ == 0) {
-        // Log window focus state once at startup
         bool hasW = _graphical.isBeingPressed(W_KEY);
         std::cout << "[GameScene] Testing input: W_KEY(" << W_KEY << ")=" << hasW << std::endl;
         std::cout << "[GameScene] Press W/A/S/D or arrow keys to test input detection" << std::endl;
@@ -160,7 +159,7 @@ void GameScene::onEntityDestroy(uint32_t entityId) {
 
 void GameScene::onScoreUpdate(uint32_t playerId, int32_t score) {
     std::cout << "[GameScene] Score update: Player=" << playerId << " Score=" << score << std::endl;
-    if (playerId == _gameClient->getMyClientId()) {
+    if (playerId == _gameClient->getClientId()) {
         _currentScore = score;
     }
 }
