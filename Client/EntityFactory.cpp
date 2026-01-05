@@ -1,0 +1,95 @@
+/*
+** EPITECH PROJECT, 2025
+** RType
+** File description:
+** EntityFactory - Centralized entity creation implementation
+*/
+
+#include "EntityFactory.hpp"
+
+namespace ecs {
+
+size_t EntityFactory::createText(Registry& registry,
+                                  const std::string& text,
+                                  float x,
+                                  float y,
+                                  float scale,
+                                  component::SceneType scene) {
+    return createText(registry, text, x, y, 30, scale, scene);
+}
+
+size_t EntityFactory::createText(Registry& registry,
+                                  const std::string& text,
+                                  float x,
+                                  float y,
+                                  int fontSize,
+                                  float scale,
+                                  component::SceneType scene) {
+    size_t entity = registry.spawn_entity();
+
+    registry.add_component<component::Position>(entity, component::Position(x, y));
+    registry.add_component<component::Text>(entity, component::Text(text, fontSize, scale));
+    registry.add_component<component::SceneEntity>(entity, component::SceneEntity(scene));
+
+    return entity;
+}
+
+size_t EntityFactory::createButton(Registry& registry,
+                                    const std::string& text,
+                                    float x,
+                                    float y,
+                                    int buttonId,
+                                    float width,
+                                    float height,
+                                    component::SceneType scene) {
+    size_t entity = registry.spawn_entity();
+
+    registry.add_component<component::Position>(entity, component::Position(x, y));
+    registry.add_component<component::Button>(entity, component::Button(width, height, buttonId));
+    registry.add_component<component::Text>(entity, component::Text(text, 30, 1.0f));
+    registry.add_component<component::SceneEntity>(entity, component::SceneEntity(scene));
+
+    return entity;
+}
+
+size_t EntityFactory::createSprite(Registry& registry,
+                                    const std::string& texturePath,
+                                    float x,
+                                    float y,
+                                    int width,
+                                    int height,
+                                    int layer,
+                                    component::SceneType scene) {
+    size_t entity = registry.spawn_entity();
+
+    registry.add_component<component::Position>(entity, component::Position(x, y));
+    registry.add_component<component::Drawable>(entity,
+        component::Drawable(texturePath, layer, width, height, height, width, 0, 0, 1.0f));
+    registry.add_component<component::SceneEntity>(entity, component::SceneEntity(scene));
+
+    return entity;
+}
+
+size_t EntityFactory::createSprite(Registry& registry,
+                                    const std::string& texturePath,
+                                    float x,
+                                    float y,
+                                    int width,
+                                    int height,
+                                    int rectWidth,
+                                    int rectHeight,
+                                    int rectX,
+                                    int rectY,
+                                    int layer,
+                                    float scale,
+                                    component::SceneType scene) {
+    size_t entity = registry.spawn_entity();
+
+    registry.add_component<component::Position>(entity, component::Position(x, y));
+    registry.add_component<component::Drawable>(entity,
+        component::Drawable(texturePath, layer, width, height, rectHeight, rectWidth, rectX, rectY, scale));
+    registry.add_component<component::SceneEntity>(entity, component::SceneEntity(scene));
+
+    return entity;
+}
+} // namespace ecs
