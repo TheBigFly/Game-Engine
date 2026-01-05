@@ -250,6 +250,9 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
       case network::payload::EntityType::PLAYER_MISSILE:
           _registry.add_component(entity, _generator.Generate_Lazer());
           break;
+      case network::payload::EntityType::ENEMY_LASER:
+          _registry.add_component(entity, _generator.Generate_Lazer());
+          break;
 
   }
     std::cout << "[GameClient] Created entity " << data.entityId << " at (" << data.x << ","
