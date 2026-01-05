@@ -250,25 +250,34 @@ void RTypeServer::processCollisions() {
 }
 
 void RTypeServer::checkGameState() {
-    if (_waveManager.isLevelComplete()) {
-        bool hasEnemies = false;
-        for (const auto &[netId, type] : _entityTypes) {
-            if (type == network::payload::EntityType::ENEMY_BASIC ||
-                type == network::payload::EntityType::ENEMY_FAST ||
-                type == network::payload::EntityType::ENEMY_TANK ||
-                type == network::payload::EntityType::ENEMY_SHOOTER ||
-                type == network::payload::EntityType::ENEMY_BOSS) {
-                hasEnemies = true;
-                break;
-            }
+    bool hasEnemies = false;
+    bool hasBoss = false;
+    for (const auto &[netId, type] : _entityTypes) {
+        if (type == network::payload::EntityType::ENEMY_BASIC ||
+            type == network::payload::EntityType::ENEMY_FAST ||
+            type == network::payload::EntityType::ENEMY_TANK ||
+            type == network::payload::EntityType::ENEMY_SHOOTER) {
+            hasEnemies = true;
         }
+        if (type == network::payload::EntityType::ENEMY_BOSS) {
+            hasBoss = true;
+            hasEnemies = true;
+        }
+    }
 
-        if (!hasEnemies) {
-            _state = GameState::VICTORY;
-            broadcastGameEnd(true);
-            std::cout << "[RTypeServer] VICTORY! Final score: " << getTotalScore() << std::endl;
-            return;
-        }
+    if (_waveManager.isLevelComplete() && !hasEnemies) {
+        _state = GameState::VICTORY;
+        broadcastGameEnd(true);
+        std::cout << "[RTypeServer] VICTORY! Final score: " << getTotalScore() << std::endl;
+        return;
+    }
+
+    if (_waveManager.isBossWave() && !hasBoss) {
+        _state = GameState::VICTORY;
+        broadcastGameEnd(true);
+        std::cout << "[RTypeServer] VICTORY! Boss defeated! Final score: " << getTotalScore()
+                  << std::endl;
+        return;
     }
 
     if (getAlivePlayerCount() == 0 && _connectedPlayers > 0) {
