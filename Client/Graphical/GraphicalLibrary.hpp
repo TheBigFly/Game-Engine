@@ -15,10 +15,21 @@
 
 namespace graphical_rtype {
 
+namespace Key {
+constexpr int Escape = 256;
+constexpr int Enter = 257;
+constexpr int Space = ' ';
+constexpr int Backspace = 259;
+constexpr int Up = 260;
+constexpr int Down = 261;
+constexpr int Left = 262;
+constexpr int Right = 263;
+} // namespace Key
+
 class GraphicalLibrary : public IGraphicalLIbrary {
   public:
-  GraphicalLibrary();
-  ~GraphicalLibrary();
+    GraphicalLibrary();
+    ~GraphicalLibrary();
 
   void createWindow(int width, int height, std::string title) override;
   void display_game_window() override;
@@ -37,8 +48,8 @@ class GraphicalLibrary : public IGraphicalLIbrary {
 
   protected:
   private:
-  struct Graphical_Impl;
-  std::unique_ptr<Graphical_Impl> impl;
+    struct Graphical_Impl;
+    std::unique_ptr<Graphical_Impl> impl;
 };
 
 } // namespace graphical_rtype

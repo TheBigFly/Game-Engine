@@ -2,13 +2,16 @@
 ** EPITECH PROJECT, 2025
 ** RType
 ** File description:
-** Client
+** Client - Main client application with global ECS registry
 */
 
 #ifndef CLIENT_HPP_
 #define CLIENT_HPP_
+
+#include "../Ecs/Registry/Registry.hpp"
 #include "../Network/Asio/AsioNetworkFactory.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
+#include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "SceneManager.hpp"
 #include <memory>
@@ -16,18 +19,24 @@
 
 class Client {
   public:
-  Client(const std::string &host = "127.0.0.1", uint16_t port = 8080);
-  ~Client();
-  void run();
+    Client(const std::string &host = "127.0.0.1", uint16_t port = 8080);
+    ~Client();
+    void run();
 
-  protected:
   private:
-  std::unique_ptr<LobbyClient> _lobbyClient;
-  std::unique_ptr<graphical_rtype::GraphicalLibrary> _graphical;
-  std::unique_ptr<SceneManager> _sceneManager;
-  network::AsioNetworkFactory factory;
-  uint16_t port;
-  std::string host;
+    void initializeRegistry();
+    void initializeSystems();
+
+    Registry _registry;
+
+    std::unique_ptr<graphical_rtype::GraphicalLibrary> _graphical;
+    std::unique_ptr<InputManager> _inputManager;
+    std::unique_ptr<SceneManager> _sceneManager;
+    std::unique_ptr<LobbyClient> _lobbyClient;
+
+    network::AsioNetworkFactory _factory;
+    std::string _host;
+    uint16_t _port;
 };
 
 #endif /* !CLIENT_HPP_ */

@@ -7,39 +7,39 @@ namespace network {
 Packet::Packet(PacketType type) { _header.type = type; }
 
 std::vector<uint8_t> Packet::serialize() const {
-  std::vector<uint8_t> buffer(sizeof(PacketHeader) + _payload.size());
-  std::memcpy(buffer.data(), &_header, sizeof(PacketHeader));
+    std::vector<uint8_t> buffer(sizeof(PacketHeader) + _payload.size());
+    std::memcpy(buffer.data(), &_header, sizeof(PacketHeader));
 
-  if (!_payload.empty()) {
-    std::memcpy(buffer.data() + sizeof(PacketHeader), _payload.data(), _payload.size());
-  }
-  return buffer;
+    if (!_payload.empty()) {
+        std::memcpy(buffer.data() + sizeof(PacketHeader), _payload.data(), _payload.size());
+    }
+    return buffer;
 }
 
 Packet Packet::deserialize(const std::vector<uint8_t> &buffer) {
-  if (buffer.size() < sizeof(PacketHeader)) {
-    throw std::runtime_error("Buffer too small for header");
-  }
+    if (buffer.size() < sizeof(PacketHeader)) {
+        throw std::runtime_error("Buffer too small for header");
+    }
 
-  Packet packet;
-  std::memcpy(&packet._header, buffer.data(), sizeof(PacketHeader));
+    Packet packet;
+    std::memcpy(&packet._header, buffer.data(), sizeof(PacketHeader));
 
-  if (packet._header.magic != PACKET_MAGIC) {
-    throw std::runtime_error("Invalid packet magic number");
-  }
+    if (packet._header.magic != PACKET_MAGIC) {
+        throw std::runtime_error("Invalid packet magic number");
+    }
 
-  size_t expectedSize = sizeof(PacketHeader) + packet._header.payloadSize;
-  if (buffer.size() < expectedSize) {
-    throw std::runtime_error("Buffer size mismatch");
-  }
+    size_t expectedSize = sizeof(PacketHeader) + packet._header.payloadSize;
+    if (buffer.size() < expectedSize) {
+        throw std::runtime_error("Buffer size mismatch");
+    }
 
-  if (packet._header.payloadSize > 0) {
-    packet._payload.resize(packet._header.payloadSize);
-    std::memcpy(packet._payload.data(), buffer.data() + sizeof(PacketHeader),
-                packet._header.payloadSize);
-  }
+    if (packet._header.payloadSize > 0) {
+        packet._payload.resize(packet._header.payloadSize);
+        std::memcpy(packet._payload.data(), buffer.data() + sizeof(PacketHeader),
+                    packet._header.payloadSize);
+    }
 
-  return packet;
+    return packet;
 }
 
 PacketType Packet::getType() const { return _header.type; }
@@ -58,8 +58,8 @@ size_t Packet::bytesRemaining() const { return _payload.size() - _readPos; }
 bool Packet::empty() const { return _payload.empty(); }
 
 void Packet::clear() {
-  _payload.clear();
-  _readPos = 0;
-  _header.payloadSize = 0;
+    _payload.clear();
+    _readPos = 0;
+    _header.payloadSize = 0;
 }
 } // namespace network

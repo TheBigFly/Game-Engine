@@ -1,24 +1,34 @@
+/*
+** EPITECH PROJECT, 2025
+** RType
+** File description:
+** Comp_Button - Button component for UI interactions
+*/
+
 #ifndef COMP_BUTTON_HPP
 #define COMP_BUTTON_HPP
 
-#include <functional>
 #include <string>
 
 namespace ecs {
 namespace component {
+
 struct Button {
-  float width;
-  float height;
-  bool isHovered = false;
-  int buttonId = -1;
-  bool isEnabled = true;
+    float width;
+    float height;
+    int buttonId = -1;
+    bool isEnabled = true;
 
-  std::string hoverPrefix = "> ";
-  std::string hoverSuffix = " <";
+    bool isHovered = false;
+    bool wasClicked = false;
 
-  Button(float _width = 300.0f, float _height = 50.0f, int _id = -1)
-      : width(_width), height(_height), buttonId(_id) {}
+    std::string hoverPrefix = "> ";
+    std::string hoverSuffix = " <";
+
+    Button(float _width = 300.0f, float _height = 50.0f, int _id = -1)
+        : width(_width), height(_height), buttonId(_id) {}
 };
+
 } // namespace component
 } // namespace ecs
 #endif // COMP_BUTTON_HPP

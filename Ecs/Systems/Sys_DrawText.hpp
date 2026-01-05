@@ -11,11 +11,11 @@ namespace ecs {
 namespace system {
 class TextRenderer : public ISystem {
   public:
-  TextRenderer(graphical_rtype::GraphicalLibrary &graphLib);
-  void tick_run(Registry &registry) override;
+    TextRenderer(graphical_rtype::GraphicalLibrary &graphLib);
+    void tick_run(Registry &registry) override;
 
   private:
-  graphical_rtype::GraphicalLibrary &_graphicalLib;
+    graphical_rtype::GraphicalLibrary &_graphicalLib;
 };
 } // namespace system
 } // namespace ecs

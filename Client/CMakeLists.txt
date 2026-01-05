@@ -4,6 +4,9 @@ set(CLIENT_SOURCES
     Client.cpp
     GameClient.cpp
     LobbyClient.cpp
+    InputManager.cpp
+    EntityFactory.cpp
+    SceneManager.cpp
     GameScene.cpp
     MainMenuScene.cpp
     CreateLobbyScene.cpp

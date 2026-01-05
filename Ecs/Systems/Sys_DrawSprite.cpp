@@ -21,24 +21,25 @@ void DrawSprite::start_cloak() {
 }
 
 void DrawSprite::tick_run(Registry &registry) {
-  auto &positions = registry.get_components<component::Position>();
-  auto &drawables = registry.get_components<component::Drawable>();
-  size_t max_size = std::max(positions.size(), drawables.size());
+    auto &positions = registry.get_components<component::Position>();
+    auto &drawables = registry.get_components<component::Drawable>();
+    size_t max_size = std::max(positions.size(), drawables.size());
 
-  static int frameCount = 0;
-  bool shouldLog = (frameCount++ % 60 == 0);
+    static int frameCount = 0;
+    bool shouldLog = (frameCount++ % 60 == 0);
 
-  std::map<int, std::vector<size_t>> layers;
-  for (size_t i = 0; i < max_size; i++) {
-    if (i >= positions.size() || i >= drawables.size()) {
-      continue;
-    }
+    std::map<int, std::vector<size_t>> layers;
+    for (size_t i = 0; i < max_size; i++) {
+        if (i >= positions.size() || i >= drawables.size()) {
+            continue;
+        }
 
-    auto &pos_opt = positions[i];
-    auto &draw_opt = drawables[i];
+        auto &pos_opt = positions[i];
+        auto &draw_opt = drawables[i];
 
-    if (pos_opt && draw_opt) {
-      layers[draw_opt->layer].push_back(i);
+        if (pos_opt && draw_opt) {
+            layers[draw_opt->layer].push_back(i);
+        }
     }
   }
 
@@ -70,9 +71,9 @@ void DrawSprite::tick_run(Registry &registry) {
     last = std::chrono::steady_clock::now();
   }
 
-  if (shouldLog && entityCount > 0) {
-    std::cout << "[DrawSprite] Rendered " << entityCount << " entities" << std::endl;
-  }
+    if (shouldLog && entityCount > 0) {
+        std::cout << "[DrawSprite] Rendered " << entityCount << " entities" << std::endl;
+    }
 }
 
 } // namespace system

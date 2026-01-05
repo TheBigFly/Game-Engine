@@ -1,164 +1,154 @@
+/*
+** EPITECH PROJECT, 2025
+** RType
+** File description:
+** WaitingRoomScene - Implementation
+*/
+
 #include "WaitingRoomScene.hpp"
-#include "../Components/Comp_Button.hpp"
-#include "../Components/Comp_Position.hpp"
-#include "../Components/Comp_Text.hpp"
-#include "../Network/Asio/AsioNetworkFactory.hpp"
+#include "EntityFactory.hpp"
 #include "GameScene.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
+
+#include "../Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Ecs/Components/Comp_Text.hpp"
+
 #include <iostream>
 #include <sstream>
 
 namespace ecs {
 namespace scene {
 
-namespace {
-constexpr int ESCAPE = 36;
-constexpr int L = 11;
-} // namespace
+namespace Key = graphical_rtype::Key;
 
-WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary &_graphical,
-                                   LobbyClient &lobby, network::INetworkFactory &factory,
+WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+                                   InputManager &inputManager, network::INetworkFactory &factory,
                                    const std::string &host, const std::string &playerName)
-    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host),
-      _playerName(playerName) {
-  _registry = std::make_unique<Registry>();
-  _registry->register_component<ecs::component::Position>();
-  _registry->register_component<ecs::component::Text>();
-  _registry->register_component<ecs::component::Button>();
-
-  _drawTextSystem = std::make_unique<ecs::system::TextRenderer>(_graphical);
+    : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
+      _host(host), _playerName(playerName) {
+    _inputManager.trackKey(Key::Escape);
+    _inputManager.trackKey('L');
 }
 
-void WaitingRoomScene::onEnter() {
-  std::cout << "Entering Waiting Room Scene" << std::endl;
+void WaitingRoomScene::onEnter(Registry &registry) {
+    std::cout << "Entering Waiting Room Scene" << std::endl;
 
-  if (!_entitiesCreated) {
-    _titleEntity = createTextEntity("WAITING ROOM", 280, 100, 2.0f);
+    using namespace ecs::component;
+
+    _titleEntity =
+        EntityFactory::createText(registry, "WAITING ROOM", 280, 100, 2.0f, SceneType::WaitingRoom);
 
     const auto *currentLobby = _lobby.getCurrentLobby();
     if (currentLobby) {
-      std::ostringstream oss;
-      oss << "Lobby #" << (int)currentLobby->id;
-      _lobbyIdEntity = createTextEntity(oss.str(), 300, 180, 1.5f);
+        std::ostringstream oss;
+        oss << "Lobby #" << static_cast<int>(currentLobby->id);
+        _lobbyIdEntity =
+            EntityFactory::createText(registry, oss.str(), 300, 180, 1.5f, SceneType::WaitingRoom);
     } else {
-      _lobbyIdEntity = createTextEntity("Lobby #?", 300, 180, 1.5f);
+        _lobbyIdEntity =
+            EntityFactory::createText(registry, "Lobby #?", 300, 180, 1.5f, SceneType::WaitingRoom);
     }
 
-    _playersLabelEntity = createTextEntity("Players:", 300, 250, 1.2f);
+    _playersLabelEntity =
+        EntityFactory::createText(registry, "Players:", 300, 250, 1.2f, SceneType::WaitingRoom);
 
-    _player1Entity = createTextEntity("1. ...", 320, 300, 1.0f);
-    _player2Entity = createTextEntity("2. ...", 320, 340, 1.0f);
-    _player3Entity = createTextEntity("3. ...", 320, 380, 1.0f);
-    _player4Entity = createTextEntity("4. ...", 320, 420, 1.0f);
+    _player1Entity =
+        EntityFactory::createText(registry, "1. ...", 320, 300, 1.0f, SceneType::WaitingRoom);
+    _player2Entity =
+        EntityFactory::createText(registry, "2. ...", 320, 340, 1.0f, SceneType::WaitingRoom);
+    _player3Entity =
+        EntityFactory::createText(registry, "3. ...", 320, 380, 1.0f, SceneType::WaitingRoom);
+    _player4Entity =
+        EntityFactory::createText(registry, "4. ...", 320, 420, 1.0f, SceneType::WaitingRoom);
 
-    _instructionEntity = createTextEntity("Waiting for other players...", 200, 500, 1.0f);
-    _backInstructionEntity = createTextEntity("Press ESC to leave lobby", 220, 550, 0.8f);
+    _instructionEntity = EntityFactory::createText(registry, "Waiting for other players...", 200,
+                                                   500, 1.0f, SceneType::WaitingRoom);
+    _backInstructionEntity = EntityFactory::createText(registry, "Press ESC to leave lobby", 220,
+                                                       550, 0.8f, SceneType::WaitingRoom);
 
-    _entitiesCreated = true;
-  }
-
-  _lobby.onGameStart([this](uint16_t udpPort) {
-    std::cout << "[WaitingRoomScene] Game starting on UDP port " << udpPort << "!" << std::endl;
-    _gamePort = udpPort;
-    _shouldStartGame = true;
-  });
+    _lobby.onGameStart([this](uint16_t udpPort) {
+        std::cout << "[WaitingRoomScene] Game starting on UDP port " << udpPort << "!" << std::endl;
+        _gamePort = udpPort;
+        _shouldStartGame = true;
+    });
 }
 
-void WaitingRoomScene::onExit() {
-  std::cout << "Exiting Waiting Room Scene" << std::endl;
-  _lobby.onGameStart(nullptr);
+void WaitingRoomScene::onExit(Registry &registry) {
+    std::cout << "Exiting Waiting Room Scene" << std::endl;
+    _lobby.onGameStart(nullptr);
 }
 
-void WaitingRoomScene::update(float deltaTime) {
-  _lobby.update();
-  updatePlayerList();
+void WaitingRoomScene::tick_run(Registry &registry) {
+    updatePlayerList(registry);
 
-  if (_shouldStartGame && _gamePort != 0) {
-    std::cout << "[WaitingRoom] Switching to GameScene..." << std::endl;
-    _sceneManager->switchScene(std::make_unique<ecs::scene::GameScene>(_graphical, _factory, _host,
-                                                                       _gamePort, _playerName));
-    return;
-  }
-
-  if (wasKeyJustPressed(ESCAPE)) {
-    const auto *currentLobby = _lobby.getCurrentLobby();
-    if (currentLobby) {
-      _lobby.leaveLobby(currentLobby->id);
+    if (_shouldStartGame && _gamePort != 0) {
+        std::cout << "[WaitingRoom] Switching to GameScene..." << std::endl;
+        _sceneManager->switchScene(std::make_unique<GameScene>(
+            _graphical, _lobby, _inputManager, _factory, _host, _gamePort, _playerName));
+        return;
     }
-    _sceneManager->switchScene(
-        std::make_unique<MainMenuScene>(_graphical, _lobby, _factory, _host));
-    return;
-  }
 
-  if (wasKeyJustPressed(L)) {
-    const auto *currentLobby = _lobby.getCurrentLobby();
-    if (currentLobby) {
-      int playerCount = 0;
-      for (int i = 0; i < 4; i++) {
-        if (currentLobby->playerNames[i][0] != '\0') {
-          playerCount++;
+    if (_inputManager.isKeyJustPressed(Key::Escape)) {
+        const auto *currentLobby = _lobby.getCurrentLobby();
+        if (currentLobby) {
+            _lobby.leaveLobby(currentLobby->id);
         }
-      }
-      if (playerCount > 1) {
-        std::cout << "Launching game..." << std::endl;
-        _lobby.launchGame(currentLobby->id);
-      }
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+        return;
     }
-  }
+
+    if (_inputManager.isKeyJustPressed('L')) {
+        const auto *currentLobby = _lobby.getCurrentLobby();
+        if (currentLobby) {
+            int playerCount = 0;
+            for (int i = 0; i < 4; i++) {
+                if (currentLobby->playerNames[i][0] != '\0') {
+                    playerCount++;
+                }
+            }
+            if (playerCount > 1) {
+                std::cout << "Launching game..." << std::endl;
+                _lobby.launchGame(currentLobby->id);
+            }
+        }
+    }
 }
 
-void WaitingRoomScene::render() {
-  _graphical.clearWindow();
-  _drawTextSystem->tick_run(*_registry);
-  _graphical.display_game_window();
-}
+void WaitingRoomScene::updatePlayerList(Registry &registry) {
+    const auto *currentLobby = _lobby.getCurrentLobby();
+    if (!currentLobby)
+        return;
 
-void WaitingRoomScene::updatePlayerList() {
-  const auto *currentLobby = _lobby.getCurrentLobby();
-  if (!currentLobby)
-    return;
+    auto &textComponents = registry.get_components<component::Text>();
 
-  auto &textComponents = _registry->get_components<ecs::component::Text>();
-
-  size_t playerEntities[] = {_player1Entity, _player2Entity, _player3Entity, _player4Entity};
-  for (int i = 0; i < 4; i++) {
-    if (playerEntities[i] < textComponents.size() && textComponents[playerEntities[i]]) {
-      const char *name = currentLobby->playerNames[i];
-      std::string displayName = (name[0] != '\0') ? name : "...";
-      std::ostringstream oss;
-      oss << (i + 1) << ". " << displayName;
-      textComponents[playerEntities[i]]->content = oss.str();
-    }
-  }
-
-  if (_instructionEntity < textComponents.size() && textComponents[_instructionEntity]) {
-    int playerCount = 0;
+    size_t playerEntities[] = {_player1Entity, _player2Entity, _player3Entity, _player4Entity};
     for (int i = 0; i < 4; i++) {
-      if (currentLobby->playerNames[i][0] != '\0') {
-        playerCount++;
-      }
+        if (playerEntities[i] < textComponents.size() &&
+            textComponents[playerEntities[i]].has_value()) {
+            const char *name = currentLobby->playerNames[i];
+            std::string displayName = (name[0] != '\0') ? name : "...";
+            std::ostringstream oss;
+            oss << (i + 1) << ". " << displayName;
+            textComponents[playerEntities[i]]->content = oss.str();
+        }
     }
-    if (playerCount == 1) {
-      textComponents[_instructionEntity]->content = "Waiting for other players...";
-    } else {
-      textComponents[_instructionEntity]->content = "Press L to launch game";
+
+    if (_instructionEntity < textComponents.size() &&
+        textComponents[_instructionEntity].has_value()) {
+        int playerCount = 0;
+        for (int i = 0; i < 4; i++) {
+            if (currentLobby->playerNames[i][0] != '\0') {
+                playerCount++;
+            }
+        }
+        if (playerCount == 1) {
+            textComponents[_instructionEntity]->content = "Waiting for other players...";
+        } else {
+            textComponents[_instructionEntity]->content = "Press L to launch game";
+        }
     }
-  }
 }
-
-bool WaitingRoomScene::wasKeyJustPressed(int key) {
-  bool currentState = _graphical.isBeingPressed(key);
-  bool previousState = _previousKeyState[key];
-  _previousKeyState[key] = currentState;
-  return currentState && !previousState;
-}
-
-size_t WaitingRoomScene::createTextEntity(const std::string &text, float x, float y, float scale) {
-  size_t entity = _registry->spawn_entity();
-  _registry->add_component<ecs::component::Position>(entity, ecs::component::Position(x, y));
-  _registry->add_component<ecs::component::Text>(entity, ecs::component::Text(text, scale));
-  return entity;
-}
-
 } // namespace scene
 } // namespace ecs

@@ -115,6 +115,18 @@ Performs clean and removes the final executable from the root directory:
 make fclean
 ```
 
+Reformats all files to match the standard LLVM coding style:
+
+```bash
+make style
+```
+
+Checks all the files to find which ones are not matching the coding style:
+
+```bash
+make check-style
+```
+
 #### ⚠️ Windows Users: Remember to replace make with mingw32-make within your MSYS2 environment
 
 ## 🔧 Troubleshooting"Toolchain file not found"

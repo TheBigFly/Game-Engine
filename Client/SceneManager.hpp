@@ -1,55 +1,37 @@
+/*
+** EPITECH PROJECT, 2025
+** RType
+** File description:
+** SceneManager - Manages scene lifecycle and transitions
+*/
+
 #ifndef SCENEMANAGER_HPP
 #define SCENEMANAGER_HPP
-#include "AScene.hpp"
+
+#include "../Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Ecs/Registry/Registry.hpp"
+#include "../Ecs/Systems/IScene.hpp"
 #include <iostream>
 #include <memory>
 
 class SceneManager {
   public:
-  SceneManager() = default;
-  ~SceneManager() = default;
+    explicit SceneManager(Registry &registry);
+    ~SceneManager() = default;
 
-  void switchScene(std::unique_ptr<ecs::scene::AScene> newScene) {
-    std::cout << "[SceneManager] switchScene() called" << std::endl;
-    if (_currentScene) {
-      std::cout << "[SceneManager] Exiting old scene" << std::endl;
-      _currentScene->onExit();
-      _currentScene->setSceneManager(nullptr);
-    }
-
-    _currentScene = std::move(newScene);
-    if (_currentScene) {
-      std::cout << "[SceneManager] Entering new scene" << std::endl;
-      _currentScene->setSceneManager(this);
-      _currentScene->onEnter();
-      std::cout << "[SceneManager] New scene entered successfully" << std::endl;
-    } else {
-      std::cout << "[SceneManager] ERROR: New scene is null!" << std::endl;
-    }
-  }
-
-  void update(float deltaTime) {
-    if (_currentScene) {
-      _currentScene->update(deltaTime);
-    } else {
-      std::cout << "[SceneManager] WARNING: update() called but _currentScene is null!"
-                << std::endl;
-    }
-  }
-
-  void render() {
-    if (_currentScene) {
-      _currentScene->render();
-    } else {
-      std::cout << "[SceneManager] WARNING: render() called but _currentScene is null!"
-                << std::endl;
-    }
-  }
-
-  bool hasScene() const { return _currentScene != nullptr; }
+    void tick_run(Registry &registry);
+    void render(Registry &registry);
+    void switchScene(std::unique_ptr<ecs::scene::IScene> newScene);
+    void processPendingSwitch(Registry &registry);
+    bool hasScene() const;
 
   private:
-  std::unique_ptr<ecs::scene::AScene> _currentScene;
+    void cleanupSceneEntities(Registry &registry);
+
+    Registry &_registry;
+    std::unique_ptr<ecs::scene::IScene> _currentScene;
+    std::unique_ptr<ecs::scene::IScene> _pendingScene;
+    bool _hasPendingSwitch = false;
 };
 
 #endif // SCENEMANAGER_HPP

@@ -21,6 +21,7 @@ ifeq ($(OS),Windows_NT)
     STYLE_CMD = powershell -Command "Get-ChildItem -Recurse -Path . -Include *.cpp,*.hpp,*.h,*.c | Where-Object { $$_.FullName -notmatch 'build|vcpkg|.git|.cache' } | ForEach-Object { echo \"Formatting $$($$_.Name)\"; & 'C:\Program Files\LLVM\bin\clang-format.exe' -i -style=file $$_.FullName }"
     CHECK_CMD = powershell -Command "Get-ChildItem -Recurse -Path . -Include *.cpp,*.hpp,*.h,*.c | Where-Object { $$_.FullName -notmatch 'build|vcpkg|.git|.cache' } | ForEach-Object { & 'C:\Program Files\LLVM\bin\clang-format.exe' --dry-run --Werror -style=file $$_.FullName }"
 else
+    CLANG_BIN = clang-format
     UNAME_S := $(shell uname -s)
     STYLE_EXT    = \( -name "*.cpp" -o -name "*.hpp" -o -name "*.h" -o -name "*.c" \)
     STYLE_IGNORE = -not -path "./build/*" -not -path "./vcpkg/*" -not -path "./.git/*" -not -path "./.cache/*"    
@@ -97,4 +98,4 @@ endif
 
 re: fclean all
 
-.PHONY: all config build run serv clean fclean re deps
+.PHONY: all config build run serv style check-style clean fclean re deps

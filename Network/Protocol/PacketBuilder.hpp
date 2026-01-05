@@ -9,7 +9,7 @@
 namespace network {
 
 class PacketBuilder {
-public:
+  public:
     static Packet connect(const std::string &playerName) {
         Packet packet(PacketType::CONNECT);
         packet << payload::Connect(playerName.c_str());
