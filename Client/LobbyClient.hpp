@@ -32,19 +32,27 @@ inline const char *getClientName(const network::lobby::LobbyData &lobby, int ind
 }
 } // namespace lobby_helper
 
-class LobbyClient {
+class LobbyClient : public network::ITcpClient {
   public:
     using LobbyJoinedCallback = std::function<void(const network::lobby::LobbyData &)>;
     using GameStartCallback = std::function<void(uint16_t udpPort)>;
     using LobbyListCallback = std::function<void(const std::vector<network::lobby::LobbyData> &)>;
 
     explicit LobbyClient(network::INetworkFactory &factory);
-    ~LobbyClient();
+    ~LobbyClient() override;
 
-    bool connect(const std::string &host, uint16_t port);
-    void disconnect();
-    bool isConnected() const;
+    // ITcpClient interface implementation
+    bool connect(const std::string &host, uint16_t port) override;
+    void disconnect() override;
+    bool isConnected() const override;
+    void send(const std::vector<uint8_t> &data) override;
+    void poll() override;
+    void onReceive(ReceiveCallback callback) override;
+    void onConnect(ConnectCallback callback) override;
+    void onDisconnect(DisconnectCallback callback) override;
+    void onError(ErrorCallback callback) override;
 
+    // Lobby-specific methods
     void createLobby(const std::string &playerName);
     void joinLobby(uint8_t lobbyId, const std::string &playerName = "Player");
     void leaveLobby(uint8_t lobbyId);
@@ -74,6 +82,12 @@ class LobbyClient {
     LobbyJoinedCallback _lobbyJoinedCallback;
     GameStartCallback _gameStartCallback;
     LobbyListCallback _lobbyListCallback;
+
+    // ITcpClient callbacks (external)
+    ReceiveCallback _externalReceiveCallback;
+    ConnectCallback _externalConnectCallback;
+    DisconnectCallback _externalDisconnectCallback;
+    ErrorCallback _externalErrorCallback;
 
     bool _connected = false;
     bool _waitingForJoinUpdate = false;

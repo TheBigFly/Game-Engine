@@ -10,8 +10,11 @@ GameClient::GameClient(network::INetworkFactory &factory) {
 
     _network->onReceive([this](const network::Packet &packet) { onPacketReceived(packet); });
 
-    _network->onError([](const std::string &error) {
+    _network->onError([this](const std::string &error) {
         std::cerr << "[Client] Network error: " << error << std::endl;
+        if (_externalErrorCallback) {
+            _externalErrorCallback(error);
+        }
     });
 }
 
@@ -38,6 +41,45 @@ bool GameClient::connect(const std::string &host, uint16_t port) {
 void GameClient::disconnect() { _network->disconnect(); }
 
 bool GameClient::isConnected() const { return _network->isConnected(); }
+
+void GameClient::send(const network::Packet &packet) {
+    if (_network) {
+        _network->send(packet);
+    }
+}
+
+void GameClient::poll() {
+    if (_network) {
+        _network->poll();
+    }
+}
+
+void GameClient::onReceive(ReceiveCallback callback) {
+    _externalReceiveCallback = callback;
+}
+
+void GameClient::onConnect(ConnectCallback callback) {
+    _externalConnectCallback = callback;
+}
+
+void GameClient::onDisconnect(DisconnectCallback callback) {
+    _externalDisconnectCallback = callback;
+}
+
+void GameClient::onError(ErrorCallback callback) {
+    _externalErrorCallback = callback;
+}
+
+uint32_t GameClient::getClientId() const {
+    return _myClientId;
+}
+
+uint32_t GameClient::getPing() const {
+    if (_network) {
+        return _network->getPing();
+    }
+    return 0;
+}
 
 void GameClient::update(float deltaTime) {
     _network->poll();
@@ -72,7 +114,12 @@ void GameClient::sendInput() {
     _lastSentInput = _input;
 }
 
-void GameClient::onConnected() { std::cout << "[Client] Connected callback fired" << std::endl; }
+void GameClient::onConnected() {
+    std::cout << "[Client] Connected callback fired" << std::endl;
+    if (_externalConnectCallback) {
+        _externalConnectCallback();
+    }
+}
 
 void GameClient::onDisconnected() {
     std::cout << "[Client] Disconnected" << std::endl;
@@ -80,9 +127,18 @@ void GameClient::onDisconnected() {
     _networkToEntity.clear();
     _myNetworkId = 0;
     _myClientId = 0;
+
+    if (_externalDisconnectCallback) {
+        _externalDisconnectCallback();
+    }
 }
 
 void GameClient::onPacketReceived(const network::Packet &packet) {
+    // Propagate to external callback if set
+    if (_externalReceiveCallback) {
+        _externalReceiveCallback(packet);
+    }
+
     network::Packet pkt = packet;
 
     switch (pkt.getType()) {

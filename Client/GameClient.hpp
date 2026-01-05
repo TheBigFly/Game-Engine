@@ -27,15 +27,25 @@ struct InputState {
     bool shoot = false;
 };
 
-class GameClient {
+class GameClient : public network::IClient {
   public:
     GameClient(network::INetworkFactory &factory);
-    ~GameClient();
+    ~GameClient() override;
 
-    bool connect(const std::string &host, uint16_t port);
-    void disconnect();
-    bool isConnected() const;
+    // IClient interface implementation
+    bool connect(const std::string &host, uint16_t port) override;
+    void disconnect() override;
+    bool isConnected() const override;
+    void send(const network::Packet &packet) override;
+    void poll() override;
+    void onReceive(ReceiveCallback callback) override;
+    void onConnect(ConnectCallback callback) override;
+    void onDisconnect(DisconnectCallback callback) override;
+    void onError(ErrorCallback callback) override;
+    uint32_t getClientId() const override;
+    uint32_t getPing() const override;
 
+    // Game-specific methods
     void update(float deltaTime);
 
     void setInput(const InputState &input);
@@ -54,7 +64,6 @@ class GameClient {
 
     Registry &getRegistry() { return _registry; }
     uint32_t getMyNetworkId() const { return _myNetworkId; }
-    uint32_t getMyClientId() const { return _myClientId; }
 
   private:
     void onConnected();
@@ -95,6 +104,12 @@ class GameClient {
     EntityDestroyCallback _onEntityDestroy;
     ScoreUpdateCallback _onScoreUpdate;
     GameEndCallback _onGameEnd;
+
+    // IClient callbacks (external)
+    ReceiveCallback _externalReceiveCallback;
+    ConnectCallback _externalConnectCallback;
+    DisconnectCallback _externalDisconnectCallback;
+    ErrorCallback _externalErrorCallback;
 };
 
 #endif
