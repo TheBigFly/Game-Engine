@@ -15,6 +15,17 @@
 
 namespace graphical_rtype {
 
+namespace Key {
+constexpr int Escape = 256;
+constexpr int Enter = 257;
+constexpr int Space = ' ';
+constexpr int Backspace = 259;
+constexpr int Up = 260;
+constexpr int Down = 261;
+constexpr int Left = 262;
+constexpr int Right = 263;
+} // namespace Key
+
 class GraphicalLibrary : public IGraphicalLIbrary {
   public:
     GraphicalLibrary();
