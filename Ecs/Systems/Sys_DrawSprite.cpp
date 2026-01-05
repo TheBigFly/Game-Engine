@@ -12,6 +12,10 @@ namespace system {
 
 DrawSprite::DrawSprite(graphical_rtype::GraphicalLibrary &graphLib) : _graphicalLib(graphLib) {}
 
+void DrawSprite::start_cloak() {
+  started = true;
+}
+
 void DrawSprite::tick_run(Registry &registry) {
   auto &positions = registry.get_components<component::Position>();
   auto &drawables = registry.get_components<component::Drawable>();
@@ -47,8 +51,12 @@ void DrawSprite::tick_run(Registry &registry) {
 
       _graphicalLib.drawSprite(draw.texturePath, pos.x, pos.y, draw.width, draw.height,
                                draw.rect_height, draw.rect_width, draw.left_corner_width,
-                               draw.left_corner_height, draw.scale);
+                               draw.left_corner_height, draw.scale, draw.nb_sprites, draw.current_sprite);
       entityCount++;
+      if (draw.current_sprite == draw.nb_sprites) {
+        draw.current_sprite = 0;
+      }
+      draw.current_sprite += 1;
     }
   }
 
