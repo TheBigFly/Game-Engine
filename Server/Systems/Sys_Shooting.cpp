@@ -38,8 +38,8 @@ void Shooting::tick_run(Registry &registry) {
 
             if (inputs[i]->shoot && cooldowns[i]->canFire()) {
                 float missileX = positions[i]->x + config::PLAYER_WIDTH;
-                float missileY = positions[i]->y + config::PLAYER_HEIGHT / 2.0f -
-                                 config::MISSILE_HEIGHT / 2.0f;
+                float missileY =
+                    positions[i]->y + config::PLAYER_HEIGHT / 2.0f - config::MISSILE_HEIGHT / 2.0f;
 
                 _missileRequests.push_back({networkIds[i]->id, missileX, missileY,
                                             network::payload::EntityType::PLAYER_MISSILE});

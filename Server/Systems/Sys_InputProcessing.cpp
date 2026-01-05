@@ -16,8 +16,7 @@ void InputProcessing::tick_run(Registry &registry) {
     auto &velocities = registry.get_components<ecs::component::Velocity>();
     auto &entityTypes = registry.get_components<ecs::component::EntityTypeComp>();
 
-    size_t maxSize =
-        std::min({inputs.size(), velocities.size(), entityTypes.size()});
+    size_t maxSize = std::min({inputs.size(), velocities.size(), entityTypes.size()});
 
     for (size_t i = 0; i < maxSize; ++i) {
         if (!inputs[i] || !velocities[i] || !entityTypes[i])

@@ -50,8 +50,7 @@ void DamageProcessing::tick_run(Registry &registry) {
     _collision->clearCollisions();
 }
 
-void DamageProcessing::processEntityDamage(Registry &registry, uint32_t entityNetId,
-                                           int32_t damage,
+void DamageProcessing::processEntityDamage(Registry &registry, uint32_t entityNetId, int32_t damage,
                                            network::payload::EntityType entityType,
                                            uint32_t damageSourceOwner) {
     size_t entity = _context->findEntityByNetworkId(entityNetId);

@@ -402,8 +402,8 @@ void RTypeServer::spawnPlayer(network::ClientId clientId, const std::string &nam
 
     _registry.add_component(entity, ecs::component::Position{config::PLAYER_SPAWN_X, spawnY});
     _registry.add_component(entity, ecs::component::Velocity{0, 0});
-    _registry.add_component(entity,
-                            ecs::component::Health{config::PLAYER_MAX_HEALTH, config::PLAYER_MAX_HEALTH});
+    _registry.add_component(
+        entity, ecs::component::Health{config::PLAYER_MAX_HEALTH, config::PLAYER_MAX_HEALTH});
     _registry.add_component(entity, ecs::component::NetworkId{netId});
     _registry.add_component(entity,
                             ecs::component::EntityTypeComp{network::payload::EntityType::PLAYER});
