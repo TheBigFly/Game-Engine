@@ -117,50 +117,34 @@ bool GraphicalLibrary::isBeingPressed(int key) {
         return sf::Keyboard::isKeyPressed(
             sf::Keyboard::Key((int)sf::Keyboard::Key::Num0 + (key - '0')));
     }
-    if (key == ' ') {
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
-    }
 
     switch (key) {
+        case Key::Space:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
+        case Key::Escape:
         case 36:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape);
+        case Key::Enter:
         case 58:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter);
-        case 57:
-        case 49:
-            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
+        case Key::Backspace:
         case 59:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Backspace);
-        case 11:
-            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::L);
-        case 13:
-            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W);
-        case 0:
-            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A);
-        case 1:
-            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S);
-        case 2:
-            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D);
+        case Key::Up:
         case 126:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up);
+        case Key::Left:
         case 123:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left);
+        case Key::Down:
         case 125:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down);
+        case Key::Right:
         case 124:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right);
         default:
-            if (key >= 0 && key <= 25) {
-                if (key == 13 || key == 0 || key == 1 || key == 2) {
-                    return false;
-                }
-                return sf::Keyboard::isKeyPressed(
-                    sf::Keyboard::Key((int)sf::Keyboard::Key::A + key));
-            }
             return false;
     }
-
-    return false;
 }
 
 bool GraphicalLibrary::isOpen() const { return this->impl->display_window.isOpen(); }
