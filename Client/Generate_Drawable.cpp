@@ -93,5 +93,20 @@ namespace ecs {
 
             return draw;
         }
+        Drawable Generate_Drawable::Generate_TankEnnemy()
+        {
+            std::string texture_path = "Client/Graphical/sprites/Ennemy_Tank.gif";
+            int layer = 5;
+            int width = 30;
+            int height = 32;
+            int rect_height = 32;
+            int rect_width = 30;
+            int left_corner_width = 34;
+            int left_corner_height = 34;
+            float scale = 1.0f;
+            Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
+
+            return draw;
+        }
     }
 }
