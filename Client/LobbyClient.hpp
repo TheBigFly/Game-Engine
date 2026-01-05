@@ -1,7 +1,7 @@
 #ifndef LOBBY_CLIENT_HPP
 #define LOBBY_CLIENT_HPP
 
-#include "../Network/Interface/ITcpClient.hpp"
+#include "../Network/Asio/AsioTcpClient.hpp"
 #include "../Network/Protocol/LobbyTypes.hpp"
 #include <functional>
 #include <map>
@@ -32,18 +32,16 @@ inline const char *getClientName(const network::lobby::LobbyData &lobby, int ind
 }
 } // namespace lobby_helper
 
-class LobbyClient {
+class LobbyClient : public network::AsioTcpClient {
   public:
     using LobbyJoinedCallback = std::function<void(const network::lobby::LobbyData &)>;
     using GameStartCallback = std::function<void(uint16_t udpPort)>;
     using LobbyListCallback = std::function<void(const std::vector<network::lobby::LobbyData> &)>;
 
     explicit LobbyClient(network::INetworkFactory &factory);
-    ~LobbyClient();
+    ~LobbyClient() override;
 
-    bool connect(const std::string &host, uint16_t port);
-    void disconnect();
-    bool isConnected() const;
+    bool connect(const std::string &host, uint16_t port) override;
 
     void createLobby(const std::string &playerName);
     void joinLobby(uint8_t lobbyId, const std::string &playerName = "Player");
@@ -59,13 +57,22 @@ class LobbyClient {
 
     void update();
 
+  protected:
+    void onTcpConnect() override;
+    void onTcpDisconnect() override;
+    void onTcpReceive(const std::vector<uint8_t> &data) override;
+    void onTcpError(const std::string &error) override;
+
   private:
     void handleIncomingMessage(const std::vector<uint8_t> &data);
-    void onConnected();
-    void onDisconnected();
-    void onError(const std::string &error);
 
-    std::unique_ptr<network::ITcpClient> _tcpClient;
+    void handleConnectResponse(network::lobby::Payload &payload);
+    void handleLobbyList(network::lobby::Payload &payload);
+    void handleCreateLobbyResponse(network::lobby::Payload &payload);
+    void handleJoinLobbyResponse(network::lobby::Payload &payload);
+    void handleGameStart(network::lobby::Payload &payload);
+    void handleGameEnd(network::lobby::Payload &payload);
+    void handleLeaveLobbyResponse(network::lobby::Payload &payload);
 
     std::vector<network::lobby::LobbyData> _lobbies;
     std::optional<network::lobby::LobbyData> _currentLobby;
@@ -75,7 +82,6 @@ class LobbyClient {
     GameStartCallback _gameStartCallback;
     LobbyListCallback _lobbyListCallback;
 
-    bool _connected = false;
     bool _waitingForJoinUpdate = false;
     uint8_t _pendingJoinLobbyId = 0;
 };

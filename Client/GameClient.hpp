@@ -1,7 +1,7 @@
 #ifndef GAME_CLIENT_HPP
 #define GAME_CLIENT_HPP
 
-#include "../Network/Interface/IClient.hpp"
+#include "../Network/Asio/AsioClient.hpp"
 #include "../Network/Interface/INetworkFactory.hpp"
 #include "../Network/Protocol/Packet.hpp"
 #include "../Network/Protocol/PacketBuilder.hpp"
@@ -27,14 +27,12 @@ struct InputState {
     bool shoot = false;
 };
 
-class GameClient {
+class GameClient : public network::AsioClient {
   public:
-    GameClient(network::INetworkFactory &factory);
-    ~GameClient();
+    explicit GameClient(network::INetworkFactory &factory);
+    ~GameClient() override;
 
-    bool connect(const std::string &host, uint16_t port);
-    void disconnect();
-    bool isConnected() const;
+    bool connect(const std::string &host, uint16_t port) override;
 
     void update(float deltaTime);
 
@@ -54,13 +52,14 @@ class GameClient {
 
     Registry &getRegistry() { return _registry; }
     uint32_t getMyNetworkId() const { return _myNetworkId; }
-    uint32_t getMyClientId() const { return _myClientId; }
+
+  protected:
+    void onUdpConnect() override;
+    void onUdpDisconnect() override;
+    void onUdpReceive(const network::Packet &packet) override;
+    void onUdpError(const std::string &error) override;
 
   private:
-    void onConnected();
-    void onDisconnected();
-    void onPacketReceived(const network::Packet &packet);
-
     void handleConnectAck(network::Packet packet);
     void handleEntitySpawn(network::Packet packet);
     void handleEntityDestroy(network::Packet packet);
@@ -76,12 +75,10 @@ class GameClient {
     void registerEcsComponents();
     std::string getSpriteForType(network::payload::EntityType type) const;
 
-    network::IClientPtr _network;
     Registry _registry;
 
     std::unordered_map<uint32_t, size_t> _networkToEntity;
 
-    uint32_t _myClientId = 0;
     uint32_t _myNetworkId = 0;
 
     InputState _input;
