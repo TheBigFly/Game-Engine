@@ -26,7 +26,7 @@ class GraphicalLibrary : public IGraphicalLIbrary {
   void drawSprite(DrawableTextures texture, float pos_x, float pos_y) override;
   void drawSprite(std::string sprite, float pos_x, float pos_y, int width, int height,
                   int rect_height, int rect_width, int left_corner_widht, int left_corner_height,
-                  float scale) override;
+                  float scale,int nb_sprites, int current_sprite) override;
   void drawText(std::string text, float pos_x, float pos_y, float scale) override;
   std::pair<int, int> getMousePosition() override;
   bool isBeingPressed(int key) override;
