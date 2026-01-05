@@ -138,5 +138,20 @@ namespace ecs {
 
             return draw;
         }
+        Drawable Generate_Drawable::Generate_Lazer()
+        {
+            std::string texture_path = "Client/Graphical/sprites/Lazer.gif";
+            int layer = 5;
+            int width = 50;
+            int height = 5;
+            int rect_height = 5;
+            int rect_width = 50;
+            int left_corner_width = 0;
+            int left_corner_height = 40;
+            float scale = 10.0f;
+            Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
+
+            return draw;
+        }
     }
 }
