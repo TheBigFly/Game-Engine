@@ -243,27 +243,14 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
   _registry.add_component(entity, ecs::component::NetworkId{data.entityId});
 
   std::string sprite = getSpriteForType(data.type);
-  if (!sprite.empty()) {
-    // Create Drawable with proper texture dimensions
-    // layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height,
-    // scale
-    _registry.add_component(entity, ecs::component::Drawable{
-                                        sprite, // texturePath
-                                        0,      // layer
-                                        88,     // width
-                                        31,     // height
-                                        31,     // rect_height (full sprite height)
-                                        88,     // rect_width (full sprite width)
-                                        0,      // left_corner_width
-                                        0,      // left_corner_height
-                                        1.0f    // scale
-                                    });
+  switch (data.type) {
+      case network::payload::EntityType::PLAYER:
+          _registry.add_component(entity, _generator.Generate_Player1());
+          break;
+
+  }
     std::cout << "[GameClient] Created entity " << data.entityId << " at (" << data.x << ","
               << data.y << ") with sprite: " << sprite << std::endl;
-  } else {
-    std::cout << "[GameClient] WARNING: No sprite for entity type " << static_cast<int>(data.type)
-              << std::endl;
-  }
 
   _networkToEntity[data.entityId] = entity;
 
