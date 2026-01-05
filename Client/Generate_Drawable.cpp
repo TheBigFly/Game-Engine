@@ -108,5 +108,20 @@ namespace ecs {
 
             return draw;
         }
+        Drawable Generate_Drawable::Generate_ShootEnnemy()
+        {
+            std::string texture_path = "Client/Graphical/sprites/Ennemy_Shoot.gif";
+            int layer = 5;
+            int width = 29;
+            int height = 28;
+            int rect_height = 28;
+            int rect_width = 29;
+            int left_corner_width = 135;
+            int left_corner_height = 36;
+            float scale = 1.0f;
+            Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
+
+            return draw;
+        }
     }
 }
