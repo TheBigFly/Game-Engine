@@ -1,100 +1,104 @@
+/*
+** EPITECH PROJECT, 2025
+** RType
+** File description:
+** LobbyListScene - Implementation
+*/
+
 #include "LobbyListScene.hpp"
-#include "../Components/Comp_Button.hpp"
-#include "../Components/Comp_Drawable.hpp"
-#include "../Components/Comp_Position.hpp"
-#include "../Components/Comp_Text.hpp"
+#include "EntityFactory.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
+
+#include "../Ecs/Components/Comp_Button.hpp"
+#include "../Ecs/Components/Comp_SceneEntity.hpp"
+
 #include <iostream>
 #include <sstream>
 
 namespace ecs {
 namespace scene {
 
+namespace Key = graphical_rtype::Key;
+
 namespace {
-constexpr int ESCAPE = 36;
-constexpr int R = 13;
+constexpr int LOBBY_BUTTON_BASE_ID = 1000;
 } // namespace
 
-LobbyListScene::LobbyListScene(graphical_rtype::GraphicalLibrary &_graphical, LobbyClient &lobby,
-                               network::INetworkFactory &factory, const std::string &host)
-    : _graphical(_graphical), _lobby(lobby), _factory(factory), _host(host) {
-    _registry = std::make_unique<Registry>();
-    _registry->register_component<ecs::component::Position>();
-    _registry->register_component<ecs::component::Text>();
-    _registry->register_component<ecs::component::Button>();
-    _registry->register_component<ecs::component::Drawable>();
-
-    _drawTextSystem = std::make_unique<ecs::system::TextRenderer>(_graphical);
-    _buttonSystem = std::make_unique<ecs::system::ButtonInteraction>(_graphical);
+LobbyListScene::LobbyListScene(graphical_rtype::GraphicalLibrary& graphical,
+                               LobbyClient& lobby,
+                               InputManager& inputManager,
+                               network::INetworkFactory& factory,
+                               const std::string& host)
+    : _graphical(graphical),
+      _lobby(lobby),
+      _inputManager(inputManager),
+      _factory(factory),
+      _host(host) {
+    _inputManager.trackKey(Key::Escape);
+    _inputManager.trackKey('R');
 }
 
-void LobbyListScene::onEnter() {
+void LobbyListScene::onEnter(Registry& registry) {
     std::cout << "Entering Lobby List Scene" << std::endl;
 
-    if (!_entitiesCreated) {
-        _titleEntity = createTextEntity("AVAILABLE LOBBIES", 250, 50, 2.0f);
-        _instructionEntity = createTextEntity("Click on a lobby to join", 220, 120, 0.8f);
-        _backInstructionEntity =
-            createTextEntity("Press ESC to go back | Press R to refresh", 150, 550, 0.8f);
+    using namespace ecs::component;
 
-        _entitiesCreated = true;
-    }
+    _titleEntity = EntityFactory::createText(
+        registry, "AVAILABLE LOBBIES", 250, 50, 2.0f, SceneType::LobbyList);
 
-    _lobby.onLobbyJoined(std::bind(&LobbyListScene::onLobbyJoined, this, std::placeholders::_1));
+    _instructionEntity = EntityFactory::createText(
+        registry, "Click on a lobby to join", 220, 120, 0.8f, SceneType::LobbyList);
 
-    refreshLobbyList();
+    _backInstructionEntity = EntityFactory::createText(
+        registry, "Press ESC to go back | Press R to refresh", 150, 550, 0.8f, SceneType::LobbyList);
+
+    _lobby.onLobbyJoined([this](const auto& lobbyInfo) {
+        std::cout << "Lobby joined! Switching to waiting room..." << std::endl;
+        _lobbyJoined = true;
+    });
+
+    refreshLobbyList(registry);
 }
 
-void LobbyListScene::onExit() {
+void LobbyListScene::onExit(Registry& registry) {
     std::cout << "Exiting Lobby List Scene" << std::endl;
     _lobby.onLobbyJoined(nullptr);
-    _buttonSystem->clearCallbacks();
 }
 
-void LobbyListScene::update(float deltaTime) {
-    _lobby.update();
-
-    if (wasKeyJustPressed(ESCAPE)) {
-        _sceneManager->switchScene(
-            std::make_unique<MainMenuScene>(_graphical, _lobby, _factory, _host));
+void LobbyListScene::tick_run(Registry& registry) {
+    if (_inputManager.isKeyJustPressed(Key::Escape)) {
+        _sceneManager->switchScene(std::make_unique<MainMenuScene>(
+            _graphical, _lobby, _inputManager, _factory, _host));
         return;
     }
 
-    if (wasKeyJustPressed(R)) {
-        refreshLobbyList();
+    if (_inputManager.isKeyJustPressed('R')) {
+        refreshLobbyList(registry);
     }
 
-    _buttonSystem->tick_run(*_registry);
-    if (_requestWatingRoom) {
-        _requestWatingRoom = false;
-        _sceneManager->switchScene(
-            std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory, _host, "Player"));
+    handleButtonClicks(registry);
+
+    if (_lobbyJoined) {
+        _lobbyJoined = false;
+        _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(
+            _graphical, _lobby, _inputManager, _factory, _host, "Player"));
     }
 }
 
-void LobbyListScene::render() {
-    _graphical.clearWindow();
-    _drawTextSystem->tick_run(*_registry);
-    _graphical.display_game_window();
-}
+void LobbyListScene::refreshLobbyList(Registry& registry) {
+    clearLobbyEntities(registry);
 
-void LobbyListScene::refreshLobbyList() {
-    for (size_t entity : _lobbyEntities) {
-        _registry->kill_entity(entity);
-    }
-    _lobbyEntities.clear();
-    _buttonToLobbyId.clear();
-
-    const auto &lobbies = _lobby.getLobbies();
+    const auto& lobbies = _lobby.getLobbies();
 
     float startY = 180.0f;
     float spacing = 80.0f;
-    int buttonId = 1000;
+    int buttonId = LOBBY_BUTTON_BASE_ID;
 
-    for (const auto &lobbyInfo : lobbies) {
+    for (const auto& lobbyInfo : lobbies) {
         std::ostringstream oss;
-        oss << "Lobby #" << (int)lobbyInfo.id << " - ";
+        oss << "Lobby #" << static_cast<int>(lobbyInfo.id) << " - ";
 
         if (lobbyInfo.status != 0) {
             oss << "IN GAME";
@@ -108,13 +112,12 @@ void LobbyListScene::refreshLobbyList() {
             oss << "WAITING (" << playerCount << "/4)";
         }
 
-        size_t entity = createButtonEntity(oss.str(), 200, startY, buttonId, 400.0f, 60.0f, 1.0f);
+        size_t entity = EntityFactory::createButton(
+            registry, oss.str(), 200, startY, buttonId, 400.0f, 60.0f,
+            component::SceneType::LobbyList);
+
         _lobbyEntities.push_back(entity);
-
         _buttonToLobbyId[buttonId] = lobbyInfo.id;
-
-        _buttonSystem->registerCallback(
-            buttonId, std::bind(&LobbyListScene::onLobbyClicked, this, lobbyInfo.id));
 
         buttonId++;
         startY += spacing;
@@ -125,46 +128,39 @@ void LobbyListScene::refreshLobbyList() {
     }
 
     if (lobbies.empty()) {
-        size_t noLobbiesEntity =
-            createTextEntity("No lobbies available. Press R to refresh.", 150, 250, 1.0f);
+        size_t noLobbiesEntity = EntityFactory::createText(
+            registry, "No lobbies available. Press R to refresh.", 150, 250, 1.0f,
+            component::SceneType::LobbyList);
         _lobbyEntities.push_back(noLobbiesEntity);
     }
 }
 
-void LobbyListScene::onLobbyClicked(uint8_t lobbyId) {
-    std::cout << "Joining lobby #" << (int)lobbyId << std::endl;
-    _lobby.joinLobby(lobbyId);
+void LobbyListScene::handleButtonClicks(Registry& registry) {
+    auto& buttons = registry.get_components<component::Button>();
+
+    for (size_t i = 0; i < buttons.size(); ++i) {
+        if (!buttons[i] || !buttons[i]->wasClicked)
+            continue;
+
+        int buttonId = buttons[i]->buttonId;
+        buttons[i]->wasClicked = false;
+
+        auto it = _buttonToLobbyId.find(buttonId);
+        if (it != _buttonToLobbyId.end()) {
+            uint8_t lobbyId = it->second;
+            std::cout << "Joining lobby #" << static_cast<int>(lobbyId) << std::endl;
+            _lobby.joinLobby(lobbyId);
+            return;
+        }
+    }
 }
 
-void LobbyListScene::onLobbyJoined(const network::lobby::LobbyData &lobbyInfo) {
-    std::cout << "Lobby joined! Switching to waiting room..." << std::endl;
-    _requestWatingRoom = true;
-    //_sceneManager->switchScene(std::make_unique<WaitingRoomScene>(_graphical, _lobby, _factory,
-    //_host, "Player"));
-}
-
-bool LobbyListScene::wasKeyJustPressed(int key) {
-    bool currentState = _graphical.isBeingPressed(key);
-    bool previousState = _previousKeyState[key];
-    _previousKeyState[key] = currentState;
-    return currentState && !previousState;
-}
-
-size_t LobbyListScene::createTextEntity(const std::string &text, float x, float y, float scale) {
-    size_t entity = _registry->spawn_entity();
-    _registry->add_component<ecs::component::Position>(entity, ecs::component::Position(x, y));
-    _registry->add_component<ecs::component::Text>(entity, ecs::component::Text(text, scale));
-    return entity;
-}
-
-size_t LobbyListScene::createButtonEntity(const std::string &text, float x, float y, int buttonId,
-                                          float width, float height, float scale) {
-    size_t entity = _registry->spawn_entity();
-    _registry->add_component<ecs::component::Position>(entity, ecs::component::Position(x, y));
-    _registry->add_component<ecs::component::Button>(
-        entity, ecs::component::Button(width, height, buttonId));
-    _registry->add_component<ecs::component::Text>(entity, ecs::component::Text(text, 30, scale));
-    return entity;
+void LobbyListScene::clearLobbyEntities(Registry& registry) {
+    for (size_t entity : _lobbyEntities) {
+        registry.kill_entity(entity);
+    }
+    _lobbyEntities.clear();
+    _buttonToLobbyId.clear();
 }
 
 } // namespace scene
