@@ -18,7 +18,9 @@ class DrawSprite : public ISystem {
 
   private:
   graphical_rtype::GraphicalLibrary &_graphicalLib;
-  bool started;
+  bool started = false;
+  std::chrono::steady_clock::time_point last;
+  std::chrono::duration<double> elapsed;
 
 };
 } // namespace system

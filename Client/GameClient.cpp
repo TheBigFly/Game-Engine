@@ -257,7 +257,7 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
           _registry.add_component(entity, _generator.Generate_Bullet());
           break;
       case network::payload::EntityType::ENEMY_BASIC:
-          _registry.add_component(entity, _generator.Generate_BasicEnnemy());
+          _registry.add_component(entity, _generator.Generate_FastEnnemy());
           break;
       case network::payload::EntityType::ENEMY_BOSS:
           _registry.add_component(entity, _generator.Generate_BossEnnemy());

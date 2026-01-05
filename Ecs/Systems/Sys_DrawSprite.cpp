@@ -13,7 +13,11 @@ namespace system {
 DrawSprite::DrawSprite(graphical_rtype::GraphicalLibrary &graphLib) : _graphicalLib(graphLib) {}
 
 void DrawSprite::start_cloak() {
+  if (started == true)
+    return;
+  last = std::chrono::steady_clock::now();
   started = true;
+
 }
 
 void DrawSprite::tick_run(Registry &registry) {
@@ -39,6 +43,7 @@ void DrawSprite::tick_run(Registry &registry) {
   }
 
   int entityCount = 0;
+  elapsed = std::chrono::steady_clock::now() - last;
   for (auto const &[layer, entities] : layers) {
     for (size_t i : entities) {
       if (i >= positions.size() || !positions[i].has_value() || i >= drawables.size() ||
@@ -53,11 +58,16 @@ void DrawSprite::tick_run(Registry &registry) {
                                draw.rect_height, draw.rect_width, draw.left_corner_width,
                                draw.left_corner_height, draw.scale, draw.nb_sprites, draw.current_sprite);
       entityCount++;
-      if (draw.current_sprite == draw.nb_sprites) {
-        draw.current_sprite = 0;
+      if (elapsed.count() >= 0.5) {
+        if (draw.current_sprite == draw.nb_sprites) {
+          draw.current_sprite = 0;
+        }
+        draw.current_sprite += 1;
       }
-      draw.current_sprite += 1;
     }
+  }
+  if (elapsed.count() >= 0.5) {
+    last = std::chrono::steady_clock::now();
   }
 
   if (shouldLog && entityCount > 0) {
