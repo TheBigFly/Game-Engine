@@ -259,6 +259,9 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
       case network::payload::EntityType::ENEMY_BASIC:
           _registry.add_component(entity, _generator.Generate_BasicEnnemy());
           break;
+      case network::payload::EntityType::ENEMY_BOSS:
+          _registry.add_component(entity, _generator.Generate_BossEnnemy());
+          break;
 
   }
     std::cout << "[GameClient] Created entity " << data.entityId << " at (" << data.x << ","
