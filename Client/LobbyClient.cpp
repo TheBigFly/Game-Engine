@@ -123,7 +123,41 @@ void LobbyClient::update() {
     }
 }
 
+// ITcpClient interface implementation
+void LobbyClient::send(const std::vector<uint8_t> &data) {
+    if (_tcpClient) {
+        _tcpClient->send(data);
+    }
+}
+
+void LobbyClient::poll() {
+    if (_tcpClient) {
+        _tcpClient->poll();
+    }
+}
+
+void LobbyClient::onReceive(ReceiveCallback callback) {
+    _externalReceiveCallback = callback;
+}
+
+void LobbyClient::onConnect(ConnectCallback callback) {
+    _externalConnectCallback = callback;
+}
+
+void LobbyClient::onDisconnect(DisconnectCallback callback) {
+    _externalDisconnectCallback = callback;
+}
+
+void LobbyClient::onError(ErrorCallback callback) {
+    _externalErrorCallback = callback;
+}
+
 void LobbyClient::handleIncomingMessage(const std::vector<uint8_t> &data) {
+    // Propagate to external callback if set
+    if (_externalReceiveCallback) {
+        _externalReceiveCallback(data);
+    }
+
     try {
         network::lobby::Payload payload(data);
         auto command = payload.getCommand();
@@ -260,14 +294,23 @@ void LobbyClient::handleIncomingMessage(const std::vector<uint8_t> &data) {
 void LobbyClient::onConnected() {
     std::cout << "[LobbyClient] TCP connection established" << std::endl;
     _connected = true;
+    if (_externalConnectCallback) {
+        _externalConnectCallback();
+    }
 }
 
 void LobbyClient::onDisconnected() {
     std::cout << "[LobbyClient] TCP connection closed" << std::endl;
     _connected = false;
     _currentLobby.reset();
+    if (_externalDisconnectCallback) {
+        _externalDisconnectCallback();
+    }
 }
 
 void LobbyClient::onError(const std::string &error) {
     std::cerr << "[LobbyClient] Network error: " << error << std::endl;
+    if (_externalErrorCallback) {
+        _externalErrorCallback(error);
+    }
 }
