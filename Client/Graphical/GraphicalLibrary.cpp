@@ -74,7 +74,7 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
 
   sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
   sprite_from_texture.setTextureRect(
-      sf::IntRect(sf::Vector2i(left_corner_widht * current_sprite, left_corner_height), sf::Vector2i(rect_width, rect_height)));
+      sf::IntRect(sf::Vector2i(left_corner_widht + (rect_width * (current_sprite - 1)), left_corner_height), sf::Vector2i(rect_width, rect_height)));
 
 
   sf::Vector2u win = this->impl->display_window.getSize();

@@ -41,7 +41,6 @@ void DrawSprite::tick_run(Registry &registry) {
             layers[draw_opt->layer].push_back(i);
         }
     }
-  }
 
   int entityCount = 0;
   elapsed = std::chrono::steady_clock::now() - last;
