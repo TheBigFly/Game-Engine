@@ -62,5 +62,20 @@ namespace ecs {
 
             return draw;
         }
+        Drawable Generate_Drawable::Generate_Player4()
+        {
+            std::string texture_path = "Client/Graphical/sprites/PlayerSpaceships.gif";
+            int layer = 5;
+            int width = 32;
+            int height = 16;
+            int rect_height = 16;
+            int rect_width = 32;
+            int left_corner_width = 67;
+            int left_corner_height = 60;
+            float scale = 1.0f;
+            Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
+
+            return draw;
+        }
     }
 }
