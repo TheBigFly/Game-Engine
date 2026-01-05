@@ -19,7 +19,7 @@
 
 class Client {
   public:
-    Client(const std::string& host = "127.0.0.1", uint16_t port = 8080);
+    Client(const std::string &host = "127.0.0.1", uint16_t port = 8080);
     ~Client();
     void run();
 

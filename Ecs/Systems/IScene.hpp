@@ -20,12 +20,12 @@ class IScene : public ISystem {
   public:
     virtual ~IScene() = default;
 
-    virtual void onEnter(Registry& registry) = 0;
-    virtual void onExit(Registry& registry) = 0;
-    virtual void render(Registry& registry) {}
+    virtual void onEnter(Registry &registry) = 0;
+    virtual void onExit(Registry &registry) = 0;
+    virtual void render(Registry &registry) {}
 
-    virtual void setSceneManager(SceneManager* manager) = 0;
-    virtual SceneManager* getSceneManager() const = 0;
+    virtual void setSceneManager(SceneManager *manager) = 0;
+    virtual SceneManager *getSceneManager() const = 0;
 };
 
 } // namespace scene

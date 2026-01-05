@@ -25,7 +25,7 @@
 #include <iostream>
 #include <thread>
 
-Client::Client(const std::string& host, uint16_t port) : _host(host), _port(port) {
+Client::Client(const std::string &host, uint16_t port) : _host(host), _port(port) {
     _graphical = std::make_unique<graphical_rtype::GraphicalLibrary>();
     _graphical->createWindow(800, 600, "R-Type Lobby");
 
@@ -55,7 +55,7 @@ void Client::initializeRegistry() {
 }
 
 void Client::initializeSystems() {
-    auto& systemManager = _registry.get_system_manager();
+    auto &systemManager = _registry.get_system_manager();
 
     systemManager.add_system(std::make_shared<ecs::system::ButtonInteraction>(*_graphical));
     systemManager.add_system(std::make_shared<ecs::system::DrawSprite>(*_graphical));
@@ -83,7 +83,7 @@ void Client::run() {
             float deltaTime = std::chrono::duration<float>(currentTime - lastTime).count();
             lastTime = currentTime;
 
-            auto& dtComponents = _registry.get_components<ecs::component::DeltaTime>();
+            auto &dtComponents = _registry.get_components<ecs::component::DeltaTime>();
             if (dtComponents.size() > 0 && dtComponents[0].has_value()) {
                 dtComponents[0]->value = deltaTime;
             }
@@ -104,7 +104,7 @@ void Client::run() {
         _lobbyClient->disconnect();
         std::cout << "Disconnected from lobby server" << std::endl;
 
-    } catch (const std::exception& e) {
+    } catch (const std::exception &e) {
         std::cerr << "Error: " << e.what() << std::endl;
         return;
     }

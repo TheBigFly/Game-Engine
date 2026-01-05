@@ -54,25 +54,17 @@ void GameClient::poll() {
     }
 }
 
-void GameClient::onReceive(ReceiveCallback callback) {
-    _externalReceiveCallback = callback;
-}
+void GameClient::onReceive(ReceiveCallback callback) { _externalReceiveCallback = callback; }
 
-void GameClient::onConnect(ConnectCallback callback) {
-    _externalConnectCallback = callback;
-}
+void GameClient::onConnect(ConnectCallback callback) { _externalConnectCallback = callback; }
 
 void GameClient::onDisconnect(DisconnectCallback callback) {
     _externalDisconnectCallback = callback;
 }
 
-void GameClient::onError(ErrorCallback callback) {
-    _externalErrorCallback = callback;
-}
+void GameClient::onError(ErrorCallback callback) { _externalErrorCallback = callback; }
 
-uint32_t GameClient::getClientId() const {
-    return _myClientId;
-}
+uint32_t GameClient::getClientId() const { return _myClientId; }
 
 uint32_t GameClient::getPing() const {
     if (_network) {

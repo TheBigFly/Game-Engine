@@ -6,9 +6,9 @@
 */
 
 #include "GameScene.hpp"
-#include "MainMenuScene.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
 #include "../Ecs/Components/Comp_DeltaTime.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
+#include "MainMenuScene.hpp"
 #include <iostream>
 
 namespace ecs {
@@ -16,20 +16,11 @@ namespace scene {
 
 namespace Key = graphical_rtype::Key;
 
-GameScene::GameScene(graphical_rtype::GraphicalLibrary& graphical,
-                     LobbyClient& lobby,
-                     InputManager& inputManager,
-                     network::INetworkFactory& factory,
-                     const std::string& host,
-                     uint16_t port,
-                     const std::string& playerName)
-    : _graphical(graphical),
-      _lobby(lobby),
-      _inputManager(inputManager),
-      _factory(factory),
-      _host(host),
-      _port(port),
-      _playerName(playerName) {
+GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+                     InputManager &inputManager, network::INetworkFactory &factory,
+                     const std::string &host, uint16_t port, const std::string &playerName)
+    : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
+      _host(host), _port(port), _playerName(playerName) {
     _inputManager.trackKey(Key::Escape);
     _inputManager.trackKey('W');
     _inputManager.trackKey('A');
@@ -44,23 +35,17 @@ GameScene::GameScene(graphical_rtype::GraphicalLibrary& graphical,
     _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
 }
 
-void GameScene::onEnter(Registry& registry) {
-    _gameClient->onEntitySpawn([this](uint32_t entityId, network::payload::EntityType type,
-                                       float x, float y) {
-        onEntitySpawn(entityId, type, x, y);
-    });
+void GameScene::onEnter(Registry &registry) {
+    _gameClient->onEntitySpawn([this](uint32_t entityId, network::payload::EntityType type, float x,
+                                      float y) { onEntitySpawn(entityId, type, x, y); });
 
-    _gameClient->onEntityDestroy([this](uint32_t entityId) {
-        onEntityDestroy(entityId);
-    });
+    _gameClient->onEntityDestroy([this](uint32_t entityId) { onEntityDestroy(entityId); });
 
-    _gameClient->onScoreUpdate([this](uint32_t playerId, int32_t score) {
-        onScoreUpdate(playerId, score);
-    });
+    _gameClient->onScoreUpdate(
+        [this](uint32_t playerId, int32_t score) { onScoreUpdate(playerId, score); });
 
-    _gameClient->onGameEnd([this](bool victory, int32_t finalScore) {
-        onGameEnd(victory, finalScore);
-    });
+    _gameClient->onGameEnd(
+        [this](bool victory, int32_t finalScore) { onGameEnd(victory, finalScore); });
 
     if (!_gameClient->connect(_host, _port)) {
         std::cerr << "[GameScene] Failed to connect to game server" << std::endl;
@@ -68,15 +53,15 @@ void GameScene::onEnter(Registry& registry) {
     }
 }
 
-void GameScene::onExit(Registry& registry) {
+void GameScene::onExit(Registry &registry) {
     if (_gameClient) {
         _gameClient->disconnect();
     }
 }
 
-void GameScene::tick_run(Registry& registry) {
+void GameScene::tick_run(Registry &registry) {
     float deltaTime = 0.0f;
-    auto& dtComponents = registry.get_components<component::DeltaTime>();
+    auto &dtComponents = registry.get_components<component::DeltaTime>();
     if (dtComponents.size() > 0 && dtComponents[0].has_value()) {
         deltaTime = dtComponents[0]->value;
     }
@@ -89,14 +74,14 @@ void GameScene::tick_run(Registry& registry) {
     }
 
     if (_inputManager.isKeyJustPressed(Key::Escape)) {
-        _sceneManager->switchScene(std::make_unique<MainMenuScene>(
-            _graphical, _lobby, _inputManager, _factory, _host));
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
         return;
     }
 
     if (_gameEnded) {
-        _sceneManager->switchScene(std::make_unique<MainMenuScene>(
-            _graphical, _lobby, _inputManager, _factory, _host));
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
         return;
     }
 }
@@ -109,19 +94,17 @@ void GameScene::handleInput() {
     _currentInput.shoot = _inputManager.isKeyHeld(Key::Space);
 }
 
-void GameScene::render(Registry& registry) {
+void GameScene::render(Registry &registry) {
     if (_gameClient && _drawSpriteSystem) {
-        auto& gameRegistry = _gameClient->getRegistry();
+        auto &gameRegistry = _gameClient->getRegistry();
         _drawSpriteSystem->tick_run(gameRegistry);
     }
 }
 
-void GameScene::onEntitySpawn(uint32_t entityId, network::payload::EntityType type,
-                              float x, float y) {
-}
+void GameScene::onEntitySpawn(uint32_t entityId, network::payload::EntityType type, float x,
+                              float y) {}
 
-void GameScene::onEntityDestroy(uint32_t entityId) {
-}
+void GameScene::onEntityDestroy(uint32_t entityId) {}
 
 void GameScene::onScoreUpdate(uint32_t playerId, int32_t score) {
     if (_gameClient && playerId == _gameClient->getClientId()) {

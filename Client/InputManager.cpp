@@ -9,8 +9,7 @@
 
 namespace Key = graphical_rtype::Key;
 
-InputManager::InputManager(graphical_rtype::GraphicalLibrary& graphical)
-    : _graphical(graphical) {
+InputManager::InputManager(graphical_rtype::GraphicalLibrary &graphical) : _graphical(graphical) {
     trackKey(Key::Escape);
     trackKey(Key::Space);
     trackKey(Key::Enter);
@@ -29,7 +28,7 @@ void InputManager::update() {
     }
 }
 
-bool InputManager::getState(const std::unordered_map<int, bool>& stateMap, int id) const {
+bool InputManager::getState(const std::unordered_map<int, bool> &stateMap, int id) const {
     auto it = stateMap.find(id);
     return (it != stateMap.end()) ? it->second : false;
 }
@@ -38,9 +37,7 @@ bool InputManager::isKeyJustPressed(int key) const {
     return getState(_currentKeyState, key) && !getState(_previousKeyState, key);
 }
 
-bool InputManager::isKeyHeld(int key) const {
-    return getState(_currentKeyState, key);
-}
+bool InputManager::isKeyHeld(int key) const { return getState(_currentKeyState, key); }
 
 bool InputManager::isKeyJustReleased(int key) const {
     return !getState(_currentKeyState, key) && getState(_previousKeyState, key);

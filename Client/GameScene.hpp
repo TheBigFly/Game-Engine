@@ -24,21 +24,17 @@ namespace scene {
 
 class GameScene : public IScene {
   public:
-    GameScene(graphical_rtype::GraphicalLibrary& graphical,
-              LobbyClient& lobby,
-              InputManager& inputManager,
-              network::INetworkFactory& factory,
-              const std::string& host,
-              uint16_t port,
-              const std::string& playerName);
+    GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+              InputManager &inputManager, network::INetworkFactory &factory,
+              const std::string &host, uint16_t port, const std::string &playerName);
     ~GameScene() override = default;
 
-    void tick_run(Registry& registry) override;
-    void onEnter(Registry& registry) override;
-    void onExit(Registry& registry) override;
-    void render(Registry& registry) override;
-    void setSceneManager(SceneManager* manager) override { _sceneManager = manager; }
-    SceneManager* getSceneManager() const override { return _sceneManager; }
+    void tick_run(Registry &registry) override;
+    void onEnter(Registry &registry) override;
+    void onExit(Registry &registry) override;
+    void render(Registry &registry) override;
+    void setSceneManager(SceneManager *manager) override { _sceneManager = manager; }
+    SceneManager *getSceneManager() const override { return _sceneManager; }
 
   private:
     void handleInput();
@@ -49,14 +45,14 @@ class GameScene : public IScene {
     void onScoreUpdate(uint32_t playerId, int32_t score);
     void onGameEnd(bool victory, int32_t finalScore);
 
-    graphical_rtype::GraphicalLibrary& _graphical;
-    LobbyClient& _lobby;
-    InputManager& _inputManager;
-    network::INetworkFactory& _factory;
+    graphical_rtype::GraphicalLibrary &_graphical;
+    LobbyClient &_lobby;
+    InputManager &_inputManager;
+    network::INetworkFactory &_factory;
     std::string _host;
     uint16_t _port;
     std::string _playerName;
-    SceneManager* _sceneManager = nullptr;
+    SceneManager *_sceneManager = nullptr;
 
     std::unique_ptr<GameClient> _gameClient;
     std::unique_ptr<ecs::system::DrawSprite> _drawSpriteSystem;

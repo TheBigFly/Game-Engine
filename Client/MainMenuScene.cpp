@@ -8,8 +8,8 @@
 #include "MainMenuScene.hpp"
 #include "CreateLobbyScene.hpp"
 #include "EntityFactory.hpp"
-#include "LobbyListScene.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
+#include "LobbyListScene.hpp"
 
 #include "../Ecs/Components/Comp_Button.hpp"
 #include "../Ecs/Components/Comp_SceneEntity.hpp"
@@ -27,26 +27,21 @@ constexpr int BTN_JOIN_LOBBY = 2;
 constexpr int BTN_REFRESH_LIST = 3;
 } // namespace
 
-MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary& graphical,
-                             LobbyClient& lobby,
-                             InputManager& inputManager,
-                             network::INetworkFactory& factory,
-                             const std::string& host)
-    : _graphical(graphical),
-      _lobby(lobby),
-      _inputManager(inputManager),
-      _factory(factory),
+MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+                             InputManager &inputManager, network::INetworkFactory &factory,
+                             const std::string &host)
+    : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
       _host(host) {
     _inputManager.trackKey(Key::Escape);
 }
 
-void MainMenuScene::onEnter(Registry& registry) {
+void MainMenuScene::onEnter(Registry &registry) {
     std::cout << "Entering Main Menu Scene" << std::endl;
 
     using namespace ecs::component;
 
-    _titleEntity = EntityFactory::createText(
-        registry, "R-TYPE LOBBY", 300, 100, 2.0f, SceneType::MainMenu);
+    _titleEntity =
+        EntityFactory::createText(registry, "R-TYPE LOBBY", 300, 100, 2.0f, SceneType::MainMenu);
 
     if (_lobby.isConnected()) {
         _createButtonEntity = EntityFactory::createButton(
@@ -58,19 +53,19 @@ void MainMenuScene::onEnter(Registry& registry) {
         _refreshButtonEntity = EntityFactory::createButton(
             registry, "Refresh List", 300, 390, BTN_REFRESH_LIST, 300, 50, SceneType::MainMenu);
 
-        _instructionEntity = EntityFactory::createText(
-            registry, "Press ESC to quit", 250, 500, 0.8f, SceneType::MainMenu);
+        _instructionEntity = EntityFactory::createText(registry, "Press ESC to quit", 250, 500,
+                                                       0.8f, SceneType::MainMenu);
     } else {
-        _instructionEntity = EntityFactory::createText(
-            registry, "Connecting to server...", 250, 300, 1.0f, SceneType::MainMenu);
+        _instructionEntity = EntityFactory::createText(registry, "Connecting to server...", 250,
+                                                       300, 1.0f, SceneType::MainMenu);
     }
 }
 
-void MainMenuScene::onExit(Registry& registry) {
+void MainMenuScene::onExit(Registry &registry) {
     std::cout << "Exiting Main Menu Scene" << std::endl;
 }
 
-void MainMenuScene::tick_run(Registry& registry) {
+void MainMenuScene::tick_run(Registry &registry) {
     if (_inputManager.isKeyJustPressed(Key::Escape)) {
         std::cout << "ESC pressed, closing window..." << std::endl;
         _graphical.closeWindow();
@@ -80,8 +75,8 @@ void MainMenuScene::tick_run(Registry& registry) {
     handleButtonClicks(registry);
 }
 
-void MainMenuScene::handleButtonClicks(Registry& registry) {
-    auto& buttons = registry.get_components<component::Button>();
+void MainMenuScene::handleButtonClicks(Registry &registry) {
+    auto &buttons = registry.get_components<component::Button>();
 
     for (size_t i = 0; i < buttons.size(); ++i) {
         if (!buttons[i] || !buttons[i]->wasClicked)

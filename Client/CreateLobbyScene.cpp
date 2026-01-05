@@ -7,9 +7,9 @@
 
 #include "CreateLobbyScene.hpp"
 #include "EntityFactory.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
 
 #include "../Ecs/Components/Comp_SceneEntity.hpp"
 #include "../Ecs/Components/Comp_Text.hpp"
@@ -21,15 +21,10 @@ namespace scene {
 
 namespace Key = graphical_rtype::Key;
 
-CreateLobbyScene::CreateLobbyScene(graphical_rtype::GraphicalLibrary& graphical,
-                                   LobbyClient& lobby,
-                                   InputManager& inputManager,
-                                   network::INetworkFactory& factory,
-                                   const std::string& host)
-    : _graphical(graphical),
-      _lobby(lobby),
-      _inputManager(inputManager),
-      _factory(factory),
+CreateLobbyScene::CreateLobbyScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+                                   InputManager &inputManager, network::INetworkFactory &factory,
+                                   const std::string &host)
+    : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
       _host(host) {
     _inputManager.trackKey(Key::Escape);
     _inputManager.trackKey(Key::Enter);
@@ -41,38 +36,38 @@ CreateLobbyScene::CreateLobbyScene(graphical_rtype::GraphicalLibrary& graphical,
     }
 }
 
-void CreateLobbyScene::onEnter(Registry& registry) {
+void CreateLobbyScene::onEnter(Registry &registry) {
     std::cout << "Entering Create Lobby Scene" << std::endl;
 
     using namespace ecs::component;
 
-    _titleEntity = EntityFactory::createText(
-        registry, "CREATE LOBBY", 300, 100, 2.0f, SceneType::CreateLobby);
+    _titleEntity =
+        EntityFactory::createText(registry, "CREATE LOBBY", 300, 100, 2.0f, SceneType::CreateLobby);
 
-    _promptEntity = EntityFactory::createText(
-        registry, "Enter your name:", 250, 250, 1.0f, SceneType::CreateLobby);
+    _promptEntity = EntityFactory::createText(registry, "Enter your name:", 250, 250, 1.0f,
+                                              SceneType::CreateLobby);
 
-    _inputEntity = EntityFactory::createText(
-        registry, "> ", 250, 300, 1.2f, SceneType::CreateLobby);
+    _inputEntity =
+        EntityFactory::createText(registry, "> ", 250, 300, 1.2f, SceneType::CreateLobby);
 
-    _instructionEntity = EntityFactory::createText(
-        registry, "Press ENTER to create", 220, 400, 0.8f, SceneType::CreateLobby);
+    _instructionEntity = EntityFactory::createText(registry, "Press ENTER to create", 220, 400,
+                                                   0.8f, SceneType::CreateLobby);
 
-    _backInstructionEntity = EntityFactory::createText(
-        registry, "Press ESC to go back", 220, 450, 0.8f, SceneType::CreateLobby);
+    _backInstructionEntity = EntityFactory::createText(registry, "Press ESC to go back", 220, 450,
+                                                       0.8f, SceneType::CreateLobby);
 
-    _lobby.onLobbyJoined([this](const auto& lobbyInfo) {
+    _lobby.onLobbyJoined([this](const auto &lobbyInfo) {
         std::cout << "Lobby created! Switching to waiting room..." << std::endl;
         _lobbyJoined = true;
     });
 }
 
-void CreateLobbyScene::onExit(Registry& registry) {
+void CreateLobbyScene::onExit(Registry &registry) {
     std::cout << "Exiting Create Lobby Scene" << std::endl;
     _lobby.onLobbyJoined(nullptr);
 }
 
-void CreateLobbyScene::tick_run(Registry& registry) {
+void CreateLobbyScene::tick_run(Registry &registry) {
     _frameCount++;
 
     handleTextInput(registry);
@@ -85,10 +80,10 @@ void CreateLobbyScene::tick_run(Registry& registry) {
     }
 }
 
-void CreateLobbyScene::handleTextInput(Registry& registry) {
+void CreateLobbyScene::handleTextInput(Registry &registry) {
     if (_inputManager.isKeyJustPressed(Key::Escape)) {
-        _sceneManager->switchScene(std::make_unique<MainMenuScene>(
-            _graphical, _lobby, _inputManager, _factory, _host));
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
         return;
     }
 
@@ -121,8 +116,8 @@ void CreateLobbyScene::handleTextInput(Registry& registry) {
     }
 }
 
-void CreateLobbyScene::updateInputDisplay(Registry& registry) {
-    auto& textComponents = registry.get_components<component::Text>();
+void CreateLobbyScene::updateInputDisplay(Registry &registry) {
+    auto &textComponents = registry.get_components<component::Text>();
 
     if (_inputEntity < textComponents.size() && textComponents[_inputEntity].has_value()) {
         std::string displayText = "> " + _textInput;

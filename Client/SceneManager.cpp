@@ -7,15 +7,15 @@
 
 #include "SceneManager.hpp"
 
-SceneManager::SceneManager(Registry& registry) : _registry(registry) {}
+SceneManager::SceneManager(Registry &registry) : _registry(registry) {}
 
-void SceneManager::tick_run(Registry& registry) {
+void SceneManager::tick_run(Registry &registry) {
     if (_currentScene) {
         _currentScene->tick_run(registry);
     }
 }
 
-void SceneManager::render(Registry& registry) {
+void SceneManager::render(Registry &registry) {
     if (_currentScene) {
         _currentScene->render(registry);
     }
@@ -26,7 +26,7 @@ void SceneManager::switchScene(std::unique_ptr<ecs::scene::IScene> newScene) {
     _hasPendingSwitch = true;
 }
 
-void SceneManager::processPendingSwitch(Registry& registry) {
+void SceneManager::processPendingSwitch(Registry &registry) {
     if (!_hasPendingSwitch || !_pendingScene) {
         return;
     }
@@ -51,14 +51,12 @@ void SceneManager::processPendingSwitch(Registry& registry) {
     }
 }
 
-bool SceneManager::hasScene() const {
-    return _currentScene != nullptr || _hasPendingSwitch;
-}
+bool SceneManager::hasScene() const { return _currentScene != nullptr || _hasPendingSwitch; }
 
-void SceneManager::cleanupSceneEntities(Registry& registry) {
+void SceneManager::cleanupSceneEntities(Registry &registry) {
     try {
-        auto& sceneEntities = registry.get_components<ecs::component::SceneEntity>();
-        auto& entityManager = registry.get_entity_manager();
+        auto &sceneEntities = registry.get_components<ecs::component::SceneEntity>();
+        auto &entityManager = registry.get_entity_manager();
 
         std::vector<size_t> entitiesToKill;
 
@@ -74,11 +72,11 @@ void SceneManager::cleanupSceneEntities(Registry& registry) {
             registry.kill_entity(entity);
         }
 
-        std::cout << "[SceneManager] Cleaned up " << entitiesToKill.size()
-                  << " scene entities" << std::endl;
+        std::cout << "[SceneManager] Cleaned up " << entitiesToKill.size() << " scene entities"
+                  << std::endl;
 
-    } catch (const std::exception& e) {
-        std::cout << "[SceneManager] Warning: Could not cleanup scene entities: "
-                  << e.what() << std::endl;
+    } catch (const std::exception &e) {
+        std::cout << "[SceneManager] Warning: Could not cleanup scene entities: " << e.what()
+                  << std::endl;
     }
 }

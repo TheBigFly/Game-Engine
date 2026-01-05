@@ -136,21 +136,15 @@ void LobbyClient::poll() {
     }
 }
 
-void LobbyClient::onReceive(ReceiveCallback callback) {
-    _externalReceiveCallback = callback;
-}
+void LobbyClient::onReceive(ReceiveCallback callback) { _externalReceiveCallback = callback; }
 
-void LobbyClient::onConnect(ConnectCallback callback) {
-    _externalConnectCallback = callback;
-}
+void LobbyClient::onConnect(ConnectCallback callback) { _externalConnectCallback = callback; }
 
 void LobbyClient::onDisconnect(DisconnectCallback callback) {
     _externalDisconnectCallback = callback;
 }
 
-void LobbyClient::onError(ErrorCallback callback) {
-    _externalErrorCallback = callback;
-}
+void LobbyClient::onError(ErrorCallback callback) { _externalErrorCallback = callback; }
 
 void LobbyClient::handleIncomingMessage(const std::vector<uint8_t> &data) {
     // Propagate to external callback if set

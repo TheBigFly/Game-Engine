@@ -14,7 +14,7 @@
 
 class InputManager {
   public:
-    explicit InputManager(graphical_rtype::GraphicalLibrary& graphical);
+    explicit InputManager(graphical_rtype::GraphicalLibrary &graphical);
     ~InputManager() = default;
 
     void update();
@@ -31,9 +31,9 @@ class InputManager {
     void trackMouseButton(int button);
 
   private:
-    bool getState(const std::unordered_map<int, bool>& stateMap, int id) const;
+    bool getState(const std::unordered_map<int, bool> &stateMap, int id) const;
 
-    graphical_rtype::GraphicalLibrary& _graphical;
+    graphical_rtype::GraphicalLibrary &_graphical;
 
     std::unordered_set<int> _trackedKeys;
     std::unordered_map<int, bool> _currentKeyState;

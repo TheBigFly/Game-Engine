@@ -21,29 +21,27 @@ namespace scene {
 
 class CreateLobbyScene : public IScene {
   public:
-    CreateLobbyScene(graphical_rtype::GraphicalLibrary& graphical,
-                     LobbyClient& lobby,
-                     InputManager& inputManager,
-                     network::INetworkFactory& factory,
-                     const std::string& host);
+    CreateLobbyScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+                     InputManager &inputManager, network::INetworkFactory &factory,
+                     const std::string &host);
     ~CreateLobbyScene() override = default;
 
-    void tick_run(Registry& registry) override;
-    void onEnter(Registry& registry) override;
-    void onExit(Registry& registry) override;
-    void setSceneManager(SceneManager* manager) override { _sceneManager = manager; }
-    SceneManager* getSceneManager() const override { return _sceneManager; }
+    void tick_run(Registry &registry) override;
+    void onEnter(Registry &registry) override;
+    void onExit(Registry &registry) override;
+    void setSceneManager(SceneManager *manager) override { _sceneManager = manager; }
+    SceneManager *getSceneManager() const override { return _sceneManager; }
 
   private:
-    void handleTextInput(Registry& registry);
-    void updateInputDisplay(Registry& registry);
+    void handleTextInput(Registry &registry);
+    void updateInputDisplay(Registry &registry);
 
-    graphical_rtype::GraphicalLibrary& _graphical;
-    LobbyClient& _lobby;
-    InputManager& _inputManager;
-    network::INetworkFactory& _factory;
+    graphical_rtype::GraphicalLibrary &_graphical;
+    LobbyClient &_lobby;
+    InputManager &_inputManager;
+    network::INetworkFactory &_factory;
     std::string _host;
-    SceneManager* _sceneManager = nullptr;
+    SceneManager *_sceneManager = nullptr;
 
     std::string _textInput;
     std::string _playerName;
