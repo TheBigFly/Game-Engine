@@ -97,6 +97,7 @@ class RTypeServer : public network::AsioServer {
     void processPlayerDeaths();
     void processPowerupSpawns();
     void processGameStateChanges();
+    void checkGameState();
 
     uint32_t spawnEntity(float x, float y, network::payload::EntityType type, float vx = 0,
                          float vy = 0, int32_t health = 100, uint32_t ownerId = 0);

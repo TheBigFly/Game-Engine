@@ -194,19 +194,12 @@ void RTypeServer::processSpawnRequests() {
     _collision->clearCollisions();
 }
 
-void RTypeServer::checkGameState() {
-    bool hasEnemies = false;
-    bool hasBoss = false;
-    for (const auto &[netId, type] : _entityTypes) {
-        if (type == network::payload::EntityType::ENEMY_BASIC ||
-            type == network::payload::EntityType::ENEMY_FAST ||
-            type == network::payload::EntityType::ENEMY_TANK ||
-            type == network::payload::EntityType::ENEMY_SHOOTER) {
-            hasEnemies = true;
-        }
-        if (type == network::payload::EntityType::ENEMY_BOSS) {
-            hasBoss = true;
-            hasEnemies = true;
+void RTypeServer::processHealthUpdates() {
+    auto &healths = _registry.get_components<ecs::component::Health>();
+    for (const auto &update : _context.healthUpdates) {
+        size_t entity = findEntityByNetworkId(update.networkId);
+        if (entity != SIZE_MAX && entity < healths.size() && healths[entity].has_value()) {
+            broadcastEntityHealth(update.networkId, healths[entity]->current, healths[entity]->max);
         }
     }
 }
@@ -240,15 +233,35 @@ void RTypeServer::processDestroyRequests() {
     }
 }
 
+void RTypeServer::processGameStateChanges() {
+    checkGameState();
+}
+
+void RTypeServer::checkGameState() {
+    bool hasEnemies = false;
+    bool hasBoss = false;
+    for (const auto &[netId, type] : _entityTypes) {
+        if (type == network::payload::EntityType::ENEMY_BASIC ||
+            type == network::payload::EntityType::ENEMY_FAST ||
+            type == network::payload::EntityType::ENEMY_TANK ||
+            type == network::payload::EntityType::ENEMY_SHOOTER) {
+            hasEnemies = true;
+        }
+        if (type == network::payload::EntityType::ENEMY_BOSS) {
+            hasBoss = true;
+            hasEnemies = true;
+        }
+    }
+
     if (_waveManager.isLevelComplete() && !hasEnemies) {
-        _state = GameState::VICTORY;
+        _context.gameState = GameState::VICTORY;
         broadcastGameEnd(true);
         std::cout << "[RTypeServer] VICTORY! Final score: " << getTotalScore() << std::endl;
         return;
     }
 
     if (_waveManager.isBossWave() && !hasBoss) {
-        _state = GameState::VICTORY;
+        _context.gameState = GameState::VICTORY;
         broadcastGameEnd(true);
         std::cout << "[RTypeServer] VICTORY! Boss defeated! Final score: " << getTotalScore()
                   << std::endl;
@@ -256,7 +269,7 @@ void RTypeServer::processDestroyRequests() {
     }
 
     if (getAlivePlayerCount() == 0 && _connectedPlayers > 0) {
-        _state = GameState::DEFEAT;
+        _context.gameState = GameState::DEFEAT;
         broadcastGameEnd(false);
         std::cout << "[RTypeServer] DEFEAT! Final score: " << getTotalScore() << std::endl;
     }
