@@ -77,5 +77,21 @@ namespace ecs {
 
             return draw;
         }
+        Drawable Generate_Drawable::Generate_FastEnnemy()
+        {
+            std::string texture_path = "Client/Graphical/sprites/Ennemy_Fast.gif";
+            int layer = 5;
+            int width = 21;
+            int height = 25;
+            int rect_height = 25;
+            int rect_width = 21;
+            int left_corner_width = 5;
+            int left_corner_height = 5;
+            float scale = 1.0f;
+            int nb_sprites = 8;
+            Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale, nb_sprites);
+
+            return draw;
+        }
     }
 }
