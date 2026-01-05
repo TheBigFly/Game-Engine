@@ -11,7 +11,9 @@
 #include "../Ecs/Components/Comp_Damage.hpp"
 #include "../Ecs/Components/Comp_Destructible.hpp"
 #include "../Ecs/Components/Comp_EntityType.hpp"
+#include "../Ecs/Components/Comp_FireCooldown.hpp"
 #include "../Ecs/Components/Comp_Health.hpp"
+#include "../Ecs/Components/Comp_Input.hpp"
 #include "../Ecs/Components/Comp_Lifetime.hpp"
 #include "../Ecs/Components/Comp_NetworkId.hpp"
 #include "../Ecs/Components/Comp_Owner.hpp"
@@ -22,10 +24,18 @@
 #include "../Ecs/Systems/Sys_Movement.hpp"
 #include "Game/GameConfig.hpp"
 #include "Game/WaveManager.hpp"
+#include "Systems/ServerContext.hpp"
 #include "Systems/Sys_Bounds.hpp"
+#include "Systems/Sys_CleanupProcessing.hpp"
+#include "Systems/Sys_DamageProcessing.hpp"
 #include "Systems/Sys_EnemyAI.hpp"
+#include "Systems/Sys_GameRules.hpp"
+#include "Systems/Sys_InputProcessing.hpp"
+#include "Systems/Sys_NetworkSync.hpp"
 #include "Systems/Sys_ServerCollision.hpp"
 #include "Systems/Sys_ServerLifetime.hpp"
+#include "Systems/Sys_Shooting.hpp"
+#include "Systems/Sys_WaveSpawner.hpp"
 
 #include <chrono>
 #include <iostream>
@@ -37,14 +47,13 @@
 
 namespace rtype {
 
-enum class GameState { WAITING_PLAYERS, RUNNING, VICTORY, DEFEAT, ENDED };
+using GameState = system::GameState;
 
 struct PlayerData {
     network::ClientId clientId;
     uint32_t networkId;
     std::string name;
     uint32_t score = 0;
-    float fireCooldown = 0.0f;
     bool connected = true;
     std::chrono::steady_clock::time_point lastActivity;
 };
@@ -64,7 +73,7 @@ class RTypeServer : public network::AsioServer {
 
     void update(float deltaTime);
 
-    GameState getState() const { return _state; }
+    GameState getState() const { return _context.gameState; }
     uint32_t getTotalScore() const;
     uint8_t getAlivePlayerCount() const;
 
@@ -78,19 +87,22 @@ class RTypeServer : public network::AsioServer {
     void handlePlayerInput(network::ClientId clientId, network::Packet &packet);
     void handlePing(network::ClientId clientId, network::Packet &packet);
 
-    void updateGame(float deltaTime);
-    void updateSystems(float deltaTime);
-    void processCollisions();
-    void checkGameState();
+    void runSystems();
+    void processSystemResults();
+    void processSpawnRequests();
+    void processMissileRequests();
+    void processHealthUpdates();
+    void processScoreUpdates();
+    void processDestroyRequests();
+    void processPlayerDeaths();
+    void processPowerupSpawns();
+    void processGameStateChanges();
+
     uint32_t spawnEntity(float x, float y, network::payload::EntityType type, float vx = 0,
                          float vy = 0, int32_t health = 100, uint32_t ownerId = 0);
     void destroyEntity(uint32_t networkId);
-    void spawnPlayerMissile(uint32_t playerNetId);
-    void spawnEnemyMissile(uint32_t enemyNetId, float x, float y);
-    void spawnPowerup(float x, float y);
     void spawnPlayer(network::ClientId clientId, const std::string &name);
     void killPlayer(uint32_t playerNetId);
-    void respawnPlayer(uint32_t playerNetId);
     void addScore(uint32_t playerNetId, uint32_t points);
     PlayerData *getPlayerByNetworkId(uint32_t networkId);
     PlayerData *getPlayerByClientId(network::ClientId clientId);
@@ -103,22 +115,30 @@ class RTypeServer : public network::AsioServer {
     void broadcastScoreUpdate(uint32_t playerNetId, uint32_t score);
     void broadcastGameStart();
     void broadcastGameEnd(bool victory);
-    void syncAllPositions();
     void sendGameStateToClient(network::ClientId clientId);
 
     size_t findEntityByNetworkId(uint32_t networkId) const;
     void registerComponents();
-    uint32_t getScoreForEnemy(network::payload::EntityType type);
+    void initializeSystems();
+    void setupContextCallbacks();
+    void updateContextState();
 
     Registry _registry;
+    system::ServerContext _context;
 
+    std::shared_ptr<system::InputProcessing> _inputProcessing;
+    std::shared_ptr<system::Shooting> _shooting;
+    std::shared_ptr<ecs::system::Movement> _movement;
     std::shared_ptr<system::EnemyAI> _enemyAI;
     std::shared_ptr<system::ServerCollision> _collision;
+    std::shared_ptr<system::DamageProcessing> _damageProcessing;
     std::shared_ptr<system::Bounds> _bounds;
     std::shared_ptr<system::ServerLifetime> _lifetime;
-    std::shared_ptr<ecs::system::Movement> _movement;
+    std::shared_ptr<system::CleanupProcessing> _cleanupProcessing;
+    std::shared_ptr<system::WaveSpawner> _waveSpawner;
+    std::shared_ptr<system::GameRules> _gameRules;
+    std::shared_ptr<system::NetworkSync> _networkSync;
 
-    GameState _state = GameState::WAITING_PLAYERS;
     WaveManager _waveManager;
     uint8_t _levelId = 1;
     uint32_t _seed = 0;
@@ -130,12 +150,10 @@ class RTypeServer : public network::AsioServer {
     uint8_t _connectedPlayers = 0;
 
     std::unordered_map<uint32_t, network::payload::EntityType> _entityTypes;
-    float _syncTimer = 0.0f;
     float _gameTime = 0.0f;
+    float _endGameTimer = 0.0f;
 
-    static constexpr float SYNC_INTERVAL = 0.05f;
-    static constexpr float RESPAWN_DELAY = 3.0f;
-    static constexpr uint8_t MAX_LIVES = 3;
+    static constexpr float END_GAME_DELAY = 5.0f;
 };
 
 } // namespace rtype
