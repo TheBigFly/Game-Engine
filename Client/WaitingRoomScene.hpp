@@ -1,58 +1,61 @@
+/*
+** EPITECH PROJECT, 2025
+** RType
+** File description:
+** WaitingRoomScene - Scene for waiting in lobby before game starts
+*/
+
 #ifndef WAITINGROOMSCENE_HPP
 #define WAITINGROOMSCENE_HPP
 
-#include "../../Client/Graphical/GraphicalLibrary.hpp"
-#include "../../Client/LobbyClient.hpp"
+#include "../Ecs/Systems/IScene.hpp"
 #include "../Network/Interface/INetworkFactory.hpp"
-#include "../Systems/Sys_DrawText.hpp"
-#include "AScene.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
+#include "InputManager.hpp"
+#include "LobbyClient.hpp"
 #include "SceneManager.hpp"
-#include <map>
+#include <string>
 
 namespace ecs {
 namespace scene {
 
-class WaitingRoomScene : public AScene {
+class WaitingRoomScene : public IScene {
   public:
-    WaitingRoomScene(graphical_rtype::GraphicalLibrary &_graphical, LobbyClient &lobby,
-                     network::INetworkFactory &factory, const std::string &host,
-                     const std::string &playerName);
+    WaitingRoomScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+                     InputManager &inputManager, network::INetworkFactory &factory,
+                     const std::string &host, const std::string &playerName);
     ~WaitingRoomScene() override = default;
 
-    void onEnter() override;
-    void onExit() override;
-    void update(float deltaTime) override;
-    void render() override;
+    void tick_run(Registry &registry) override;
+    void onEnter(Registry &registry) override;
+    void onExit(Registry &registry) override;
+    void setSceneManager(SceneManager *manager) override { _sceneManager = manager; }
+    SceneManager *getSceneManager() const override { return _sceneManager; }
 
   private:
-    bool wasKeyJustPressed(int key);
-    void updatePlayerList();
-    size_t createTextEntity(const std::string &text, float x, float y, float scale = 1.0f);
+    void updatePlayerList(Registry &registry);
 
     graphical_rtype::GraphicalLibrary &_graphical;
     LobbyClient &_lobby;
+    InputManager &_inputManager;
     network::INetworkFactory &_factory;
     std::string _host;
     std::string _playerName;
+    SceneManager *_sceneManager = nullptr;
 
-    std::unique_ptr<ecs::system::TextRenderer> _drawTextSystem;
-    std::map<int, bool> _previousKeyState;
-
-    bool _entitiesCreated = false;
     bool _shouldStartGame = false;
     uint16_t _gamePort = 0;
 
-    size_t _titleEntity;
-    size_t _lobbyIdEntity;
-    size_t _playersLabelEntity;
-    size_t _player1Entity;
-    size_t _player2Entity;
-    size_t _player3Entity;
-    size_t _player4Entity;
-    size_t _instructionEntity;
-    size_t _backInstructionEntity;
+    size_t _titleEntity = 0;
+    size_t _lobbyIdEntity = 0;
+    size_t _playersLabelEntity = 0;
+    size_t _player1Entity = 0;
+    size_t _player2Entity = 0;
+    size_t _player3Entity = 0;
+    size_t _player4Entity = 0;
+    size_t _instructionEntity = 0;
+    size_t _backInstructionEntity = 0;
 };
-
 } // namespace scene
 } // namespace ecs
 

@@ -2,40 +2,42 @@
 ** EPITECH PROJECT, 2025
 ** RType
 ** File description:
-** GameScene
+** GameScene - Main gameplay scene
 */
 
 #ifndef GAMESCENE_HPP_
 #define GAMESCENE_HPP_
 
+#include "../Ecs/Systems/IScene.hpp"
 #include "../Ecs/Systems/Sys_DrawSprite.hpp"
-#include "../Network/Asio/AsioNetworkFactory.hpp"
-#include "AScene.hpp"
+#include "../Network/Interface/INetworkFactory.hpp"
 #include "GameClient.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
+#include "InputManager.hpp"
+#include "LobbyClient.hpp"
 #include "SceneManager.hpp"
-#include <map>
 #include <memory>
 #include <string>
 
 namespace ecs {
 namespace scene {
 
-class GameScene : public AScene {
+class GameScene : public IScene {
   public:
-    GameScene(graphical_rtype::GraphicalLibrary &graphical, network::INetworkFactory &factory,
+    GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+              InputManager &inputManager, network::INetworkFactory &factory,
               const std::string &host, uint16_t port, const std::string &playerName);
-
     ~GameScene() override = default;
 
-    void onEnter() override;
-    void onExit() override;
-    void update(float deltaTime) override;
-    void render() override;
+    void tick_run(Registry &registry) override;
+    void onEnter(Registry &registry) override;
+    void onExit(Registry &registry) override;
+    void render(Registry &registry) override;
+    void setSceneManager(SceneManager *manager) override { _sceneManager = manager; }
+    SceneManager *getSceneManager() const override { return _sceneManager; }
 
   private:
     void handleInput();
-    bool wasKeyJustPressed(int key);
 
     // GameClient event callbacks
     void onEntitySpawn(uint32_t entityId, network::payload::EntityType type, float x, float y);
@@ -44,21 +46,22 @@ class GameScene : public AScene {
     void onGameEnd(bool victory, int32_t finalScore);
 
     graphical_rtype::GraphicalLibrary &_graphical;
+    LobbyClient &_lobby;
+    InputManager &_inputManager;
+    network::INetworkFactory &_factory;
     std::string _host;
     uint16_t _port;
     std::string _playerName;
+    SceneManager *_sceneManager = nullptr;
 
     std::unique_ptr<GameClient> _gameClient;
     std::unique_ptr<ecs::system::DrawSprite> _drawSpriteSystem;
 
     InputState _currentInput;
-    std::map<int, bool> _previousKeyState;
-
     int32_t _currentScore = 0;
     bool _gameEnded = false;
     bool _victory = false;
 };
-
 } // namespace scene
 } // namespace ecs
 

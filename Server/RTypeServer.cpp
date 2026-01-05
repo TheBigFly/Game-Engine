@@ -191,14 +191,22 @@ void RTypeServer::processSpawnRequests() {
     for (const auto &spawn : _context.entitiesToSpawn) {
         spawnEntity(spawn.x, spawn.y, spawn.type, spawn.vx, spawn.vy, spawn.health, spawn.ownerId);
     }
+    _collision->clearCollisions();
 }
 
-void RTypeServer::processHealthUpdates() {
-    auto &healths = _registry.get_components<ecs::component::Health>();
-    for (const auto &update : _context.healthUpdates) {
-        size_t entity = findEntityByNetworkId(update.networkId);
-        if (entity != SIZE_MAX && entity < healths.size() && healths[entity]) {
-            broadcastEntityHealth(update.networkId, healths[entity]->current, healths[entity]->max);
+void RTypeServer::checkGameState() {
+    bool hasEnemies = false;
+    bool hasBoss = false;
+    for (const auto &[netId, type] : _entityTypes) {
+        if (type == network::payload::EntityType::ENEMY_BASIC ||
+            type == network::payload::EntityType::ENEMY_FAST ||
+            type == network::payload::EntityType::ENEMY_TANK ||
+            type == network::payload::EntityType::ENEMY_SHOOTER) {
+            hasEnemies = true;
+        }
+        if (type == network::payload::EntityType::ENEMY_BOSS) {
+            hasBoss = true;
+            hasEnemies = true;
         }
     }
 }
@@ -232,12 +240,23 @@ void RTypeServer::processDestroyRequests() {
     }
 }
 
-void RTypeServer::processGameStateChanges() {
-    if (_context.victoryTriggered) {
+    if (_waveManager.isLevelComplete() && !hasEnemies) {
+        _state = GameState::VICTORY;
         broadcastGameEnd(true);
         std::cout << "[RTypeServer] VICTORY! Final score: " << getTotalScore() << std::endl;
+        return;
     }
-    if (_context.defeatTriggered) {
+
+    if (_waveManager.isBossWave() && !hasBoss) {
+        _state = GameState::VICTORY;
+        broadcastGameEnd(true);
+        std::cout << "[RTypeServer] VICTORY! Boss defeated! Final score: " << getTotalScore()
+                  << std::endl;
+        return;
+    }
+
+    if (getAlivePlayerCount() == 0 && _connectedPlayers > 0) {
+        _state = GameState::DEFEAT;
         broadcastGameEnd(false);
         std::cout << "[RTypeServer] DEFEAT! Final score: " << getTotalScore() << std::endl;
     }
