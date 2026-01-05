@@ -13,6 +13,7 @@
 #include "../Ecs/Components/Comp_Position.hpp"
 #include "../Ecs/Components/Comp_Velocity.hpp"
 #include "../Ecs/Registry/Registry.hpp"
+#include "Generate_Drawable.hpp"
 
 #include <functional>
 #include <iostream>
@@ -78,6 +79,7 @@ class GameClient {
 
   network::IClientPtr _network;
   Registry _registry;
+  ecs::component::Generate_Drawable _generator;
 
   std::unordered_map<uint32_t, size_t> _networkToEntity;
 
