@@ -27,6 +27,12 @@ class AsioTcpClient : public ITcpClient {
     void onDisconnect(DisconnectCallback callback) override;
     void onError(ErrorCallback callback) override;
 
+  protected:
+    virtual void onTcpConnect();
+    virtual void onTcpDisconnect();
+    virtual void onTcpReceive(const std::vector<uint8_t> &data);
+    virtual void onTcpError(const std::string &error);
+
   private:
     void startReceive();
     void processReceivedMessages();

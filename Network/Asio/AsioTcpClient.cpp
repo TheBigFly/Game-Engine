@@ -17,14 +17,10 @@ bool AsioTcpClient::connect(const std::string &host, uint16_t port) {
 
         startReceive();
 
-        if (_connectCallback) {
-            _connectCallback();
-        }
+        onTcpConnect();
         return true;
     } catch (const std::exception &e) {
-        if (_errorCallback) {
-            _errorCallback(std::string("Connection failed: ") + e.what());
-        }
+        onTcpError(std::string("Connection failed: ") + e.what());
         return false;
     }
 }
@@ -39,9 +35,7 @@ void AsioTcpClient::disconnect() {
             _socket.close(ec);
         }
 
-        if (_disconnectCallback) {
-            _disconnectCallback();
-        }
+        onTcpDisconnect();
     }
 }
 
@@ -64,9 +58,7 @@ void AsioTcpClient::send(const std::vector<uint8_t> &data) {
 
         asio::write(_socket, asio::buffer(buffer));
     } catch (const std::exception &e) {
-        if (_errorCallback) {
-            _errorCallback(std::string("Send failed: ") + e.what());
-        }
+        onTcpError(std::string("Send failed: ") + e.what());
         disconnect();
     }
 }
@@ -104,9 +96,7 @@ void AsioTcpClient::startReceive() {
                                                 (static_cast<uint32_t>(_sizeBuffer[3]) << 24);
 
                          if (payloadSize > 65536) {
-                             if (_errorCallback) {
-                                 _errorCallback("Received message too large");
-                             }
+                             onTcpError("Received message too large");
                              disconnect();
                              return;
                          }
@@ -131,21 +121,36 @@ void AsioTcpClient::processReceivedMessages() {
     std::lock_guard<std::mutex> lock(_queueMutex);
 
     while (!_receivedMessages.empty()) {
-        if (_receiveCallback) {
-            _receiveCallback(_receivedMessages.front());
-        }
+        onTcpReceive(_receivedMessages.front());
         _receivedMessages.pop();
     }
 }
 
+void AsioTcpClient::onTcpConnect() {
+    if (_connectCallback)
+        _connectCallback();
+}
+
+void AsioTcpClient::onTcpDisconnect() {
+    if (_disconnectCallback)
+        _disconnectCallback();
+}
+
+void AsioTcpClient::onTcpReceive(const std::vector<uint8_t> &data) {
+    if (_receiveCallback)
+        _receiveCallback(data);
+}
+
+void AsioTcpClient::onTcpError(const std::string &error) {
+    if (_errorCallback)
+        _errorCallback(error);
+}
+
 void AsioTcpClient::onReceive(ReceiveCallback callback) { _receiveCallback = std::move(callback); }
-
 void AsioTcpClient::onConnect(ConnectCallback callback) { _connectCallback = std::move(callback); }
-
 void AsioTcpClient::onDisconnect(DisconnectCallback callback) {
     _disconnectCallback = std::move(callback);
 }
-
 void AsioTcpClient::onError(ErrorCallback callback) { _errorCallback = std::move(callback); }
 
 } // namespace network
