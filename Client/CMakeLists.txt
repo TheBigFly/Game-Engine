@@ -12,6 +12,7 @@ set(CLIENT_SOURCES
     CreateLobbyScene.cpp
     LobbyListScene.cpp
     WaitingRoomScene.cpp
+    Generate_Drawable.cpp
 )
 
 add_subdirectory(Graphical)

@@ -216,39 +216,47 @@ size_t GameClient::findEntityByNetworkId(uint32_t networkId) const {
 }
 
 size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) {
-    if (findEntityByNetworkId(data.entityId) != SIZE_MAX) {
-        return findEntityByNetworkId(data.entityId);
-    }
+  if (findEntityByNetworkId(data.entityId) != SIZE_MAX) {
+    return findEntityByNetworkId(data.entityId);
+  }
 
-    size_t entity = _registry.spawn_entity();
+  size_t entity = _registry.spawn_entity();
 
-    _registry.add_component(entity, ecs::component::Position{data.x, data.y});
-    _registry.add_component(entity, ecs::component::Velocity{data.velocityX, data.velocityY});
-    _registry.add_component(entity, ecs::component::Health{data.health, data.health});
-    _registry.add_component(entity, ecs::component::NetworkId{data.entityId});
+  _registry.add_component(entity, ecs::component::Position{data.x, data.y});
+  _registry.add_component(entity, ecs::component::Velocity{data.velocityX, data.velocityY});
+  _registry.add_component(entity, ecs::component::Health{data.health, data.health});
+  _registry.add_component(entity, ecs::component::NetworkId{data.entityId});
 
-    std::string sprite = getSpriteForType(data.type);
-    if (!sprite.empty()) {
-        _registry.add_component(entity, ecs::component::Drawable{
-                                            sprite, // texturePath
-                                            0,      // layer
-                                            88,     // width
-                                            31,     // height
-                                            31,     // rect_height
-                                            88,     // rect_width
-                                            0,      // left_corner_width
-                                            0,      // left_corner_height
-                                            1.0f    // scale
-                                        });
-        std::cout << "[GameClient] Created entity " << data.entityId << " at (" << data.x << ","
-                  << data.y << ") with sprite: " << sprite << std::endl;
-    } else {
-        std::cout << "[GameClient] WARNING: No sprite for entity type "
-                  << static_cast<int>(data.type) << std::endl;
-    }
+  std::string sprite = getSpriteForType(data.type);
+  switch (data.type) {
+      case network::payload::EntityType::PLAYER:
+          _registry.add_component(entity, _generator.Generate_Player1());
+          break;
+      case network::payload::EntityType::PLAYER_MISSILE:
+          _registry.add_component(entity, _generator.Generate_Lazer());
+          break;
+      case network::payload::EntityType::ENEMY_LASER:
+          _registry.add_component(entity, _generator.Generate_Lazer());
+          break;
+      case network::payload::EntityType::ENEMY_MISSILE:
+          _registry.add_component(entity, _generator.Generate_Bullet());
+          break;
+      case network::payload::EntityType::ENEMY_BASIC:
+          _registry.add_component(entity, _generator.Generate_FastEnnemy());
+          break;
+      case network::payload::EntityType::ENEMY_BOSS:
+          _registry.add_component(entity, _generator.Generate_BossEnnemy());
+          break;
+      case network::payload::EntityType::ENEMY_TANK:
+          _registry.add_component(entity, _generator.Generate_TankEnnemy());
+          break;
+  }
+    std::cout << "[GameClient] Created entity " << data.entityId << " at (" << data.x << ","
+              << data.y << ") with sprite: " << sprite << std::endl;
 
-    _networkToEntity[data.entityId] = entity;
-    return entity;
+  _networkToEntity[data.entityId] = entity;
+
+  return entity;
 }
 
 std::string GameClient::getSpriteForType(network::payload::EntityType type) const {
