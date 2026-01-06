@@ -7,6 +7,7 @@
 
 #include "GraphicalLibrary.hpp"
 #include "DrawableTextures.hpp"
+#include <SFML/Audio.hpp>
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
@@ -16,6 +17,7 @@
 #include <cctype>
 #include <iostream>
 #include <memory>
+#include <list>
 #include <unordered_map>
 
 namespace graphical_rtype {
@@ -25,12 +27,29 @@ struct GraphicalLibrary::Graphical_Impl {
     std::optional<sf::Event> event;
     sf::Font font;
     std::unordered_map<std::string, sf::Texture> textureCache;
+    sf::SoundBuffer Shootbuffer;
+    std::list<sf::Sound> sounds;
 
     Graphical_Impl() = default;
 };
 
 GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) {}
 
+void GraphicalLibrary::playShoot() {
+    impl->sounds.emplace_back(impl->Shootbuffer);
+    impl->sounds.back().setVolume(100.f);
+    impl->sounds.back().play();
+}
+
+
+void GraphicalLibrary::soundUpdate() {
+    for (auto it = impl->sounds.begin(); it != impl->sounds.end();) {
+        if (it->getStatus() == sf::Sound::Status::Stopped)
+            it = impl->sounds.erase(it);
+        else
+            ++it;
+    }
+}
 GraphicalLibrary::~GraphicalLibrary() = default;
 
 void GraphicalLibrary::createWindow(int width, int height, std::string title) {
@@ -52,9 +71,15 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title) {
     }
 
     this->impl->display_window.create(sf::VideoMode(sf::Vector2u(width, height)), title);
+    if (!this->impl->Shootbuffer.loadFromFile(
+            "Client/Graphical/sounds/shoot.wav")) {
+        std::cerr << "Erreur : impossible de charger shoot.wav\n";
+    }
 }
 
-void GraphicalLibrary::display_game_window() { this->impl->display_window.display(); }
+void GraphicalLibrary::display_game_window() {
+    this->impl->display_window.display(); 
+}
 
 void GraphicalLibrary::clearWindow() { this->impl->display_window.clear(sf::Color::Black); }
 
@@ -190,7 +215,7 @@ bool GraphicalLibrary::isMouseButtonPressed(int button) {
 }
 
 void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_x, float pos_y,
-                                      int width, int height) {
+                                       int width, int height) {
     auto &cache = this->impl->textureCache;
 
     if (cache.find(texturePath) == cache.end()) {
@@ -215,5 +240,4 @@ void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_
 
     this->impl->display_window.draw(sprite);
 }
-
 } // namespace graphical_rtype

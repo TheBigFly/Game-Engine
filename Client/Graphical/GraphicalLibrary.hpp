@@ -47,6 +47,8 @@ class GraphicalLibrary : public IGraphicalLIbrary {
     void closeWindow() override;
     void drawBackground(const std::string &texturePath, float pos_x, float pos_y, int width,
                         int height) override;
+    void playShoot() override;
+    void soundUpdate() override;
 
   protected:
   private:
