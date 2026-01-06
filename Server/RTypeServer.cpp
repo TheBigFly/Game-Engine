@@ -78,7 +78,8 @@ void RTypeServer::setExpectedPlayers(const std::vector<std::string> &playerNames
     std::cout << "[RTypeServer] Expecting " << playerNames.size() << " players" << std::endl;
 }
 
-void RTypeServer::setLevel(uint8_t levelId) { _levelId = levelId; }
+void RTypeServer::setLevel(uint8_t levelId) { _levelId = levelId;
+}
 
 void RTypeServer::setSeed(uint32_t seed) {
     _seed = seed;
@@ -249,6 +250,12 @@ void RTypeServer::checkGameState() {
             hasBoss = true;
             hasEnemies = true;
         }
+    }
+
+    if (_context.gameState == GameState::RUNNING && _players.empty()) {
+        std::cout << "[RTypeServer] All players disconnected. Ending game." << std::endl;
+        _context.gameState = GameState::ENDED;
+        return;
     }
 
     if (_waveManager.isLevelComplete() && !hasEnemies) {
@@ -588,7 +595,8 @@ void RTypeServer::sendGameStateToClient(network::ClientId clientId) {
             health = healths[entity]->current;
         }
 
-        auto type = _entityTypes.count(netId) ? _entityTypes.at(netId)
+        auto type = _entityTypes.count(netId) ?
+                                              _entityTypes.at(netId)
                                               : network::payload::EntityType::PLAYER;
 
         auto packet = network::PacketBuilder::entitySpawn(netId, type, positions[entity]->x,
@@ -604,7 +612,8 @@ void RTypeServer::sendGameStateToClient(network::ClientId clientId) {
 
 size_t RTypeServer::findEntityByNetworkId(uint32_t networkId) const {
     auto it = _networkToEntity.find(networkId);
-    return (it != _networkToEntity.end()) ? it->second : SIZE_MAX;
+    return (it != _networkToEntity.end()) ?
+                                          it->second : SIZE_MAX;
 }
 
 } // namespace rtype
