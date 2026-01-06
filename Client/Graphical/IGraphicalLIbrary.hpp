@@ -28,6 +28,8 @@ class IGraphicalLIbrary {
   virtual void pollEvents() = 0;
   virtual bool isMouseButtonPressed(int button) = 0;
   virtual void closeWindow() = 0;
+  virtual void drawBackground(const std::string &texturePath, float pos_x, float pos_y,
+                              int width, int height) = 0;
 
   protected:
   private:
