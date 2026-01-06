@@ -1,10 +1,3 @@
-/*
-** EPITECH PROJECT, 2025
-** RType
-** File description:
-** WaitingRoomScene - Implementation
-*/
-
 #include "WaitingRoomScene.hpp"
 #include "EntityFactory.hpp"
 #include "GameScene.hpp"
@@ -73,14 +66,27 @@ void WaitingRoomScene::onEnter(Registry &registry) {
         _gamePort = udpPort;
         _shouldStartGame = true;
     });
+
+    _lobby.onLobbyDeleted([this]() {
+        std::cout << "[WaitingRoomScene] Lobby has been deleted." << std::endl;
+        _shouldReturnToMenu = true;
+    });
 }
 
 void WaitingRoomScene::onExit(Registry &registry) {
     std::cout << "Exiting Waiting Room Scene" << std::endl;
     _lobby.onGameStart(nullptr);
+    _lobby.onLobbyDeleted(nullptr);
 }
 
 void WaitingRoomScene::tick_run(Registry &registry) {
+    if (_shouldReturnToMenu) {
+        std::cout << "[WaitingRoom] Returning to Main Menu (Lobby deleted)" << std::endl;
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+        return;
+    }
+
     updatePlayerList(registry);
 
     if (_shouldStartGame && _gamePort != 0) {
@@ -106,9 +112,6 @@ void WaitingRoomScene::tick_run(Registry &registry) {
             std::cout << "[WaitingRoom] Requesting to delete lobby " << (int)currentLobby->id
                       << std::endl;
             _lobby.deleteLobby(currentLobby->id);
-            _sceneManager->switchScene(std::make_unique<MainMenuScene>(
-                _graphical, _lobby, _inputManager, _factory, _host));
-            return;
         }
     }
 
