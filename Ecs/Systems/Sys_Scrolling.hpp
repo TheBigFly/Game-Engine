@@ -7,12 +7,12 @@ namespace ecs {
 namespace system {
 
 class Scrolling : public ISystem {
-public:
-  void tick_run(Registry &registry) override;
-  void setDeltaTime(float dt) { _deltaTime = dt; }
+  public:
+    void tick_run(Registry &registry) override;
+    void setDeltaTime(float dt) { _deltaTime = dt; }
 
-private:
-  float _deltaTime = 0.016f;
+  private:
+    float _deltaTime = 0.016f;
 };
 
 } // namespace system

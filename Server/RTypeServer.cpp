@@ -233,9 +233,7 @@ void RTypeServer::processDestroyRequests() {
     }
 }
 
-void RTypeServer::processGameStateChanges() {
-    checkGameState();
-}
+void RTypeServer::processGameStateChanges() { checkGameState(); }
 
 void RTypeServer::checkGameState() {
     bool hasEnemies = false;

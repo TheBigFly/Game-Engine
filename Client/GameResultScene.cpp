@@ -66,8 +66,8 @@ void GameResultScene::onEnter(Registry &registry) {
     _messageEntity =
         EntityFactory::createText(registry, message, 200, 320, 1.0f, SceneType::GameResult);
 
-    _backButtonEntity = EntityFactory::createButton(registry, "Back to Menu", 250, 420,
-                                                    BTN_BACK_TO_MENU, 300, 50, SceneType::GameResult);
+    _backButtonEntity = EntityFactory::createButton(
+        registry, "Back to Menu", 250, 420, BTN_BACK_TO_MENU, 300, 50, SceneType::GameResult);
 }
 
 void GameResultScene::onExit(Registry &registry) {
@@ -75,8 +75,7 @@ void GameResultScene::onExit(Registry &registry) {
 }
 
 void GameResultScene::tick_run(Registry &registry) {
-    if (_inputManager.isKeyJustPressed(Key::Escape) ||
-        _inputManager.isKeyJustPressed(Key::Enter)) {
+    if (_inputManager.isKeyJustPressed(Key::Escape) || _inputManager.isKeyJustPressed(Key::Enter)) {
         _sceneManager->switchScene(
             std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
         return;

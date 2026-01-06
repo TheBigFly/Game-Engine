@@ -7,8 +7,8 @@
 
 #include "GameScene.hpp"
 #include "../Ecs/Components/Comp_DeltaTime.hpp"
-#include "GameResultScene.hpp"
 #include "EntityFactory.hpp"
+#include "GameResultScene.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 #include <iostream>
@@ -40,10 +40,10 @@ GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &
 void GameScene::onEnter(Registry &registry) {
     using namespace ecs::component;
 
-    EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 0, 0, 800, 600, -100.0f,
-                                    -800.0f, 1600.0f, SceneType::Game);
-    EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 800, 0, 800, 600, -100.0f,
-                                    -800.0f, 1600.0f, SceneType::Game);
+    EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 0, 0, 800,
+                                    600, -100.0f, -800.0f, 1600.0f, SceneType::Game);
+    EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 800, 0,
+                                    800, 600, -100.0f, -800.0f, 1600.0f, SceneType::Game);
 
     _gameClient->onEntitySpawn([this](uint32_t entityId, network::payload::EntityType type, float x,
                                       float y) { onEntitySpawn(entityId, type, x, y); });
@@ -91,15 +91,14 @@ void GameScene::tick_run(Registry &registry) {
     }
 
     if (_disconnected) {
-        _sceneManager->switchScene(std::make_unique<GameResultScene>(
-            _graphical, _lobby, _inputManager, _factory, _host, GameResultType::Disconnected,
-            _currentScore));
+        _sceneManager->switchScene(
+            std::make_unique<GameResultScene>(_graphical, _lobby, _inputManager, _factory, _host,
+                                              GameResultType::Disconnected, _currentScore));
         return;
     }
 
     if (_gameEnded) {
-        GameResultType resultType =
-            _victory ? GameResultType::Victory : GameResultType::Defeat;
+        GameResultType resultType = _victory ? GameResultType::Victory : GameResultType::Defeat;
         _sceneManager->switchScene(std::make_unique<GameResultScene>(
             _graphical, _lobby, _inputManager, _factory, _host, resultType, _currentScore));
         return;

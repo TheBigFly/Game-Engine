@@ -51,6 +51,9 @@ void LobbyManager::handleMessages(network::TcpClientId clientId, const std::vect
             case network::lobby::CommandType::LAUNCH_GAME:
                 onLaunchGame(clientId, payload);
                 break;
+            case network::lobby::CommandType::DELETE_LOBBY:
+                onDeleteLobby(clientId, payload);
+                break;
             default:
                 std::cerr << "Unknown command: " << static_cast<int>(cmd) << std::endl;
                 break;
@@ -325,6 +328,44 @@ void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
 
     releaseGamePort(port);
     setLobbyStatus(lobbyId, network::lobby::ServerStatus::WAITING);
+}
+
+void LobbyManager::onDeleteLobby(network::TcpClientId clientId, network::lobby::Payload &payload) {
+    std::lock_guard<std::mutex> lock(_lobbyMutex);
+    try {
+        uint8_t lobbyId = payload.readU8();
+
+        auto it = _lobbies.find(lobbyId);
+        if (it == _lobbies.end()) {
+            send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(false).data);
+            return;
+        }
+
+        if (it->second.status == static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING)) {
+            send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(false).data);
+            return;
+        }
+
+        for (auto clientIt = _clientLobbyMap.begin(); clientIt != _clientLobbyMap.end();) {
+            if (clientIt->second.lobbyId == lobbyId) {
+                clientIt = _clientLobbyMap.erase(clientIt);
+            } else {
+                ++clientIt;
+            }
+        }
+
+        _lobbies.erase(it);
+
+        std::cout << "[LobbyManager] Lobby " << (int)lobbyId << " deleted by Client " << clientId
+                  << std::endl;
+
+        send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(true).data);
+
+        broadcastLobbyList();
+
+    } catch (...) {
+        send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(false).data);
+    }
 }
 
 void LobbyManager::setLobbyStatus(uint8_t lobbyId, network::lobby::ServerStatus status) {

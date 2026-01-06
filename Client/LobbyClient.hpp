@@ -46,6 +46,7 @@ class LobbyClient : public network::AsioTcpClient {
     void createLobby(const std::string &playerName);
     void joinLobby(uint8_t lobbyId, const std::string &playerName = "Player");
     void leaveLobby(uint8_t lobbyId);
+    void deleteLobby(uint8_t lobbyId);
     void launchGame(uint8_t lobbyId);
 
     const std::vector<network::lobby::LobbyData> &getLobbies() const;
@@ -70,6 +71,7 @@ class LobbyClient : public network::AsioTcpClient {
     void handleLobbyList(network::lobby::Payload &payload);
     void handleCreateLobbyResponse(network::lobby::Payload &payload);
     void handleJoinLobbyResponse(network::lobby::Payload &payload);
+    void handleDeleteLobbyResponse(network::lobby::Payload &payload);
     void handleGameStart(network::lobby::Payload &payload);
     void handleGameEnd(network::lobby::Payload &payload);
     void handleLeaveLobbyResponse(network::lobby::Payload &payload);

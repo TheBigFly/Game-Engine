@@ -13,11 +13,10 @@ namespace system {
 DrawSprite::DrawSprite(graphical_rtype::GraphicalLibrary &graphLib) : _graphicalLib(graphLib) {}
 
 void DrawSprite::start_cloak() {
-  if (started == true)
-    return;
-  last = std::chrono::steady_clock::now();
-  started = true;
-
+    if (started == true)
+        return;
+    last = std::chrono::steady_clock::now();
+    started = true;
 }
 
 void DrawSprite::tick_run(Registry &registry) {
@@ -42,33 +41,34 @@ void DrawSprite::tick_run(Registry &registry) {
         }
     }
 
-  int entityCount = 0;
-  elapsed = std::chrono::steady_clock::now() - last;
-  for (auto const &[layer, entities] : layers) {
-    for (size_t i : entities) {
-      if (i >= positions.size() || !positions[i].has_value() || i >= drawables.size() ||
-          !drawables[i].has_value()) {
-        continue;
-      }
+    int entityCount = 0;
+    elapsed = std::chrono::steady_clock::now() - last;
+    for (auto const &[layer, entities] : layers) {
+        for (size_t i : entities) {
+            if (i >= positions.size() || !positions[i].has_value() || i >= drawables.size() ||
+                !drawables[i].has_value()) {
+                continue;
+            }
 
-      auto &pos = positions[i].value();
-      auto &draw = drawables[i].value();
+            auto &pos = positions[i].value();
+            auto &draw = drawables[i].value();
 
-      _graphicalLib.drawSprite(draw.texturePath, pos.x, pos.y, draw.width, draw.height,
-                               draw.rect_height, draw.rect_width, draw.left_corner_width,
-                               draw.left_corner_height, draw.scale, draw.nb_sprites, draw.current_sprite);
-      entityCount++;
-      if (elapsed.count() >= 0.5) {
-        if (draw.current_sprite == draw.nb_sprites) {
-          draw.current_sprite = 0;
+            _graphicalLib.drawSprite(draw.texturePath, pos.x, pos.y, draw.width, draw.height,
+                                     draw.rect_height, draw.rect_width, draw.left_corner_width,
+                                     draw.left_corner_height, draw.scale, draw.nb_sprites,
+                                     draw.current_sprite);
+            entityCount++;
+            if (elapsed.count() >= 0.5) {
+                if (draw.current_sprite == draw.nb_sprites) {
+                    draw.current_sprite = 0;
+                }
+                draw.current_sprite += 1;
+            }
         }
-        draw.current_sprite += 1;
-      }
     }
-  }
-  if (elapsed.count() >= 0.5) {
-    last = std::chrono::steady_clock::now();
-  }
+    if (elapsed.count() >= 0.5) {
+        last = std::chrono::steady_clock::now();
+    }
 
     if (shouldLog && entityCount > 0) {
         std::cout << "[DrawSprite] Rendered " << entityCount << " entities" << std::endl;
