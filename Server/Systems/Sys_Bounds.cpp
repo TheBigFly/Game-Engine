@@ -29,6 +29,10 @@ void Bounds::tick_run(Registry &registry) {
         float x = positions[entity]->x;
         float y = positions[entity]->y;
 
+        if (type == network::payload::EntityType::ENEMY_BOSS) {
+            continue;
+        }
+
         if (type == network::payload::EntityType::PLAYER) {
             if (x < 0)
                 positions[entity]->x = 0;
