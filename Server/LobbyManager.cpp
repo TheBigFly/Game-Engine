@@ -346,8 +346,12 @@ void LobbyManager::onDeleteLobby(network::TcpClientId clientId, network::lobby::
             return;
         }
 
+        auto responsePacket = network::lobby::ProtocolBuilder::deleteLobbyResponse(true).data;
+
         for (auto clientIt = _clientLobbyMap.begin(); clientIt != _clientLobbyMap.end();) {
             if (clientIt->second.lobbyId == lobbyId) {
+                send(clientIt->first, responsePacket);
+
                 clientIt = _clientLobbyMap.erase(clientIt);
             } else {
                 ++clientIt;
@@ -358,8 +362,6 @@ void LobbyManager::onDeleteLobby(network::TcpClientId clientId, network::lobby::
 
         std::cout << "[LobbyManager] Lobby " << (int)lobbyId << " deleted by Client " << clientId
                   << std::endl;
-
-        send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(true).data);
 
         broadcastLobbyList();
 
