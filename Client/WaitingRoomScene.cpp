@@ -29,6 +29,7 @@ WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary &graphical,
       _host(host), _playerName(playerName) {
     _inputManager.trackKey(Key::Escape);
     _inputManager.trackKey('L');
+    _inputManager.trackKey(Key::Backspace);
 }
 
 void WaitingRoomScene::onEnter(Registry &registry) {
@@ -97,6 +98,15 @@ void WaitingRoomScene::tick_run(Registry &registry) {
         _sceneManager->switchScene(
             std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
         return;
+    }
+
+    if (_inputManager.isKeyJustPressed(Key::Backspace)) {
+        const auto *currentLobby = _lobby.getCurrentLobby();
+        if (currentLobby) {
+            std::cout << "[WaitingRoom] Requesting to delete lobby " << (int)currentLobby->id << std::endl;
+            _lobby.deleteLobby(currentLobby->id);
+            return;
+        }
     }
 
     if (_inputManager.isKeyJustPressed('L')) {
