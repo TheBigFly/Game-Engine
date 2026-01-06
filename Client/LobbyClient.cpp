@@ -81,8 +81,10 @@ const network::lobby::LobbyData *LobbyClient::getCurrentLobby() const {
 void LobbyClient::onLobbyJoined(LobbyJoinedCallback callback) { _lobbyJoinedCallback = callback; }
 void LobbyClient::onGameStart(GameStartCallback callback) { _gameStartCallback = callback; }
 void LobbyClient::onLobbyList(LobbyListCallback callback) { _lobbyListCallback = callback; }
+void LobbyClient::onLobbyDeleted(LobbyDeletedCallback callback) {
+    _lobbyDeletedCallback = callback;
+}
 
-// Virtual Overrides
 void LobbyClient::onTcpConnect() {
     std::cout << "[LobbyClient] TCP connection established" << std::endl;
     auto payload = network::lobby::ProtocolBuilder::connect();
@@ -250,6 +252,10 @@ void LobbyClient::handleDeleteLobbyResponse(network::lobby::Payload &payload) {
     if (ok) {
         std::cout << "[LobbyClient] Lobby deleted successfully" << std::endl;
         _currentLobby.reset();
+
+        if (_lobbyDeletedCallback) {
+            _lobbyDeletedCallback();
+        }
     } else {
         std::cerr << "[LobbyClient] Failed to delete lobby" << std::endl;
     }
