@@ -167,15 +167,16 @@ Drawable Generate_Drawable::Generate_BasicEnnemy() {
 Drawable Generate_Drawable::Generate_BossEnnemy() {
     std::string texture_path = "Client/Graphical/sprites/Ennemy_Boss.gif";
     int layer = 5;
-    int width = 155;
+    int width = 162;
     int height = 203;
     int rect_height = 203;
-    int rect_width = 155;
+    int rect_width = 162;
     int left_corner_width = 26;
-    int left_corner_height = 2;
+    int left_corner_height = 860;
     float scale = 0.2f;
+    int nb_sprites = 4;
     Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
-                  left_corner_height, scale);
+                  left_corner_height, scale, nb_sprites);
 
     return draw;
 }
