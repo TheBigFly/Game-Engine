@@ -45,11 +45,13 @@ class GameClient : public network::AsioClient {
     using EntityDestroyCallback = std::function<void(uint32_t)>;
     using ScoreUpdateCallback = std::function<void(uint32_t, int32_t)>;
     using GameEndCallback = std::function<void(bool, int32_t)>;
+    using DisconnectCallback = std::function<void()>;
 
     void onEntitySpawn(EntitySpawnCallback cb) { _onEntitySpawn = cb; }
     void onEntityDestroy(EntityDestroyCallback cb) { _onEntityDestroy = cb; }
     void onScoreUpdate(ScoreUpdateCallback cb) { _onScoreUpdate = cb; }
     void onGameEnd(GameEndCallback cb) { _onGameEnd = cb; }
+    void onDisconnect(DisconnectCallback cb) { _onDisconnect = cb; }
 
     Registry &getRegistry() { return _registry; }
     uint32_t getMyNetworkId() const { return _myNetworkId; }
@@ -95,6 +97,7 @@ class GameClient : public network::AsioClient {
     EntityDestroyCallback _onEntityDestroy;
     ScoreUpdateCallback _onScoreUpdate;
     GameEndCallback _onGameEnd;
+    DisconnectCallback _onDisconnect;
 };
 
 #endif

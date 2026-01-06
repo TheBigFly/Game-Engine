@@ -258,7 +258,7 @@ void RTypeServer::checkGameState() {
         return;
     }
 
-    if (_waveManager.isBossWave() && !hasBoss) {
+    if (_bossSpawned && !hasBoss) {
         _context.gameState = GameState::VICTORY;
         broadcastGameEnd(true);
         std::cout << "[RTypeServer] VICTORY! Boss defeated! Final score: " << getTotalScore()
@@ -266,7 +266,17 @@ void RTypeServer::checkGameState() {
         return;
     }
 
-    if (getAlivePlayerCount() == 0 && _connectedPlayers > 0) {
+    bool hasConnectedPlayers = false;
+    bool allConnectedPlayersDead = true;
+    for (const auto &[clientId, player] : _players) {
+        hasConnectedPlayers = true;
+        if (findEntityByNetworkId(player.networkId) != SIZE_MAX) {
+            allConnectedPlayersDead = false;
+            break;
+        }
+    }
+
+    if (hasConnectedPlayers && allConnectedPlayersDead) {
         _context.gameState = GameState::DEFEAT;
         broadcastGameEnd(false);
         std::cout << "[RTypeServer] DEFEAT! Final score: " << getTotalScore() << std::endl;
@@ -383,6 +393,7 @@ uint32_t RTypeServer::spawnEntity(float x, float y, network::payload::EntityType
         case network::payload::EntityType::ENEMY_BOSS:
             width = config::ENEMY_BOSS_WIDTH;
             height = config::ENEMY_BOSS_HEIGHT;
+            _bossSpawned = true;
             break;
         case network::payload::EntityType::POWERUP_HEALTH:
             width = config::POWERUP_WIDTH;

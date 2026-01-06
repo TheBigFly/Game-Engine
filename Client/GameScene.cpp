@@ -8,6 +8,7 @@
 #include "GameScene.hpp"
 #include "../Ecs/Components/Comp_DeltaTime.hpp"
 #include "EntityFactory.hpp"
+#include "GameResultScene.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 #include <iostream>
@@ -55,6 +56,8 @@ void GameScene::onEnter(Registry &registry) {
     _gameClient->onGameEnd(
         [this](bool victory, int32_t finalScore) { onGameEnd(victory, finalScore); });
 
+    _gameClient->onDisconnect([this]() { onDisconnect(); });
+
     if (!_gameClient->connect(_host, _port)) {
         std::cerr << "[GameScene] Failed to connect to game server" << std::endl;
         return;
@@ -87,9 +90,17 @@ void GameScene::tick_run(Registry &registry) {
         return;
     }
 
-    if (_gameEnded) {
+    if (_disconnected) {
         _sceneManager->switchScene(
-            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+            std::make_unique<GameResultScene>(_graphical, _lobby, _inputManager, _factory, _host,
+                                              GameResultType::Disconnected, _currentScore));
+        return;
+    }
+
+    if (_gameEnded) {
+        GameResultType resultType = _victory ? GameResultType::Victory : GameResultType::Defeat;
+        _sceneManager->switchScene(std::make_unique<GameResultScene>(
+            _graphical, _lobby, _inputManager, _factory, _host, resultType, _currentScore));
         return;
     }
 }
@@ -125,5 +136,7 @@ void GameScene::onGameEnd(bool victory, int32_t finalScore) {
     _victory = victory;
     _currentScore = finalScore;
 }
+
+void GameScene::onDisconnect() { _disconnected = true; }
 } // namespace scene
 } // namespace ecs

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.18)
 
 project(R-Type VERSION 1.0 LANGUAGES CXX)
 
@@ -6,9 +6,19 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(BUILD_SHARED_LIBS OFF)
 
-# Asio (header-only networking library)
-find_package(asio CONFIG REQUIRED)
+option(ENABLE_COVERAGE "Active le code coverage (Debug mode recommandé)" OFF)
 
+if(ENABLE_COVERAGE)
+    if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang" OR "${CMAKE_CXX_COMPILER_ID}" MATCHES "GNU")
+        add_compile_options(--coverage)
+        add_link_options(--coverage)
+        message(STATUS "Code Coverage ACTIVE")
+    else()
+        message(WARNING "Coverage non supporté par ce compilateur (besoin de GCC ou Clang)")
+    endif()
+endif()
+
+find_package(asio CONFIG REQUIRED)
 find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Network)
 
 add_subdirectory(Ecs)
@@ -17,39 +27,24 @@ add_subdirectory(Network)
 add_subdirectory(Client)
 
 set(SOURCES Client/Main.cpp)
-
-# WIN32 removed to keep console output for debugging
 add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    RTypeECS
-    SFML::Graphics
-    SFML::Window
-    SFML::System
-    SFML::Audio
-    SFML::Network
-    InterfaceLib
-    ProtocolLib
-    RTypeNetworkLib
-    ClientLib
-    asio::asio
+    RTypeECS SFML::Graphics SFML::Window SFML::System SFML::Audio SFML::Network
+    InterfaceLib ProtocolLib RTypeNetworkLib ClientLib asio::asio
 )
 
 if(WIN32)
     set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/bin")
     set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/bin")
-
     file(GLOB DLLS_REL "${DIR_RELEASE}/*.dll")
     file(GLOB DLLS_DBG "${DIR_DEBUG}/*.dll")
-
     foreach(DLL ${DLLS_REL} ${DLLS_DBG})
         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${DLL}"
-            $<TARGET_FILE_DIR:${PROJECT_NAME}>
-            COMMENT "Copie de la dÃ©pendance : ${DLL}"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:${PROJECT_NAME}>
+            COMMENT "Copie DLL Main: ${DLL}"
         )
     endforeach()
 endif()
@@ -57,16 +52,118 @@ endif()
 if(UNIX)
     set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/lib")
     set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/lib")
-
     file(GLOB LIBS_REL "${DIR_RELEASE}/*.so*" "${DIR_RELEASE}/*.dylib")
     file(GLOB LIBS_DBG "${DIR_DEBUG}/*.so*"   "${DIR_DEBUG}/*.dylib")
-
     foreach(LIB ${LIBS_REL} ${LIBS_DBG})
         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${LIB}"
-            $<TARGET_FILE_DIR:${PROJECT_NAME}>
-            COMMENT "Copying Unix Shared Lib: ${LIB}"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIB}" $<TARGET_FILE_DIR:${PROJECT_NAME}>
+            COMMENT "Copie Lib Unix Main: ${LIB}"
         )
     endforeach()
+endif()
+
+enable_testing()
+
+include(FetchContent)
+FetchContent_Declare(
+  googletest
+  URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+add_executable(r-type_tests 
+    tests/UnitTests.cpp
+    tests/UnitTests_Registry.cpp 
+    tests/UnitTests_SparseArray.cpp
+    tests/UnitTests_GameLogic.cpp
+    tests/UnitTests_SystemManager.cpp
+    tests/UnitTests_Input.cpp
+    
+    Ecs/Systems/Sys_Movement.cpp
+    Ecs/Systems/Sys_Collision.cpp
+    Ecs/Systems/Sys_Death.cpp
+    Ecs/Systems/Sys_Destruction.cpp
+    Ecs/Systems/Manager/System_Manager.cpp
+)
+
+target_link_libraries(r-type_tests PRIVATE
+    GTest::gtest_main GTest::gmock
+    RTypeECS ProtocolLib RTypeNetworkLib asio::asio SFML::System SFML::Network
+)
+
+if(WIN32)
+    foreach(DLL ${DLLS_REL} ${DLLS_DBG})
+        add_custom_command(TARGET r-type_tests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:r-type_tests>
+            COMMENT "Copie DLL Tests: ${DLL}"
+        )
+    endforeach()
+    if(MINGW)
+        target_link_options(r-type_tests PRIVATE -static-libgcc -static-libstdc++ -Wl,-Bstatic -lstdc++ -lpthread -Wl,-Bdynamic)
+    endif()
+    set(INTERNAL_LIBS 
+        RTypeNetworkLib 
+        RTypeECS 
+        ProtocolLib
+    )
+    foreach(TARGET_LIB ${INTERNAL_LIBS})
+        add_custom_command(TARGET r-type_tests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:${TARGET_LIB}>      
+            $<TARGET_FILE_DIR:r-type_tests>
+            COMMENT "Copie de la lib interne : ${TARGET_LIB}"
+        )
+    endforeach()
+endif()
+
+if(UNIX)
+    foreach(LIB ${LIBS_REL} ${LIBS_DBG})
+        add_custom_command(TARGET r-type_tests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIB}" $<TARGET_FILE_DIR:r-type_tests>
+            COMMENT "Copie Lib Unix Tests: ${LIB}"
+        )
+    endforeach()
+endif()
+
+include(GoogleTest)
+
+get_filename_component(COMPILER_DIR ${CMAKE_CXX_COMPILER} DIRECTORY)
+
+if(WIN32)
+    file(TO_NATIVE_PATH "${COMPILER_DIR}" NATIVE_COMPILER_DIR)
+    file(TO_NATIVE_PATH "${CMAKE_CURRENT_BINARY_DIR}" NATIVE_BUILD_DIR)
+
+    gtest_discover_tests(r-type_tests
+        DISCOVERY_MODE PRE_TEST
+        PROPERTIES ENVIRONMENT "PATH=${NATIVE_COMPILER_DIR};${NATIVE_BUILD_DIR};$ENV{PATH}"
+    )
+else()
+    gtest_discover_tests(r-type_tests DISCOVERY_MODE PRE_TEST)
+endif()
+
+if(ENABLE_COVERAGE)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    
+    add_custom_target(install_gcovr
+        COMMAND ${Python3_EXECUTABLE} -m pip install gcovr
+        COMMENT "Installation de gcovr..."
+    )
+
+add_custom_target(coverage
+        COMMAND ${Python3_EXECUTABLE} -m gcovr 
+            -r ${CMAKE_SOURCE_DIR} 
+            --html-details -o coverage.html 
+            
+            -e "tests/"
+            -e "build/"
+            -e "build_tests/"
+            -e ".git/"
+            
+            -e ".*vcpkg.*"
+            -e ".*_deps.*"
+            -e ".*CompilerId.*"
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Generation du rapport coverage.html..."
+    )
 endif()

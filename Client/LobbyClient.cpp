@@ -52,6 +52,15 @@ void LobbyClient::leaveLobby(uint8_t lobbyId) {
     _currentLobby.reset();
 }
 
+void LobbyClient::deleteLobby(uint8_t lobbyId) {
+    if (!isConnected())
+        return;
+
+    auto payload = network::lobby::ProtocolBuilder::deleteLobby(lobbyId);
+    this->send(payload.data);
+    std::cout << "[LobbyClient] Sent DELETE_LOBBY command for lobby " << (int)lobbyId << std::endl;
+}
+
 void LobbyClient::launchGame(uint8_t lobbyId) {
     if (!isConnected())
         return;
@@ -121,6 +130,9 @@ void LobbyClient::handleIncomingMessage(const std::vector<uint8_t> &data) {
                 break;
             case network::lobby::CommandType::LEAVE_LOBBY:
                 handleLeaveLobbyResponse(payload);
+                break;
+            case network::lobby::CommandType::DELETE_LOBBY:
+                handleDeleteLobbyResponse(payload);
                 break;
             default:
                 std::cerr << "[LobbyClient] Unknown command type: " << static_cast<int>(command)
@@ -230,5 +242,15 @@ void LobbyClient::handleLeaveLobbyResponse(network::lobby::Payload &payload) {
         _currentLobby.reset();
     } else {
         std::cerr << "[LobbyClient] Failed to leave lobby" << std::endl;
+    }
+}
+
+void LobbyClient::handleDeleteLobbyResponse(network::lobby::Payload &payload) {
+    bool ok = network::lobby::ProtocolReader::readDeleteLobbyResponse(payload);
+    if (ok) {
+        std::cout << "[LobbyClient] Lobby deleted successfully" << std::endl;
+        _currentLobby.reset();
+    } else {
+        std::cerr << "[LobbyClient] Failed to delete lobby" << std::endl;
     }
 }

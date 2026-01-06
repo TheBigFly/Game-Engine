@@ -13,7 +13,7 @@ The ECS ensures clear and efficient management of game logic, network synchroniz
 
 ## 🛠️ Requirements & Supported Platforms
 
-The project relies on **SFML** for graphics/audio and **Vcpkg** (included as a submodule) for C++ dependency management.
+The project relies on **SFML** for graphics/audio and **Vcpkg** (included as a submodule) for C++ dependency management, you'll also be required to have clang if you want to use make style for clang formating.
 
 ### Global Prerequisites
 
