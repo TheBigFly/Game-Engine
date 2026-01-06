@@ -6,7 +6,7 @@
 #include <cstring>
 #include <stdexcept>
 #include <string>
-#include <utility> // for std::pair
+#include <utility>
 #include <vector>
 
 namespace network {
@@ -20,7 +20,8 @@ enum class CommandType : uint8_t {
     GAME_START = 0x05,
     GAME_END = 0x06,
     LAUNCH_GAME = 0x07,
-    LEAVE_LOBBY = 0x08
+    LEAVE_LOBBY = 0x08,
+    DELETE_LOBBY = 0x09
 };
 
 enum class ResponseStatus : uint8_t { KO = 0x00, OK = 0x01 };
@@ -203,9 +204,22 @@ class ProtocolBuilder {
                      : static_cast<uint8_t>(ResponseStatus::KO));
         return p;
     }
+
+    // 9. Delete Lobby (Request)
+    static Payload deleteLobby(uint8_t lobbyId) {
+        Payload p(CommandType::DELETE_LOBBY);
+        p.writeU8(lobbyId);
+        return p;
+    }
+    // 9. Delete Lobby (Response)
+    static Payload deleteLobbyResponse(bool ok) {
+        Payload p(CommandType::DELETE_LOBBY);
+        p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK)
+                     : static_cast<uint8_t>(ResponseStatus::KO));
+        return p;
+    }
 };
 
-// !!! Reads the payload after getCommand() has been called (readPos should be at 1)
 class ProtocolReader {
   public:
     // 1. Connect Response [0x01, Status]
@@ -253,6 +267,12 @@ class ProtocolReader {
 
     // 8. Leave Lobby Response [0x08, Status]
     static bool readLeaveLobbyResponse(Payload &p) {
+        uint8_t status = p.readU8();
+        return status == static_cast<uint8_t>(ResponseStatus::OK);
+    }
+
+    // 9. Delete Lobby Response [0x09, Status]
+    static bool readDeleteLobbyResponse(Payload &p) {
         uint8_t status = p.readU8();
         return status == static_cast<uint8_t>(ResponseStatus::OK);
     }
