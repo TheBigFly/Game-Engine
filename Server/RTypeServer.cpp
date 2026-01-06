@@ -233,9 +233,7 @@ void RTypeServer::processDestroyRequests() {
     }
 }
 
-void RTypeServer::processGameStateChanges() {
-    checkGameState();
-}
+void RTypeServer::processGameStateChanges() { checkGameState(); }
 
 void RTypeServer::checkGameState() {
     bool hasEnemies = false;
@@ -389,6 +387,14 @@ uint32_t RTypeServer::spawnEntity(float x, float y, network::payload::EntityType
         case network::payload::EntityType::POWERUP_HEALTH:
             width = config::POWERUP_WIDTH;
             height = config::POWERUP_HEIGHT;
+            break;
+        case network::payload::EntityType::ENEMY_TANK:
+            width = config::ENEMY_TANK_WIDTH;
+            height = config::ENEMY_TANK_HEIGHT;
+            break;
+        case network::payload::EntityType::ENEMY_FAST:
+            width = config::ENEMY_FAST_WIDTH;
+            height = config::ENEMY_FAST_HEIGHT;
             break;
         default:
             width = config::ENEMY_BASIC_WIDTH;
