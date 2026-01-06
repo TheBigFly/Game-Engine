@@ -131,7 +131,6 @@ void AsioServer::kick(ClientId client) {
         _endpointToClient.erase(endpointKey);
         _clients.erase(it);
     }
-    // Call callback AFTER releasing the mutex to avoid deadlock
     this->onClientDisconnect(client);
 }
 

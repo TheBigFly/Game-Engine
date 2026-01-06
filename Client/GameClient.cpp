@@ -106,8 +106,6 @@ void GameClient::onUdpReceive(const network::Packet &packet) {
     }
 }
 
-// Packet Handlers
-
 void GameClient::handleConnectAck(network::Packet packet) {
     network::payload::ConnectAck ack;
     packet >> ack;

@@ -39,7 +39,6 @@ class GameScene : public IScene {
   private:
     void handleInput();
 
-    // GameClient event callbacks
     void onEntitySpawn(uint32_t entityId, network::payload::EntityType type, float x, float y);
     void onEntityDestroy(uint32_t entityId);
     void onScoreUpdate(uint32_t playerId, int32_t score);
