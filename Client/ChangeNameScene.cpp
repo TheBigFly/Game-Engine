@@ -50,9 +50,9 @@ void ChangeNameScene::onEnter(Registry &registry) {
     _titleEntity = EntityFactory::createText(registry, "CHANGE NAME", centerX("CHANGE NAME", 2.3f),
                                              100, 2.0f, SceneType::ChangeName);
 
-    _promptEntity = EntityFactory::createText(registry, "Enter your new name:",
-                                              centerX("Enter your new name:", 1.0f), 250, 1.0f,
-                                              SceneType::ChangeName);
+    _promptEntity = EntityFactory::createText(
+        registry, "Enter your new name:", centerX("Enter your new name:", 1.0f), 250, 1.0f,
+        SceneType::ChangeName);
 
     float inputLeftX = winW * 0.35f;
     _inputEntity = EntityFactory::createText(registry, "> " + _textInput, inputLeftX, 300, 1.2f,
@@ -114,8 +114,8 @@ void ChangeNameScene::handleTextInput(Registry &registry) {
             std::cout << "Name changed to: " << _textInput << std::endl;
             _playerName = _textInput;
             _lobby.setPlayerName(_playerName);
-            _sceneManager->switchScene(
-                std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+            _sceneManager->switchScene(std::make_unique<MainMenuScene>(
+                _graphical, _lobby, _inputManager, _factory, _host));
         }
     }
 }

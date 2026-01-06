@@ -65,18 +65,19 @@ void GameResultScene::onEnter(Registry &registry) {
             break;
     }
 
-    _titleEntity =
-        EntityFactory::createText(registry, title, centerX(title, 2.5f), 150, 2.5f, SceneType::GameResult);
+    _titleEntity = EntityFactory::createText(registry, title, centerX(title, 2.5f), 150, 2.5f,
+                                             SceneType::GameResult);
 
     std::string scoreText = "Final Score: " + std::to_string(_finalScore);
-    _scoreEntity =
-        EntityFactory::createText(registry, scoreText, centerX(scoreText, 1.5f) + 40.0f, 250, 1.5f, SceneType::GameResult);
+    _scoreEntity = EntityFactory::createText(registry, scoreText, centerX(scoreText, 1.5f) + 40.0f,
+                                             250, 1.5f, SceneType::GameResult);
 
-    _messageEntity =
-        EntityFactory::createText(registry, message, centerX(message, 1.0f) + 60.0f, 320, 1.0f, SceneType::GameResult);
+    _messageEntity = EntityFactory::createText(registry, message, centerX(message, 1.0f) + 60.0f,
+                                               320, 1.0f, SceneType::GameResult);
 
-    _backButtonEntity = EntityFactory::createButton(
-        registry, "Back to Menu", buttonCenterX, 420, BTN_BACK_TO_MENU, buttonWidth, 50, SceneType::GameResult);
+    _backButtonEntity =
+        EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, 420, BTN_BACK_TO_MENU,
+                                    buttonWidth, 50, SceneType::GameResult);
 }
 
 void GameResultScene::onExit(Registry &registry) {

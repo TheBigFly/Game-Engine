@@ -48,12 +48,12 @@ void CreateLobbyScene::onEnter(Registry &registry) {
         return (winW - textWidth) / 2.0f;
     };
 
-    _titleEntity = EntityFactory::createText(registry, "CREATE LOBBY", centerX("CREATE LOBBY", 2.0f),
-                                             100, 2.0f, SceneType::CreateLobby);
+    _titleEntity = EntityFactory::createText(
+        registry, "CREATE LOBBY", centerX("CREATE LOBBY", 2.0f), 100, 2.0f, SceneType::CreateLobby);
 
-    _promptEntity = EntityFactory::createText(registry, "Enter lobby name:",
-                                              centerX("Enter lobby name:", 1.0f), 250, 1.0f,
-                                              SceneType::CreateLobby);
+    _promptEntity =
+        EntityFactory::createText(registry, "Enter lobby name:", centerX("Enter lobby name:", 1.0f),
+                                  250, 1.0f, SceneType::CreateLobby);
 
     float inputLeftX = winW * 0.35f;
     _inputEntity =
