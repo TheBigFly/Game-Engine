@@ -16,6 +16,7 @@
 #include <cctype>
 #include <iostream>
 #include <memory>
+#include <unordered_map>
 
 namespace graphical_rtype {
 
@@ -23,6 +24,7 @@ struct GraphicalLibrary::Graphical_Impl {
     sf::RenderWindow display_window;
     std::optional<sf::Event> event;
     sf::Font font;
+    std::unordered_map<std::string, sf::Texture> textureCache;
 
     Graphical_Impl() = default;
 };
@@ -188,12 +190,23 @@ bool GraphicalLibrary::isMouseButtonPressed(int button) {
 
 void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_x, float pos_y,
                                        int width, int height) {
-    DrawableTextures texture(texturePath);
-    sf::Sprite sprite(texture.get_texture());
+    auto &cache = this->impl->textureCache;
+
+    if (cache.find(texturePath) == cache.end()) {
+        sf::Texture tex;
+        if (!tex.loadFromFile(texturePath)) {
+            std::cerr << "Failed to load background texture: " << texturePath << std::endl;
+            return;
+        }
+        cache[texturePath] = std::move(tex);
+    }
+
+    sf::Texture &tex = cache[texturePath];
+    sf::Sprite sprite(tex);
     sprite.setPosition(sf::Vector2f(pos_x, pos_y));
 
     sf::Vector2u winSize = this->impl->display_window.getSize();
-    sf::Vector2u texSize = texture.get_texture().getSize();
+    sf::Vector2u texSize = tex.getSize();
 
     float scaleX = static_cast<float>(winSize.x) / texSize.x;
     float scaleY = static_cast<float>(winSize.y) / texSize.y;
