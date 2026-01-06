@@ -64,6 +64,9 @@ void GameClient::onUdpDisconnect() {
     _networkToEntity.clear();
     _myNetworkId = 0;
     network::AsioClient::onUdpDisconnect();
+    if (_onDisconnect) {
+        _onDisconnect();
+    }
 }
 
 void GameClient::onUdpError(const std::string &error) {
@@ -134,10 +137,10 @@ void GameClient::handleEntityDestroy(network::Packet packet) {
     network::payload::EntityDestroy data;
     packet >> data;
 
-    std::cout << "[Client] Entity destroy: " << data.entityId << std::endl;
-
     size_t entity = findEntityByNetworkId(data.entityId);
     if (entity != SIZE_MAX) {
+        std::cout << "[Client] Entity destroy: " << data.entityId << " (local: " << entity << ")"
+                  << std::endl;
         _registry.kill_entity(entity);
         _networkToEntity.erase(data.entityId);
     }

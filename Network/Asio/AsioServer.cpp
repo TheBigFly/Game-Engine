@@ -111,25 +111,27 @@ void AsioServer::broadcastExcept(ClientId excluded, const Packet &packet) {
 }
 
 void AsioServer::kick(ClientId client) {
-    std::lock_guard<std::mutex> lock(_clientsMutex);
-    auto it = _clients.find(client);
-    if (it == _clients.end())
-        return;
+    {
+        std::lock_guard<std::mutex> lock(_clientsMutex);
+        auto it = _clients.find(client);
+        if (it == _clients.end())
+            return;
 
-    try {
-        Packet kickPacket(PacketType::DISCONNECT);
-        kickPacket.setClientId(client);
-        auto buffer = kickPacket.serialize();
-        _socket->send_to(asio::buffer(buffer), it->second.endpoint);
-    } catch (...) {
+        try {
+            Packet kickPacket(PacketType::DISCONNECT);
+            kickPacket.setClientId(client);
+            auto buffer = kickPacket.serialize();
+            _socket->send_to(asio::buffer(buffer), it->second.endpoint);
+        } catch (...) {
+        }
+
+        std::string endpointKey = it->second.endpoint.address().to_string() + ":" +
+                                  std::to_string(it->second.endpoint.port());
+
+        _endpointToClient.erase(endpointKey);
+        _clients.erase(it);
     }
-
-    std::string endpointKey = it->second.endpoint.address().to_string() + ":" +
-                              std::to_string(it->second.endpoint.port());
-
-    _endpointToClient.erase(endpointKey);
-    _clients.erase(it);
-
+    // Call callback AFTER releasing the mutex to avoid deadlock
     this->onClientDisconnect(client);
 }
 
