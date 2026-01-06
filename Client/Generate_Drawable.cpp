@@ -27,7 +27,7 @@ namespace ecs {
             int rect_width = 32;
             int left_corner_width = 67;
             int left_corner_height = 0;
-            float scale = 1.0f;
+            float scale = 0.05f;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
 
             return draw;
@@ -42,7 +42,7 @@ namespace ecs {
             int rect_width = 32;
             int left_corner_width = 67;
             int left_corner_height = 20;
-            float scale = 1.0f;
+            float scale = 0.05f;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
 
             return draw;
@@ -57,7 +57,7 @@ namespace ecs {
             int rect_width = 32;
             int left_corner_width = 67;
             int left_corner_height = 40;
-            float scale = 1.0f;
+            float scale = 0.05f;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
 
             return draw;
@@ -72,7 +72,7 @@ namespace ecs {
             int rect_width = 32;
             int left_corner_width = 67;
             int left_corner_height = 60;
-            float scale = 1.0f;
+            float scale = 0.05f;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
 
             return draw;
@@ -87,7 +87,7 @@ namespace ecs {
             int rect_width = 32;
             int left_corner_width = 0;
             int left_corner_height = 0;
-            float scale = 1.0f;
+            float scale = 0.05f;
             int nb_sprites = 8;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale, nb_sprites);
 
@@ -103,7 +103,7 @@ namespace ecs {
             int rect_width = 30;
             int left_corner_width = 34;
             int left_corner_height = 34;
-            float scale = 1.0f;
+            float scale = 0.1f;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
 
             return draw;
@@ -118,7 +118,7 @@ namespace ecs {
             int rect_width = 29;
             int left_corner_width = 135;
             int left_corner_height = 36;
-            float scale = 1.0f;
+            float scale = 0.05f;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
 
             return draw;
@@ -133,7 +133,7 @@ namespace ecs {
             int rect_width = 14;
             int left_corner_width = 52;
             int left_corner_height = 2;
-            float scale = 10.0f;
+            float scale = 0.025f;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
 
             return draw;
@@ -148,7 +148,7 @@ namespace ecs {
             int rect_width = 50;
             int left_corner_width = 0;
             int left_corner_height = 40;
-            float scale = 10.0f;
+            float scale = 0.025f;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
 
             return draw;
@@ -163,7 +163,7 @@ namespace ecs {
             int rect_width = 22;
             int left_corner_width = 7;
             int left_corner_height = 40;
-            float scale = 10.0f;
+            float scale = 0.05f;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
 
             return draw;
@@ -178,7 +178,7 @@ namespace ecs {
             int rect_width = 155;
             int left_corner_width = 26;
             int left_corner_height = 2;
-            float scale = 10.0f;
+            float scale = 0.2f;
             Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width, left_corner_height, scale);
 
             return draw;
