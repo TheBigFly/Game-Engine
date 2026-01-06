@@ -5,9 +5,9 @@ class Registry;
 
 class ISystem {
   public:
-  virtual ~ISystem() = default;
+    virtual ~ISystem() = default;
 
-  virtual void tick_run(Registry &registry) = 0;
+    virtual void tick_run(Registry &registry) = 0;
 };
 
 #endif

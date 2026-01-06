@@ -83,7 +83,8 @@ We follow a strict branching model to maintain stability:
 
 We adhere to the **LLVM** coding style enforced by **clang-format**.
 
-  * **Indentation:** 4 spaces.
+  * **Indentation:** 2 spaces (Tabs are strictly prohibited).
+  * **Line Length:** Maximum 100 characters.
   * **Braces:** K\&R style (opening brace on the same line for functions/control structures).
   * **Naming:**
       * Classes: `PascalCase`

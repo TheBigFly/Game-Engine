@@ -1,69 +1,53 @@
+/*
+** EPITECH PROJECT, 2025
+** RType
+** File description:
+** MainMenuScene - Main menu with lobby connection options
+*/
+
 #ifndef MAINMENUSCENE_HPP
 #define MAINMENUSCENE_HPP
 
-#include "../../Client/Graphical/GraphicalLibrary.hpp"
-#include "../../Client/LobbyClient.hpp"
+#include "../Ecs/Systems/IScene.hpp"
 #include "../Network/Interface/INetworkFactory.hpp"
-#include "../Systems/Sys_ButtonInteraction.hpp"
-#include "../Systems/Sys_DrawSprite.hpp"
-#include "../Systems/Sys_DrawText.hpp"
-#include "AScene.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
+#include "InputManager.hpp"
+#include "LobbyClient.hpp"
 #include "SceneManager.hpp"
-#include <map>
-#include <memory>
 #include <string>
 
 namespace ecs {
 namespace scene {
 
-class MainMenuScene : public AScene {
+class MainMenuScene : public IScene {
   public:
-  MainMenuScene(graphical_rtype::GraphicalLibrary &_graphical, LobbyClient &lobby,
-                network::INetworkFactory &factory, const std::string &host);
-  ~MainMenuScene() override = default;
+    MainMenuScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+                  InputManager &inputManager, network::INetworkFactory &factory,
+                  const std::string &host);
+    ~MainMenuScene() override = default;
 
-  void onEnter() override;
-  void onExit() override;
-  void update(float deltaTime) override;
-  void render() override;
+    void tick_run(Registry &registry) override;
+    void onEnter(Registry &registry) override;
+    void onExit(Registry &registry) override;
+    void setSceneManager(SceneManager *manager) override { _sceneManager = manager; }
+    SceneManager *getSceneManager() const override { return _sceneManager; }
 
   private:
-  void onCreateLobbyClicked();
-  void onJoinLobbyClicked();
-  void onRefreshListClicked();
+    void handleButtonClicks(Registry &registry);
 
-  bool wasKeyJustPressed(int key);
+    graphical_rtype::GraphicalLibrary &_graphical;
+    LobbyClient &_lobby;
+    InputManager &_inputManager;
+    network::INetworkFactory &_factory;
+    std::string _host;
+    SceneManager *_sceneManager = nullptr;
 
-  size_t createTextEntity(const std::string &text, float x, float y, float scale = 1.0f);
-  size_t createButtonEntity(const std::string &text, float x, float y, int buttonId,
-                            float width = 300.0f, float height = 50.0f, float scale = 1.0f);
-  size_t createSpriteEntity(const std::string &texturePath, float x, float y, int width, int height,
-                            int rect_h, int rect_w, int left_corner_w, int left_corner_h,
-                            float scale = 1.0f);
-
-  graphical_rtype::GraphicalLibrary &_graphical;
-  LobbyClient &_lobby;
-  network::INetworkFactory &_factory;
-  std::string _host;
-
-  std::unique_ptr<ecs::system::ButtonInteraction> _buttonSystem;
-  std::unique_ptr<ecs::system::DrawSprite> _drawSpriteSystem;
-  std::unique_ptr<ecs::system::TextRenderer> _drawTextSystem;
-
-  size_t _titleEntity;
-  size_t _createButtonEntity;
-  size_t _joinButtonEntity;
-  size_t _refreshButtonEntity;
-  size_t _instructionEntity;
-  size_t _sprite1Entity;
-  size_t _sprite2Entity;
-
-  bool _entitiesCreated = false;
-  std::map<int, bool> _previousKeyState;
-  bool _requestCreateLobby = false;
-  bool _requestLobbyClicked = false;
+    size_t _titleEntity = 0;
+    size_t _createButtonEntity = 0;
+    size_t _joinButtonEntity = 0;
+    size_t _refreshButtonEntity = 0;
+    size_t _instructionEntity = 0;
 };
-
 } // namespace scene
 } // namespace ecs
 

@@ -18,26 +18,26 @@ enum Action { MOVE_UP, MOVE_DOWN, MOVE_LEFT, MOVE_RIGHT, SHOOT, EXIT, ACTION_COU
 enum KeyState : char { KEY_UP, KEY_DOWN, KEY_PRESSED, KEY_RELEASED };
 
 struct player_keyboard {
-  KeyState actions[ACTION_COUNT];
+    KeyState actions[ACTION_COUNT];
 };
 
 struct KeyBinding {
-  int key;
-  Action action;
+    int key;
+    Action action;
 };
 
 class Sys_PlayerEvents : public ISystem {
   public:
-  Sys_PlayerEvents(graphical_rtype::GraphicalLibrary &graphicalLib);
-  ~Sys_PlayerEvents();
-  void tick_run(Registry &registry) override;
-  void get_player_events(Registry &registry);
+    Sys_PlayerEvents(graphical_rtype::GraphicalLibrary &graphicalLib);
+    ~Sys_PlayerEvents();
+    void tick_run(Registry &registry) override;
+    void get_player_events(Registry &registry);
 
   protected:
   private:
-  player_keyboard player;
-  std::unique_ptr<KeyBinding[]> bindings;
-  graphical_rtype::GraphicalLibrary &_glib;
+    player_keyboard player;
+    std::unique_ptr<KeyBinding[]> bindings;
+    graphical_rtype::GraphicalLibrary &_glib;
 };
 } // namespace system
 } // namespace ecs

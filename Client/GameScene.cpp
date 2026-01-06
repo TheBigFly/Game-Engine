@@ -2,176 +2,141 @@
 ** EPITECH PROJECT, 2025
 ** RType
 ** File description:
-** GameScene
+** GameScene - Implementation
 */
 
 #include "GameScene.hpp"
-#include "../Ecs/Components/Comp_Drawable.hpp"
-#include "../Ecs/Components/Comp_Position.hpp"
+#include "../Ecs/Components/Comp_DeltaTime.hpp"
+#include "EntityFactory.hpp"
+#include "GameResultScene.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 #include <iostream>
 
 namespace ecs {
 namespace scene {
 
-namespace {
-constexpr int ESCAPE = 36;
-constexpr int W_KEY = 13;
-constexpr int A_KEY = 0;
-constexpr int S_KEY = 1;
-constexpr int D_KEY = 2;
-constexpr int SPACE = ' ';
-constexpr int UP = 126;
-constexpr int LEFT = 123;
-constexpr int DOWN = 125;
-constexpr int RIGHT = 124;
-} // namespace
+namespace Key = graphical_rtype::Key;
 
-GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical,
-                     network::INetworkFactory &factory, const std::string &host, uint16_t port,
-                     const std::string &playerName)
-    : _graphical(graphical), _host(host), _port(port), _playerName(playerName) {
-  _registry = std::make_unique<Registry>();
-  _registry->register_component<ecs::component::Position>();
-  _registry->register_component<ecs::component::Drawable>();
-
-  _gameClient = std::make_unique<GameClient>(factory);
-  _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
+GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+                     InputManager &inputManager, network::INetworkFactory &factory,
+                     const std::string &host, uint16_t port, const std::string &playerName)
+    : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
+      _host(host), _port(port), _playerName(playerName) {
+    _inputManager.trackKey(Key::Escape);
+    _inputManager.trackKey('W');
+    _inputManager.trackKey('A');
+    _inputManager.trackKey('S');
+    _inputManager.trackKey('D');
+    _inputManager.trackKey(Key::Space);
+    _inputManager.trackKey(Key::Up);
+    _inputManager.trackKey(Key::Left);
+    _inputManager.trackKey(Key::Down);
+    _inputManager.trackKey(Key::Right);
+    _gameClient = std::make_unique<GameClient>(factory);
+    _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
 }
 
-void GameScene::onEnter() {
-  std::cout << "[GameScene] ========== ENTERING GAME SCENE ==========" << std::endl;
-  std::cout << "[GameScene] Player name: " << _playerName << std::endl;
-  std::cout << "[GameScene] Connecting to game server at " << _host << ":" << _port << std::endl;
+void GameScene::onEnter(Registry &registry) {
+    using namespace ecs::component;
 
-  // Register callbacks
-  _gameClient->onEntitySpawn([this](uint32_t entityId, network::payload::EntityType type, float x,
-                                    float y) { onEntitySpawn(entityId, type, x, y); });
+    EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 0, 0, 800,
+                                    600, -100.0f, -800.0f, 1600.0f, SceneType::Game);
+    EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 800, 0,
+                                    800, 600, -100.0f, -800.0f, 1600.0f, SceneType::Game);
 
-  _gameClient->onEntityDestroy([this](uint32_t entityId) { onEntityDestroy(entityId); });
+    _gameClient->onEntitySpawn([this](uint32_t entityId, network::payload::EntityType type, float x,
+                                      float y) { onEntitySpawn(entityId, type, x, y); });
 
-  _gameClient->onScoreUpdate(
-      [this](uint32_t playerId, int32_t score) { onScoreUpdate(playerId, score); });
+    _gameClient->onEntityDestroy([this](uint32_t entityId) { onEntityDestroy(entityId); });
 
-  _gameClient->onGameEnd(
-      [this](bool victory, int32_t finalScore) { onGameEnd(victory, finalScore); });
+    _gameClient->onScoreUpdate(
+        [this](uint32_t playerId, int32_t score) { onScoreUpdate(playerId, score); });
 
-  // Connect to game server
-  std::cout << "[GameScene] Attempting connection..." << std::endl;
-  if (!_gameClient->connect(_host, _port)) {
-    std::cerr << "[GameScene] !!!!! FAILED TO CONNECT TO GAME SERVER !!!!!" << std::endl;
-    return;
-  }
+    _gameClient->onGameEnd(
+        [this](bool victory, int32_t finalScore) { onGameEnd(victory, finalScore); });
 
-  std::cout << "[GameScene] ========== CONNECTED TO GAME SERVER! ==========" << std::endl;
+    _gameClient->onDisconnect([this]() { onDisconnect(); });
+
+    if (!_gameClient->connect(_host, _port)) {
+        std::cerr << "[GameScene] Failed to connect to game server" << std::endl;
+        return;
+    }
 }
 
-void GameScene::onExit() {
-  std::cout << "[GameScene] Exiting game scene" << std::endl;
-  if (_gameClient) {
-    _gameClient->disconnect();
-  }
+void GameScene::onExit(Registry &registry) {
+    if (_gameClient) {
+        _gameClient->disconnect();
+    }
 }
 
-void GameScene::update(float deltaTime) {
-  // Poll SFML events so window receives input
-  _graphical.pollEvents();
+void GameScene::tick_run(Registry &registry) {
+    float deltaTime = 0.0f;
+    auto &dtComponents = registry.get_components<component::DeltaTime>();
+    if (dtComponents.size() > 0 && dtComponents[0].has_value()) {
+        deltaTime = dtComponents[0]->value;
+    }
 
-  // Handle player input
-  handleInput();
+    handleInput();
 
-  // Send input to game client
-  if (_gameClient) {
-    _gameClient->setInput(_currentInput);
-    _gameClient->update(deltaTime);
-  }
+    if (_gameClient) {
+        _gameClient->setInput(_currentInput);
+        _gameClient->update(deltaTime);
+    }
 
-  // Check for ESC to return to menu
-  if (wasKeyJustPressed(ESCAPE)) {
-    std::cout << "[GameScene] User pressed ESC, returning to main menu" << std::endl;
-    // TODO: Need to properly transition back to main menu
-    return;
-  }
+    if (_inputManager.isKeyJustPressed(Key::Escape)) {
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+        return;
+    }
 
-  // Display game end message
-  if (_gameEnded) {
-    std::cout << "[GameScene] Game ended. " << (_victory ? "VICTORY" : "DEFEAT")
-              << " - Score: " << _currentScore << std::endl;
-  }
-}
+    if (_disconnected) {
+        _sceneManager->switchScene(
+            std::make_unique<GameResultScene>(_graphical, _lobby, _inputManager, _factory, _host,
+                                              GameResultType::Disconnected, _currentScore));
+        return;
+    }
 
-void GameScene::render() {
-  static int renderCount = 0;
-  if (renderCount++ % 60 == 0) {
-    std::cout << "[GameScene] render() called, clearing and displaying window" << std::endl;
-  }
-
-  _graphical.clearWindow();
-
-  // Render game entities
-  if (_gameClient && _drawSpriteSystem) {
-    auto &registry = _gameClient->getRegistry();
-    _drawSpriteSystem->tick_run(registry);
-  }
-
-  _graphical.display_game_window();
+    if (_gameEnded) {
+        GameResultType resultType = _victory ? GameResultType::Victory : GameResultType::Defeat;
+        _sceneManager->switchScene(std::make_unique<GameResultScene>(
+            _graphical, _lobby, _inputManager, _factory, _host, resultType, _currentScore));
+        return;
+    }
 }
 
 void GameScene::handleInput() {
-  static int focusCheckCount = 0;
-  if (focusCheckCount++ == 0) {
-    // Log window focus state once at startup
-    bool hasW = _graphical.isBeingPressed(W_KEY);
-    std::cout << "[GameScene] Testing input: W_KEY(" << W_KEY << ")=" << hasW << std::endl;
-    std::cout << "[GameScene] Press W/A/S/D or arrow keys to test input detection" << std::endl;
-  }
-
-  _currentInput.up = _graphical.isBeingPressed(W_KEY) || _graphical.isBeingPressed(UP);
-  _currentInput.down = _graphical.isBeingPressed(S_KEY) || _graphical.isBeingPressed(DOWN);
-  _currentInput.left = _graphical.isBeingPressed(A_KEY) || _graphical.isBeingPressed(LEFT);
-  _currentInput.right = _graphical.isBeingPressed(D_KEY) || _graphical.isBeingPressed(RIGHT);
-  _currentInput.shoot = _graphical.isBeingPressed(SPACE);
-
-  static int callCount = 0;
-  if (callCount++ % 60 == 0 &&
-      (_currentInput.up || _currentInput.down || _currentInput.left || _currentInput.right)) {
-    std::cout << "[GameScene] handleInput: up=" << _currentInput.up
-              << " down=" << _currentInput.down << " left=" << _currentInput.left
-              << " right=" << _currentInput.right << std::endl;
-  }
+    _currentInput.up = _inputManager.isKeyHeld('W') || _inputManager.isKeyHeld(Key::Up);
+    _currentInput.down = _inputManager.isKeyHeld('S') || _inputManager.isKeyHeld(Key::Down);
+    _currentInput.left = _inputManager.isKeyHeld('A') || _inputManager.isKeyHeld(Key::Left);
+    _currentInput.right = _inputManager.isKeyHeld('D') || _inputManager.isKeyHeld(Key::Right);
+    _currentInput.shoot = _inputManager.isKeyHeld(Key::Space);
 }
 
-bool GameScene::wasKeyJustPressed(int key) {
-  bool currentState = _graphical.isBeingPressed(key);
-  bool previousState = _previousKeyState[key];
-  _previousKeyState[key] = currentState;
-  return currentState && !previousState;
+void GameScene::render(Registry &registry) {
+    if (_gameClient && _drawSpriteSystem) {
+        auto &gameRegistry = _gameClient->getRegistry();
+        _drawSpriteSystem->tick_run(gameRegistry);
+    }
 }
 
 void GameScene::onEntitySpawn(uint32_t entityId, network::payload::EntityType type, float x,
-                              float y) {
-  std::cout << "[GameScene] Entity spawned: ID=" << entityId << " Type=" << static_cast<int>(type)
-            << " Position=(" << x << ", " << y << ")" << std::endl;
-}
+                              float y) {}
 
-void GameScene::onEntityDestroy(uint32_t entityId) {
-  std::cout << "[GameScene] Entity destroyed: ID=" << entityId << std::endl;
-}
+void GameScene::onEntityDestroy(uint32_t entityId) {}
 
 void GameScene::onScoreUpdate(uint32_t playerId, int32_t score) {
-  std::cout << "[GameScene] Score update: Player=" << playerId << " Score=" << score << std::endl;
-  if (playerId == _gameClient->getMyClientId()) {
-    _currentScore = score;
-  }
+    if (_gameClient && playerId == _gameClient->getClientId()) {
+        _currentScore = score;
+    }
 }
 
 void GameScene::onGameEnd(bool victory, int32_t finalScore) {
-  std::cout << "[GameScene] Game ended! Victory=" << victory << " Final Score=" << finalScore
-            << std::endl;
-  _gameEnded = true;
-  _victory = victory;
-  _currentScore = finalScore;
+    _gameEnded = true;
+    _victory = victory;
+    _currentScore = finalScore;
 }
 
+void GameScene::onDisconnect() { _disconnected = true; }
 } // namespace scene
 } // namespace ecs

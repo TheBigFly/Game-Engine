@@ -7,4 +7,3 @@ BreakBeforeBraces: Attach
 AllowShortIfStatementsOnASingleLine: false
 IndentCaseLabels: true
 ColumnLimit: 100
-AccessModifierOffset: -4

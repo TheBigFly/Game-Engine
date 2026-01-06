@@ -2,62 +2,121 @@
 ** EPITECH PROJECT, 2025
 ** RType
 ** File description:
-** Client
+** Client - Main client application implementation
 */
 
 #include "Client.hpp"
 #include "MainMenuScene.hpp"
+
+#include "../Ecs/Components/Comp_Button.hpp"
+#include "../Ecs/Components/Comp_DeltaTime.hpp"
+#include "../Ecs/Components/Comp_Drawable.hpp"
+#include "../Ecs/Components/Comp_Health.hpp"
+#include "../Ecs/Components/Comp_NetworkId.hpp"
+#include "../Ecs/Components/Comp_Position.hpp"
+#include "../Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Ecs/Components/Comp_Scrolling.hpp"
+#include "../Ecs/Components/Comp_Text.hpp"
+#include "../Ecs/Components/Comp_Velocity.hpp"
+#include "../Ecs/Systems/Sys_ButtonInteraction.hpp"
+#include "../Ecs/Systems/Sys_DrawBackground.hpp"
+#include "../Ecs/Systems/Sys_DrawSprite.hpp"
+#include "../Ecs/Systems/Sys_DrawText.hpp"
+#include "../Ecs/Systems/Sys_Scrolling.hpp"
+
 #include <chrono>
 #include <iostream>
 #include <thread>
 
-Client::Client(const std::string &host, uint16_t port) : host(host), port(port) {
-  this->_graphical = std::make_unique<graphical_rtype::GraphicalLibrary>();
-  this->_graphical->createWindow(800, 600, "R-Type Lobby");
+Client::Client(const std::string &host, uint16_t port) : _host(host), _port(port) {
+    _graphical = std::make_unique<graphical_rtype::GraphicalLibrary>();
+    _graphical->createWindow(800, 600, "R-Type Lobby");
 
-  this->_lobbyClient = std::make_unique<LobbyClient>(this->factory);
+    initializeRegistry();
+    initializeSystems();
 
-  this->_sceneManager = std::make_unique<SceneManager>();
+    _inputManager = std::make_unique<InputManager>(*_graphical);
+    _lobbyClient = std::make_unique<LobbyClient>(_factory);
+    _sceneManager = std::make_unique<SceneManager>(_registry);
 }
 
 Client::~Client() {}
 
+void Client::initializeRegistry() {
+    _registry.register_component<ecs::component::Position>();
+    _registry.register_component<ecs::component::Text>();
+    _registry.register_component<ecs::component::Button>();
+    _registry.register_component<ecs::component::Drawable>();
+    _registry.register_component<ecs::component::DeltaTime>();
+    _registry.register_component<ecs::component::SceneEntity>();
+    _registry.register_component<ecs::component::Velocity>();
+    _registry.register_component<ecs::component::Health>();
+    _registry.register_component<ecs::component::NetworkId>();
+    _registry.register_component<ecs::component::Scrolling>();
+
+    size_t dtEntity = _registry.spawn_entity();
+    _registry.add_component<ecs::component::DeltaTime>(dtEntity, ecs::component::DeltaTime{});
+}
+
+void Client::initializeSystems() {
+    auto &systemManager = _registry.get_system_manager();
+
+    _scrollingSystem = std::make_shared<ecs::system::Scrolling>();
+    systemManager.add_system(_scrollingSystem);
+    systemManager.add_system(std::make_shared<ecs::system::DrawBackground>(*_graphical));
+    systemManager.add_system(std::make_shared<ecs::system::ButtonInteraction>(*_graphical));
+    systemManager.add_system(std::make_shared<ecs::system::DrawSprite>(*_graphical));
+    systemManager.add_system(std::make_shared<ecs::system::TextRenderer>(*_graphical));
+}
+
 void Client::run() {
-  try {
-    std::cout << "Connecting to lobby server at " << this->host << ":" << this->port << std::endl;
+    try {
+        std::cout << "Connecting to lobby server at " << _host << ":" << _port << std::endl;
 
-    if (!this->_lobbyClient->connect(this->host, this->port)) {
-      std::cerr << "Failed to connect to lobby server" << std::endl;
-      return;
+        if (!_lobbyClient->connect(_host, _port)) {
+            std::cerr << "Failed to connect to lobby server" << std::endl;
+            return;
+        }
+
+        std::cout << "Connected to lobby server!" << std::endl;
+
+        _sceneManager->switchScene(std::make_unique<ecs::scene::MainMenuScene>(
+            *_graphical, *_lobbyClient, *_inputManager, _factory, _host));
+
+        auto lastTime = std::chrono::steady_clock::now();
+
+        while (_graphical->isOpen() && _sceneManager->hasScene()) {
+            auto currentTime = std::chrono::steady_clock::now();
+            float deltaTime = std::chrono::duration<float>(currentTime - lastTime).count();
+            lastTime = currentTime;
+
+            auto &dtComponents = _registry.get_components<ecs::component::DeltaTime>();
+            if (dtComponents.size() > 0 && dtComponents[0].has_value()) {
+                dtComponents[0]->value = deltaTime;
+            }
+
+            if (_scrollingSystem) {
+                _scrollingSystem->setDeltaTime(deltaTime);
+            }
+
+            _graphical->pollEvents();
+            _inputManager->update();
+            _lobbyClient->update();
+            _sceneManager->tick_run(_registry);
+            _graphical->clearWindow();
+            _registry.get_system_manager().run(_registry);
+            _sceneManager->render(_registry);
+            _graphical->display_game_window();
+            _sceneManager->processPendingSwitch(_registry);
+
+            std::this_thread::sleep_for(std::chrono::milliseconds(16));
+        }
+
+        _lobbyClient->disconnect();
+        std::cout << "Disconnected from lobby server" << std::endl;
+
+    } catch (const std::exception &e) {
+        std::cerr << "Error: " << e.what() << std::endl;
+        return;
     }
-
-    std::cout << "Connected to lobby server!" << std::endl;
-
-    this->_sceneManager->switchScene(std::make_unique<ecs::scene::MainMenuScene>(
-        *this->_graphical, *this->_lobbyClient, this->factory, this->host));
-
-    auto lastTime = std::chrono::steady_clock::now();
-
-    while (this->_graphical->isOpen() && this->_sceneManager->hasScene()) {
-      auto currentTime = std::chrono::steady_clock::now();
-      float deltaTime = std::chrono::duration<float>(currentTime - lastTime).count();
-      lastTime = currentTime;
-
-      this->_graphical->pollEvents();
-
-      this->_lobbyClient->update();
-
-      this->_sceneManager->update(deltaTime);
-      this->_sceneManager->render();
-
-      std::this_thread::sleep_for(std::chrono::milliseconds(16));
-    }
-
-    this->_lobbyClient->disconnect();
-    std::cout << "Disconnected from lobby server" << std::endl;
-
-  } catch (const std::exception &e) {
-    std::cerr << "Error: " << e.what() << std::endl;
-    return;
-  }
 }

@@ -4,11 +4,16 @@ set(CLIENT_SOURCES
     Client.cpp
     GameClient.cpp
     LobbyClient.cpp
+    InputManager.cpp
+    EntityFactory.cpp
+    SceneManager.cpp
     GameScene.cpp
+    GameResultScene.cpp
     MainMenuScene.cpp
     CreateLobbyScene.cpp
     LobbyListScene.cpp
     WaitingRoomScene.cpp
+    Generate_Drawable.cpp
 )
 
 add_subdirectory(Graphical)

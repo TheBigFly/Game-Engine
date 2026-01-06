@@ -21,6 +21,16 @@ ifeq ($(OS),Windows_NT)
     DEPS_CMD     = echo "On Windows, please ensure MinGW and CMake are installed manually."
     CHECK_CMD    = echo "Style check skipped on Windows"
 else
+    CLANG_BIN = clang-format
+    UNAME_S := $(shell uname -s)
+    STYLE_EXT    = \( -name "*.cpp" -o -name "*.hpp" -o -name "*.h" -o -name "*.c" \)
+    STYLE_IGNORE = -not -path "./build/*" -not -path "./vcpkg/*" -not -path "./.git/*" -not -path "./.cache/*"    
+    STYLE_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) -i -style=file
+    CHECK_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) --dry-run --Werror -style=file
+    ifeq ($(UNAME_S),Darwin)
+        $(error macOS is not supported. Please use Windows or Linux.)
+    endif
+
     NAME         = $(NAME_RAW)
     SNAME        = $(NAME_RAW)_Server
     GEN          = "Unix Makefiles"

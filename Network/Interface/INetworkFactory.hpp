@@ -11,13 +11,13 @@ namespace network {
 
 class INetworkFactory {
   public:
-  virtual ~INetworkFactory() = default;
+    virtual ~INetworkFactory() = default;
 
-  virtual IClientPtr createClient() = 0;
-  virtual IServerPtr createServer() = 0;
+    virtual IClientPtr createClient() = 0;
+    virtual IServerPtr createServer() = 0;
 
-  virtual ITcpClientPtr createTcpClient() = 0;
-  virtual ITcpServerPtr createTcpServer() = 0;
+    virtual ITcpClientPtr createTcpClient() = 0;
+    virtual ITcpServerPtr createTcpServer() = 0;
 };
 
 using INetworkFactoryPtr = std::unique_ptr<INetworkFactory>;

@@ -5,23 +5,23 @@ Entity_Manager::Entity_Manager() : _next_entity_value(0) {}
 Entity_Manager::~Entity_Manager() {}
 
 size_t Entity_Manager::entity_new(void) {
-  size_t new_id;
+    size_t new_id;
 
-  if (!_dead_entity.empty()) {
-    new_id = _dead_entity.back();
-    _dead_entity.pop_back();
-  } else {
-    new_id = _next_entity_value;
-    _next_entity_value++;
-  }
-  _entity.insert(new_id);
-  return new_id;
+    if (!_dead_entity.empty()) {
+        new_id = _dead_entity.back();
+        _dead_entity.pop_back();
+    } else {
+        new_id = _next_entity_value;
+        _next_entity_value++;
+    }
+    _entity.insert(new_id);
+    return new_id;
 }
 
 void Entity_Manager::kill_it(const size_t entity) {
-  if (_entity.erase(entity)) {
-    _dead_entity.push_back(entity);
-  }
+    if (_entity.erase(entity)) {
+        _dead_entity.push_back(entity);
+    }
 }
 
 bool Entity_Manager::does_it_exist(const size_t entity) { return _entity.count(entity) > 0; }
