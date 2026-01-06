@@ -45,8 +45,16 @@ void ButtonInteraction::tick_run(Registry &registry) {
 
 bool ButtonInteraction::isMouseOverButton(float x, float y, float width, float height) {
     auto mousePos = _graphical.getMousePosition();
-    return (mousePos.first >= x && mousePos.first <= x + width && mousePos.second >= y &&
-            mousePos.second <= y + height);
+    auto winSize = _graphical.getWindowSize();
+
+    // Scale mouse position based on original window size (800x600)
+    float scaleX = 800.0f / winSize.first;
+    float scaleY = 600.0f / winSize.second;
+    float scaledMouseX = mousePos.first * scaleX;
+    float scaledMouseY = mousePos.second * scaleY;
+
+    return (scaledMouseX >= x && scaledMouseX <= x + width && scaledMouseY >= y &&
+            scaledMouseY <= y + height);
 }
 } // namespace system
 } // namespace ecs

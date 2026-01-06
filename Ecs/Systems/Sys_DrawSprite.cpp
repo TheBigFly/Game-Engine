@@ -2,6 +2,7 @@
 #include "../../Client/Graphical/GraphicalLibrary.hpp"
 #include "../Components/Comp_Drawable.hpp"
 #include "../Components/Comp_Position.hpp"
+#include "../Components/Comp_Scrolling.hpp"
 #include "../Registry/Registry.hpp"
 #include <iostream>
 #include <map>
@@ -22,6 +23,7 @@ void DrawSprite::start_cloak() {
 void DrawSprite::tick_run(Registry &registry) {
     auto &positions = registry.get_components<component::Position>();
     auto &drawables = registry.get_components<component::Drawable>();
+    auto &scrollings = registry.get_components<component::Scrolling>();
     size_t max_size = std::max(positions.size(), drawables.size());
 
     static int frameCount = 0;
@@ -35,6 +37,10 @@ void DrawSprite::tick_run(Registry &registry) {
 
         auto &pos_opt = positions[i];
         auto &draw_opt = drawables[i];
+
+        if (i < scrollings.size() && scrollings[i].has_value() && scrollings[i]->isBackground) {
+            continue;
+        }
 
         if (pos_opt && draw_opt) {
             layers[draw_opt->layer].push_back(i);

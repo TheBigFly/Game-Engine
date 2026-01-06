@@ -40,14 +40,24 @@ void LobbyListScene::onEnter(Registry &registry) {
 
     using namespace ecs::component;
 
-    _titleEntity = EntityFactory::createText(registry, "AVAILABLE LOBBIES", 250, 50, 2.0f,
-                                             SceneType::LobbyList);
+    auto winSize = _graphical.getWindowSize();
+    int winW = winSize.first;
+    auto centerX = [winW](const std::string &text, float scale) {
+        float textWidth = text.length() * 24 * scale * 0.5f;
+        return (winW - textWidth) / 2.0f;
+    };
 
-    _instructionEntity = EntityFactory::createText(registry, "Click on a lobby to join", 220, 120,
+    _titleEntity =
+        EntityFactory::createText(registry, "AVAILABLE LOBBIES", centerX("AVAILABLE LOBBIES", 2.3f),
+                                  50, 2.0f, SceneType::LobbyList);
+
+    _instructionEntity = EntityFactory::createText(registry, "Click on a lobby to join",
+                                                   centerX("Click on a lobby to join", 0.8f), 120,
                                                    0.8f, SceneType::LobbyList);
 
     _backInstructionEntity =
-        EntityFactory::createText(registry, "Press ESC to go back | Press R to refresh", 150, 550,
+        EntityFactory::createText(registry, "Press ESC to go back | Press R to refresh",
+                                  centerX("Press ESC to go back | Press R to refresh", 0.8f), 550,
                                   0.8f, SceneType::LobbyList);
 
     _lobby.onLobbyJoined([this](const auto &lobbyInfo) {
@@ -88,6 +98,11 @@ void LobbyListScene::refreshLobbyList(Registry &registry) {
 
     const auto &lobbies = _lobby.getLobbies();
 
+    auto winSize = _graphical.getWindowSize();
+    int winW = winSize.first;
+    float buttonWidth = 400.0f;
+    float buttonCenterX = (winW - buttonWidth) / 2.0f + 30.0f;
+
     float startY = 180.0f;
     float spacing = 80.0f;
     int buttonId = LOBBY_BUTTON_BASE_ID;
@@ -108,8 +123,9 @@ void LobbyListScene::refreshLobbyList(Registry &registry) {
             oss << "WAITING (" << playerCount << "/4)";
         }
 
-        size_t entity = EntityFactory::createButton(registry, oss.str(), 200, startY, buttonId,
-                                                    400.0f, 60.0f, component::SceneType::LobbyList);
+        size_t entity =
+            EntityFactory::createButton(registry, oss.str(), buttonCenterX, startY, buttonId,
+                                        buttonWidth, 60.0f, component::SceneType::LobbyList);
 
         _lobbyEntities.push_back(entity);
         _buttonToLobbyId[buttonId] = lobbyInfo.id;
@@ -123,9 +139,11 @@ void LobbyListScene::refreshLobbyList(Registry &registry) {
     }
 
     if (lobbies.empty()) {
-        size_t noLobbiesEntity =
-            EntityFactory::createText(registry, "No lobbies available. Press R to refresh.", 150,
-                                      250, 1.0f, component::SceneType::LobbyList);
+        std::string noLobbiesText = "No lobbies available. Press R to refresh.";
+        float textWidth = noLobbiesText.length() * 24 * 1.0f * 0.5f;
+        float textCenterX = (winW - textWidth) / 1.8f;
+        size_t noLobbiesEntity = EntityFactory::createText(
+            registry, noLobbiesText, textCenterX, 250, 1.0f, component::SceneType::LobbyList);
         _lobbyEntities.push_back(noLobbiesEntity);
     }
 }
@@ -144,7 +162,11 @@ void LobbyListScene::handleButtonClicks(Registry &registry) {
         if (it != _buttonToLobbyId.end()) {
             uint8_t lobbyId = it->second;
             std::cout << "Joining lobby #" << static_cast<int>(lobbyId) << std::endl;
-            _lobby.joinLobby(lobbyId);
+            std::string playerName = _lobby.getPlayerName();
+            if (playerName.empty()) {
+                playerName = "Player";
+            }
+            _lobby.joinLobby(lobbyId, playerName);
             return;
         }
     }
