@@ -113,7 +113,7 @@ fclean: clean
 	cmake -E remove -f $(NAME_RAW)_Server
 	cmake -E remove -f coverage.html
 ifeq ($(OS),Windows_NT)
-	-cmd /c "del /Q *.dll 2>nul"
+	-cmd /c "del /Q *.dll *.a 2>nul"
 endif
 
 re: fclean config build

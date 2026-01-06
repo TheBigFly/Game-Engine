@@ -78,6 +78,7 @@ add_executable(r-type_tests
     tests/UnitTests_SparseArray.cpp
     tests/UnitTests_GameLogic.cpp
     tests/UnitTests_SystemManager.cpp
+    tests/UnitTests_Input.cpp
     
     Ecs/Systems/Sys_Movement.cpp
     Ecs/Systems/Sys_Collision.cpp
@@ -85,10 +86,6 @@ add_executable(r-type_tests
     Ecs/Systems/Sys_Destruction.cpp
     Ecs/Systems/Manager/System_Manager.cpp
 )
-
-if(MINGW)
-    target_link_options(r-type_tests PRIVATE -static-libgcc -static-libstdc++ -Wl,-Bstatic -lstdc++ -lpthread -Wl,-Bdynamic)
-endif()
 
 target_link_libraries(r-type_tests PRIVATE
     GTest::gtest_main GTest::gmock
