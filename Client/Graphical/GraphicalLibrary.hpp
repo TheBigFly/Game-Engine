@@ -24,6 +24,8 @@ constexpr int Up = 260;
 constexpr int Down = 261;
 constexpr int Left = 262;
 constexpr int Right = 263;
+constexpr int LShift = 264;
+constexpr int RShift = 265;
 } // namespace Key
 
 class GraphicalLibrary : public IGraphicalLIbrary {
@@ -47,6 +49,7 @@ class GraphicalLibrary : public IGraphicalLIbrary {
     void closeWindow() override;
     void drawBackground(const std::string &texturePath, float pos_x, float pos_y, int width,
                         int height) override;
+    std::pair<int, int> getWindowSize() const;
 
   protected:
   private:

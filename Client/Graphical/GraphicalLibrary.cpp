@@ -80,8 +80,8 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
         sf::Vector2i(rect_width, rect_height)));
 
     sf::Vector2u win = this->impl->display_window.getSize();
-    float targetW = win.x * scale;
-    float targetH = win.y * scale;
+    float targetW = win.x * 0.05f;
+    float targetH = win.y * 0.05f;
 
     float scaleX = targetW / rect_width;
     float scaleY = targetH / rect_height;
@@ -91,8 +91,7 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
     float hY = rect_height * scaleY;
     float errorX = std::abs(wX - targetW) + std::abs(hX - targetH);
     float errorY = std::abs(wY - targetW) + std::abs(hY - targetH);
-    // float the_scale = (errorX < errorY) ? scaleX : scaleY;
-    float the_scale = scaleX;
+    float the_scale = (errorX < errorY) ? scaleX : scaleY;
     sprite_from_texture.setScale(sf::Vector2f(the_scale, the_scale));
     this->impl->display_window.draw(sprite_from_texture);
 }
@@ -159,6 +158,10 @@ bool GraphicalLibrary::isBeingPressed(int key) {
         case Key::Right:
         case 124:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right);
+        case Key::LShift:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift);
+        case Key::RShift:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RShift);
         default:
             return false;
     }
@@ -214,6 +217,11 @@ void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_
     sprite.setScale(sf::Vector2f(scaleX, scaleY));
 
     this->impl->display_window.draw(sprite);
+}
+
+std::pair<int, int> GraphicalLibrary::getWindowSize() const {
+    sf::Vector2u size = this->impl->display_window.getSize();
+    return {static_cast<int>(size.x), static_cast<int>(size.y)};
 }
 
 } // namespace graphical_rtype
