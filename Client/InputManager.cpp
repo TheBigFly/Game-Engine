@@ -56,12 +56,18 @@ bool InputManager::isMouseButtonJustReleased(int button) const {
 }
 
 void InputManager::trackKey(int key) {
+    if (_trackedKeys.find(key) != _trackedKeys.end()) {
+        return;
+    }
     _trackedKeys.insert(key);
     _currentKeyState[key] = false;
     _previousKeyState[key] = false;
 }
 
 void InputManager::trackMouseButton(int button) {
+    if (_trackedMouseButtons.find(button) != _trackedMouseButtons.end()) {
+        return;
+    }
     _trackedMouseButtons.insert(button);
     _currentMouseState[button] = false;
     _previousMouseState[button] = false;
