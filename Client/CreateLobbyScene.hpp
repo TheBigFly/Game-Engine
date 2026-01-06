@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** RType
 ** File description:
-** CreateLobbyScene - Scene for creating a lobby with player name input
+** CreateLobbyScene - Scene for creating a lobby with lobby name input
 */
 
 #ifndef CREATELOBBYSCENE_HPP
@@ -44,7 +44,7 @@ class CreateLobbyScene : public IScene {
     SceneManager *_sceneManager = nullptr;
 
     std::string _textInput;
-    std::string _playerName;
+    std::string _lobbyName;
     bool _lobbyJoined = false;
     int _frameCount = 0;
 
