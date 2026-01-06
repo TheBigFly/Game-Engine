@@ -10,26 +10,26 @@
 #include "Comp_Drawable.hpp"
 
 namespace ecs {
-    namespace component {
-        class Generate_Drawable {
-            public:
-                Generate_Drawable();
-                ~Generate_Drawable();
-                Drawable Generate_Player1();
-                Drawable Generate_Player2();
-                Drawable Generate_Player3();
-                Drawable Generate_Player4();
-                Drawable Generate_FastEnnemy();
-                Drawable Generate_TankEnnemy();
-                Drawable Generate_BasicEnnemy();
-                Drawable Generate_ShootEnnemy();
-                Drawable Generate_BossEnnemy();
-                Drawable Generate_Bullet();
-                Drawable Generate_Lazer();
+namespace component {
+class Generate_Drawable {
+  public:
+    Generate_Drawable();
+    ~Generate_Drawable();
+    Drawable Generate_Player1();
+    Drawable Generate_Player2();
+    Drawable Generate_Player3();
+    Drawable Generate_Player4();
+    Drawable Generate_FastEnnemy();
+    Drawable Generate_TankEnnemy();
+    Drawable Generate_BasicEnnemy();
+    Drawable Generate_ShootEnnemy();
+    Drawable Generate_BossEnnemy();
+    Drawable Generate_Bullet();
+    Drawable Generate_Lazer();
 
-            protected:
-            private:
-        };
-    }
-}
+  protected:
+  private:
+};
+} // namespace component
+} // namespace ecs
 #endif /* !GENERATE_DRAWABLE_HPP_ */
