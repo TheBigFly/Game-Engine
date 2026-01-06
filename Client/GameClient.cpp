@@ -240,10 +240,10 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
             _registry.add_component(entity, _generator.Generate_Lazer());
             break;
         case network::payload::EntityType::ENEMY_MISSILE:
-            _registry.add_component(entity, _generator.Generate_Bullet());
+            _registry.add_component(entity, _generator.Generate_Lazer());
             break;
         case network::payload::EntityType::ENEMY_BASIC:
-            _registry.add_component(entity, _generator.Generate_FastEnnemy());
+            _registry.add_component(entity, _generator.Generate_BasicEnnemy());
             break;
         case network::payload::EntityType::ENEMY_BOSS:
             _registry.add_component(entity, _generator.Generate_BossEnnemy());

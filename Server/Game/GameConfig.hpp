@@ -17,13 +17,13 @@ constexpr float PLAYER_SPAWN_X = 100.0f;
 constexpr float PLAYER_SPAWN_Y_START = 150.0f;
 constexpr float PLAYER_SPAWN_Y_OFFSET = 100.0f;
 constexpr int32_t PLAYER_MAX_HEALTH = 100;
-constexpr float PLAYER_WIDTH = 32.0f;
-constexpr float PLAYER_HEIGHT = 16.0f;
+constexpr float PLAYER_WIDTH = 32.0 * ((SCREEN_WIDTH * 0.05f) / 32.0);
+constexpr float PLAYER_HEIGHT = 16.0 * ((SCREEN_WIDTH * 0.05f) / 16.0);
 constexpr float PLAYER_FIRE_COOLDOWN = 0.25f;
 
 constexpr float MISSILE_SPEED = 500.0f;
-constexpr float MISSILE_WIDTH = 16.0f;
-constexpr float MISSILE_HEIGHT = 8.0f;
+constexpr float MISSILE_WIDTH = 50.0f * ((SCREEN_WIDTH * 0.025f) / 50.0f);
+constexpr float MISSILE_HEIGHT = 5.0f * ((SCREEN_WIDTH * 0.025f) / 5.0f);
 constexpr int32_t MISSILE_DAMAGE = 25;
 constexpr float MISSILE_LIFETIME = 3.0f;
 
@@ -39,10 +39,14 @@ constexpr int32_t ENEMY_TANK_HEALTH = 150;
 constexpr int32_t ENEMY_SHOOTER_HEALTH = 75;
 constexpr int32_t ENEMY_BOSS_HEALTH = 1000;
 
-constexpr float ENEMY_BASIC_WIDTH = 32.0f;
-constexpr float ENEMY_BASIC_HEIGHT = 32.0f;
-constexpr float ENEMY_BOSS_WIDTH = 128.0f;
-constexpr float ENEMY_BOSS_HEIGHT = 128.0f;
+constexpr float ENEMY_FAST_WIDTH = 32.0f * ((SCREEN_WIDTH * 0.05f) / 32.0f);
+constexpr float ENEMY_FAST_HEIGHT = 30.0f * ((SCREEN_WIDTH * 0.05f) / 30.0f);
+constexpr float ENEMY_BASIC_WIDTH = 22.0f * ((SCREEN_WIDTH * 0.05f) / 22.0f);
+constexpr float ENEMY_BASIC_HEIGHT = 22.0f * ((SCREEN_WIDTH * 0.05f) / 22.0f);
+constexpr float ENEMY_TANK_WIDTH = 30.0f * ((SCREEN_WIDTH * 0.1f) / 30.0f);
+constexpr float ENEMY_TANK_HEIGHT = 32.0f * ((SCREEN_WIDTH * 0.1f) / 32.0f);
+constexpr float ENEMY_BOSS_WIDTH = 155.0f * ((SCREEN_WIDTH * 0.2f) / 155.0f);
+constexpr float ENEMY_BOSS_HEIGHT = 203.0f * ((SCREEN_WIDTH * 0.2f) / 203.0f);
 
 constexpr float ENEMY_MISSILE_SPEED = -300.0f;
 constexpr int32_t ENEMY_MISSILE_DAMAGE = 20;
