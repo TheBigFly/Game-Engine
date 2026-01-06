@@ -38,7 +38,7 @@ void WaitingRoomScene::onEnter(Registry &registry) {
     using namespace ecs::component;
 
     _titleEntity =
-        EntityFactory::createText(registry, "WAITING ROOM", 280, 100, 2.0f, SceneType::WaitingRoom);
+        EntityFactory::createText(registry, "WAITING ROOM", 200, 100, 2.0f, SceneType::WaitingRoom);
 
     const auto *currentLobby = _lobby.getCurrentLobby();
     if (currentLobby) {
