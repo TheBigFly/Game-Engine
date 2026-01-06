@@ -17,9 +17,10 @@ void Sound::tick_run(Registry &registry) {
 
     for (size_t i = 0; i < max_size; ++i) {
         auto &sounds_opt = sounds[i];
-        if (sounds_opt->entity == component::EntityType::PLAYER_LASER && sounds_opt->played == false) {
+        if (sounds_opt->entity == component::EntityType::PLAYER_LASER &&
+            sounds_opt->played == false) {
             _graphicalLib.playShoot();
-            sounds_opt->played = true; 
+            sounds_opt->played = true;
         }
     }
 }

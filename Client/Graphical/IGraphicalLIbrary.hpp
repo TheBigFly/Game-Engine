@@ -33,6 +33,7 @@ class IGraphicalLIbrary {
                                 int height) = 0;
     virtual void playShoot() = 0;
     virtual void soundUpdate() = 0;
+
   protected:
   private:
 };

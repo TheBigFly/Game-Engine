@@ -1,14 +1,14 @@
-#include <gtest/gtest.h>
-#include <cstddef>
-#include "../Ecs/Registry/Registry.hpp"
-#include "../Ecs/Systems/Sys_Input.hpp"
 #include "../Ecs/Components/Comp_Controllable.hpp"
 #include "../Ecs/Components/Comp_Velocity.hpp"
+#include "../Ecs/Registry/Registry.hpp"
+#include "../Ecs/Systems/Sys_Input.hpp"
+#include <cstddef>
+#include <gtest/gtest.h>
 
 using namespace ecs;
 
 class InputSystemTest : public ::testing::Test {
-protected:
+  protected:
     Registry registry;
     system::Input inputSystem;
     std::size_t entity;
@@ -18,7 +18,7 @@ protected:
         registry.register_component<component::Velocity>();
 
         entity = registry.spawn_entity();
-        
+
         registry.add_component(entity, component::Controllable{});
         registry.add_component(entity, component::Velocity{0, 0});
     }
@@ -26,8 +26,10 @@ protected:
 
 TEST_F(InputSystemTest, IdleState) {
     auto &ctrl = registry.get_components<component::Controllable>()[entity];
-    ctrl->moveUp = false; ctrl->moveDown = false; 
-    ctrl->moveLeft = false; ctrl->moveRight = false;
+    ctrl->moveUp = false;
+    ctrl->moveDown = false;
+    ctrl->moveLeft = false;
+    ctrl->moveRight = false;
 
     inputSystem.tick_run(registry);
 
