@@ -150,8 +150,19 @@ if(ENABLE_COVERAGE)
         COMMENT "Installation de gcovr..."
     )
 
-    add_custom_target(coverage
-        COMMAND ${Python3_EXECUTABLE} -m gcovr -r ${CMAKE_SOURCE_DIR} --html-details -o coverage.html -e "tests/" -e "build/" -e "build_tests/" -e "vcpkg/" -e ".git/"
+add_custom_target(coverage
+        COMMAND ${Python3_EXECUTABLE} -m gcovr 
+            -r ${CMAKE_SOURCE_DIR} 
+            --html-details -o coverage.html 
+            
+            -e "tests/"
+            -e "build/"
+            -e "build_tests/"
+            -e ".git/"
+            
+            -e ".*vcpkg.*"
+            -e ".*_deps.*"
+            -e ".*CompilerId.*"
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
         COMMENT "Generation du rapport coverage.html..."
     )
