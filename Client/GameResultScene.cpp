@@ -38,6 +38,15 @@ void GameResultScene::onEnter(Registry &registry) {
 
     using namespace ecs::component;
 
+    auto winSize = _graphical.getWindowSize();
+    int winW = winSize.first;
+    auto centerX = [winW](const std::string &text, float scale) {
+        float textWidth = text.length() * 24 * scale * 0.6f;
+        return (winW - textWidth) / 2.0f;
+    };
+    int buttonWidth = 300;
+    float buttonCenterX = (winW - buttonWidth) / 2.0f + 70.0f;
+
     std::string title;
     std::string message;
 
@@ -57,17 +66,17 @@ void GameResultScene::onEnter(Registry &registry) {
     }
 
     _titleEntity =
-        EntityFactory::createText(registry, title, 300, 150, 2.5f, SceneType::GameResult);
+        EntityFactory::createText(registry, title, centerX(title, 2.5f), 150, 2.5f, SceneType::GameResult);
 
     std::string scoreText = "Final Score: " + std::to_string(_finalScore);
     _scoreEntity =
-        EntityFactory::createText(registry, scoreText, 300, 250, 1.5f, SceneType::GameResult);
+        EntityFactory::createText(registry, scoreText, centerX(scoreText, 1.5f) + 40.0f, 250, 1.5f, SceneType::GameResult);
 
     _messageEntity =
-        EntityFactory::createText(registry, message, 200, 320, 1.0f, SceneType::GameResult);
+        EntityFactory::createText(registry, message, centerX(message, 1.0f) + 60.0f, 320, 1.0f, SceneType::GameResult);
 
     _backButtonEntity = EntityFactory::createButton(
-        registry, "Back to Menu", 250, 420, BTN_BACK_TO_MENU, 300, 50, SceneType::GameResult);
+        registry, "Back to Menu", buttonCenterX, 420, BTN_BACK_TO_MENU, buttonWidth, 50, SceneType::GameResult);
 }
 
 void GameResultScene::onExit(Registry &registry) {
