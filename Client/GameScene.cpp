@@ -7,6 +7,7 @@
 
 #include "GameScene.hpp"
 #include "../Ecs/Components/Comp_DeltaTime.hpp"
+#include "../Ecs/Systems/Sys_Sound.hpp"
 #include "EntityFactory.hpp"
 #include "GameResultScene.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
@@ -35,6 +36,7 @@ GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &
     _inputManager.trackKey(Key::Right);
     _gameClient = std::make_unique<GameClient>(factory);
     _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
+    _sound_System = std::make_unique<ecs::system::Sound>(_graphical);
 }
 
 void GameScene::onEnter(Registry &registry) {
@@ -126,8 +128,9 @@ void GameScene::handleInput() {
 }
 
 void GameScene::render(Registry &registry) {
-    if (_gameClient && _drawSpriteSystem) {
+    if (_gameClient && _drawSpriteSystem && _sound_System) {
         auto &gameRegistry = _gameClient->getRegistry();
+        _sound_System->tick_run(gameRegistry);
         _drawSpriteSystem->tick_run(gameRegistry);
     }
 }

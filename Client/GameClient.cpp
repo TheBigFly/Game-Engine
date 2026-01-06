@@ -14,6 +14,7 @@ void GameClient::registerEcsComponents() {
     _registry.register_component<ecs::component::Health>();
     _registry.register_component<ecs::component::NetworkId>();
     _registry.register_component<ecs::component::Drawable>();
+    _registry.register_component<ecs::component::Sound>();
     _registry.register_component<ecs::component::Scrolling>();
 }
 
@@ -233,24 +234,34 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
     switch (data.type) {
         case network::payload::EntityType::PLAYER:
             _registry.add_component(entity, _generator.Generate_Player1());
+            _registry.add_component(entity, ecs::component::Sound{});
             break;
         case network::payload::EntityType::PLAYER_MISSILE:
             _registry.add_component(entity, _generator.Generate_Lazer());
+            _registry.add_component(
+                entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
             break;
         case network::payload::EntityType::ENEMY_LASER:
             _registry.add_component(entity, _generator.Generate_Lazer());
+            _registry.add_component(
+                entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
             break;
         case network::payload::EntityType::ENEMY_MISSILE:
             _registry.add_component(entity, _generator.Generate_Lazer());
+            _registry.add_component(
+                entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
             break;
         case network::payload::EntityType::ENEMY_BASIC:
             _registry.add_component(entity, _generator.Generate_BasicEnnemy());
+            _registry.add_component(entity, ecs::component::Sound{});
             break;
         case network::payload::EntityType::ENEMY_BOSS:
             _registry.add_component(entity, _generator.Generate_BossEnnemy());
+            _registry.add_component(entity, ecs::component::Sound{});
             break;
         case network::payload::EntityType::ENEMY_TANK:
             _registry.add_component(entity, _generator.Generate_TankEnnemy());
+            _registry.add_component(entity, ecs::component::Sound{});
             break;
     }
     std::cout << "[GameClient] Created entity " << data.entityId << " at (" << data.x << ","

@@ -10,6 +10,7 @@
 
 #include "../Ecs/Systems/IScene.hpp"
 #include "../Ecs/Systems/Sys_DrawSprite.hpp"
+#include "../Ecs/Systems/Sys_Sound.hpp"
 #include "../Network/Interface/INetworkFactory.hpp"
 #include "GameClient.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
@@ -56,6 +57,7 @@ class GameScene : public IScene {
 
     std::unique_ptr<GameClient> _gameClient;
     std::unique_ptr<ecs::system::DrawSprite> _drawSpriteSystem;
+    std::unique_ptr<ecs::system::Sound> _sound_System;
 
     InputState _currentInput;
     int32_t _currentScore = 0;

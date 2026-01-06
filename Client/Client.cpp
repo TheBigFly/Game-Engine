@@ -16,6 +16,7 @@
 #include "../Ecs/Components/Comp_Position.hpp"
 #include "../Ecs/Components/Comp_SceneEntity.hpp"
 #include "../Ecs/Components/Comp_Scrolling.hpp"
+#include "../Ecs/Components/Comp_Sound.hpp"
 #include "../Ecs/Components/Comp_Text.hpp"
 #include "../Ecs/Components/Comp_Velocity.hpp"
 #include "../Ecs/Systems/Sys_ButtonInteraction.hpp"
@@ -23,6 +24,7 @@
 #include "../Ecs/Systems/Sys_DrawSprite.hpp"
 #include "../Ecs/Systems/Sys_DrawText.hpp"
 #include "../Ecs/Systems/Sys_Scrolling.hpp"
+#include "../Ecs/Systems/Sys_Sound.hpp"
 
 #include <chrono>
 #include <iostream>
@@ -53,6 +55,7 @@ void Client::initializeRegistry() {
     _registry.register_component<ecs::component::Health>();
     _registry.register_component<ecs::component::NetworkId>();
     _registry.register_component<ecs::component::Scrolling>();
+    _registry.register_component<ecs::component::Sound>();
 
     size_t dtEntity = _registry.spawn_entity();
     _registry.add_component<ecs::component::DeltaTime>(dtEntity, ecs::component::DeltaTime{});
@@ -67,6 +70,7 @@ void Client::initializeSystems() {
     systemManager.add_system(std::make_shared<ecs::system::ButtonInteraction>(*_graphical));
     systemManager.add_system(std::make_shared<ecs::system::DrawSprite>(*_graphical));
     systemManager.add_system(std::make_shared<ecs::system::TextRenderer>(*_graphical));
+    systemManager.add_system(std::make_shared<ecs::system::Sound>(*_graphical));
 }
 
 void Client::run() {
@@ -107,6 +111,7 @@ void Client::run() {
             _registry.get_system_manager().run(_registry);
             _sceneManager->render(_registry);
             _graphical->display_game_window();
+            _graphical->soundUpdate();
             _sceneManager->processPendingSwitch(_registry);
 
             std::this_thread::sleep_for(std::chrono::milliseconds(16));
