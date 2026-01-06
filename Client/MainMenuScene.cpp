@@ -6,6 +6,7 @@
 */
 
 #include "MainMenuScene.hpp"
+#include "ChangeNameScene.hpp"
 #include "CreateLobbyScene.hpp"
 #include "EntityFactory.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
@@ -24,7 +25,7 @@ namespace Key = graphical_rtype::Key;
 namespace {
 constexpr int BTN_CREATE_LOBBY = 1;
 constexpr int BTN_JOIN_LOBBY = 2;
-constexpr int BTN_REFRESH_LIST = 3;
+constexpr int BTN_CHANGE_NAME = 3;
 } // namespace
 
 MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
@@ -40,29 +41,45 @@ void MainMenuScene::onEnter(Registry &registry) {
 
     using namespace ecs::component;
 
+    auto winSize = _graphical.getWindowSize();
+    int winW = winSize.first;
+    auto centerTextX = [winW](const std::string &text, float scale) {
+        float textWidth = text.length() * 24 * scale * 0.6f;
+        return (winW - textWidth) / 2.0f;
+    };
+    int buttonWidth = 300;
+    float buttonCenterX = (winW - buttonWidth) / 2.0f + 50.0f;
+
     EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 0, 0, 800,
                                     600, -50.0f, -800.0f, 1600.0f, SceneType::MainMenu);
     EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 800, 0,
                                     800, 600, -50.0f, -800.0f, 1600.0f, SceneType::MainMenu);
 
-    _titleEntity =
-        EntityFactory::createText(registry, "R-TYPE LOBBY", 300, 100, 2.0f, SceneType::MainMenu);
+    _titleEntity = EntityFactory::createText(registry, "R-TYPE LOBBY",
+                                             centerTextX("R-TYPE LOBBY", 2.0f), 100, 2.0f,
+                                             SceneType::MainMenu);
 
     if (_lobby.isConnected()) {
         _createButtonEntity = EntityFactory::createButton(
-            registry, "Create Lobby", 300, 250, BTN_CREATE_LOBBY, 300, 50, SceneType::MainMenu);
+            registry, "Create Lobby", buttonCenterX, 250, BTN_CREATE_LOBBY, buttonWidth, 50,
+            SceneType::MainMenu);
 
-        _joinButtonEntity = EntityFactory::createButton(
-            registry, "Join Lobby", 300, 320, BTN_JOIN_LOBBY, 300, 50, SceneType::MainMenu);
+        _joinButtonEntity = EntityFactory::createButton(registry, "Join Lobby", buttonCenterX, 320,
+                                                        BTN_JOIN_LOBBY, buttonWidth, 50,
+                                                        SceneType::MainMenu);
 
-        _refreshButtonEntity = EntityFactory::createButton(
-            registry, "Refresh List", 300, 390, BTN_REFRESH_LIST, 300, 50, SceneType::MainMenu);
+        _changeNameButtonEntity = EntityFactory::createButton(
+            registry, "Change Name", buttonCenterX, 390, BTN_CHANGE_NAME, buttonWidth, 50,
+            SceneType::MainMenu);
 
-        _instructionEntity = EntityFactory::createText(registry, "Press ESC to quit", 250, 500,
+        _instructionEntity = EntityFactory::createText(registry, "Press ESC to quit",
+                                                       centerTextX("Press ESC to quit", 0.8f), 500,
                                                        0.8f, SceneType::MainMenu);
     } else {
-        _instructionEntity = EntityFactory::createText(registry, "Connecting to server...", 250,
-                                                       300, 1.0f, SceneType::MainMenu);
+        _instructionEntity =
+            EntityFactory::createText(registry, "Connecting to server...",
+                                      centerTextX("Connecting to server...", 1.0f), 300, 1.0f,
+                                      SceneType::MainMenu);
     }
 }
 
@@ -102,10 +119,10 @@ void MainMenuScene::handleButtonClicks(Registry &registry) {
                     _graphical, _lobby, _inputManager, _factory, _host));
                 return;
 
-            case BTN_REFRESH_LIST:
-                std::cout << "Refresh List clicked! Going to lobby list..." << std::endl;
-                _sceneManager->switchScene(std::make_unique<LobbyListScene>(
-                    _graphical, _lobby, _inputManager, _factory, _host));
+            case BTN_CHANGE_NAME:
+                std::cout << "Change Name clicked!" << std::endl;
+                _sceneManager->switchScene(std::make_unique<ChangeNameScene>(
+                    _graphical, _lobby, _inputManager, _factory, _host, _lobby.getPlayerName()));
                 return;
 
             default:
