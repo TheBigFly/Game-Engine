@@ -12,6 +12,7 @@
 #include "../Ecs/Components/Comp_NetworkId.hpp"
 #include "../Ecs/Components/Comp_Position.hpp"
 #include "../Ecs/Components/Comp_Sound.hpp"
+#include "../Ecs/Components/Comp_Scrolling.hpp"
 #include "../Ecs/Components/Comp_Velocity.hpp"
 #include "../Ecs/Registry/Registry.hpp"
 #include "Generate_Drawable.hpp"

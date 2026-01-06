@@ -11,6 +11,7 @@ set(CLIENT_SOURCES
     GameResultScene.cpp
     MainMenuScene.cpp
     CreateLobbyScene.cpp
+    ChangeNameScene.cpp
     LobbyListScene.cpp
     WaitingRoomScene.cpp
     Generate_Drawable.cpp

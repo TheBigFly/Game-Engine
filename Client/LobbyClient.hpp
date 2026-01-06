@@ -37,6 +37,7 @@ class LobbyClient : public network::AsioTcpClient {
     using LobbyJoinedCallback = std::function<void(const network::lobby::LobbyData &)>;
     using GameStartCallback = std::function<void(uint16_t udpPort)>;
     using LobbyListCallback = std::function<void(const std::vector<network::lobby::LobbyData> &)>;
+    using LobbyDeletedCallback = std::function<void()>;
 
     explicit LobbyClient(network::INetworkFactory &factory);
     ~LobbyClient() override;
@@ -49,12 +50,16 @@ class LobbyClient : public network::AsioTcpClient {
     void deleteLobby(uint8_t lobbyId);
     void launchGame(uint8_t lobbyId);
 
+    void setPlayerName(const std::string &name) { _playerName = name; }
+    std::string getPlayerName() const { return _playerName; }
+
     const std::vector<network::lobby::LobbyData> &getLobbies() const;
     const network::lobby::LobbyData *getCurrentLobby() const;
 
     void onLobbyJoined(LobbyJoinedCallback callback);
     void onGameStart(GameStartCallback callback);
     void onLobbyList(LobbyListCallback callback);
+    void onLobbyDeleted(LobbyDeletedCallback callback);
 
     void update();
 
@@ -83,6 +88,7 @@ class LobbyClient : public network::AsioTcpClient {
     LobbyJoinedCallback _lobbyJoinedCallback;
     GameStartCallback _gameStartCallback;
     LobbyListCallback _lobbyListCallback;
+    LobbyDeletedCallback _lobbyDeletedCallback;
 
     bool _waitingForJoinUpdate = false;
     uint8_t _pendingJoinLobbyId = 0;

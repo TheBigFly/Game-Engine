@@ -24,6 +24,8 @@ constexpr int Up = 260;
 constexpr int Down = 261;
 constexpr int Left = 262;
 constexpr int Right = 263;
+constexpr int LShift = 264;
+constexpr int RShift = 265;
 } // namespace Key
 
 class GraphicalLibrary : public IGraphicalLIbrary {
@@ -49,6 +51,7 @@ class GraphicalLibrary : public IGraphicalLIbrary {
                         int height) override;
     void playShoot() override;
     void soundUpdate() override;
+    std::pair<int, int> getWindowSize() const;
 
   protected:
   private:

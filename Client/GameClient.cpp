@@ -15,6 +15,7 @@ void GameClient::registerEcsComponents() {
     _registry.register_component<ecs::component::NetworkId>();
     _registry.register_component<ecs::component::Drawable>();
     _registry.register_component<ecs::component::Sound>();
+    _registry.register_component<ecs::component::Scrolling>();
 }
 
 bool GameClient::connect(const std::string &host, uint16_t port) {

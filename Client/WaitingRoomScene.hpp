@@ -1,10 +1,3 @@
-/*
-** EPITECH PROJECT, 2025
-** RType
-** File description:
-** WaitingRoomScene - Scene for waiting in lobby before game starts
-*/
-
 #ifndef WAITINGROOMSCENE_HPP
 #define WAITINGROOMSCENE_HPP
 
@@ -44,6 +37,7 @@ class WaitingRoomScene : public IScene {
     SceneManager *_sceneManager = nullptr;
 
     bool _shouldStartGame = false;
+    bool _shouldReturnToMenu = false;
     uint16_t _gamePort = 0;
 
     size_t _titleEntity = 0;

@@ -251,6 +251,12 @@ void RTypeServer::checkGameState() {
         }
     }
 
+    if (_context.gameState == GameState::RUNNING && _players.empty()) {
+        std::cout << "[RTypeServer] All players disconnected. Ending game." << std::endl;
+        _context.gameState = GameState::ENDED;
+        return;
+    }
+
     if (_waveManager.isLevelComplete() && !hasEnemies) {
         _context.gameState = GameState::VICTORY;
         broadcastGameEnd(true);

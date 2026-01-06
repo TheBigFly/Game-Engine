@@ -41,19 +41,30 @@ void CreateLobbyScene::onEnter(Registry &registry) {
 
     using namespace ecs::component;
 
-    _titleEntity =
-        EntityFactory::createText(registry, "CREATE LOBBY", 300, 100, 2.0f, SceneType::CreateLobby);
+    auto winSize = _graphical.getWindowSize();
+    int winW = winSize.first;
+    auto centerX = [winW](const std::string &text, float scale) {
+        float textWidth = text.length() * 24 * scale * 0.6f;
+        return (winW - textWidth) / 2.0f;
+    };
 
-    _promptEntity = EntityFactory::createText(registry, "Enter your name:", 250, 250, 1.0f,
-                                              SceneType::CreateLobby);
+    _titleEntity = EntityFactory::createText(
+        registry, "CREATE LOBBY", centerX("CREATE LOBBY", 2.0f), 100, 2.0f, SceneType::CreateLobby);
 
+    _promptEntity =
+        EntityFactory::createText(registry, "Enter lobby name:", centerX("Enter lobby name:", 1.0f),
+                                  250, 1.0f, SceneType::CreateLobby);
+
+    float inputLeftX = winW * 0.35f;
     _inputEntity =
-        EntityFactory::createText(registry, "> ", 250, 300, 1.2f, SceneType::CreateLobby);
+        EntityFactory::createText(registry, "> ", inputLeftX, 300, 1.2f, SceneType::CreateLobby);
 
-    _instructionEntity = EntityFactory::createText(registry, "Press ENTER to create", 220, 400,
+    _instructionEntity = EntityFactory::createText(registry, "Press ENTER to create",
+                                                   centerX("Press ENTER to create", 0.8f), 400,
                                                    0.8f, SceneType::CreateLobby);
 
-    _backInstructionEntity = EntityFactory::createText(registry, "Press ESC to go back", 220, 450,
+    _backInstructionEntity = EntityFactory::createText(registry, "Press ESC to go back",
+                                                       centerX("Press ESC to go back", 0.8f), 450,
                                                        0.8f, SceneType::CreateLobby);
 
     _lobby.onLobbyJoined([this](const auto &lobbyInfo) {
@@ -76,7 +87,7 @@ void CreateLobbyScene::tick_run(Registry &registry) {
     if (_lobbyJoined) {
         _lobbyJoined = false;
         _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(
-            _graphical, _lobby, _inputManager, _factory, _host, _playerName));
+            _graphical, _lobby, _inputManager, _factory, _host, _lobby.getPlayerName()));
     }
 }
 
@@ -90,7 +101,10 @@ void CreateLobbyScene::handleTextInput(Registry &registry) {
     for (char c = 'A'; c <= 'Z'; ++c) {
         if (_inputManager.isKeyJustPressed(c)) {
             if (_textInput.length() < 31) {
-                _textInput += c;
+                // Add lowercase by default, uppercase if Shift is held
+                bool shiftHeld = _graphical.isBeingPressed(Key::LShift) ||
+                                 _graphical.isBeingPressed(Key::RShift);
+                _textInput += shiftHeld ? c : (c + 32);
             }
         }
     }
@@ -110,8 +124,14 @@ void CreateLobbyScene::handleTextInput(Registry &registry) {
     if (_inputManager.isKeyJustPressed(Key::Enter)) {
         if (!_textInput.empty()) {
             std::cout << "Creating lobby with name: " << _textInput << std::endl;
-            _playerName = _textInput;
-            _lobby.createLobby(_textInput);
+            _lobbyName = _textInput;
+            // TODO: Send lobby name to server when protocol supports it
+            // Use existing player name (from ChangeNameScene) or default to "Player"
+            std::string playerName = _lobby.getPlayerName();
+            if (playerName.empty()) {
+                playerName = "Player";
+            }
+            _lobby.createLobby(playerName);
         }
     }
 }

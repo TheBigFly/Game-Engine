@@ -87,12 +87,20 @@ void GameScene::tick_run(Registry &registry) {
     }
 
     if (_inputManager.isKeyJustPressed(Key::Escape)) {
+        const auto *lobby = _lobby.getCurrentLobby();
+        if (lobby) {
+            _lobby.leaveLobby(lobby->id);
+        }
         _sceneManager->switchScene(
             std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
         return;
     }
 
     if (_disconnected) {
+        const auto *lobby = _lobby.getCurrentLobby();
+        if (lobby) {
+            _lobby.leaveLobby(lobby->id);
+        }
         _sceneManager->switchScene(
             std::make_unique<GameResultScene>(_graphical, _lobby, _inputManager, _factory, _host,
                                               GameResultType::Disconnected, _currentScore));
@@ -100,6 +108,10 @@ void GameScene::tick_run(Registry &registry) {
     }
 
     if (_gameEnded) {
+        const auto *lobby = _lobby.getCurrentLobby();
+        if (lobby) {
+            _lobby.leaveLobby(lobby->id);
+        }
         GameResultType resultType = _victory ? GameResultType::Victory : GameResultType::Defeat;
         _sceneManager->switchScene(std::make_unique<GameResultScene>(
             _graphical, _lobby, _inputManager, _factory, _host, resultType, _currentScore));
