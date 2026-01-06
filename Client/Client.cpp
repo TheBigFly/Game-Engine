@@ -15,11 +15,14 @@
 #include "../Ecs/Components/Comp_NetworkId.hpp"
 #include "../Ecs/Components/Comp_Position.hpp"
 #include "../Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Ecs/Components/Comp_Scrolling.hpp"
 #include "../Ecs/Components/Comp_Text.hpp"
 #include "../Ecs/Components/Comp_Velocity.hpp"
 #include "../Ecs/Systems/Sys_ButtonInteraction.hpp"
+#include "../Ecs/Systems/Sys_DrawBackground.hpp"
 #include "../Ecs/Systems/Sys_DrawSprite.hpp"
 #include "../Ecs/Systems/Sys_DrawText.hpp"
+#include "../Ecs/Systems/Sys_Scrolling.hpp"
 
 #include <chrono>
 #include <iostream>
@@ -49,6 +52,7 @@ void Client::initializeRegistry() {
     _registry.register_component<ecs::component::Velocity>();
     _registry.register_component<ecs::component::Health>();
     _registry.register_component<ecs::component::NetworkId>();
+    _registry.register_component<ecs::component::Scrolling>();
 
     size_t dtEntity = _registry.spawn_entity();
     _registry.add_component<ecs::component::DeltaTime>(dtEntity, ecs::component::DeltaTime{});
@@ -57,6 +61,9 @@ void Client::initializeRegistry() {
 void Client::initializeSystems() {
     auto &systemManager = _registry.get_system_manager();
 
+    _scrollingSystem = std::make_shared<ecs::system::Scrolling>();
+    systemManager.add_system(_scrollingSystem);
+    systemManager.add_system(std::make_shared<ecs::system::DrawBackground>(*_graphical));
     systemManager.add_system(std::make_shared<ecs::system::ButtonInteraction>(*_graphical));
     systemManager.add_system(std::make_shared<ecs::system::DrawSprite>(*_graphical));
     systemManager.add_system(std::make_shared<ecs::system::TextRenderer>(*_graphical));
@@ -88,13 +95,17 @@ void Client::run() {
                 dtComponents[0]->value = deltaTime;
             }
 
+            if (_scrollingSystem) {
+                _scrollingSystem->setDeltaTime(deltaTime);
+            }
+
             _graphical->pollEvents();
             _inputManager->update();
             _lobbyClient->update();
             _sceneManager->tick_run(_registry);
             _graphical->clearWindow();
-            _sceneManager->render(_registry);
             _registry.get_system_manager().run(_registry);
+            _sceneManager->render(_registry);
             _graphical->display_game_window();
             _sceneManager->processPendingSwitch(_registry);
 

@@ -9,6 +9,7 @@
 #define CLIENT_HPP_
 
 #include "../Ecs/Registry/Registry.hpp"
+#include "../Ecs/Systems/Sys_Scrolling.hpp"
 #include "../Network/Asio/AsioNetworkFactory.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
 #include "InputManager.hpp"
@@ -33,6 +34,8 @@ class Client {
     std::unique_ptr<InputManager> _inputManager;
     std::unique_ptr<SceneManager> _sceneManager;
     std::unique_ptr<LobbyClient> _lobbyClient;
+
+    std::shared_ptr<ecs::system::Scrolling> _scrollingSystem;
 
     network::AsioNetworkFactory _factory;
     std::string _host;
