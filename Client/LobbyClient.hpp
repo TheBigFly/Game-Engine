@@ -49,6 +49,9 @@ class LobbyClient : public network::AsioTcpClient {
     void deleteLobby(uint8_t lobbyId);
     void launchGame(uint8_t lobbyId);
 
+    void setPlayerName(const std::string &name) { _playerName = name; }
+    std::string getPlayerName() const { return _playerName; }
+
     const std::vector<network::lobby::LobbyData> &getLobbies() const;
     const network::lobby::LobbyData *getCurrentLobby() const;
 
