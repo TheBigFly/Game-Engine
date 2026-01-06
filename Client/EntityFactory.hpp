@@ -12,6 +12,7 @@
 #include "../Ecs/Components/Comp_Drawable.hpp"
 #include "../Ecs/Components/Comp_Position.hpp"
 #include "../Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Ecs/Components/Comp_Scrolling.hpp"
 #include "../Ecs/Components/Comp_Text.hpp"
 #include "../Ecs/Registry/Registry.hpp"
 #include <string>
@@ -35,6 +36,11 @@ class EntityFactory {
     static size_t createSprite(Registry &registry, const std::string &texturePath, float x, float y,
                                int width, int height, int rectWidth, int rectHeight, int rectX,
                                int rectY, int layer, float scale, component::SceneType scene);
+
+    static size_t createBackground(Registry &registry, const std::string &texturePath, float x,
+                                   float y, int width, int height, float speedX,
+                                   float resetThreshold, float resetOffset,
+                                   component::SceneType scene);
 };
 } // namespace ecs
 #endif // ENTITYFACTORY_HPP
