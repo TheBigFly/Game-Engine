@@ -58,7 +58,7 @@ deps:
 	$(DEPS_CMD)
 
 config:
-	@echo "🛠️ Configuration RELEASE..."
+	@echo "Configuration RELEASE..."
 	cmake -S . -B $(BUILD_DIR) -G $(GEN) \
 		-DCMAKE_TOOLCHAIN_FILE=$(VCPKG_CHAIN) \
 		-DVCPKG_TARGET_TRIPLET=$(TRIPLET) \
