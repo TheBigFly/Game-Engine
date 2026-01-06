@@ -110,8 +110,7 @@ void GameScene::tick_run(Registry &registry) {
         if (lobby) {
             _lobby.leaveLobby(lobby->id);
         }
-        GameResultType resultType = _victory ?
-        GameResultType::Victory : GameResultType::Defeat;
+        GameResultType resultType = _victory ? GameResultType::Victory : GameResultType::Defeat;
         _sceneManager->switchScene(std::make_unique<GameResultScene>(
             _graphical, _lobby, _inputManager, _factory, _host, resultType, _currentScore));
         return;
