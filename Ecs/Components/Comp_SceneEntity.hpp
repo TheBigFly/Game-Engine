@@ -11,7 +11,7 @@
 namespace ecs {
 namespace component {
 
-enum class SceneType { Global, MainMenu, CreateLobby, LobbyList, WaitingRoom, Game };
+enum class SceneType { Global, MainMenu, CreateLobby, LobbyList, WaitingRoom, Game, GameResult };
 
 struct SceneEntity {
     SceneType scene = SceneType::Global;

@@ -8,6 +8,7 @@ set(CLIENT_SOURCES
     EntityFactory.cpp
     SceneManager.cpp
     GameScene.cpp
+    GameResultScene.cpp
     MainMenuScene.cpp
     CreateLobbyScene.cpp
     LobbyListScene.cpp
