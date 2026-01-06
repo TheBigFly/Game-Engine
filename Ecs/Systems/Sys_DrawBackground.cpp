@@ -4,6 +4,7 @@
 #include "../Components/Comp_Position.hpp"
 #include "../Components/Comp_Scrolling.hpp"
 #include "../Registry/Registry.hpp"
+#include <algorithm>
 
 namespace ecs {
 namespace system {
