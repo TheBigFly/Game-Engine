@@ -11,12 +11,12 @@ namespace ecs {
 namespace system {
 
 class DrawBackground : public ISystem {
-public:
-  DrawBackground(graphical_rtype::GraphicalLibrary &graphLib);
-  void tick_run(Registry &registry) override;
+  public:
+    DrawBackground(graphical_rtype::GraphicalLibrary &graphLib);
+    void tick_run(Registry &registry) override;
 
-private:
-  graphical_rtype::GraphicalLibrary &_graphicalLib;
+  private:
+    graphical_rtype::GraphicalLibrary &_graphicalLib;
 };
 
 } // namespace system

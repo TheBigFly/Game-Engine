@@ -65,8 +65,8 @@ void WaitingRoomScene::onEnter(Registry &registry) {
 
     _instructionEntity = EntityFactory::createText(registry, "Waiting for other players...", 200,
                                                    500, 1.0f, SceneType::WaitingRoom);
-    _backInstructionEntity = EntityFactory::createText(registry, "Press ESC to leave lobby", 220,
-                                                       550, 0.8f, SceneType::WaitingRoom);
+    _backInstructionEntity = EntityFactory::createText(
+        registry, "ESC: Leave | BKSP: Delete | L: Launch", 200, 550, 0.8f, SceneType::WaitingRoom);
 
     _lobby.onGameStart([this](uint16_t udpPort) {
         std::cout << "[WaitingRoomScene] Game starting on UDP port " << udpPort << "!" << std::endl;
@@ -103,8 +103,11 @@ void WaitingRoomScene::tick_run(Registry &registry) {
     if (_inputManager.isKeyJustPressed(Key::Backspace)) {
         const auto *currentLobby = _lobby.getCurrentLobby();
         if (currentLobby) {
-            std::cout << "[WaitingRoom] Requesting to delete lobby " << (int)currentLobby->id << std::endl;
+            std::cout << "[WaitingRoom] Requesting to delete lobby " << (int)currentLobby->id
+                      << std::endl;
             _lobby.deleteLobby(currentLobby->id);
+            _sceneManager->switchScene(std::make_unique<MainMenuScene>(
+                _graphical, _lobby, _inputManager, _factory, _host));
             return;
         }
     }

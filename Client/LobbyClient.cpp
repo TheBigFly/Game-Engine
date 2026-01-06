@@ -53,8 +53,9 @@ void LobbyClient::leaveLobby(uint8_t lobbyId) {
 }
 
 void LobbyClient::deleteLobby(uint8_t lobbyId) {
-    if (!isConnected()) return;
-    
+    if (!isConnected())
+        return;
+
     auto payload = network::lobby::ProtocolBuilder::deleteLobby(lobbyId);
     this->send(payload.data);
     std::cout << "[LobbyClient] Sent DELETE_LOBBY command for lobby " << (int)lobbyId << std::endl;
@@ -130,7 +131,7 @@ void LobbyClient::handleIncomingMessage(const std::vector<uint8_t> &data) {
             case network::lobby::CommandType::LEAVE_LOBBY:
                 handleLeaveLobbyResponse(payload);
                 break;
-            case network::lobby::CommandType::DELETE_LOBBY: // [NEW]
+            case network::lobby::CommandType::DELETE_LOBBY:
                 handleDeleteLobbyResponse(payload);
                 break;
             default:
@@ -248,7 +249,7 @@ void LobbyClient::handleDeleteLobbyResponse(network::lobby::Payload &payload) {
     bool ok = network::lobby::ProtocolReader::readDeleteLobbyResponse(payload);
     if (ok) {
         std::cout << "[LobbyClient] Lobby deleted successfully" << std::endl;
-        _currentLobby.reset(); 
+        _currentLobby.reset();
     } else {
         std::cerr << "[LobbyClient] Failed to delete lobby" << std::endl;
     }

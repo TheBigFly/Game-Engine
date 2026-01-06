@@ -334,7 +334,7 @@ void LobbyManager::onDeleteLobby(network::TcpClientId clientId, network::lobby::
     std::lock_guard<std::mutex> lock(_lobbyMutex);
     try {
         uint8_t lobbyId = payload.readU8();
-        
+
         auto it = _lobbies.find(lobbyId);
         if (it == _lobbies.end()) {
             send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(false).data);
@@ -342,11 +342,11 @@ void LobbyManager::onDeleteLobby(network::TcpClientId clientId, network::lobby::
         }
 
         if (it->second.status == static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING)) {
-             send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(false).data);
-             return;
+            send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(false).data);
+            return;
         }
 
-        for (auto clientIt = _clientLobbyMap.begin(); clientIt != _clientLobbyMap.end(); ) {
+        for (auto clientIt = _clientLobbyMap.begin(); clientIt != _clientLobbyMap.end();) {
             if (clientIt->second.lobbyId == lobbyId) {
                 clientIt = _clientLobbyMap.erase(clientIt);
             } else {
@@ -355,8 +355,9 @@ void LobbyManager::onDeleteLobby(network::TcpClientId clientId, network::lobby::
         }
 
         _lobbies.erase(it);
-        
-        std::cout << "[LobbyManager] Lobby " << (int)lobbyId << " deleted by Client " << clientId << std::endl;
+
+        std::cout << "[LobbyManager] Lobby " << (int)lobbyId << " deleted by Client " << clientId
+                  << std::endl;
 
         send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(true).data);
 
