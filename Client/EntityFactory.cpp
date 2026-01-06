@@ -65,4 +65,20 @@ size_t EntityFactory::createSprite(Registry &registry, const std::string &textur
 
     return entity;
 }
+
+size_t EntityFactory::createBackground(Registry &registry, const std::string &texturePath, float x,
+                                       float y, int width, int height, float speedX,
+                                       float resetThreshold, float resetOffset,
+                                       component::SceneType scene) {
+    size_t entity = registry.spawn_entity();
+
+    registry.add_component<component::Position>(entity, component::Position(x, y));
+    registry.add_component<component::Drawable>(
+        entity, component::Drawable(texturePath, 0, width, height, height, width, 0, 0, 1.0f));
+    registry.add_component<component::Scrolling>(
+        entity, component::Scrolling(speedX, 0.0f, resetThreshold, resetOffset, true));
+    registry.add_component<component::SceneEntity>(entity, component::SceneEntity(scene));
+
+    return entity;
+}
 } // namespace ecs

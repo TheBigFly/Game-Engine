@@ -45,6 +45,8 @@ class GraphicalLibrary : public IGraphicalLIbrary {
   void pollEvents() override;
   bool isMouseButtonPressed(int button) override;
   void closeWindow() override;
+  void drawBackground(const std::string &texturePath, float pos_x, float pos_y,
+                      int width, int height) override;
 
   protected:
   private:

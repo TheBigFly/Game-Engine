@@ -186,4 +186,20 @@ bool GraphicalLibrary::isMouseButtonPressed(int button) {
     return false;
 }
 
+void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_x, float pos_y,
+                                       int width, int height) {
+    DrawableTextures texture(texturePath);
+    sf::Sprite sprite(texture.get_texture());
+    sprite.setPosition(sf::Vector2f(pos_x, pos_y));
+
+    sf::Vector2u winSize = this->impl->display_window.getSize();
+    sf::Vector2u texSize = texture.get_texture().getSize();
+
+    float scaleX = static_cast<float>(winSize.x) / texSize.x;
+    float scaleY = static_cast<float>(winSize.y) / texSize.y;
+    sprite.setScale(sf::Vector2f(scaleX, scaleY));
+
+    this->impl->display_window.draw(sprite);
+}
+
 } // namespace graphical_rtype
