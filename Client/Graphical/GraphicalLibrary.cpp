@@ -79,7 +79,7 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
 
     sf::Vector2u win = this->impl->display_window.getSize();
     float targetW = win.x * scale;
-    float targetH = win.y * scalge;
+    float targetH = win.y * scale;
 
     float scaleX = targetW / rect_width;
     float scaleY = targetH / rect_height;
