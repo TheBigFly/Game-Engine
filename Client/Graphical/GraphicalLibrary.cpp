@@ -68,30 +68,31 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
                                   int height, int rect_height, int rect_width,
                                   int left_corner_widht, int left_corner_height, float scale,
                                   int nb_sprites, int current_sprite) {
-  DrawableTextures texture(sprite);
+    DrawableTextures texture(sprite);
 
     sf::Sprite sprite_from_texture(texture.get_texture());
 
-  sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
-  sprite_from_texture.setTextureRect(
-      sf::IntRect(sf::Vector2i(left_corner_widht + (rect_width * (current_sprite - 1)), left_corner_height), sf::Vector2i(rect_width, rect_height)));
+    sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
+    sprite_from_texture.setTextureRect(sf::IntRect(
+        sf::Vector2i(left_corner_widht + (rect_width * (current_sprite - 1)), left_corner_height),
+        sf::Vector2i(rect_width, rect_height)));
 
+    sf::Vector2u win = this->impl->display_window.getSize();
+    float targetW = win.x * scale;
+    float targetH = win.y * scalge;
 
-  sf::Vector2u win = this->impl->display_window.getSize();
-  float targetW = win.x * 0.05f;
-  float targetH = win.y * 0.05f;
-
-  float scaleX = targetW / rect_width;
-  float scaleY = targetH / rect_height;
-  float wX = rect_width * scaleX;
-  float hX = rect_height * scaleX;
-  float wY = rect_width * scaleY;
-  float hY = rect_height * scaleY;
-  float errorX = std::abs(wX - targetW) + std::abs(hX - targetH);
-  float errorY = std::abs(wY - targetW) + std::abs(hY - targetH);
-  float the_scale = (errorX < errorY) ? scaleX : scaleY;
-  sprite_from_texture.setScale(sf::Vector2f(the_scale, the_scale));
-  this->impl->display_window.draw(sprite_from_texture);
+    float scaleX = targetW / rect_width;
+    float scaleY = targetH / rect_height;
+    float wX = rect_width * scaleX;
+    float hX = rect_height * scaleX;
+    float wY = rect_width * scaleY;
+    float hY = rect_height * scaleY;
+    float errorX = std::abs(wX - targetW) + std::abs(hX - targetH);
+    float errorY = std::abs(wY - targetW) + std::abs(hY - targetH);
+    // float the_scale = (errorX < errorY) ? scaleX : scaleY;
+    float the_scale = scaleX;
+    sprite_from_texture.setScale(sf::Vector2f(the_scale, the_scale));
+    this->impl->display_window.draw(sprite_from_texture);
 }
 
 void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, float scale) {
@@ -187,7 +188,7 @@ bool GraphicalLibrary::isMouseButtonPressed(int button) {
 }
 
 void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_x, float pos_y,
-                                       int width, int height) {
+                                      int width, int height) {
     DrawableTextures texture(texturePath);
     sf::Sprite sprite(texture.get_texture());
     sprite.setPosition(sf::Vector2f(pos_x, pos_y));
