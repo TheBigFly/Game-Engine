@@ -38,7 +38,6 @@ void DrawSprite::tick_run(Registry &registry) {
         auto &pos_opt = positions[i];
         auto &draw_opt = drawables[i];
 
-        // Skip background entities (handled by Sys_DrawBackground)
         if (i < scrollings.size() && scrollings[i].has_value() && scrollings[i]->isBackground) {
             continue;
         }
