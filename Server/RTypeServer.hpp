@@ -153,6 +153,7 @@ class RTypeServer : public network::AsioServer {
     std::unordered_map<uint32_t, network::payload::EntityType> _entityTypes;
     float _gameTime = 0.0f;
     float _endGameTimer = 0.0f;
+    bool _bossSpawned = false;
 
     static constexpr float END_GAME_DELAY = 5.0f;
 };
