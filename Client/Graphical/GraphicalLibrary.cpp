@@ -38,13 +38,13 @@ GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) 
 
 void GraphicalLibrary::playShoot() {
     impl->sounds.emplace_back(impl->Shootbuffer);
-    impl->sounds.back().setVolume(100.f);
+    impl->sounds.back().setVolume(42.f);
     impl->sounds.back().play();
 }
 
 void GraphicalLibrary::playKey() {
     impl->sounds.emplace_back(impl->keypress);
-    impl->sounds.back().setVolume(100.f);
+    impl->sounds.back().setVolume(90.f);
     impl->sounds.back().play();
 }
 
