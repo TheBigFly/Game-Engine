@@ -45,14 +45,20 @@ void TextRenderer::tick_run(Registry &registry) {
             auto &text = texts[i].value();
 
             std::string displayText = text.content;
+            bool isHoveredButton = false;
             if (i < buttons.size() && buttons[i].has_value()) {
                 auto &button = *buttons[i];
                 if (button.isHovered && button.isEnabled) {
                     displayText = button.hoverPrefix + displayText + button.hoverSuffix;
+                    isHoveredButton = true;
                 }
             }
 
-            _graphicalLib.drawText(displayText, pos.x, pos.y, text.scale);
+            if (isHoveredButton) {
+                _graphicalLib.drawText(displayText, pos.x, pos.y, text.scale, 255, 165, 0);
+            } else {
+                _graphicalLib.drawText(displayText, pos.x, pos.y, text.scale);
+            }
         }
     }
 }
