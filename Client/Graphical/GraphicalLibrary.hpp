@@ -40,7 +40,8 @@ class GraphicalLibrary : public IGraphicalLIbrary {
     void drawSprite(std::string sprite, float pos_x, float pos_y, int width, int height,
                     int rect_height, int rect_width, int left_corner_widht, int left_corner_height,
                     float scale, int nb_sprites, int current_sprite) override;
-    void drawText(std::string text, float pos_x, float pos_y, float scale) override;
+    void drawText(std::string text, float pos_x, float pos_y, float scale, int r = 255, int g = 255,
+                  int b = 255) override;
     std::pair<int, int> getMousePosition() override;
     bool isBeingPressed(int key) override;
     bool isOpen() const override;
@@ -51,6 +52,7 @@ class GraphicalLibrary : public IGraphicalLIbrary {
                         int height) override;
     void playShoot() override;
     void soundUpdate() override;
+    void playKey() override;
     std::pair<int, int> getWindowSize() const;
 
   protected:
