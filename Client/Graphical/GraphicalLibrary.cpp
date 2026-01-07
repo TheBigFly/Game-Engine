@@ -38,13 +38,13 @@ GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) 
 
 void GraphicalLibrary::playShoot() {
     impl->sounds.emplace_back(impl->Shootbuffer);
-    impl->sounds.back().setVolume(42.f);
+    impl->sounds.back().setVolume(18.f);
     impl->sounds.back().play();
 }
 
 void GraphicalLibrary::playKey() {
     impl->sounds.emplace_back(impl->keypress);
-    impl->sounds.back().setVolume(90.f);
+    impl->sounds.back().setVolume(42.f);
     impl->sounds.back().play();
 }
 
@@ -75,7 +75,7 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title) {
         std::cerr << "Erreur: Impossible de charger une police. Le texte ne sera pas affichÃ©."
                   << std::endl;
     }
-    
+
     this->impl->display_window.create(sf::VideoMode(sf::Vector2u(width, height)), title);
     if (!this->impl->Shootbuffer.loadFromFile("Client/Graphical/sounds/shoot.wav")) {
         std::cerr << "Erreur : impossible de charger shoot.wav\n";
