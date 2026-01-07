@@ -28,6 +28,7 @@ struct GraphicalLibrary::Graphical_Impl {
     sf::Font font;
     std::unordered_map<std::string, sf::Texture> textureCache;
     sf::SoundBuffer Shootbuffer;
+    sf::SoundBuffer keypress;
     std::list<sf::Sound> sounds;
 
     Graphical_Impl() = default;
@@ -37,6 +38,12 @@ GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) 
 
 void GraphicalLibrary::playShoot() {
     impl->sounds.emplace_back(impl->Shootbuffer);
+    impl->sounds.back().setVolume(100.f);
+    impl->sounds.back().play();
+}
+
+void GraphicalLibrary::playKey() {
+    impl->sounds.emplace_back(impl->keypress);
     impl->sounds.back().setVolume(100.f);
     impl->sounds.back().play();
 }
@@ -68,10 +75,13 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title) {
         std::cerr << "Erreur: Impossible de charger une police. Le texte ne sera pas affichÃ©."
                   << std::endl;
     }
-
+    
     this->impl->display_window.create(sf::VideoMode(sf::Vector2u(width, height)), title);
     if (!this->impl->Shootbuffer.loadFromFile("Client/Graphical/sounds/shoot.wav")) {
         std::cerr << "Erreur : impossible de charger shoot.wav\n";
+    }
+    if (!this->impl->keypress.loadFromFile("Client/Graphical/sounds/Button_sound.wav")) {
+        std::cerr << "Erreur : impossible de charger Button_sound.wav\n";
     }
 }
 
@@ -117,7 +127,8 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
     this->impl->display_window.draw(sprite_from_texture);
 }
 
-void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, float scale) {
+void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, float scale, int r,
+                                int g, int b) {
     if (!this->impl->font.hasGlyph('A')) {
         return;
     }
@@ -126,7 +137,7 @@ void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, floa
 
     drawtext.setCharacterSize(static_cast<unsigned int>(24 * scale));
 
-    drawtext.setFillColor(sf::Color::White);
+    drawtext.setFillColor(sf::Color(r, g, b));
 
     drawtext.setPosition(sf::Vector2f(pos_x, pos_y));
 

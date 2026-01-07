@@ -39,6 +39,7 @@ void ButtonInteraction::tick_run(Registry &registry) {
 
         if (isHovered && mouseJustPressed) {
             button.wasClicked = true;
+            _graphical.playKey();
         }
     }
 }
