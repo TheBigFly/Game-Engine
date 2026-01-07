@@ -24,7 +24,8 @@ class IGraphicalLIbrary {
                             int current_sprite) = 0;
     virtual std::pair<int, int> getMousePosition() = 0;
     virtual bool isBeingPressed(int key) = 0;
-    virtual void drawText(std::string text, float pos_x, float pos_y, float scale) = 0;
+    virtual void drawText(std::string text, float pos_x, float pos_y, float scale, int r = 255,
+                          int g = 255, int b = 255) = 0;
     virtual bool isOpen() const = 0;
     virtual void pollEvents() = 0;
     virtual bool isMouseButtonPressed(int button) = 0;
@@ -33,6 +34,7 @@ class IGraphicalLIbrary {
                                 int height) = 0;
     virtual void playShoot() = 0;
     virtual void soundUpdate() = 0;
+    virtual void playKey() = 0;
 
   protected:
   private:
