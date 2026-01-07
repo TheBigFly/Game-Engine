@@ -10,11 +10,11 @@ class GraphicalLibrary;
 namespace ecs {
 namespace system {
 class TextRenderer : public ISystem {
-public:
+  public:
     TextRenderer(graphical_rtype::GraphicalLibrary &graphLib);
     void tick_run(Registry &registry) override;
 
-private:
+  private:
     graphical_rtype::GraphicalLibrary &_graphicalLib;
 };
 } // namespace system

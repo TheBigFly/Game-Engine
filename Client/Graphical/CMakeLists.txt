@@ -11,5 +11,6 @@ target_include_directories(GraphicalLib PUBLIC
 target_link_libraries(GraphicalLib PUBLIC 
     SFML::Graphics 
     SFML::Window 
+    SFML::Audio 
     SFML::System 
 )

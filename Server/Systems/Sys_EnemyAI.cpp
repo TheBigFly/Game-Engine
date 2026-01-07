@@ -34,23 +34,23 @@ void EnemyAI::tick_run(Registry &registry) {
         }
 
         switch (type) {
-        case network::payload::EntityType::ENEMY_BASIC:
-            updateBasicEnemy(registry, entity);
-            break;
-        case network::payload::EntityType::ENEMY_FAST:
-            updateFastEnemy(registry, entity);
-            break;
-        case network::payload::EntityType::ENEMY_TANK:
-            updateTankEnemy(registry, entity);
-            break;
-        case network::payload::EntityType::ENEMY_SHOOTER:
-            updateShooterEnemy(registry, entity, netId);
-            break;
-        case network::payload::EntityType::ENEMY_BOSS:
-            updateBossEnemy(registry, entity, netId);
-            break;
-        default:
-            break;
+            case network::payload::EntityType::ENEMY_BASIC:
+                updateBasicEnemy(registry, entity);
+                break;
+            case network::payload::EntityType::ENEMY_FAST:
+                updateFastEnemy(registry, entity);
+                break;
+            case network::payload::EntityType::ENEMY_TANK:
+                updateTankEnemy(registry, entity);
+                break;
+            case network::payload::EntityType::ENEMY_SHOOTER:
+                updateShooterEnemy(registry, entity, netId);
+                break;
+            case network::payload::EntityType::ENEMY_BOSS:
+                updateBossEnemy(registry, entity, netId);
+                break;
+            default:
+                break;
         }
     }
 

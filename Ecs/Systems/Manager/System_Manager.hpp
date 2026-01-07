@@ -10,10 +10,10 @@
 class Registry;
 
 class System_Manager {
-private:
+  private:
     std::vector<std::shared_ptr<ISystem>> _system_manager;
 
-public:
+  public:
     System_Manager();
     ~System_Manager();
 

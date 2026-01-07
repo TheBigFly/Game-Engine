@@ -4,7 +4,7 @@
 class Registry;
 
 class ISystem {
-public:
+  public:
     virtual ~ISystem() = default;
 
     virtual void tick_run(Registry &registry) = 0;

@@ -4,9 +4,7 @@
 
 namespace network {
 
-Packet::Packet(PacketType type) {
-    _header.type = type;
-}
+Packet::Packet(PacketType type) { _header.type = type; }
 
 std::vector<uint8_t> Packet::serialize() const {
     std::vector<uint8_t> buffer(sizeof(PacketHeader) + _payload.size());
@@ -44,44 +42,20 @@ Packet Packet::deserialize(const std::vector<uint8_t> &buffer) {
     return packet;
 }
 
-PacketType Packet::getType() const {
-    return _header.type;
-}
-uint32_t Packet::getSequence() const {
-    return _header.sequence;
-}
-uint32_t Packet::getTimestamp() const {
-    return _header.timestamp;
-}
-uint32_t Packet::getClientId() const {
-    return _header.clientId;
-}
-uint16_t Packet::getPayloadSize() const {
-    return _header.payloadSize;
-}
-const PacketHeader &Packet::getHeader() const {
-    return _header;
-}
+PacketType Packet::getType() const { return _header.type; }
+uint32_t Packet::getSequence() const { return _header.sequence; }
+uint32_t Packet::getTimestamp() const { return _header.timestamp; }
+uint32_t Packet::getClientId() const { return _header.clientId; }
+uint16_t Packet::getPayloadSize() const { return _header.payloadSize; }
+const PacketHeader &Packet::getHeader() const { return _header; }
 
-void Packet::setSequence(uint32_t seq) {
-    _header.sequence = seq;
-}
-void Packet::setTimestamp(uint32_t ts) {
-    _header.timestamp = ts;
-}
-void Packet::setClientId(uint32_t id) {
-    _header.clientId = id;
-}
+void Packet::setSequence(uint32_t seq) { _header.sequence = seq; }
+void Packet::setTimestamp(uint32_t ts) { _header.timestamp = ts; }
+void Packet::setClientId(uint32_t id) { _header.clientId = id; }
 
-void Packet::resetRead() {
-    _readPos = 0;
-}
-size_t Packet::bytesRemaining() const {
-    return _payload.size() - _readPos;
-}
-bool Packet::empty() const {
-    return _payload.empty();
-}
+void Packet::resetRead() { _readPos = 0; }
+size_t Packet::bytesRemaining() const { return _payload.size() - _readPos; }
+bool Packet::empty() const { return _payload.empty(); }
 
 void Packet::clear() {
     _payload.clear();

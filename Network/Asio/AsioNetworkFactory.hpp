@@ -10,22 +10,14 @@
 namespace network {
 
 class AsioNetworkFactory : public INetworkFactory {
-public:
-    IClientPtr createClient() override {
-        return std::make_unique<AsioClient>();
-    }
+  public:
+    IClientPtr createClient() override { return std::make_unique<AsioClient>(); }
 
-    IServerPtr createServer() override {
-        return std::make_unique<AsioServer>();
-    }
+    IServerPtr createServer() override { return std::make_unique<AsioServer>(); }
 
-    ITcpClientPtr createTcpClient() override {
-        return std::make_unique<AsioTcpClient>();
-    }
+    ITcpClientPtr createTcpClient() override { return std::make_unique<AsioTcpClient>(); }
 
-    ITcpServerPtr createTcpServer() override {
-        return std::make_unique<AsioTcpServer>();
-    }
+    ITcpServerPtr createTcpServer() override { return std::make_unique<AsioTcpServer>(); }
 };
 
 } // namespace network

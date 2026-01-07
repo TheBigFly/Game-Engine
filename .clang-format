@@ -1,10 +1,9 @@
 ---
 BasedOnStyle: LLVM
-IndentWidth: 2
+IndentWidth: 4
 TabWidth: 4
 UseTab: Never
 BreakBeforeBraces: Attach
 AllowShortIfStatementsOnASingleLine: false
 IndentCaseLabels: true
 ColumnLimit: 100
-AccessModifierOffset: -4

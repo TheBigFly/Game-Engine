@@ -6,7 +6,7 @@
 namespace ecs {
 namespace system {
 class Weapon : public ISystem {
-public:
+  public:
     void tick_run(Registry &registry) override;
 };
 } // namespace system

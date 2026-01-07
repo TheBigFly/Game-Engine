@@ -94,9 +94,7 @@ void WaveManager::processSpawns(float deltaTime, SpawnCallback onSpawn) {
     }
 }
 
-bool WaveManager::isLevelComplete() const {
-    return _levelComplete;
-}
+bool WaveManager::isLevelComplete() const { return _levelComplete; }
 
 bool WaveManager::isBossWave() const {
     if (_currentWaveIndex >= _currentLevel.waves.size())
@@ -115,12 +113,8 @@ float WaveManager::getWaveProgress() const {
     return _waveTimer / wave.duration;
 }
 
-float WaveManager::getRandomY() {
-    return _yDistribution(_rng);
-}
+float WaveManager::getRandomY() { return _yDistribution(_rng); }
 
-bool WaveManager::shouldDropPowerup() {
-    return _dropChance(_rng) < config::POWERUP_DROP_CHANCE;
-}
+bool WaveManager::shouldDropPowerup() { return _dropChance(_rng) < config::POWERUP_DROP_CHANCE; }
 
 } // namespace rtype

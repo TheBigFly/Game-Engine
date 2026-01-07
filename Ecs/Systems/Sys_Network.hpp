@@ -6,7 +6,7 @@
 namespace ecs {
 namespace system {
 class Network : public ISystem {
-public:
+  public:
     void tick_run(Registry &registry) override;
 };
 } // namespace system

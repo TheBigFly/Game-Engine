@@ -14,7 +14,7 @@
 #include <vector>
 
 template <typename Component> class SparseArray {
-public:
+  public:
     using value_type = std::optional<Component>;
     using reference_type = value_type &;
     using const_reference_type = const value_type &;
@@ -23,7 +23,7 @@ public:
     using iterator = typename container_t::iterator;
     using const_iterator = typename container_t::const_iterator;
 
-public:
+  public:
     SparseArray() = default;
     SparseArray(const SparseArray &) = default;
     SparseArray(SparseArray &&) noexcept = default;
@@ -46,32 +46,16 @@ public:
         return _data[idx];
     }
 
-    iterator begin() {
-        return _data.begin();
-    }
-    const_iterator begin() const {
-        return _data.begin();
-    }
-    const_iterator cbegin() const {
-        return _data.cbegin();
-    }
+    iterator begin() { return _data.begin(); }
+    const_iterator begin() const { return _data.begin(); }
+    const_iterator cbegin() const { return _data.cbegin(); }
 
-    iterator end() {
-        return _data.end();
-    }
-    const_iterator end() const {
-        return _data.end();
-    }
-    const_iterator cend() const {
-        return _data.cend();
-    }
+    iterator end() { return _data.end(); }
+    const_iterator end() const { return _data.end(); }
+    const_iterator cend() const { return _data.cend(); }
 
-    size_type size() const {
-        return _data.size();
-    }
-    bool empty() const {
-        return _data.empty();
-    }
+    size_type size() const { return _data.size(); }
+    bool empty() const { return _data.empty(); }
 
     reference_type insert_at(size_type pos, const Component &component) {
         if (pos >= _data.size()) {
@@ -119,14 +103,10 @@ public:
         throw std::runtime_error("Component not in this sparse_array");
     }
 
-    void clear() {
-        _data.clear();
-    }
-    void reserve(size_type n) {
-        _data.reserve(n);
-    }
+    void clear() { _data.clear(); }
+    void reserve(size_type n) { _data.reserve(n); }
 
-private:
+  private:
     container_t _data;
 };
 

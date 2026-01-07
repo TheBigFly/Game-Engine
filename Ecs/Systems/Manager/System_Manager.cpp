@@ -2,9 +2,7 @@
 
 System_Manager::System_Manager() {}
 
-System_Manager::~System_Manager() {
-    _system_manager.clear();
-}
+System_Manager::~System_Manager() { _system_manager.clear(); }
 
 size_t System_Manager::add_system(std::shared_ptr<ISystem> system) {
     _system_manager.push_back(system);

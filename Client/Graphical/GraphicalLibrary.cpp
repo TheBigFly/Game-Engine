@@ -7,6 +7,7 @@
 
 #include "GraphicalLibrary.hpp"
 #include "DrawableTextures.hpp"
+#include <SFML/Audio.hpp>
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
@@ -15,7 +16,9 @@
 #include <SFML/Window/VideoMode.hpp>
 #include <cctype>
 #include <iostream>
+#include <list>
 #include <memory>
+#include <unordered_map>
 
 namespace graphical_rtype {
 
@@ -23,12 +26,36 @@ struct GraphicalLibrary::Graphical_Impl {
     sf::RenderWindow display_window;
     std::optional<sf::Event> event;
     sf::Font font;
+    std::unordered_map<std::string, sf::Texture> textureCache;
+    sf::SoundBuffer Shootbuffer;
+    sf::SoundBuffer keypress;
+    std::list<sf::Sound> sounds;
 
     Graphical_Impl() = default;
 };
 
 GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) {}
 
+void GraphicalLibrary::playShoot() {
+    impl->sounds.emplace_back(impl->Shootbuffer);
+    impl->sounds.back().setVolume(18.f);
+    impl->sounds.back().play();
+}
+
+void GraphicalLibrary::playKey() {
+    impl->sounds.emplace_back(impl->keypress);
+    impl->sounds.back().setVolume(42.f);
+    impl->sounds.back().play();
+}
+
+void GraphicalLibrary::soundUpdate() {
+    for (auto it = impl->sounds.begin(); it != impl->sounds.end();) {
+        if (it->getStatus() == sf::Sound::Status::Stopped)
+            it = impl->sounds.erase(it);
+        else
+            ++it;
+    }
+}
 GraphicalLibrary::~GraphicalLibrary() = default;
 
 void GraphicalLibrary::createWindow(int width, int height, std::string title) {
@@ -50,15 +77,17 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title) {
     }
 
     this->impl->display_window.create(sf::VideoMode(sf::Vector2u(width, height)), title);
+    if (!this->impl->Shootbuffer.loadFromFile("Client/Graphical/sounds/shoot.wav")) {
+        std::cerr << "Erreur : impossible de charger shoot.wav\n";
+    }
+    if (!this->impl->keypress.loadFromFile("Client/Graphical/sounds/Button_sound.wav")) {
+        std::cerr << "Erreur : impossible de charger Button_sound.wav\n";
+    }
 }
 
-void GraphicalLibrary::display_game_window() {
-    this->impl->display_window.display();
-}
+void GraphicalLibrary::display_game_window() { this->impl->display_window.display(); }
 
-void GraphicalLibrary::clearWindow() {
-    this->impl->display_window.clear(sf::Color::Black);
-}
+void GraphicalLibrary::clearWindow() { this->impl->display_window.clear(sf::Color::Black); }
 
 void GraphicalLibrary::drawSprite(DrawableTextures texture, float pos_x, float pos_y) {
     sf::Sprite sprite_from_texture(texture.get_texture());
@@ -70,21 +99,36 @@ void GraphicalLibrary::drawSprite(DrawableTextures texture, float pos_x, float p
 
 void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, int width,
                                   int height, int rect_height, int rect_width,
-                                  int left_corner_widht, int left_corner_height, float scale) {
+                                  int left_corner_widht, int left_corner_height, float scale,
+                                  int nb_sprites, int current_sprite) {
     DrawableTextures texture(sprite);
 
     sf::Sprite sprite_from_texture(texture.get_texture());
 
     sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
+    sprite_from_texture.setTextureRect(sf::IntRect(
+        sf::Vector2i(left_corner_widht + (rect_width * (current_sprite - 1)), left_corner_height),
+        sf::Vector2i(rect_width, rect_height)));
 
-    sprite_from_texture.setTextureRect(
-        sf::IntRect(sf::Vector2i(0, 0), sf::Vector2i(rect_width, rect_height)));
+    sf::Vector2u win = this->impl->display_window.getSize();
+    float targetW = win.x * scale;
+    float targetH = win.y * scale;
 
-    sprite_from_texture.setScale(sf::Vector2f(scale, scale));
+    float scaleX = targetW / rect_width;
+    float scaleY = targetH / rect_height;
+    float wX = rect_width * scaleX;
+    float hX = rect_height * scaleX;
+    float wY = rect_width * scaleY;
+    float hY = rect_height * scaleY;
+    float errorX = std::abs(wX - targetW) + std::abs(hX - targetH);
+    float errorY = std::abs(wY - targetW) + std::abs(hY - targetH);
+    float the_scale = scaleX;
+    sprite_from_texture.setScale(sf::Vector2f(the_scale, the_scale));
     this->impl->display_window.draw(sprite_from_texture);
 }
 
-void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, float scale) {
+void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, float scale, int r,
+                                int g, int b) {
     if (!this->impl->font.hasGlyph('A')) {
         return;
     }
@@ -93,7 +137,7 @@ void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, floa
 
     drawtext.setCharacterSize(static_cast<unsigned int>(24 * scale));
 
-    drawtext.setFillColor(sf::Color::White);
+    drawtext.setFillColor(sf::Color(r, g, b));
 
     drawtext.setPosition(sf::Vector2f(pos_x, pos_y));
 
@@ -121,54 +165,41 @@ bool GraphicalLibrary::isBeingPressed(int key) {
         return sf::Keyboard::isKeyPressed(
             sf::Keyboard::Key((int)sf::Keyboard::Key::Num0 + (key - '0')));
     }
-    if (key == ' ') {
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
-    }
 
     switch (key) {
-    case 36:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape);
-    case 58:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter);
-    case 57:
-    case 49:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
-    case 59:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Backspace);
-    case 11:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::L);
-    case 13:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W);
-    case 0:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A);
-    case 1:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S);
-    case 2:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D);
-    case 126:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up);
-    case 123:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left);
-    case 125:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down);
-    case 124:
-        return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right);
-    default:
-        if (key >= 0 && key <= 25) {
-            if (key == 13 || key == 0 || key == 1 || key == 2) {
-                return false;
-            }
-            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key((int)sf::Keyboard::Key::A + key));
-        }
-        return false;
+        case Key::Space:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
+        case Key::Escape:
+        case 36:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape);
+        case Key::Enter:
+        case 58:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter);
+        case Key::Backspace:
+        case 59:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Backspace);
+        case Key::Up:
+        case 126:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up);
+        case Key::Left:
+        case 123:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left);
+        case Key::Down:
+        case 125:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down);
+        case Key::Right:
+        case 124:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right);
+        case Key::LShift:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift);
+        case Key::RShift:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RShift);
+        default:
+            return false;
     }
-
-    return false;
 }
 
-bool GraphicalLibrary::isOpen() const {
-    return this->impl->display_window.isOpen();
-}
+bool GraphicalLibrary::isOpen() const { return this->impl->display_window.isOpen(); }
 
 void GraphicalLibrary::pollEvents() {
     while (auto event = this->impl->display_window.pollEvent()) {
@@ -178,9 +209,7 @@ void GraphicalLibrary::pollEvents() {
     }
 }
 
-void GraphicalLibrary::closeWindow() {
-    this->impl->display_window.close();
-}
+void GraphicalLibrary::closeWindow() { this->impl->display_window.close(); }
 
 bool GraphicalLibrary::isMouseButtonPressed(int button) {
     if (!this->impl->display_window.hasFocus()) {
@@ -193,6 +222,38 @@ bool GraphicalLibrary::isMouseButtonPressed(int button) {
         return sf::Mouse::isButtonPressed(sf::Mouse::Button::Right);
     }
     return false;
+}
+
+void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_x, float pos_y,
+                                      int width, int height) {
+    auto &cache = this->impl->textureCache;
+
+    if (cache.find(texturePath) == cache.end()) {
+        sf::Texture tex;
+        if (!tex.loadFromFile(texturePath)) {
+            std::cerr << "Failed to load background texture: " << texturePath << std::endl;
+            return;
+        }
+        cache[texturePath] = std::move(tex);
+    }
+
+    sf::Texture &tex = cache[texturePath];
+    sf::Sprite sprite(tex);
+    sprite.setPosition(sf::Vector2f(pos_x, pos_y));
+
+    sf::Vector2u winSize = this->impl->display_window.getSize();
+    sf::Vector2u texSize = tex.getSize();
+
+    float scaleX = static_cast<float>(winSize.x) / texSize.x;
+    float scaleY = static_cast<float>(winSize.y) / texSize.y;
+    sprite.setScale(sf::Vector2f(scaleX, scaleY));
+
+    this->impl->display_window.draw(sprite);
+}
+
+std::pair<int, int> GraphicalLibrary::getWindowSize() const {
+    sf::Vector2u size = this->impl->display_window.getSize();
+    return {static_cast<int>(size.x), static_cast<int>(size.y)};
 }
 
 } // namespace graphical_rtype

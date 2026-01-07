@@ -13,7 +13,7 @@ namespace network {
 using ClientId = uint32_t;
 
 class IServer {
-public:
+  public:
     using ReceiveCallback = std::function<void(ClientId, const Packet &)>;
     using ConnectCallback = std::function<void(ClientId)>;
     using DisconnectCallback = std::function<void(ClientId)>;

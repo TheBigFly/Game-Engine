@@ -8,12 +8,12 @@
 class Registry;
 
 class Entity_Manager {
-private:
+  private:
     std::unordered_set<size_t> _entity;
     std::vector<size_t> _dead_entity;
     size_t _next_entity_value;
 
-public:
+  public:
     Entity_Manager();
     ~Entity_Manager();
 

@@ -12,7 +12,7 @@
 namespace network {
 
 class AsioClient : public IClient {
-public:
+  public:
     AsioClient();
     ~AsioClient() override;
 
@@ -31,7 +31,13 @@ public:
     uint32_t getClientId() const override;
     uint32_t getPing() const override;
 
-private:
+  protected:
+    virtual void onUdpConnect();
+    virtual void onUdpDisconnect();
+    virtual void onUdpReceive(const Packet &packet);
+    virtual void onUdpError(const std::string &error);
+
+  private:
     void startReceive();
     void handleReceive(const asio::error_code &error, std::size_t bytes);
     void processReceivedPackets();

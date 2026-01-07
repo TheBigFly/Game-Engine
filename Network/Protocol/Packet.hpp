@@ -25,7 +25,7 @@ struct PacketHeader {
 #pragma pack(pop)
 
 class Packet {
-public:
+  public:
     Packet() = default;
     explicit Packet(PacketType type);
 
@@ -74,7 +74,7 @@ public:
     bool empty() const;
     void clear();
 
-private:
+  private:
     PacketHeader _header;
     std::vector<uint8_t> _payload;
     size_t _readPos = 0;

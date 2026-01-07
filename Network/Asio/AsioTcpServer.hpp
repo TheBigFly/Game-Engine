@@ -13,7 +13,7 @@
 namespace network {
 
 class AsioTcpServer : public ITcpServer {
-public:
+  public:
     AsioTcpServer();
     ~AsioTcpServer() override;
 
@@ -37,7 +37,7 @@ public:
     void onDisconnect(DisconnectCallback callback) override;
     void onError(ErrorCallback callback) override;
 
-private:
+  private:
     struct ClientSession {
         asio::ip::tcp::socket socket;
         TcpClientId id;

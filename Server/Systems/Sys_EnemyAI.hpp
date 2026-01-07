@@ -14,20 +14,16 @@ namespace system {
 using EnemyShootCallback = std::function<void(uint32_t enemyNetId, float x, float y)>;
 
 class EnemyAI : public ISystem {
-public:
+  public:
     EnemyAI(uint32_t seed = 0);
     ~EnemyAI() = default;
 
     void tick_run(Registry &registry) override;
 
-    void setShootCallback(EnemyShootCallback callback) {
-        _shootCallback = callback;
-    }
-    void setDeltaTime(float dt) {
-        _deltaTime = dt;
-    }
+    void setShootCallback(EnemyShootCallback callback) { _shootCallback = callback; }
+    void setDeltaTime(float dt) { _deltaTime = dt; }
 
-private:
+  private:
     void updateBasicEnemy(Registry &registry, size_t entity);
     void updateFastEnemy(Registry &registry, size_t entity);
     void updateTankEnemy(Registry &registry, size_t entity);

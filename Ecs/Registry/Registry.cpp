@@ -2,13 +2,9 @@
 
 Registry::Registry() {}
 
-Entity_Manager &Registry::get_entity_manager() {
-    return _entity_manager;
-}
+Entity_Manager &Registry::get_entity_manager() { return _entity_manager; }
 
-System_Manager &Registry::get_system_manager() {
-    return _system_manager;
-}
+System_Manager &Registry::get_system_manager() { return _system_manager; }
 
 size_t Registry::spawn_entity() {
     size_t new_id = _entity_manager.entity_new();

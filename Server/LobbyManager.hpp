@@ -14,13 +14,13 @@
 namespace server {
 
 class LobbyManager : public network::AsioTcpServer {
-public:
+  public:
     LobbyManager();
     ~LobbyManager() override = default;
 
     bool start(uint16_t port) override;
 
-private:
+  private:
     // lobby data
     std::unordered_map<uint8_t, network::lobby::LobbyData> _lobbies;
 
@@ -58,6 +58,8 @@ private:
     void onLeaveLobby(network::TcpClientId clientId, network::lobby::Payload &payload);
     // LAUNCH_GAME
     void onLaunchGame(network::TcpClientId clientId, network::lobby::Payload &payload);
+    // DELETE_LOBBY
+    void onDeleteLobby(network::TcpClientId clientId, network::lobby::Payload &payload);
     // LOBBY_LIST
     void broadcastLobbyList();
     void removePlayerFromLobby(network::TcpClientId clientId);

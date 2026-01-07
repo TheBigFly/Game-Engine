@@ -13,7 +13,7 @@ The ECS ensures clear and efficient management of game logic, network synchroniz
 
 ## 🛠️ Requirements & Supported Platforms
 
-The project relies on **SFML** for graphics/audio and **Vcpkg** (included as a submodule) for C++ dependency management.
+The project relies on **SFML** for graphics/audio and **Vcpkg** (included as a submodule) for C++ dependency management, you'll also be required to have clang if you want to use make style for clang formating.
 
 ### Global Prerequisites
 
@@ -113,6 +113,18 @@ Performs clean and removes the final executable from the root directory:
 
 ```bash
 make fclean
+```
+
+Reformats all files to match the standard LLVM coding style:
+
+```bash
+make style
+```
+
+Checks all the files to find which ones are not matching the coding style:
+
+```bash
+make check-style
 ```
 
 #### ⚠️ Windows Users: Remember to replace make with mingw32-make within your MSYS2 environment

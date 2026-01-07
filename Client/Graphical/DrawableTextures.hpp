@@ -13,7 +13,7 @@
 #include <string>
 
 class DrawableTextures {
-public:
+  public:
     DrawableTextures(std::string _sprite_path);
     ~DrawableTextures() = default;
 
@@ -22,8 +22,8 @@ public:
 
     const sf::Texture &get_texture() const;
 
-protected:
-private:
+  protected:
+  private:
     std::string sprite_path;
     sf::Texture drawable_texture;
 };

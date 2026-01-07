@@ -27,14 +27,14 @@ struct KeyBinding {
 };
 
 class Sys_PlayerEvents : public ISystem {
-public:
+  public:
     Sys_PlayerEvents(graphical_rtype::GraphicalLibrary &graphicalLib);
     ~Sys_PlayerEvents();
     void tick_run(Registry &registry) override;
     void get_player_events(Registry &registry);
 
-protected:
-private:
+  protected:
+  private:
     player_keyboard player;
     std::unique_ptr<KeyBinding[]> bindings;
     graphical_rtype::GraphicalLibrary &_glib;

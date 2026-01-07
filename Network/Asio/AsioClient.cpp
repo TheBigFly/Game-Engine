@@ -5,9 +5,7 @@ namespace network {
 
 AsioClient::AsioClient() : _startTime(std::chrono::steady_clock::now()) {}
 
-AsioClient::~AsioClient() {
-    disconnect();
-}
+AsioClient::~AsioClient() { disconnect(); }
 
 bool AsioClient::connect(const std::string &host, uint16_t port) {
     try {
@@ -39,15 +37,11 @@ bool AsioClient::connect(const std::string &host, uint16_t port) {
 
         startReceive();
 
-        if (_connectCallback) {
-            _connectCallback();
-        }
+        onUdpConnect();
         return true;
     } catch (const std::exception &e) {
         std::cerr << "[AsioClient] Connection failed: " << e.what() << std::endl;
-        if (_errorCallback) {
-            _errorCallback(std::string("Connection failed: ") + e.what());
-        }
+        onUdpError(std::string("Connection failed: ") + e.what());
         return false;
     }
 }
@@ -73,15 +67,11 @@ void AsioClient::disconnect() {
         }
         _socket.reset();
 
-        if (_disconnectCallback) {
-            _disconnectCallback();
-        }
+        onUdpDisconnect();
     }
 }
 
-bool AsioClient::isConnected() const {
-    return _connected;
-}
+bool AsioClient::isConnected() const { return _connected; }
 
 void AsioClient::send(const Packet &packet) {
     if (!_connected || !_socket)
@@ -96,9 +86,7 @@ void AsioClient::send(const Packet &packet) {
         auto buffer = mutablePacket.serialize();
         _socket->send_to(asio::buffer(buffer), _serverEndpoint);
     } catch (const std::exception &e) {
-        if (_errorCallback) {
-            _errorCallback(std::string("Send failed: ") + e.what());
-        }
+        onUdpError(std::string("Send failed: ") + e.what());
     }
 }
 
@@ -127,8 +115,9 @@ void AsioClient::handleReceive(const asio::error_code &error, std::size_t bytes)
             std::vector<uint8_t> data(_receiveBuffer.begin(), _receiveBuffer.begin() + bytes);
             Packet packet = Packet::deserialize(data);
 
-            std::cout << "[AsioClient] Received packet type: " << static_cast<int>(packet.getType())
-                      << " (" << bytes << " bytes)" << std::endl;
+            // std::cout << "[AsioClient] Received packet type: " <<
+            // static_cast<int>(packet.getType())
+            //           << " (" << bytes << " bytes)" << std::endl;
 
             if (packet.getType() == PacketType::CONNECT_ACK) {
                 _clientId = packet.getClientId();
@@ -146,9 +135,7 @@ void AsioClient::handleReceive(const asio::error_code &error, std::size_t bytes)
             }
         } catch (const std::exception &e) {
             std::cerr << "[AsioClient] Invalid packet received: " << e.what() << std::endl;
-            if (_errorCallback) {
-                _errorCallback(std::string("Invalid packet: ") + e.what());
-            }
+            onUdpError(std::string("Invalid packet: ") + e.what());
         }
     } else if (error) {
         if (error != asio::error::operation_aborted) {
@@ -166,9 +153,7 @@ void AsioClient::processReceivedPackets() {
     std::lock_guard<std::mutex> lock(_queueMutex);
 
     while (!_receivedPackets.empty()) {
-        if (_receiveCallback) {
-            _receiveCallback(_receivedPackets.front());
-        }
+        onUdpReceive(_receivedPackets.front());
         _receivedPackets.pop();
     }
 }
@@ -179,27 +164,34 @@ uint32_t AsioClient::getCurrentTimestamp() const {
     return static_cast<uint32_t>(duration.count());
 }
 
-void AsioClient::onReceive(ReceiveCallback callback) {
-    _receiveCallback = std::move(callback);
+void AsioClient::onUdpConnect() {
+    if (_connectCallback)
+        _connectCallback();
 }
 
-void AsioClient::onConnect(ConnectCallback callback) {
-    _connectCallback = std::move(callback);
+void AsioClient::onUdpDisconnect() {
+    if (_disconnectCallback)
+        _disconnectCallback();
 }
 
+void AsioClient::onUdpReceive(const Packet &packet) {
+    if (_receiveCallback)
+        _receiveCallback(packet);
+}
+
+void AsioClient::onUdpError(const std::string &error) {
+    if (_errorCallback)
+        _errorCallback(error);
+}
+
+void AsioClient::onReceive(ReceiveCallback callback) { _receiveCallback = std::move(callback); }
+void AsioClient::onConnect(ConnectCallback callback) { _connectCallback = std::move(callback); }
 void AsioClient::onDisconnect(DisconnectCallback callback) {
     _disconnectCallback = std::move(callback);
 }
+void AsioClient::onError(ErrorCallback callback) { _errorCallback = std::move(callback); }
 
-void AsioClient::onError(ErrorCallback callback) {
-    _errorCallback = std::move(callback);
-}
+uint32_t AsioClient::getClientId() const { return _clientId; }
+uint32_t AsioClient::getPing() const { return _lastPing; }
 
-uint32_t AsioClient::getClientId() const {
-    return _clientId;
-}
-
-uint32_t AsioClient::getPing() const {
-    return _lastPing;
-}
 } // namespace network

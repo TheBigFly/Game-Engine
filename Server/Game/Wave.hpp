@@ -52,7 +52,7 @@ struct Level {
 };
 
 class LevelFactory {
-public:
+  public:
     static Level createLevel1() {
         Level level(1, "Stage 1 - The Beginning");
 
@@ -142,12 +142,12 @@ public:
 
     static Level getLevel(uint8_t levelId) {
         switch (levelId) {
-        case 1:
-            return createLevel1();
-        case 2:
-            return createLevel2();
-        default:
-            return createLevel1();
+            case 1:
+                return createLevel1();
+            case 2:
+                return createLevel2();
+            default:
+                return createLevel1();
         }
     }
 };

@@ -26,24 +26,18 @@ struct CollisionEvent {
 using CollisionCallback = std::function<void(const CollisionEvent &)>;
 
 class ServerCollision : public ISystem {
-public:
+  public:
     ServerCollision() = default;
     ~ServerCollision() = default;
 
     void tick_run(Registry &registry) override;
 
-    void setCollisionCallback(CollisionCallback callback) {
-        _callback = callback;
-    }
+    void setCollisionCallback(CollisionCallback callback) { _callback = callback; }
 
-    const std::vector<CollisionEvent> &getCollisions() const {
-        return _collisions;
-    }
-    void clearCollisions() {
-        _collisions.clear();
-    }
+    const std::vector<CollisionEvent> &getCollisions() const { return _collisions; }
+    void clearCollisions() { _collisions.clear(); }
 
-private:
+  private:
     bool checkAABB(float x1, float y1, float w1, float h1, float x2, float y2, float w2, float h2);
 
     void getSizeForType(network::payload::EntityType type, float &width, float &height);

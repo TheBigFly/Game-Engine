@@ -12,7 +12,7 @@ namespace network {
 using TcpClientId = uint32_t;
 
 class ITcpServer {
-public:
+  public:
     using ReceiveCallback = std::function<void(TcpClientId, const std::vector<uint8_t> &)>;
     using ConnectCallback = std::function<void(TcpClientId)>;
     using DisconnectCallback = std::function<void(TcpClientId)>;

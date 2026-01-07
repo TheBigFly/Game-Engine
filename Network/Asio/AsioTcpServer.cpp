@@ -5,9 +5,7 @@ namespace network {
 
 AsioTcpServer::AsioTcpServer() = default;
 
-AsioTcpServer::~AsioTcpServer() {
-    stop();
-}
+AsioTcpServer::~AsioTcpServer() { stop(); }
 
 bool AsioTcpServer::start(uint16_t port) {
     try {
@@ -46,9 +44,7 @@ void AsioTcpServer::stop() {
     }
 }
 
-bool AsioTcpServer::isRunning() const {
-    return _running;
-}
+bool AsioTcpServer::isRunning() const { return _running; }
 
 void AsioTcpServer::sendToClient(std::shared_ptr<ClientSession> session,
                                  const std::vector<uint8_t> &data) {
@@ -99,9 +95,7 @@ void AsioTcpServer::broadcastExcept(TcpClientId excluded, const std::vector<uint
     }
 }
 
-void AsioTcpServer::kick(TcpClientId client) {
-    removeClient(client);
-}
+void AsioTcpServer::kick(TcpClientId client) { removeClient(client); }
 
 bool AsioTcpServer::isClientConnected(TcpClientId client) const {
     std::lock_guard<std::mutex> lock(_clientsMutex);
@@ -264,20 +258,14 @@ void AsioTcpServer::removeClient(TcpClientId clientId) {
     }
 }
 
-void AsioTcpServer::onReceive(ReceiveCallback callback) {
-    _receiveCallback = std::move(callback);
-}
+void AsioTcpServer::onReceive(ReceiveCallback callback) { _receiveCallback = std::move(callback); }
 
-void AsioTcpServer::onConnect(ConnectCallback callback) {
-    _connectCallback = std::move(callback);
-}
+void AsioTcpServer::onConnect(ConnectCallback callback) { _connectCallback = std::move(callback); }
 
 void AsioTcpServer::onDisconnect(DisconnectCallback callback) {
     _disconnectCallback = std::move(callback);
 }
 
-void AsioTcpServer::onError(ErrorCallback callback) {
-    _errorCallback = std::move(callback);
-}
+void AsioTcpServer::onError(ErrorCallback callback) { _errorCallback = std::move(callback); }
 
 } // namespace network

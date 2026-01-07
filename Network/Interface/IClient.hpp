@@ -10,7 +10,7 @@
 namespace network {
 
 class IClient {
-public:
+  public:
     using ReceiveCallback = std::function<void(const Packet &)>;
     using ConnectCallback = std::function<void()>;
     using DisconnectCallback = std::function<void()>;

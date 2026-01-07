@@ -12,27 +12,19 @@ namespace system {
 using LifetimeExpiredCallback = std::function<void(uint32_t networkId)>;
 
 class ServerLifetime : public ISystem {
-public:
+  public:
     ServerLifetime() = default;
     ~ServerLifetime() = default;
 
     void tick_run(Registry &registry) override;
 
-    void setDeltaTime(float dt) {
-        _deltaTime = dt;
-    }
-    void setExpiredCallback(LifetimeExpiredCallback callback) {
-        _callback = callback;
-    }
+    void setDeltaTime(float dt) { _deltaTime = dt; }
+    void setExpiredCallback(LifetimeExpiredCallback callback) { _callback = callback; }
 
-    const std::vector<uint32_t> &getExpiredEntities() const {
-        return _expired;
-    }
-    void clearExpired() {
-        _expired.clear();
-    }
+    const std::vector<uint32_t> &getExpiredEntities() const { return _expired; }
+    void clearExpired() { _expired.clear(); }
 
-private:
+  private:
     float _deltaTime = 0.016f;
     LifetimeExpiredCallback _callback;
     std::vector<uint32_t> _expired;

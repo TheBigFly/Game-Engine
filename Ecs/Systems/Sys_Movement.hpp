@@ -6,13 +6,11 @@
 namespace ecs {
 namespace system {
 class Movement : public ISystem {
-public:
+  public:
     void tick_run(Registry &registry) override;
-    void setDeltaTime(float dt) {
-        _deltaTime = dt;
-    }
+    void setDeltaTime(float dt) { _deltaTime = dt; }
 
-private:
+  private:
     float _deltaTime = 0.016f;
 };
 } // namespace system

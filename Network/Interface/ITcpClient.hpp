@@ -10,7 +10,7 @@
 namespace network {
 
 class ITcpClient {
-public:
+  public:
     using ReceiveCallback = std::function<void(const std::vector<uint8_t> &)>;
     using ConnectCallback = std::function<void()>;
     using DisconnectCallback = std::function<void()>;

@@ -12,7 +12,7 @@ namespace rtype {
 using SpawnCallback = std::function<void(network::payload::EntityType, float x, float y)>;
 
 class WaveManager {
-public:
+  public:
     WaveManager(uint32_t seed = 0);
     ~WaveManager() = default;
 
@@ -21,16 +21,14 @@ public:
 
     bool isLevelComplete() const;
     bool isBossWave() const;
-    uint8_t getCurrentWaveIndex() const {
-        return _currentWaveIndex;
-    }
+    uint8_t getCurrentWaveIndex() const { return _currentWaveIndex; }
     uint8_t getTotalWaves() const;
     float getWaveProgress() const;
 
     float getRandomY();
     bool shouldDropPowerup();
 
-private:
+  private:
     void startNextWave();
     void processSpawns(float deltaTime, SpawnCallback onSpawn);
 

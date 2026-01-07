@@ -1,7 +1,7 @@
 #ifndef GAME_CLIENT_HPP
 #define GAME_CLIENT_HPP
 
-#include "../Network/Interface/IClient.hpp"
+#include "../Network/Asio/AsioClient.hpp"
 #include "../Network/Interface/INetworkFactory.hpp"
 #include "../Network/Protocol/Packet.hpp"
 #include "../Network/Protocol/PacketBuilder.hpp"
@@ -11,8 +11,11 @@
 #include "../Ecs/Components/Comp_Health.hpp"
 #include "../Ecs/Components/Comp_NetworkId.hpp"
 #include "../Ecs/Components/Comp_Position.hpp"
+#include "../Ecs/Components/Comp_Scrolling.hpp"
+#include "../Ecs/Components/Comp_Sound.hpp"
 #include "../Ecs/Components/Comp_Velocity.hpp"
 #include "../Ecs/Registry/Registry.hpp"
+#include "Generate_Drawable.hpp"
 
 #include <functional>
 #include <iostream>
@@ -27,56 +30,41 @@ struct InputState {
     bool shoot = false;
 };
 
-class GameClient {
-public:
-    GameClient(network::INetworkFactory &factory);
-    ~GameClient();
+class GameClient : public network::AsioClient {
+  public:
+    explicit GameClient(network::INetworkFactory &factory);
+    ~GameClient() override;
 
-    bool connect(const std::string &host, uint16_t port);
-    void disconnect();
-    bool isConnected() const;
+    bool connect(const std::string &host, uint16_t port) override;
 
     void update(float deltaTime);
 
     void setInput(const InputState &input);
-    const InputState &getInput() const {
-        return _input;
-    }
+    const InputState &getInput() const { return _input; }
 
     using EntitySpawnCallback =
         std::function<void(uint32_t, network::payload::EntityType, float, float)>;
     using EntityDestroyCallback = std::function<void(uint32_t)>;
     using ScoreUpdateCallback = std::function<void(uint32_t, int32_t)>;
     using GameEndCallback = std::function<void(bool, int32_t)>;
+    using DisconnectCallback = std::function<void()>;
 
-    void onEntitySpawn(EntitySpawnCallback cb) {
-        _onEntitySpawn = cb;
-    }
-    void onEntityDestroy(EntityDestroyCallback cb) {
-        _onEntityDestroy = cb;
-    }
-    void onScoreUpdate(ScoreUpdateCallback cb) {
-        _onScoreUpdate = cb;
-    }
-    void onGameEnd(GameEndCallback cb) {
-        _onGameEnd = cb;
-    }
+    void onEntitySpawn(EntitySpawnCallback cb) { _onEntitySpawn = cb; }
+    void onEntityDestroy(EntityDestroyCallback cb) { _onEntityDestroy = cb; }
+    void onScoreUpdate(ScoreUpdateCallback cb) { _onScoreUpdate = cb; }
+    void onGameEnd(GameEndCallback cb) { _onGameEnd = cb; }
+    void onDisconnect(DisconnectCallback cb) { _onDisconnect = cb; }
 
-    Registry &getRegistry() {
-        return _registry;
-    }
-    uint32_t getMyNetworkId() const {
-        return _myNetworkId;
-    }
-    uint32_t getMyClientId() const {
-        return _myClientId;
-    }
+    Registry &getRegistry() { return _registry; }
+    uint32_t getMyNetworkId() const { return _myNetworkId; }
 
-private:
-    void onConnected();
-    void onDisconnected();
-    void onPacketReceived(const network::Packet &packet);
+  protected:
+    void onUdpConnect() override;
+    void onUdpDisconnect() override;
+    void onUdpReceive(const network::Packet &packet) override;
+    void onUdpError(const std::string &error) override;
 
+  private:
     void handleConnectAck(network::Packet packet);
     void handleEntitySpawn(network::Packet packet);
     void handleEntityDestroy(network::Packet packet);
@@ -94,10 +82,10 @@ private:
 
     network::IClientPtr _network;
     Registry _registry;
+    ecs::component::Generate_Drawable _generator;
 
     std::unordered_map<uint32_t, size_t> _networkToEntity;
 
-    uint32_t _myClientId = 0;
     uint32_t _myNetworkId = 0;
 
     InputState _input;
@@ -111,6 +99,7 @@ private:
     EntityDestroyCallback _onEntityDestroy;
     ScoreUpdateCallback _onScoreUpdate;
     GameEndCallback _onGameEnd;
+    DisconnectCallback _onDisconnect;
 };
 
 #endif

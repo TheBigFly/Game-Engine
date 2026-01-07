@@ -24,14 +24,8 @@ void Entity_Manager::kill_it(const size_t entity) {
     }
 }
 
-bool Entity_Manager::does_it_exist(const size_t entity) {
-    return _entity.count(entity) > 0;
-}
+bool Entity_Manager::does_it_exist(const size_t entity) { return _entity.count(entity) > 0; }
 
-size_t Entity_Manager::number_of_entities(void) {
-    return _entity.size();
-}
+size_t Entity_Manager::number_of_entities(void) { return _entity.size(); }
 
-const std::unordered_set<size_t> &Entity_Manager::entity_get_all(void) const {
-    return _entity;
-}
+const std::unordered_set<size_t> &Entity_Manager::entity_get_all(void) const { return _entity; }

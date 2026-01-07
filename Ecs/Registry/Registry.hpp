@@ -14,7 +14,7 @@
 #include "Entity_Manager.hpp"
 
 class Registry {
-private:
+  private:
     Entity_Manager _entity_manager;
     System_Manager _system_manager;
 
@@ -24,7 +24,7 @@ private:
 
     std::vector<std::function<void(Registry &, size_t)>> _entity_add_functions;
 
-public:
+  public:
     Registry();
     ~Registry() = default;
 

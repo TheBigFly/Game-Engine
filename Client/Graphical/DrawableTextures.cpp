@@ -18,9 +18,7 @@ DrawableTextures::DrawableTextures(std::string _sprite_path) {
     }
 }
 
-void DrawableTextures::addTexturePath(std::string sprite_path) {
-    this->sprite_path = sprite_path;
-}
+void DrawableTextures::addTexturePath(std::string sprite_path) { this->sprite_path = sprite_path; }
 
 void DrawableTextures::generateTexture() {
     if (!this->drawable_texture.loadFromFile(this->sprite_path)) {
@@ -29,6 +27,4 @@ void DrawableTextures::generateTexture() {
     }
 }
 
-const sf::Texture &DrawableTextures::get_texture() const {
-    return this->drawable_texture;
-}
+const sf::Texture &DrawableTextures::get_texture() const { return this->drawable_texture; }

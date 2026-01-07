@@ -10,7 +10,7 @@
 namespace network {
 
 class INetworkFactory {
-public:
+  public:
     virtual ~INetworkFactory() = default;
 
     virtual IClientPtr createClient() = 0;

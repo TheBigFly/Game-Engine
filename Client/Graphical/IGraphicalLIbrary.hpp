@@ -12,7 +12,7 @@
 #include <iostream>
 
 class IGraphicalLIbrary {
-public:
+  public:
     virtual ~IGraphicalLIbrary() {}
     virtual void createWindow(int height, int width, std::string title) = 0;
     virtual void display_game_window() = 0;
@@ -20,17 +20,24 @@ public:
     virtual void drawSprite(DrawableTextures texture, float pos_x, float pos_y) = 0;
     virtual void drawSprite(std::string sprite, float pos_x, float pos_y, int width, int height,
                             int rect_height, int rect_width, int left_corner_widht,
-                            int left_corner_height, float scale) = 0;
+                            int left_corner_height, float scale, int nb_sprites,
+                            int current_sprite) = 0;
     virtual std::pair<int, int> getMousePosition() = 0;
     virtual bool isBeingPressed(int key) = 0;
-    virtual void drawText(std::string text, float pos_x, float pos_y, float scale) = 0;
+    virtual void drawText(std::string text, float pos_x, float pos_y, float scale, int r = 255,
+                          int g = 255, int b = 255) = 0;
     virtual bool isOpen() const = 0;
     virtual void pollEvents() = 0;
     virtual bool isMouseButtonPressed(int button) = 0;
     virtual void closeWindow() = 0;
+    virtual void drawBackground(const std::string &texturePath, float pos_x, float pos_y, int width,
+                                int height) = 0;
+    virtual void playShoot() = 0;
+    virtual void soundUpdate() = 0;
+    virtual void playKey() = 0;
 
-protected:
-private:
+  protected:
+  private:
 };
 
 #endif /* !IGRAPHICALLIBRARY_HPP_ */

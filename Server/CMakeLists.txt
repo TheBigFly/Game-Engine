@@ -4,9 +4,16 @@ set(SERVER_SOURCES
     RTypeServer.cpp
     Game/WaveManager.cpp
     Systems/Sys_Bounds.cpp
+    Systems/Sys_CleanupProcessing.cpp
+    Systems/Sys_DamageProcessing.cpp
     Systems/Sys_EnemyAI.cpp
+    Systems/Sys_GameRules.cpp
+    Systems/Sys_InputProcessing.cpp
+    Systems/Sys_NetworkSync.cpp
     Systems/Sys_ServerCollision.cpp
     Systems/Sys_ServerLifetime.cpp
+    Systems/Sys_Shooting.cpp
+    Systems/Sys_WaveSpawner.cpp
 )
 
 add_executable(R-Type_Server ${SERVER_SOURCES})

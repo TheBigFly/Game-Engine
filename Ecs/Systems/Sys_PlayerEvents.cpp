@@ -32,15 +32,15 @@ void Sys_PlayerEvents::get_player_events(Registry &registry) {
         KeyState &state = this->player.actions[this->bindings[i].action];
 
         switch (state) {
-        case KEY_UP:
-        case KEY_RELEASED:
-            state = key_state ? KEY_PRESSED : KEY_UP;
-            break;
+            case KEY_UP:
+            case KEY_RELEASED:
+                state = key_state ? KEY_PRESSED : KEY_UP;
+                break;
 
-        case KEY_DOWN:
-        case KEY_PRESSED:
-            state = key_state ? KEY_DOWN : KEY_RELEASED;
-            break;
+            case KEY_DOWN:
+            case KEY_PRESSED:
+                state = key_state ? KEY_DOWN : KEY_RELEASED;
+                break;
         }
     }
 }

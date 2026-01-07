@@ -162,20 +162,20 @@ struct LobbyInfo {
     void setClientName(int index, const char *name) {
         char *target = nullptr;
         switch (index) {
-        case 0:
-            target = client_name_0;
-            break;
-        case 1:
-            target = client_name_1;
-            break;
-        case 2:
-            target = client_name_2;
-            break;
-        case 3:
-            target = client_name_3;
-            break;
-        default:
-            return;
+            case 0:
+                target = client_name_0;
+                break;
+            case 1:
+                target = client_name_1;
+                break;
+            case 2:
+                target = client_name_2;
+                break;
+            case 3:
+                target = client_name_3;
+                break;
+            default:
+                return;
         }
         std::strncpy(target, name, 31);
         target[31] = '\0';
@@ -183,16 +183,16 @@ struct LobbyInfo {
 
     const char *getClientName(int index) const {
         switch (index) {
-        case 0:
-            return client_name_0;
-        case 1:
-            return client_name_1;
-        case 2:
-            return client_name_2;
-        case 3:
-            return client_name_3;
-        default:
-            return "";
+            case 0:
+                return client_name_0;
+            case 1:
+                return client_name_1;
+            case 2:
+                return client_name_2;
+            case 3:
+                return client_name_3;
+            default:
+                return "";
         }
     }
 
@@ -209,12 +209,8 @@ struct LobbyInfo {
         return count;
     }
 
-    bool isFull() const {
-        return getPlayerCount() >= 4;
-    }
-    bool isEmpty() const {
-        return getPlayerCount() == 0;
-    }
+    bool isFull() const { return getPlayerCount() >= 4; }
+    bool isEmpty() const { return getPlayerCount() == 0; }
 };
 
 struct ConnectResponse {

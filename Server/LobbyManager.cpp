@@ -3,7 +3,6 @@
 #include <future>
 #include <thread>
 
-#include "../Network/Asio/AsioNetworkFactory.hpp"
 #include "LobbyManager.hpp"
 #include "RTypeServer.hpp"
 
@@ -15,7 +14,6 @@ bool LobbyManager::start(uint16_t port) {
     onReceive([this](network::TcpClientId id, const std::vector<uint8_t> &data) {
         this->handleMessages(id, data);
     });
-
     onConnect([this](network::TcpClientId id) { this->handleConnect(id); });
 
     onDisconnect([this](network::TcpClientId id) { this->handleDisconnect(id); });
@@ -37,26 +35,28 @@ void LobbyManager::handleMessages(network::TcpClientId clientId, const std::vect
     try {
         network::lobby::Payload payload(data);
         network::lobby::CommandType cmd = payload.getCommand();
-
         switch (cmd) {
-        case network::lobby::CommandType::CONNECT:
-            onConnectRequest(clientId);
-            break;
-        case network::lobby::CommandType::CREATE_LOBBY:
-            onCreateLobby(clientId);
-            break;
-        case network::lobby::CommandType::JOIN_LOBBY:
-            onJoinLobby(clientId, payload);
-            break;
-        case network::lobby::CommandType::LEAVE_LOBBY:
-            onLeaveLobby(clientId, payload);
-            break;
-        case network::lobby::CommandType::LAUNCH_GAME:
-            onLaunchGame(clientId, payload);
-            break;
-        default:
-            std::cerr << "Unknown command: " << static_cast<int>(cmd) << std::endl;
-            break;
+            case network::lobby::CommandType::CONNECT:
+                onConnectRequest(clientId);
+                break;
+            case network::lobby::CommandType::CREATE_LOBBY:
+                onCreateLobby(clientId);
+                break;
+            case network::lobby::CommandType::JOIN_LOBBY:
+                onJoinLobby(clientId, payload);
+                break;
+            case network::lobby::CommandType::LEAVE_LOBBY:
+                onLeaveLobby(clientId, payload);
+                break;
+            case network::lobby::CommandType::LAUNCH_GAME:
+                onLaunchGame(clientId, payload);
+                break;
+            case network::lobby::CommandType::DELETE_LOBBY:
+                onDeleteLobby(clientId, payload);
+                break;
+            default:
+                std::cerr << "Unknown command: " << static_cast<int>(cmd) << std::endl;
+                break;
         }
     } catch (const std::exception &e) {
         std::cerr << "Message handling error: " << e.what() << std::endl;
@@ -92,7 +92,6 @@ void LobbyManager::onCreateLobby(network::TcpClientId clientId) {
 
         std::cout << "[LobbyManager] Lobby " << (int)newLobby.id << " created by Client "
                   << clientId << std::endl;
-
         auto response = network::lobby::ProtocolBuilder::createLobbyResponse(true, newLobby);
         send(clientId, response.data);
 
@@ -107,11 +106,9 @@ void LobbyManager::onCreateLobby(network::TcpClientId clientId) {
 // JOIN_LOBBY
 void LobbyManager::onJoinLobby(network::TcpClientId clientId, network::lobby::Payload &payload) {
     std::lock_guard<std::mutex> lock(_lobbyMutex);
-
     try {
         uint8_t lobbyId = payload.readU8();
         std::string playerName = payload.readString();
-
         if (_lobbies.find(lobbyId) == _lobbies.end()) {
             send(clientId, network::lobby::ProtocolBuilder::joinLobbyResponse(false).data);
             return;
@@ -157,7 +154,6 @@ void LobbyManager::onLeaveLobby(network::TcpClientId clientId, network::lobby::P
     std::lock_guard<std::mutex> lock(_lobbyMutex);
     try {
         uint8_t lobbyId = payload.readU8();
-
         auto it = _clientLobbyMap.find(clientId);
         if (it == _clientLobbyMap.end() || it->second.lobbyId != lobbyId) {
             send(clientId, network::lobby::ProtocolBuilder::leaveLobbyResponse(false).data);
@@ -176,7 +172,6 @@ void LobbyManager::onLeaveLobby(network::TcpClientId clientId, network::lobby::P
 // LAUNCH_GAME
 void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::Payload &payload) {
     std::cout << "[LobbyManager] onLaunchGame called by client " << clientId << std::endl;
-
     uint8_t lobbyId;
     uint16_t gamePort;
     std::vector<std::string> playerNames;
@@ -187,7 +182,6 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
         try {
             lobbyId = payload.readU8();
             std::cout << "[LobbyManager] Launching lobby " << (int)lobbyId << std::endl;
-
             // Lobby Exist
             if (_lobbies.find(lobbyId) == _lobbies.end())
                 return;
@@ -239,7 +233,6 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
 
             std::cout << "[LobbyManager] Launching Game Thread for Lobby " << (int)lobbyId
                       << " on Port " << gamePort << std::endl;
-
             broadcastLobbyList();
 
         } catch (...) {
@@ -247,8 +240,6 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
         }
     } // Mutex released here
 
-    // Start game server synchronously first, then notify clients
-    // Use a promise/future to wait for server to be ready
     std::promise<bool> serverReady;
     std::future<bool> serverReadyFuture = serverReady.get_future();
 
@@ -257,16 +248,16 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
     });
     gameThread.detach();
 
-    // Wait for server to signal it's ready (with timeout)
+    // Wait for server to signal it's ready with timeout
     auto waitStatus = serverReadyFuture.wait_for(std::chrono::seconds(5));
     if (waitStatus != std::future_status::ready || !serverReadyFuture.get()) {
         std::cerr << "[LobbyManager] Failed to start game server on port " << gamePort << std::endl;
-        // Note: Port will be released by the game thread when it exits
+        // Port will be released by the game thread when it exits
         setLobbyStatus(lobbyId, network::lobby::ServerStatus::WAITING);
         return;
     }
 
-    // Server is ready, now notify clients
+    // Server is ready
     auto startPacket = network::lobby::ProtocolBuilder::gameStart(gamePort);
     for (const auto &cid : clientsInLobby) {
         send(cid, startPacket.data);
@@ -282,8 +273,7 @@ void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
     std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Thread started, creating RTypeServer..."
               << std::endl;
     try {
-        network::AsioNetworkFactory networkFactory;
-        rtype::RTypeServer gameServer(networkFactory);
+        rtype::RTypeServer gameServer;
 
         std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Setting up game with "
                   << playerNames.size() << " players" << std::endl;
@@ -308,7 +298,6 @@ void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
 
         constexpr float TARGET_DELTA = 16.0f;
         auto lastTime = std::chrono::steady_clock::now();
-
         while (gameServer.isRunning()) {
             auto now = std::chrono::steady_clock::now();
             float deltaTime = std::chrono::duration<float>(now - lastTime).count();
@@ -341,6 +330,46 @@ void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
     setLobbyStatus(lobbyId, network::lobby::ServerStatus::WAITING);
 }
 
+void LobbyManager::onDeleteLobby(network::TcpClientId clientId, network::lobby::Payload &payload) {
+    std::lock_guard<std::mutex> lock(_lobbyMutex);
+    try {
+        uint8_t lobbyId = payload.readU8();
+
+        auto it = _lobbies.find(lobbyId);
+        if (it == _lobbies.end()) {
+            send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(false).data);
+            return;
+        }
+
+        if (it->second.status == static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING)) {
+            send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(false).data);
+            return;
+        }
+
+        auto responsePacket = network::lobby::ProtocolBuilder::deleteLobbyResponse(true).data;
+
+        for (auto clientIt = _clientLobbyMap.begin(); clientIt != _clientLobbyMap.end();) {
+            if (clientIt->second.lobbyId == lobbyId) {
+                send(clientIt->first, responsePacket);
+
+                clientIt = _clientLobbyMap.erase(clientIt);
+            } else {
+                ++clientIt;
+            }
+        }
+
+        _lobbies.erase(it);
+
+        std::cout << "[LobbyManager] Lobby " << (int)lobbyId << " deleted by Client " << clientId
+                  << std::endl;
+
+        broadcastLobbyList();
+
+    } catch (...) {
+        send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(false).data);
+    }
+}
+
 void LobbyManager::setLobbyStatus(uint8_t lobbyId, network::lobby::ServerStatus status) {
     std::lock_guard<std::mutex> lock(_lobbyMutex);
 
@@ -355,7 +384,6 @@ void LobbyManager::removePlayerFromLobby(network::TcpClientId clientId) {
     auto it = _clientLobbyMap.find(clientId);
     if (it == _clientLobbyMap.end())
         return;
-
     uint8_t lobbyId = it->second.lobbyId;
     int slotIndex = it->second.slotIndex;
 
@@ -370,7 +398,6 @@ void LobbyManager::removePlayerFromLobby(network::TcpClientId clientId) {
 void LobbyManager::broadcastLobbyList() {
     std::vector<network::lobby::LobbyData> allLobbies;
     allLobbies.reserve(_lobbies.size());
-
     for (const auto &kv : _lobbies) {
         allLobbies.push_back(kv.second);
     }

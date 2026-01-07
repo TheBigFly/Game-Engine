@@ -8,7 +8,7 @@
 namespace network {
 
 class PacketReader {
-public:
+  public:
     static payload::Connect readConnect(Packet &packet) {
         payload::Connect data;
         packet >> data;
