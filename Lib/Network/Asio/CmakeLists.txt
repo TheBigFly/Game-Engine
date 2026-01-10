@@ -1,0 +1,11 @@
+file(GLOB_RECURSE SRC_FILES "*.cpp")
+file(GLOB_RECURSE HEADER_FILES "*.hpp")
+
+
+add_library(AsioLib STATIC ${SRC_FILES} ${HEADER_FILES})
+
+target_include_directories(AsioLib PUBLIC 
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+target_link_libraries(AsioLib PUBLIC asio::asio)
+target_link_libraries(AsioLib PUBLIC InterfaceLib ProtocolLib)
