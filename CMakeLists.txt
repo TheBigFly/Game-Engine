@@ -19,12 +19,12 @@ if(ENABLE_COVERAGE)
 endif()
 
 find_package(asio CONFIG REQUIRED)
-find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Network)
+find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Lib)
 
 add_subdirectory(Ecs)
 add_subdirectory(Server)
-add_subdirectory(Network)
 add_subdirectory(Client)
+add_subdirectory(RTypeLib)
 
 set(SOURCES Client/Main.cpp)
 add_executable(${PROJECT_NAME} ${SOURCES})
@@ -33,7 +33,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     RTypeECS SFML::Graphics SFML::Window SFML::System SFML::Audio SFML::Network
-    InterfaceLib ProtocolLib RTypeNetworkLib ClientLib asio::asio
+    InterfaceLib ProtocolLib RTypeNetworkLib ClientLib asio::asio RTypeLib
 )
 
 if(WIN32)
@@ -90,7 +90,7 @@ add_executable(r-type_tests
 
 target_link_libraries(r-type_tests PRIVATE
     GTest::gtest_main GTest::gmock
-    RTypeECS ProtocolLib RTypeNetworkLib asio::asio SFML::System SFML::Network
+    RTypeECS ProtocolLib RTypeNetworkLib RTypeLib asio::asio SFML::System SFML::Network
 )
 
 if(WIN32)
