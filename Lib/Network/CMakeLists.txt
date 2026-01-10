@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
 
-# Force -fPIC pour toutes les libs de ce scope
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(ASIO_LIB_SOURCES

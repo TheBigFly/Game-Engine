@@ -17,17 +17,16 @@ set(CLIENT_SOURCES
     Generate_Drawable.cpp
 )
 
-add_subdirectory(Graphical)
+add_subdirectory(Lib/Graphical)
+add_subdirectory(Lib/Network)
 
-add_library(ClientLib STATIC ${CLIENT_SOURCES})
+add_library(RTypeLib STATIC ${CLIENT_SOURCES})
 
-target_include_directories(ClientLib PUBLIC 
+target_include_directories(RTypeLib PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-target_link_libraries(ClientLib PUBLIC 
+target_link_libraries(RTypeLib PUBLIC 
     GraphicalLib
-    RTypeECS
-    InterfaceLib
-    RTypeNetworkLib
+    NetworkLib
 )

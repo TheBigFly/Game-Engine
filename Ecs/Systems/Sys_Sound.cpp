@@ -1,5 +1,5 @@
 #include "Sys_Sound.hpp"
-#include "../../Client/Graphical/GraphicalLibrary.hpp"
+#include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../Components/Comp_Sound.hpp"
 #include "../Registry/Registry.hpp"
 #include <iostream>

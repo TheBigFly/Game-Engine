@@ -1,5 +1,5 @@
 #include "Sys_DrawText.hpp"
-#include "../../Client/Graphical/GraphicalLibrary.hpp"
+#include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../Components/Comp_Button.hpp"
 #include "../Components/Comp_Position.hpp"
 #include "../Components/Comp_Text.hpp"
