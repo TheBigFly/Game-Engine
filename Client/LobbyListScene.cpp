@@ -46,7 +46,7 @@ void LobbyListScene::onEnter(Registry &registry) {
                                     800, 600, -50.0f, -800.0f, 1600.0f, SceneType::LobbyList);
 
     auto winSize = _graphical.getWindowSize();
-    int winW = winSize.first;
+    float winW = WINDOW_WIDTH;
     auto centerX = [winW](const std::string &text, float scale) {
         float textWidth = text.length() * 24 * scale * 0.5f;
         return (winW - textWidth) / 2.0f;
@@ -104,7 +104,7 @@ void LobbyListScene::refreshLobbyList(Registry &registry) {
     const auto &lobbies = _lobby.getLobbies();
 
     auto winSize = _graphical.getWindowSize();
-    int winW = winSize.first;
+    float winW = WINDOW_WIDTH;
     float buttonWidth = 400.0f;
     float buttonCenterX = (winW - buttonWidth) / 2.0f + 30.0f;
 

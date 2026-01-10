@@ -47,7 +47,7 @@ void CreateLobbyScene::onEnter(Registry &registry) {
                                     800, 600, -50.0f, -800.0f, 1600.0f, SceneType::CreateLobby);
 
     auto winSize = _graphical.getWindowSize();
-    int winW = winSize.first;
+    int winW = WINDOW_WIDTH;
     auto centerX = [winW](const std::string &text, float scale) {
         float textWidth = text.length() * 24 * scale * 0.6f;
         return (winW - textWidth) / 2.0f;
@@ -59,8 +59,7 @@ void CreateLobbyScene::onEnter(Registry &registry) {
     _promptEntity =
         EntityFactory::createText(registry, "Enter lobby name:", centerX("Enter lobby name:", 1.0f),
                                   250, 1.0f, SceneType::CreateLobby);
-
-    float inputLeftX = winW * 0.35f;
+    float inputLeftX = WINDOW_WIDTH * 0.35f;
     _inputEntity =
         EntityFactory::createText(registry, "> ", inputLeftX, 300, 1.2f, SceneType::CreateLobby);
 

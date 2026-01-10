@@ -46,7 +46,7 @@ void ChangeNameScene::onEnter(Registry &registry) {
                                     800, 600, -50.0f, -800.0f, 1600.0f, SceneType::ChangeName);
 
     auto winSize = _graphical.getWindowSize();
-    int winW = winSize.first;
+    int winW = WINDOW_WIDTH;
     auto centerX = [winW](const std::string &text, float scale) {
         float textWidth = text.length() * 24 * scale * 0.6f;
         return (winW - textWidth) / 2.0f;
