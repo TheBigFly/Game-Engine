@@ -24,8 +24,7 @@ target_include_directories(ClientLib PUBLIC
 )
 
 target_link_libraries(ClientLib PUBLIC 
-    GraphicalLib
     RTypeECS
     InterfaceLib
-    RTypeNetworkLib
+    RTypeLib
 )

@@ -25,7 +25,7 @@ target_include_directories(R-Type_Server PRIVATE
 
 target_link_libraries(R-Type_Server PRIVATE
     RTypeECS
-    RTypeNetworkLib
+    RTypeLib
     ProtocolLib
     InterfaceLib
     asio::asio

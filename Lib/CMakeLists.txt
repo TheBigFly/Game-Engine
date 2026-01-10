@@ -16,5 +16,5 @@ target_include_directories(RTypeLib PUBLIC
 
 target_link_libraries(RTypeLib PUBLIC 
     GraphicalLib
-    NetworkLib
+    RTypeNetworkLib
 )
