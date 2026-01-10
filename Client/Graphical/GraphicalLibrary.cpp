@@ -30,6 +30,7 @@ struct GraphicalLibrary::Graphical_Impl {
     sf::SoundBuffer Shootbuffer;
     sf::SoundBuffer keypress;
     std::list<sf::Sound> sounds;
+    sf::View view;
 
     Graphical_Impl() = default;
 };
@@ -38,7 +39,7 @@ GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) 
 
 void GraphicalLibrary::playShoot() {
     impl->sounds.emplace_back(impl->Shootbuffer);
-    impl->sounds.back().setVolume(18.f);
+    impl->sounds.back().setVolume(8.f);
     impl->sounds.back().play();
 }
 
@@ -83,6 +84,9 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title) {
     if (!this->impl->keypress.loadFromFile("Client/Graphical/sounds/Button_sound.wav")) {
         std::cerr << "Erreur : impossible de charger Button_sound.wav\n";
     }
+    this->impl->view.setSize(sf::Vector2f(800.f, 600.f));
+    this->impl->view.setCenter(sf::Vector2f(400.f, 300.f));
+    this->impl->display_window.setView(this->impl->view);
 }
 
 void GraphicalLibrary::display_game_window() { this->impl->display_window.display(); }
@@ -111,20 +115,22 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
         sf::Vector2i(rect_width, rect_height)));
 
     sf::Vector2u win = this->impl->display_window.getSize();
-    float targetW = win.x * scale;
+    float targetW = 800.0 * scale;
     float targetH = win.y * scale;
 
     float scaleX = targetW / rect_width;
-    float scaleY = targetH / rect_height;
-    float wX = rect_width * scaleX;
-    float hX = rect_height * scaleX;
-    float wY = rect_width * scaleY;
-    float hY = rect_height * scaleY;
-    float errorX = std::abs(wX - targetW) + std::abs(hX - targetH);
-    float errorY = std::abs(wY - targetW) + std::abs(hY - targetH);
     float the_scale = scaleX;
     sprite_from_texture.setScale(sf::Vector2f(the_scale, the_scale));
     this->impl->display_window.draw(sprite_from_texture);
+    sf::RectangleShape hitbox;
+    hitbox.setPosition(sf::Vector2f(pos_x, pos_y));
+    hitbox.setSize(sf::Vector2f(rect_width, rect_height));
+    hitbox.setScale(sf::Vector2f(the_scale, the_scale));
+    hitbox.setFillColor(sf::Color::Transparent);
+    hitbox.setOutlineThickness(1.f);
+    hitbox.setOutlineColor(sf::Color::Red);
+
+    this->impl->display_window.draw(hitbox);
 }
 
 void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, float scale, int r,
@@ -206,6 +212,9 @@ void GraphicalLibrary::pollEvents() {
         if (event->is<sf::Event::Closed>()) {
             this->impl->display_window.close();
         }
+        if (event->is<sf::Event::Resized>()) {
+            this->impl->display_window.setView(this->impl->view);
+        }
     }
 }
 
@@ -244,8 +253,8 @@ void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_
     sf::Vector2u winSize = this->impl->display_window.getSize();
     sf::Vector2u texSize = tex.getSize();
 
-    float scaleX = static_cast<float>(winSize.x) / texSize.x;
-    float scaleY = static_cast<float>(winSize.y) / texSize.y;
+    float scaleX = static_cast<float>(800) / texSize.x;
+    float scaleY = static_cast<float>(600) / texSize.y;
     sprite.setScale(sf::Vector2f(scaleX, scaleY));
 
     this->impl->display_window.draw(sprite);
