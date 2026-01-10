@@ -9,7 +9,7 @@
 #include "ChangeNameScene.hpp"
 #include "CreateLobbyScene.hpp"
 #include "EntityFactory.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "LobbyListScene.hpp"
 
 #include "../Ecs/Components/Comp_Button.hpp"

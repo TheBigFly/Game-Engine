@@ -17,8 +17,6 @@ set(CLIENT_SOURCES
     Generate_Drawable.cpp
 )
 
-add_subdirectory(Assets)
-
 add_library(ClientLib STATIC ${CLIENT_SOURCES})
 
 target_include_directories(ClientLib PUBLIC 

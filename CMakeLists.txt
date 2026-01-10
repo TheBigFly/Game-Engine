@@ -19,12 +19,12 @@ if(ENABLE_COVERAGE)
 endif()
 
 find_package(asio CONFIG REQUIRED)
-find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Lib)
+find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Network)
 
 add_subdirectory(Ecs)
 add_subdirectory(Server)
 add_subdirectory(Client)
-add_subdirectory(RTypeLib)
+add_subdirectory(Lib)
 
 set(SOURCES Client/Main.cpp)
 add_executable(${PROJECT_NAME} ${SOURCES})

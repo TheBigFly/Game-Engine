@@ -8,7 +8,7 @@
 #ifndef INPUTMANAGER_HPP
 #define INPUTMANAGER_HPP
 
-#include "Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include <unordered_map>
 #include <unordered_set>
 

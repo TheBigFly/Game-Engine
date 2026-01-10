@@ -7,7 +7,7 @@
 
 #include "ChangeNameScene.hpp"
 #include "EntityFactory.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 
 #include "../Ecs/Components/Comp_SceneEntity.hpp"

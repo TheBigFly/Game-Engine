@@ -13,7 +13,7 @@
 #include "../Ecs/Systems/Sys_Sound.hpp"
 #include "../Network/Interface/INetworkFactory.hpp"
 #include "GameClient.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "SceneManager.hpp"

@@ -1,12 +1,11 @@
 #ifndef GAME_CLIENT_HPP
 #define GAME_CLIENT_HPP
 
-#include "../Network/Asio/AsioClient.hpp"
-#include "../Network/Interface/INetworkFactory.hpp"
-#include "../Network/Protocol/Packet.hpp"
-#include "../Network/Protocol/PacketBuilder.hpp"
-#include "../Network/Protocol/PayloadTypes.hpp"
-
+#include "../Lib/Network/Asio/AsioClient.hpp"
+#include "../Lib/Network/Interface/INetworkFactory.hpp"
+#include "../Lib/Network/Protocol/Packet.hpp"
+#include "../Lib/Network/Protocol/PacketBuilder.hpp"
+#include "../Lib/Network/Protocol/PayloadTypes.hpp"
 #include "../Ecs/Components/Comp_Drawable.hpp"
 #include "../Ecs/Components/Comp_Health.hpp"
 #include "../Ecs/Components/Comp_NetworkId.hpp"

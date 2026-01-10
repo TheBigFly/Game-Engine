@@ -10,7 +10,7 @@
 #include "../Ecs/Systems/Sys_Sound.hpp"
 #include "EntityFactory.hpp"
 #include "GameResultScene.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 #include <iostream>
 

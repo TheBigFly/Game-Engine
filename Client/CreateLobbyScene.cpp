@@ -7,7 +7,7 @@
 
 #include "CreateLobbyScene.hpp"
 #include "EntityFactory.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
 

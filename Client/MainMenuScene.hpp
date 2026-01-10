@@ -9,8 +9,8 @@
 #define MAINMENUSCENE_HPP
 
 #include "../Ecs/Systems/IScene.hpp"
-#include "../Network/Interface/INetworkFactory.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Network/Interface/INetworkFactory.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "SceneManager.hpp"

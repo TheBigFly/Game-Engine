@@ -1,8 +1,8 @@
 #ifndef LOBBY_MANAGER_HPP
 #define LOBBY_MANAGER_HPP
 
-#include "../Network/Asio/AsioTcpServer.hpp"
-#include "../Network/Protocol/LobbyTypes.hpp"
+#include "../Lib/Network/Asio/AsioTcpServer.hpp"
+#include "../Lib/Network/Protocol/LobbyTypes.hpp"
 #include <future>
 #include <iostream>
 #include <mutex>
