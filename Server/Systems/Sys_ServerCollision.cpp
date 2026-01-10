@@ -128,8 +128,17 @@ void ServerCollision::getSizeForType(network::payload::EntityType type, float &w
             height = config::MISSILE_HEIGHT;
             break;
         case ET::ENEMY_BASIC:
+            width = config::ENEMY_BASIC_WIDTH;
+            height = config::ENEMY_BASIC_HEIGHT;
+            break;
         case ET::ENEMY_FAST:
+            width = config::ENEMY_FAST_HEIGHT;
+            height = config::ENEMY_FAST_HEIGHT;
+            break;
         case ET::ENEMY_TANK:
+            width = config::ENEMY_TANK_WIDTH;
+            height = config::ENEMY_TANK_HEIGHT;
+            break;
         case ET::ENEMY_SHOOTER:
             width = config::ENEMY_BASIC_WIDTH;
             height = config::ENEMY_BASIC_HEIGHT;

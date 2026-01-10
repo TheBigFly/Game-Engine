@@ -8,6 +8,8 @@
 #ifndef COMP_SCENEENTITY_HPP
 #define COMP_SCENEENTITY_HPP
 
+#define WINDOW_WIDTH 800.0f
+
 namespace ecs {
 namespace component {
 

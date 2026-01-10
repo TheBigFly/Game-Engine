@@ -42,7 +42,7 @@ void MainMenuScene::onEnter(Registry &registry) {
     using namespace ecs::component;
 
     auto winSize = _graphical.getWindowSize();
-    int winW = winSize.first;
+    int winW = WINDOW_WIDTH;
     auto centerTextX = [winW](const std::string &text, float scale) {
         float textWidth = text.length() * 24 * scale * 0.6f;
         return (winW - textWidth) / 2.0f;
