@@ -8,9 +8,9 @@
 #include "GameScene.hpp"
 #include "../Ecs/Components/Comp_DeltaTime.hpp"
 #include "../Ecs/Systems/Sys_Sound.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "EntityFactory.hpp"
 #include "GameResultScene.hpp"
-#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 #include <iostream>
 
@@ -44,8 +44,8 @@ void GameScene::onEnter(Registry &registry) {
 
     EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 0, 0, 800,
                                     600, -100.0f, -800.0f, 1600.0f, SceneType::Game);
-    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 800, 0,
-                                    800, 600, -100.0f, -800.0f, 1600.0f, SceneType::Game);
+    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 800, 0, 800,
+                                    600, -100.0f, -800.0f, 1600.0f, SceneType::Game);
 
     _gameClient->onEntitySpawn([this](uint32_t entityId, network::payload::EntityType type, float x,
                                       float y) { onEntitySpawn(entityId, type, x, y); });

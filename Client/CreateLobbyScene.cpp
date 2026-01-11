@@ -6,8 +6,8 @@
 */
 
 #include "CreateLobbyScene.hpp"
-#include "EntityFactory.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
+#include "EntityFactory.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
 
@@ -43,8 +43,8 @@ void CreateLobbyScene::onEnter(Registry &registry) {
 
     EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 0, 0, 800,
                                     600, -50.0f, -800.0f, 1600.0f, SceneType::CreateLobby);
-    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 800, 0,
-                                    800, 600, -50.0f, -800.0f, 1600.0f, SceneType::CreateLobby);
+    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 800, 0, 800,
+                                    600, -50.0f, -800.0f, 1600.0f, SceneType::CreateLobby);
 
     auto winSize = _graphical.getWindowSize();
     int winW = WINDOW_WIDTH;

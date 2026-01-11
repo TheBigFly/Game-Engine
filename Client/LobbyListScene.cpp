@@ -6,8 +6,8 @@
 */
 
 #include "LobbyListScene.hpp"
-#include "EntityFactory.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
+#include "EntityFactory.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
 
@@ -42,8 +42,8 @@ void LobbyListScene::onEnter(Registry &registry) {
 
     EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 0, 0, 800,
                                     600, -50.0f, -800.0f, 1600.0f, SceneType::LobbyList);
-    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 800, 0,
-                                    800, 600, -50.0f, -800.0f, 1600.0f, SceneType::LobbyList);
+    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 800, 0, 800,
+                                    600, -50.0f, -800.0f, 1600.0f, SceneType::LobbyList);
 
     auto winSize = _graphical.getWindowSize();
     float winW = WINDOW_WIDTH;
@@ -85,7 +85,7 @@ void LobbyListScene::tick_run(Registry &registry) {
         return;
     }
 
-    _refreshTimer += 1.0f / 60.0f;  // Approximate delta time at 60 FPS
+    _refreshTimer += 1.0f / 60.0f; // Approximate delta time at 60 FPS
     if (_refreshTimer >= REFRESH_INTERVAL || _inputManager.isKeyJustPressed('R')) {
         _refreshTimer = 0.0f;
         refreshLobbyList(registry);
