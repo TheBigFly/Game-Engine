@@ -23,6 +23,13 @@ WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary &graphical,
     _inputManager.trackKey(Key::Escape);
     _inputManager.trackKey('L');
     _inputManager.trackKey(Key::Backspace);
+    _inputManager.trackKey('C');
+    _inputManager.trackKey(Key::Enter);
+    _inputManager.trackKey(Key::Space);
+
+    for (int key = 'A'; key <= 'Z'; ++key) {
+        _inputManager.trackKey(key);
+    }
 }
 
 void WaitingRoomScene::onEnter(Registry &registry) {
@@ -36,35 +43,44 @@ void WaitingRoomScene::onEnter(Registry &registry) {
                                     800, 600, -50.0f, -800.0f, 1600.0f, SceneType::WaitingRoom);
 
     _titleEntity =
-        EntityFactory::createText(registry, "WAITING ROOM", 200, 100, 2.0f, SceneType::WaitingRoom);
+        EntityFactory::createText(registry, "WAITING ROOM", 200, 50, 2.0f, SceneType::WaitingRoom);
 
     const auto *currentLobby = _lobby.getCurrentLobby();
     if (currentLobby) {
         std::ostringstream oss;
         oss << "Lobby #" << static_cast<int>(currentLobby->id);
         _lobbyIdEntity =
-            EntityFactory::createText(registry, oss.str(), 300, 180, 1.5f, SceneType::WaitingRoom);
+            EntityFactory::createText(registry, oss.str(), 300, 120, 1.5f, SceneType::WaitingRoom);
     } else {
         _lobbyIdEntity =
-            EntityFactory::createText(registry, "Lobby #?", 300, 180, 1.5f, SceneType::WaitingRoom);
+            EntityFactory::createText(registry, "Lobby #?", 300, 120, 1.5f, SceneType::WaitingRoom);
     }
 
     _playersLabelEntity =
-        EntityFactory::createText(registry, "Players:", 300, 250, 1.2f, SceneType::WaitingRoom);
+        EntityFactory::createText(registry, "Players:", 300, 180, 1.2f, SceneType::WaitingRoom);
 
     _player1Entity =
-        EntityFactory::createText(registry, "1. ...", 320, 300, 1.0f, SceneType::WaitingRoom);
+        EntityFactory::createText(registry, "1. ...", 320, 220, 1.0f, SceneType::WaitingRoom);
     _player2Entity =
-        EntityFactory::createText(registry, "2. ...", 320, 340, 1.0f, SceneType::WaitingRoom);
+        EntityFactory::createText(registry, "2. ...", 320, 250, 1.0f, SceneType::WaitingRoom);
     _player3Entity =
-        EntityFactory::createText(registry, "3. ...", 320, 380, 1.0f, SceneType::WaitingRoom);
+        EntityFactory::createText(registry, "3. ...", 320, 280, 1.0f, SceneType::WaitingRoom);
     _player4Entity =
-        EntityFactory::createText(registry, "4. ...", 320, 420, 1.0f, SceneType::WaitingRoom);
+        EntityFactory::createText(registry, "4. ...", 320, 310, 1.0f, SceneType::WaitingRoom);
 
     _instructionEntity = EntityFactory::createText(registry, "Waiting for other players...", 200,
-                                                   500, 1.0f, SceneType::WaitingRoom);
-    _backInstructionEntity = EntityFactory::createText(
-        registry, "ESC: Leave | BKSP: Delete | L: Launch", 200, 550, 0.8f, SceneType::WaitingRoom);
+                                                   350, 1.0f, SceneType::WaitingRoom);
+    _backInstructionEntity =
+        EntityFactory::createText(registry, "ESC: Leave | BKSP: Delete | L: Launch | C: Chat", 150,
+                                  550, 0.8f, SceneType::WaitingRoom);
+
+    // Chat history
+    _chatTextEntity =
+        EntityFactory::createText(registry, "", 50, 400, 0.6f, SceneType::WaitingRoom);
+
+    // shows what you type
+    _chatInputEntity =
+        EntityFactory::createText(registry, "", 50, 520, 0.8f, SceneType::WaitingRoom);
 
     _lobby.onGameStart([this](uint16_t udpPort) {
         std::cout << "[WaitingRoomScene] Game starting on UDP port " << udpPort << "!" << std::endl;
@@ -76,15 +92,27 @@ void WaitingRoomScene::onEnter(Registry &registry) {
         std::cout << "[WaitingRoomScene] Lobby has been deleted." << std::endl;
         _shouldReturnToMenu = true;
     });
+
+    _lobby.onLobbyChat([this](const std::string &name, const std::string &msg) {
+        std::stringstream ss;
+        ss << "[" << name << "]: " << msg;
+        _chatHistory.push_back(ss.str());
+        if (_chatHistory.size() > 6) {
+            _chatHistory.erase(_chatHistory.begin());
+        }
+    });
 }
 
 void WaitingRoomScene::onExit(Registry &registry) {
     std::cout << "Exiting Waiting Room Scene" << std::endl;
     _lobby.onGameStart(nullptr);
     _lobby.onLobbyDeleted(nullptr);
+    _lobby.onLobbyChat(nullptr);
 }
 
 void WaitingRoomScene::tick_run(Registry &registry) {
+    _frameCount++;
+
     if (_shouldReturnToMenu) {
         std::cout << "[WaitingRoom] Returning to Main Menu (Lobby deleted)" << std::endl;
         _sceneManager->switchScene(
@@ -93,11 +121,19 @@ void WaitingRoomScene::tick_run(Registry &registry) {
     }
 
     updatePlayerList(registry);
+    updateChatDisplay(registry);
+
+    updateInputDisplay(registry);
 
     if (_shouldStartGame && _gamePort != 0) {
         std::cout << "[WaitingRoom] Switching to GameScene..." << std::endl;
         _sceneManager->switchScene(std::make_unique<GameScene>(
             _graphical, _lobby, _inputManager, _factory, _host, _gamePort, _playerName));
+        return;
+    }
+
+    if (_isTyping) {
+        handleChatInput(registry);
         return;
     }
 
@@ -133,6 +169,68 @@ void WaitingRoomScene::tick_run(Registry &registry) {
                 std::cout << "Launching game..." << std::endl;
                 _lobby.launchGame(currentLobby->id);
             }
+        }
+    }
+
+    if (_inputManager.isKeyJustPressed('C')) {
+        _isTyping = true;
+        _chatInput.clear();
+        std::cout << "[WaitingRoom] Chat mode enabled" << std::endl;
+    }
+}
+
+void WaitingRoomScene::handleChatInput(Registry &registry) {
+    if (_inputManager.isKeyJustPressed(Key::Escape)) {
+        _isTyping = false;
+        _chatInput.clear();
+        std::cout << "[WaitingRoom] Chat cancelled" << std::endl;
+        return;
+    }
+
+    if (_inputManager.isKeyJustPressed(Key::Enter)) {
+        if (!_chatInput.empty()) {
+            _lobby.sendChat(_chatInput);
+            _chatInput.clear();
+        }
+        _isTyping = false;
+        std::cout << "[WaitingRoom] Message sent, exiting chat mode" << std::endl;
+        return;
+    }
+
+    if (_inputManager.isKeyJustPressed(Key::Backspace)) {
+        if (!_chatInput.empty()) {
+            _chatInput.pop_back();
+        }
+    }
+
+    if (_inputManager.isKeyJustPressed(Key::Space)) {
+        if (_chatInput.length() < 255) {
+            _chatInput += ' ';
+        }
+    }
+
+    for (char c = 'A'; c <= 'Z'; ++c) {
+        if (_inputManager.isKeyJustPressed(c)) {
+            if (_chatInput.length() < 255) {
+                bool shiftHeld = _graphical.isBeingPressed(Key::LShift) ||
+                                 _graphical.isBeingPressed(Key::RShift);
+                _chatInput += shiftHeld ? c : (c + 32);
+            }
+        }
+    }
+}
+
+void WaitingRoomScene::updateInputDisplay(Registry &registry) {
+    auto &textComponents = registry.get_components<component::Text>();
+    if (_chatInputEntity < textComponents.size() && textComponents[_chatInputEntity].has_value()) {
+        if (_isTyping) {
+            std::string display = "> " + _chatInput;
+            if ((_frameCount / 30) % 2 == 0) {
+                display += "_";
+            }
+            textComponents[_chatInputEntity]->content = display;
+        } else {
+            textComponents[_chatInputEntity]->content = "";
         }
     }
 }
@@ -171,5 +269,17 @@ void WaitingRoomScene::updatePlayerList(Registry &registry) {
         }
     }
 }
+
+void WaitingRoomScene::updateChatDisplay(Registry &registry) {
+    auto &textComponents = registry.get_components<component::Text>();
+    if (_chatTextEntity < textComponents.size() && textComponents[_chatTextEntity].has_value()) {
+        std::stringstream ss;
+        for (const auto &msg : _chatHistory) {
+            ss << msg << "\n";
+        }
+        textComponents[_chatTextEntity]->content = ss.str();
+    }
+}
+
 } // namespace scene
 } // namespace ecs

@@ -8,6 +8,7 @@
 #include "LobbyClient.hpp"
 #include "SceneManager.hpp"
 #include <string>
+#include <vector>
 
 namespace ecs {
 namespace scene {
@@ -27,6 +28,10 @@ class WaitingRoomScene : public IScene {
 
   private:
     void updatePlayerList(Registry &registry);
+    void updateChatDisplay(Registry &registry);
+
+    void handleChatInput(Registry &registry);
+    void updateInputDisplay(Registry &registry);
 
     graphical_rtype::GraphicalLibrary &_graphical;
     LobbyClient &_lobby;
@@ -49,6 +54,14 @@ class WaitingRoomScene : public IScene {
     size_t _player4Entity = 0;
     size_t _instructionEntity = 0;
     size_t _backInstructionEntity = 0;
+
+    size_t _chatTextEntity = 0;
+    std::vector<std::string> _chatHistory;
+
+    bool _isTyping = false;
+    std::string _chatInput;
+    size_t _chatInputEntity = 0;
+    int _frameCount = 0;
 };
 } // namespace scene
 } // namespace ecs

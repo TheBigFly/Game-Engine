@@ -60,6 +60,9 @@ class LobbyManager : public network::AsioTcpServer {
     void onLaunchGame(network::TcpClientId clientId, network::lobby::Payload &payload);
     // DELETE_LOBBY
     void onDeleteLobby(network::TcpClientId clientId, network::lobby::Payload &payload);
+    // LOBBY_CHAT
+    void onLobbyChat(network::TcpClientId clientId, network::lobby::Payload &payload);
+
     // LOBBY_LIST
     void broadcastLobbyList();
     void removePlayerFromLobby(network::TcpClientId clientId);
