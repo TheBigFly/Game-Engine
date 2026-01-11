@@ -14,7 +14,7 @@ Generate_Drawable::Generate_Drawable() {}
 
 Generate_Drawable::~Generate_Drawable() {}
 Drawable Generate_Drawable::Generate_Player1() {
-    std::string texture_path = "Client/Graphical/sprites/PlayerSpaceships.gif";
+    std::string texture_path = "Client/Assets/sprites/PlayerSpaceships.gif";
     int layer = 5;
     int width = 32;
     int height = 16;
@@ -29,7 +29,7 @@ Drawable Generate_Drawable::Generate_Player1() {
     return draw;
 }
 Drawable Generate_Drawable::Generate_Player2() {
-    std::string texture_path = "Client/Graphical/sprites/PlayerSpaceships.gif";
+    std::string texture_path = "Client/Assets/sprites/PlayerSpaceships.gif";
     int layer = 5;
     int width = 32;
     int height = 16;
@@ -44,7 +44,7 @@ Drawable Generate_Drawable::Generate_Player2() {
     return draw;
 }
 Drawable Generate_Drawable::Generate_Player3() {
-    std::string texture_path = "Client/Graphical/sprites/PlayerSpaceships.gif";
+    std::string texture_path = "Client/Assets/sprites/PlayerSpaceships.gif";
     int layer = 5;
     int width = 32;
     int height = 16;
@@ -59,7 +59,7 @@ Drawable Generate_Drawable::Generate_Player3() {
     return draw;
 }
 Drawable Generate_Drawable::Generate_Player4() {
-    std::string texture_path = "Client/Graphical/sprites/PlayerSpaceships.gif";
+    std::string texture_path = "Client/Assets/sprites/PlayerSpaceships.gif";
     int layer = 5;
     int width = 32;
     int height = 16;
@@ -74,7 +74,7 @@ Drawable Generate_Drawable::Generate_Player4() {
     return draw;
 }
 Drawable Generate_Drawable::Generate_FastEnnemy() {
-    std::string texture_path = "Client/Graphical/sprites/Ennemy_Fast.gif";
+    std::string texture_path = "Client/Assets/sprites/Ennemy_Fast.gif";
     int layer = 5;
     int width = 32;
     int height = 30;
@@ -90,7 +90,7 @@ Drawable Generate_Drawable::Generate_FastEnnemy() {
     return draw;
 }
 Drawable Generate_Drawable::Generate_TankEnnemy() {
-    std::string texture_path = "Client/Graphical/sprites/Ennemy_Tank.gif";
+    std::string texture_path = "Client/Assets/sprites/Ennemy_Tank.gif";
     int layer = 5;
     int width = 30;
     int height = 32;
@@ -105,7 +105,7 @@ Drawable Generate_Drawable::Generate_TankEnnemy() {
     return draw;
 }
 Drawable Generate_Drawable::Generate_ShootEnnemy() {
-    std::string texture_path = "Client/Graphical/sprites/Ennemy_Shoot.gif";
+    std::string texture_path = "Client/Assets/sprites/Ennemy_Shoot.gif";
     int layer = 5;
     int width = 29;
     int height = 28;
@@ -120,7 +120,7 @@ Drawable Generate_Drawable::Generate_ShootEnnemy() {
     return draw;
 }
 Drawable Generate_Drawable::Generate_Bullet() {
-    std::string texture_path = "Client/Graphical/sprites/bullet.gif";
+    std::string texture_path = "Client/Assets/sprites/bullet.gif";
     int layer = 5;
     int width = 14;
     int height = 16;
@@ -135,7 +135,7 @@ Drawable Generate_Drawable::Generate_Bullet() {
     return draw;
 }
 Drawable Generate_Drawable::Generate_Lazer() {
-    std::string texture_path = "Client/Graphical/sprites/Lazer.gif";
+    std::string texture_path = "Client/Assets/sprites/Lazer.gif";
     int layer = 5;
     int width = 50;
     int height = 5;
@@ -150,7 +150,7 @@ Drawable Generate_Drawable::Generate_Lazer() {
     return draw;
 }
 Drawable Generate_Drawable::Generate_BasicEnnemy() {
-    std::string texture_path = "Client/Graphical/sprites/Ennemy_Basic.gif";
+    std::string texture_path = "Client/Assets/sprites/Ennemy_Basic.gif";
     int layer = 5;
     int width = 22;
     int height = 22;
@@ -165,7 +165,7 @@ Drawable Generate_Drawable::Generate_BasicEnnemy() {
     return draw;
 }
 Drawable Generate_Drawable::Generate_BossEnnemy() {
-    std::string texture_path = "Client/Graphical/sprites/Ennemy_Boss.gif";
+    std::string texture_path = "Client/Assets/sprites/Ennemy_Boss.gif";
     int layer = 5;
     int width = 162;
     int height = 203;

@@ -38,9 +38,9 @@ void GameResultScene::onEnter(Registry &registry) {
 
     using namespace ecs::component;
 
-    EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 0, 0, 800,
+    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 0, 0, 800,
                                     600, -50.0f, -800.0f, 1600.0f, SceneType::GameResult);
-    EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 800, 0,
+    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 800, 0,
                                     800, 600, -50.0f, -800.0f, 1600.0f, SceneType::GameResult);
 
     auto winSize = _graphical.getWindowSize();
