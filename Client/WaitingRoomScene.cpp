@@ -23,6 +23,8 @@ WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary &graphical,
     _inputManager.trackKey(Key::Escape);
     _inputManager.trackKey('L');
     _inputManager.trackKey(Key::Backspace);
+    // [NEW] Track C for chat testing
+    _inputManager.trackKey('C');
 }
 
 void WaitingRoomScene::onEnter(Registry &registry) {
@@ -63,8 +65,13 @@ void WaitingRoomScene::onEnter(Registry &registry) {
 
     _instructionEntity = EntityFactory::createText(registry, "Waiting for other players...", 200,
                                                    500, 1.0f, SceneType::WaitingRoom);
-    _backInstructionEntity = EntityFactory::createText(
-        registry, "ESC: Leave | BKSP: Delete | L: Launch", 200, 550, 0.8f, SceneType::WaitingRoom);
+    _backInstructionEntity =
+        EntityFactory::createText(registry, "ESC: Leave | BKSP: Delete | L: Launch | C: Chat", 200,
+                                  550, 0.8f, SceneType::WaitingRoom);
+
+    // Temporary chat text entity
+    _chatTextEntity =
+        EntityFactory::createText(registry, "", 50, 450, 0.6f, SceneType::WaitingRoom);
 
     _lobby.onGameStart([this](uint16_t udpPort) {
         std::cout << "[WaitingRoomScene] Game starting on UDP port " << udpPort << "!" << std::endl;
@@ -76,12 +83,24 @@ void WaitingRoomScene::onEnter(Registry &registry) {
         std::cout << "[WaitingRoomScene] Lobby has been deleted." << std::endl;
         _shouldReturnToMenu = true;
     });
+
+    // Chat Callback
+    _lobby.onLobbyChat([this](const std::string &name, const std::string &msg) {
+        std::stringstream ss;
+        ss << "[" << name << "]: " << msg;
+        _chatHistory.push_back(ss.str());
+        // Keep only last 5 messages
+        if (_chatHistory.size() > 5) {
+            _chatHistory.erase(_chatHistory.begin());
+        }
+    });
 }
 
 void WaitingRoomScene::onExit(Registry &registry) {
     std::cout << "Exiting Waiting Room Scene" << std::endl;
     _lobby.onGameStart(nullptr);
     _lobby.onLobbyDeleted(nullptr);
+    _lobby.onLobbyChat(nullptr);
 }
 
 void WaitingRoomScene::tick_run(Registry &registry) {
@@ -93,6 +112,7 @@ void WaitingRoomScene::tick_run(Registry &registry) {
     }
 
     updatePlayerList(registry);
+    updateChatDisplay(registry);
 
     if (_shouldStartGame && _gamePort != 0) {
         std::cout << "[WaitingRoom] Switching to GameScene..." << std::endl;
@@ -135,6 +155,11 @@ void WaitingRoomScene::tick_run(Registry &registry) {
             }
         }
     }
+
+    // Temporary chat test input
+    if (_inputManager.isKeyJustPressed('C')) {
+        _lobby.sendChat("Hello!"); // need to map the keyboard
+    }
 }
 
 void WaitingRoomScene::updatePlayerList(Registry &registry) {
@@ -171,5 +196,17 @@ void WaitingRoomScene::updatePlayerList(Registry &registry) {
         }
     }
 }
+
+void WaitingRoomScene::updateChatDisplay(Registry &registry) {
+    auto &textComponents = registry.get_components<component::Text>();
+    if (_chatTextEntity < textComponents.size() && textComponents[_chatTextEntity].has_value()) {
+        std::stringstream ss;
+        for (const auto &msg : _chatHistory) {
+            ss << msg << "\n";
+        }
+        textComponents[_chatTextEntity]->content = ss.str();
+    }
+}
+
 } // namespace scene
 } // namespace ecs
