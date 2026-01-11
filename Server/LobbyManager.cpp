@@ -54,6 +54,9 @@ void LobbyManager::handleMessages(network::TcpClientId clientId, const std::vect
             case network::lobby::CommandType::DELETE_LOBBY:
                 onDeleteLobby(clientId, payload);
                 break;
+            case network::lobby::CommandType::LOBBY_CHAT:
+                onLobbyChat(clientId, payload);
+                break;
             default:
                 std::cerr << "Unknown command: " << static_cast<int>(cmd) << std::endl;
                 break;
@@ -367,6 +370,40 @@ void LobbyManager::onDeleteLobby(network::TcpClientId clientId, network::lobby::
 
     } catch (...) {
         send(clientId, network::lobby::ProtocolBuilder::deleteLobbyResponse(false).data);
+    }
+}
+
+void LobbyManager::onLobbyChat(network::TcpClientId clientId, network::lobby::Payload &payload) {
+    std::lock_guard<std::mutex> lock(_lobbyMutex);
+    try {
+        auto it = _clientLobbyMap.find(clientId);
+        if (it == _clientLobbyMap.end()) {
+            return;
+        }
+
+        uint8_t lobbyId = it->second.lobbyId;
+        int slotIndex = it->second.slotIndex;
+
+        auto lobbyIt = _lobbies.find(lobbyId);
+        if (lobbyIt == _lobbies.end()) {
+            return;
+        }
+
+        std::string senderName = lobbyIt->second.playerNames[slotIndex];
+        std::string message = network::lobby::ProtocolReader::readChatRequest(payload);
+
+        std::cout << "[LobbyManager] Chat in Lobby " << (int)lobbyId << " from " << senderName
+                  << ": " << message << std::endl;
+
+        auto broadcastPacket = network::lobby::ProtocolBuilder::broadcastChat(senderName, message);
+
+        for (const auto &[cid, loc] : _clientLobbyMap) {
+            if (loc.lobbyId == lobbyId) {
+                send(cid, broadcastPacket.data);
+            }
+        }
+
+    } catch (...) {
     }
 }
 
