@@ -302,9 +302,7 @@ class ProtocolReader {
     }
 
     // 10. Read Chat Request (Server side)
-    static std::string readChatRequest(Payload &p) {
-        return p.readString();
-    }
+    static std::string readChatRequest(Payload &p) { return p.readString(); }
 };
 
 } // namespace lobby
