@@ -1,11 +1,11 @@
 #ifndef RTYPE_SERVER_HPP
 #define RTYPE_SERVER_HPP
 
-#include "../Network/Asio/AsioServer.hpp"
-#include "../Network/Interface/IServer.hpp"
-#include "../Network/Protocol/Packet.hpp"
-#include "../Network/Protocol/PacketBuilder.hpp"
-#include "../Network/Protocol/PayloadTypes.hpp"
+#include "../Lib/Network/Asio/AsioServer.hpp"
+#include "../Lib/Network/Interface/IServer.hpp"
+#include "../Lib/Network/Protocol/Packet.hpp"
+#include "../Lib/Network/Protocol/PacketBuilder.hpp"
+#include "../Lib/Network/Protocol/PayloadTypes.hpp"
 
 #include "../Ecs/Components/Comp_Collision.hpp"
 #include "../Ecs/Components/Comp_Damage.hpp"

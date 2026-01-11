@@ -10,8 +10,8 @@
 
 #include "../Ecs/Registry/Registry.hpp"
 #include "../Ecs/Systems/Sys_Scrolling.hpp"
-#include "../Network/Asio/AsioNetworkFactory.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Network/Asio/AsioNetworkFactory.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "SceneManager.hpp"

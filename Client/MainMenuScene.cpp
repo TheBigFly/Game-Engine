@@ -9,7 +9,7 @@
 #include "ChangeNameScene.hpp"
 #include "CreateLobbyScene.hpp"
 #include "EntityFactory.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "LobbyListScene.hpp"
 
 #include "../Ecs/Components/Comp_Button.hpp"
@@ -50,9 +50,9 @@ void MainMenuScene::onEnter(Registry &registry) {
     int buttonWidth = 300;
     float buttonCenterX = (winW - buttonWidth) / 2.0f + 50.0f;
 
-    EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 0, 0, 800,
+    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 0, 0, 800,
                                     600, -50.0f, -800.0f, 1600.0f, SceneType::MainMenu);
-    EntityFactory::createBackground(registry, "Client/Graphical/sprites/background.png", 800, 0,
+    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 800, 0,
                                     800, 600, -50.0f, -800.0f, 1600.0f, SceneType::MainMenu);
 
     _titleEntity =
