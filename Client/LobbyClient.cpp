@@ -69,6 +69,14 @@ void LobbyClient::launchGame(uint8_t lobbyId) {
     std::cout << "[LobbyClient] Sent LAUNCH_GAME command for lobby " << (int)lobbyId << std::endl;
 }
 
+void LobbyClient::sendChat(const std::string &message) {
+    if (!isConnected())
+        return;
+    auto payload = network::lobby::ProtocolBuilder::sendChat(message);
+    this->send(payload.data);
+    std::cout << "[LobbyClient] Sent LOBBY_CHAT command" << std::endl;
+}
+
 const std::vector<network::lobby::LobbyData> &LobbyClient::getLobbies() const { return _lobbies; }
 
 const network::lobby::LobbyData *LobbyClient::getCurrentLobby() const {
@@ -84,6 +92,8 @@ void LobbyClient::onLobbyList(LobbyListCallback callback) { _lobbyListCallback =
 void LobbyClient::onLobbyDeleted(LobbyDeletedCallback callback) {
     _lobbyDeletedCallback = callback;
 }
+
+void LobbyClient::onLobbyChat(LobbyChatCallback callback) { _lobbyChatCallback = callback; }
 
 void LobbyClient::onTcpConnect() {
     std::cout << "[LobbyClient] TCP connection established" << std::endl;
@@ -135,6 +145,9 @@ void LobbyClient::handleIncomingMessage(const std::vector<uint8_t> &data) {
                 break;
             case network::lobby::CommandType::DELETE_LOBBY:
                 handleDeleteLobbyResponse(payload);
+                break;
+            case network::lobby::CommandType::LOBBY_CHAT:
+                handleLobbyChat(payload);
                 break;
             default:
                 std::cerr << "[LobbyClient] Unknown command type: " << static_cast<int>(command)
@@ -258,5 +271,13 @@ void LobbyClient::handleDeleteLobbyResponse(network::lobby::Payload &payload) {
         }
     } else {
         std::cerr << "[LobbyClient] Failed to delete lobby" << std::endl;
+    }
+}
+
+void LobbyClient::handleLobbyChat(network::lobby::Payload &payload) {
+    auto [name, msg] = network::lobby::ProtocolReader::readChatBroadcast(payload);
+    std::cout << "[LobbyClient] Chat Received - " << name << ": " << msg << std::endl;
+    if (_lobbyChatCallback) {
+        _lobbyChatCallback(name, msg);
     }
 }
