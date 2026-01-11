@@ -47,6 +47,7 @@ class MainMenuScene : public IScene {
     size_t _joinButtonEntity = 0;
     size_t _changeNameButtonEntity = 0;
     size_t _instructionEntity = 0;
+    bool _lobbyJoined = false;
 };
 } // namespace scene
 } // namespace ecs
