@@ -21,7 +21,8 @@ enum class CommandType : uint8_t {
     GAME_END = 0x06,
     LAUNCH_GAME = 0x07,
     LEAVE_LOBBY = 0x08,
-    DELETE_LOBBY = 0x09
+    DELETE_LOBBY = 0x09,
+    LOBBY_CHAT = 0x0A
 };
 
 enum class ResponseStatus : uint8_t { KO = 0x00, OK = 0x01 };
@@ -32,8 +33,8 @@ enum class GameResult : uint8_t { DEFEAT = 0x00, VICTORY = 0x01 };
 
 struct LobbyData {
     uint8_t id = 0;
-    uint8_t status = 0;              // network::lobby::ServerStatus
-    char playerNames[4][32] = {{0}}; // 4 slots, 32 chars
+    uint8_t status = 0;
+    char playerNames[4][32] = {{0}};
 
     LobbyData() = default;
 
@@ -63,7 +64,8 @@ class Payload {
     }
 
     void writeString(const std::string &str) {
-        // Serializes as: [size, chars...]
+        // Serializes as: [size (u8), chars...]
+        // Note: Max size 255 chars due to uint8_t cast
         uint8_t size = static_cast<uint8_t>(str.size());
         data.push_back(size);
         const uint8_t *ptr = reinterpret_cast<const uint8_t *>(str.data());
@@ -90,7 +92,7 @@ class Payload {
     }
 
     std::string readString() {
-        // Deserializes: [size, chars...]
+        // Deserializes: [size (u8), chars...]
         uint8_t size = readU8();
         if (readPos + size > data.size()) {
             throw std::runtime_error("Payload underflow (string)");
@@ -218,6 +220,21 @@ class ProtocolBuilder {
                      : static_cast<uint8_t>(ResponseStatus::KO));
         return p;
     }
+
+    // 10. Send Chat (Client -> Server)
+    static Payload sendChat(const std::string &message) {
+        Payload p(CommandType::LOBBY_CHAT);
+        p.writeString(message);
+        return p;
+    }
+
+    // 10. Broadcast Chat (Server -> Client)
+    static Payload broadcastChat(const std::string &senderName, const std::string &message) {
+        Payload p(CommandType::LOBBY_CHAT);
+        p.writeString(senderName);
+        p.writeString(message);
+        return p;
+    }
 };
 
 class ProtocolReader {
@@ -276,6 +293,16 @@ class ProtocolReader {
         uint8_t status = p.readU8();
         return status == static_cast<uint8_t>(ResponseStatus::OK);
     }
+
+    // 10. Read Chat Broadcast (Client side)
+    static std::pair<std::string, std::string> readChatBroadcast(Payload &p) {
+        std::string name = p.readString();
+        std::string msg = p.readString();
+        return {name, msg};
+    }
+
+    // 10. Read Chat Request (Server side)
+    static std::string readChatRequest(Payload &p) { return p.readString(); }
 };
 
 } // namespace lobby
