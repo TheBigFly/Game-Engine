@@ -48,6 +48,8 @@ class LobbyListScene : public IScene {
 
     std::map<int, uint8_t> _buttonToLobbyId;
     bool _lobbyJoined = false;
+    float _refreshTimer = 0.0f;
+    static constexpr float REFRESH_INTERVAL = 2.0f;
 
     size_t _titleEntity = 0;
     size_t _instructionEntity = 0;

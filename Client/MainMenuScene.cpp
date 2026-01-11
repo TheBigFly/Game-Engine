@@ -7,10 +7,10 @@
 
 #include "MainMenuScene.hpp"
 #include "ChangeNameScene.hpp"
-#include "CreateLobbyScene.hpp"
 #include "EntityFactory.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "LobbyListScene.hpp"
+#include "WaitingRoomScene.hpp"
 
 #include "../Ecs/Components/Comp_Button.hpp"
 #include "../Ecs/Components/Comp_SceneEntity.hpp"
@@ -80,10 +80,16 @@ void MainMenuScene::onEnter(Registry &registry) {
                                                        centerTextX("Connecting to server...", 1.0f),
                                                        300, 1.0f, SceneType::MainMenu);
     }
+
+    _lobby.onLobbyJoined([this](const auto &lobbyInfo) {
+        std::cout << "Lobby created and joined!" << std::endl;
+        _lobbyJoined = true;
+    });
 }
 
 void MainMenuScene::onExit(Registry &registry) {
     std::cout << "Exiting Main Menu Scene" << std::endl;
+    _lobby.onLobbyJoined(nullptr);
 }
 
 void MainMenuScene::tick_run(Registry &registry) {
@@ -94,6 +100,16 @@ void MainMenuScene::tick_run(Registry &registry) {
     }
 
     handleButtonClicks(registry);
+
+    if (_lobbyJoined) {
+        _lobbyJoined = false;
+        std::string playerName = _lobby.getPlayerName();
+        if (playerName.empty()) {
+            playerName = "Player";
+        }
+        _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(
+            _graphical, _lobby, _inputManager, _factory, _host, playerName));
+    }
 }
 
 void MainMenuScene::handleButtonClicks(Registry &registry) {
@@ -106,11 +122,15 @@ void MainMenuScene::handleButtonClicks(Registry &registry) {
         buttons[i]->wasClicked = false;
 
         switch (buttons[i]->buttonId) {
-            case BTN_CREATE_LOBBY:
+            case BTN_CREATE_LOBBY: {
                 std::cout << "Create Lobby clicked!" << std::endl;
-                _sceneManager->switchScene(std::make_unique<CreateLobbyScene>(
-                    _graphical, _lobby, _inputManager, _factory, _host));
+                std::string playerName = _lobby.getPlayerName();
+                if (playerName.empty()) {
+                    playerName = "Player";
+                }
+                _lobby.createLobby(playerName);
                 return;
+            }
 
             case BTN_JOIN_LOBBY:
                 std::cout << "Join Lobby clicked!" << std::endl;

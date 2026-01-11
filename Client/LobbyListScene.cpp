@@ -85,7 +85,9 @@ void LobbyListScene::tick_run(Registry &registry) {
         return;
     }
 
-    if (_inputManager.isKeyJustPressed('R')) {
+    _refreshTimer += 1.0f / 60.0f;  // Approximate delta time at 60 FPS
+    if (_refreshTimer >= REFRESH_INTERVAL || _inputManager.isKeyJustPressed('R')) {
+        _refreshTimer = 0.0f;
         refreshLobbyList(registry);
     }
 
@@ -93,8 +95,12 @@ void LobbyListScene::tick_run(Registry &registry) {
 
     if (_lobbyJoined) {
         _lobbyJoined = false;
+        std::string playerName = _lobby.getPlayerName();
+        if (playerName.empty()) {
+            playerName = "Player";
+        }
         _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(
-            _graphical, _lobby, _inputManager, _factory, _host, "Player"));
+            _graphical, _lobby, _inputManager, _factory, _host, playerName));
     }
 }
 
