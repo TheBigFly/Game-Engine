@@ -86,7 +86,6 @@ class GameClient : public network::AsioClient {
     std::unordered_map<uint32_t, size_t> _networkToEntity;
 
     uint32_t _myNetworkId = 0;
-    int _playerCount = 0;
 
     InputState _input;
     InputState _lastSentInput;

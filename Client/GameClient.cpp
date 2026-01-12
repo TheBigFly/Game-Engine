@@ -233,8 +233,7 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
     std::string sprite = getSpriteForType(data.type);
     switch (data.type) {
         case network::payload::EntityType::PLAYER: {
-            int playerIndex = _playerCount % 4;
-            _playerCount++;
+            int playerIndex = static_cast<int>((data.y - 150.0f) / 100.0f) % 4;
             switch (playerIndex) {
                 case 0:
                     _registry.add_component(entity, _generator.Generate_Player1());
