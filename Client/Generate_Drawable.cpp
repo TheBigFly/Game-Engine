@@ -213,7 +213,6 @@ Drawable Generate_Drawable::Generate_Missile2() {
     return draw;
 }
 
-
 Drawable Generate_Drawable::Generate_Pod_ally() {
     std::string texture_path = "Client/Assets/sprites/Pod.gif";
     int layer = 5;
