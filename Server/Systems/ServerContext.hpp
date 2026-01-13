@@ -66,7 +66,8 @@ class ServerContext {
     std::function<void(uint32_t, int32_t, int32_t)> broadcastHealth;
     std::function<void(uint32_t, uint32_t)> broadcastScore;
     std::function<void(bool)> broadcastGameEnd;
-    std::function<void(const std::vector<network::payload::WorldUpdateEntry> &)> broadcastWorldUpdate;
+    std::function<void(const std::vector<network::payload::WorldUpdateEntry> &)>
+        broadcastWorldUpdate;
 
     void clear() {
         entitiesToDestroy.clear();

@@ -7,9 +7,10 @@
 #include "../Ecs/Components/Comp_Position.hpp"
 #include "../Ecs/Components/Comp_Scrolling.hpp"
 #include "../Ecs/Components/Comp_Sound.hpp"
-#include "../Ecs/Components/Comp_Velocity.hpp"
 #include "../Ecs/Components/Comp_TargetPosition.hpp"
+#include "../Ecs/Components/Comp_Velocity.hpp"
 #include "../Ecs/Registry/Registry.hpp"
+#include "../Ecs/Systems/Sys_Extrapolation.hpp"
 #include "../Ecs/Systems/Sys_Interpolation.hpp"
 #include "../Lib/Network/Asio/AsioClient.hpp"
 #include "../Lib/Network/Interface/INetworkFactory.hpp"
@@ -19,8 +20,8 @@
 #include "Generate_Drawable.hpp"
 
 #include <functional>
-#include <memory>
 #include <iostream>
+#include <memory>
 #include <string>
 #include <unordered_map>
 
@@ -88,6 +89,7 @@ class GameClient : public network::AsioClient {
     Registry _registry;
     ecs::component::Generate_Drawable _generator;
     std::shared_ptr<ecs::system::Interpolation> _interpolation;
+    std::shared_ptr<ecs::system::Extrapolation> _extrapolation;
 
     std::unordered_map<uint32_t, size_t> _networkToEntity;
 
