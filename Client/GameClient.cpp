@@ -4,7 +4,9 @@ GameClient::GameClient(network::INetworkFactory &factory) {
     registerEcsComponents();
 
     _interpolation = std::make_shared<ecs::system::Interpolation>();
+    _extrapolation = std::make_shared<ecs::system::Extrapolation>();
     _registry.get_system_manager().add_system(_interpolation);
+    _registry.get_system_manager().add_system(_extrapolation);
 }
 
 GameClient::~GameClient() {
@@ -39,6 +41,7 @@ void GameClient::update(float deltaTime) {
     }
 
     _interpolation->setDeltaTime(deltaTime);
+    _extrapolation->setDeltaTime(deltaTime);
     _registry.get_system_manager().run(_registry);
 }
 
@@ -201,6 +204,9 @@ void GameClient::handleEntityPosition(network::Packet packet) {
     if (entity < targetPositions.size() && targetPositions[entity].has_value()) {
         targetPositions[entity]->x = data.x;
         targetPositions[entity]->y = data.y;
+    } else if (entity < positions.size() && positions[entity].has_value()) {
+        positions[entity]->x = data.x;
+        positions[entity]->y = data.y;
     }
 
     if (entity < velocities.size() && velocities[entity].has_value()) {
@@ -253,6 +259,7 @@ void GameClient::handleWorldUpdate(network::Packet packet) {
     network::payload::WorldUpdateHeader header;
     packet >> header;
 
+    auto &positions = _registry.get_components<ecs::component::Position>();
     auto &targetPositions = _registry.get_components<ecs::component::TargetPosition>();
     auto &velocities = _registry.get_components<ecs::component::Velocity>();
 
@@ -276,6 +283,9 @@ void GameClient::handleWorldUpdate(network::Packet packet) {
         if (entity < targetPositions.size() && targetPositions[entity].has_value()) {
             targetPositions[entity]->x = entry.x;
             targetPositions[entity]->y = entry.y;
+        } else if (entity < positions.size() && positions[entity].has_value()) {
+            positions[entity]->x = entry.x;
+            positions[entity]->y = entry.y;
         }
 
         if (entity < velocities.size() && velocities[entity].has_value()) {
@@ -301,10 +311,16 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
     size_t entity = _registry.spawn_entity();
 
     _registry.add_component(entity, ecs::component::Position{data.x, data.y});
-    _registry.add_component(entity, ecs::component::TargetPosition{data.x, data.y});
     _registry.add_component(entity, ecs::component::Velocity{data.velocityX, data.velocityY});
     _registry.add_component(entity, ecs::component::Health{data.health, data.health});
     _registry.add_component(entity, ecs::component::NetworkId{data.entityId});
+
+    bool needsInterpolation = (data.type != network::payload::EntityType::PLAYER_MISSILE &&
+                               data.type != network::payload::EntityType::ENEMY_LASER &&
+                               data.type != network::payload::EntityType::ENEMY_MISSILE);
+    if (needsInterpolation) {
+        _registry.add_component(entity, ecs::component::TargetPosition{data.x, data.y});
+    }
 
     std::string sprite = getSpriteForType(data.type);
     switch (data.type) {
