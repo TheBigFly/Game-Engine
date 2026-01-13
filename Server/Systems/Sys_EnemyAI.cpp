@@ -56,7 +56,7 @@ void EnemyAI::tick_run(Registry &registry) {
 
     for (auto &[entity, cooldown] : _shootCooldowns) {
         if (cooldown > 0)
-            cooldown -= _deltaTime;
+            cooldown -= _context->deltaTime;
     }
 }
 
@@ -81,7 +81,7 @@ void EnemyAI::updateFastEnemy(Registry &registry, size_t entity) {
     if (phases.find(entity) == phases.end())
         phases[entity] = 0.0f;
 
-    phases[entity] += _deltaTime * 3.0f;
+    phases[entity] += _context->deltaTime * 3.0f;
 
     velocities[entity]->x = config::ENEMY_FAST_SPEED;
     velocities[entity]->y = std::sin(phases[entity]) * 150.0f;
@@ -135,7 +135,7 @@ void EnemyAI::updateBossEnemy(Registry &registry, size_t entity, uint32_t netId)
     if (bossPhases.find(entity) == bossPhases.end())
         bossPhases[entity] = 0.0f;
 
-    bossPhases[entity] += _deltaTime * 1.5f;
+    bossPhases[entity] += _context->deltaTime * 1.5f;
 
     velocities[entity]->x = 0.0f;
     velocities[entity]->y = std::sin(bossPhases[entity]) * 80.0f;

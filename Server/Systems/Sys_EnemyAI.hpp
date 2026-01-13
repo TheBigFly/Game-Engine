@@ -2,7 +2,8 @@
 #define SYS_ENEMY_AI_HPP
 
 #include "../../Ecs/Systems/ISystem.hpp"
-#include "../../Network/Protocol/PayloadTypes.hpp"
+#include "../../Lib/Network/Protocol/PayloadTypes.hpp"
+#include "ServerContext.hpp"
 #include <cstdint>
 #include <functional>
 #include <random>
@@ -21,7 +22,7 @@ class EnemyAI : public ISystem {
     void tick_run(Registry &registry) override;
 
     void setShootCallback(EnemyShootCallback callback) { _shootCallback = callback; }
-    void setDeltaTime(float dt) { _deltaTime = dt; }
+    void setContext(ServerContext *ctx) { _context = ctx; }
 
   private:
     void updateBasicEnemy(Registry &registry, size_t entity);
@@ -31,7 +32,7 @@ class EnemyAI : public ISystem {
     void updateBossEnemy(Registry &registry, size_t entity, uint32_t netId);
 
     EnemyShootCallback _shootCallback;
-    float _deltaTime = 0.016f;
+    ServerContext *_context = nullptr;
 
     std::mt19937 _rng;
     std::uniform_real_distribution<float> _shootChance;

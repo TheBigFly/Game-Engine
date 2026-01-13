@@ -1,7 +1,7 @@
 #ifndef SERVER_CONTEXT_HPP
 #define SERVER_CONTEXT_HPP
 
-#include "../../Network/Protocol/PayloadTypes.hpp"
+#include "../../Lib/Network/Protocol/PayloadTypes.hpp"
 #include <cstdint>
 #include <functional>
 #include <unordered_map>
@@ -66,6 +66,7 @@ class ServerContext {
     std::function<void(uint32_t, int32_t, int32_t)> broadcastHealth;
     std::function<void(uint32_t, uint32_t)> broadcastScore;
     std::function<void(bool)> broadcastGameEnd;
+    std::function<void(const std::vector<network::payload::WorldUpdateEntry> &)> broadcastWorldUpdate;
 
     void clear() {
         entitiesToDestroy.clear();

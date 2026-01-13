@@ -118,6 +118,18 @@ struct EntityHealth {
     int8_t maxHealth = 100;
 };
 
+struct WorldUpdateEntry {
+    uint32_t entityId = 0;
+    float x = 0.0f;
+    float y = 0.0f;
+    float velocityX = 0.0f;
+    float velocityY = 0.0f;
+};
+
+struct WorldUpdateHeader {
+    uint8_t entityCount = 0;
+};
+
 struct ScoreUpdate {
     uint8_t playerId = 0;
     uint32_t score = 0;

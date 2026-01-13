@@ -1,6 +1,11 @@
 #include "GameClient.hpp"
 
-GameClient::GameClient(network::INetworkFactory &factory) { registerEcsComponents(); }
+GameClient::GameClient(network::INetworkFactory &factory) {
+    registerEcsComponents();
+
+    _interpolation = std::make_shared<ecs::system::Interpolation>();
+    _registry.get_system_manager().add_system(_interpolation);
+}
 
 GameClient::~GameClient() {
     if (isConnected()) {
@@ -16,6 +21,7 @@ void GameClient::registerEcsComponents() {
     _registry.register_component<ecs::component::Drawable>();
     _registry.register_component<ecs::component::Sound>();
     _registry.register_component<ecs::component::Scrolling>();
+    _registry.register_component<ecs::component::TargetPosition>();
 }
 
 bool GameClient::connect(const std::string &host, uint16_t port) {
@@ -32,6 +38,7 @@ void GameClient::update(float deltaTime) {
         _inputTimer = 0.0f;
     }
 
+    _interpolation->setDeltaTime(deltaTime);
     _registry.get_system_manager().run(_registry);
 }
 
@@ -44,14 +51,8 @@ void GameClient::sendInput() {
     int8_t moveX = static_cast<int8_t>(_input.right) - static_cast<int8_t>(_input.left);
     int8_t moveY = static_cast<int8_t>(_input.down) - static_cast<int8_t>(_input.up);
 
-    if (moveX != 0 || moveY != 0 || _input.shoot) {
-        // std::cout << "[GameClient] Sending input: moveX=" << (int)moveX << " moveY=" <<
-        // (int)moveY
-        //           << " shoot=" << _input.shoot << std::endl;
-    }
-
     auto packet = network::PacketBuilder::playerInput(_myNetworkId, moveX, moveY, _input.shoot,
-                                                      _inputSequence++);
+                                                      ++_inputSequence);
     this->send(packet);
     _lastSentInput = _input;
 }
@@ -64,6 +65,10 @@ void GameClient::onUdpConnect() {
 void GameClient::onUdpDisconnect() {
     std::cout << "[Client] Disconnected" << std::endl;
     _networkToEntity.clear();
+    _lastEntityUpdateSequence.clear();
+    _lastHealthSequence.clear();
+    _lastScoreSequence.clear();
+    _lastLifeCycleSequence.clear();
     _myNetworkId = 0;
     network::AsioClient::onUdpDisconnect();
     if (_onDisconnect) {
@@ -103,6 +108,9 @@ void GameClient::onUdpReceive(const network::Packet &packet) {
         case network::PacketType::GAME_END:
             handleGameEnd(pkt);
             break;
+        case network::PacketType::WORLD_UPDATE:
+            handleWorldUpdate(pkt);
+            break;
         default:
             break;
     }
@@ -116,8 +124,17 @@ void GameClient::handleConnectAck(network::Packet packet) {
 }
 
 void GameClient::handleEntitySpawn(network::Packet packet) {
+    uint32_t sequence = packet.getSequence();
     network::payload::EntitySpawn data;
     packet >> data;
+
+    if (_lastLifeCycleSequence.find(data.entityId) != _lastLifeCycleSequence.end()) {
+        uint32_t last = _lastLifeCycleSequence[data.entityId];
+        if (!isSequenceNewer(sequence, last)) {
+            return;
+        }
+    }
+    _lastLifeCycleSequence[data.entityId] = sequence;
 
     std::cout << "[Client] Entity spawn: " << data.entityId << std::endl;
 
@@ -134,9 +151,17 @@ void GameClient::handleEntitySpawn(network::Packet packet) {
 }
 
 void GameClient::handleEntityDestroy(network::Packet packet) {
+    uint32_t sequence = packet.getSequence();
     network::payload::EntityDestroy data;
     packet >> data;
 
+    if (_lastLifeCycleSequence.find(data.entityId) != _lastLifeCycleSequence.end()) {
+        uint32_t last = _lastLifeCycleSequence[data.entityId];
+        if (!isSequenceNewer(sequence, last)) {
+            return;
+        }
+    }
+    _lastLifeCycleSequence[data.entityId] = sequence;
     size_t entity = findEntityByNetworkId(data.entityId);
     if (entity != SIZE_MAX) {
         std::cout << "[Client] Entity destroy: " << data.entityId << " (local: " << entity << ")"
@@ -151,8 +176,19 @@ void GameClient::handleEntityDestroy(network::Packet packet) {
 }
 
 void GameClient::handleEntityPosition(network::Packet packet) {
+    uint32_t sequence = packet.getSequence();
     network::payload::EntityPosition data;
     packet >> data;
+
+    if (_lastEntityUpdateSequence.find(data.entityId) != _lastEntityUpdateSequence.end()) {
+        uint32_t last = _lastEntityUpdateSequence[data.entityId];
+        if (!isSequenceNewer(sequence, last)) {
+            return;
+        }
+    }
+    _lastEntityUpdateSequence[data.entityId] = sequence;
+
+    _lastEntityUpdateSequence[data.entityId] = sequence;
 
     size_t entity = findEntityByNetworkId(data.entityId);
     if (entity == SIZE_MAX)
@@ -160,10 +196,11 @@ void GameClient::handleEntityPosition(network::Packet packet) {
 
     auto &positions = _registry.get_components<ecs::component::Position>();
     auto &velocities = _registry.get_components<ecs::component::Velocity>();
+    auto &targetPositions = _registry.get_components<ecs::component::TargetPosition>();
 
-    if (entity < positions.size() && positions[entity].has_value()) {
-        positions[entity]->x = data.x;
-        positions[entity]->y = data.y;
+    if (entity < targetPositions.size() && targetPositions[entity].has_value()) {
+        targetPositions[entity]->x = data.x;
+        targetPositions[entity]->y = data.y;
     }
 
     if (entity < velocities.size() && velocities[entity].has_value()) {
@@ -210,6 +247,44 @@ void GameClient::handleGameEnd(network::Packet packet) {
     }
 }
 
+void GameClient::handleWorldUpdate(network::Packet packet) {
+    uint32_t sequence = packet.getSequence();
+
+    network::payload::WorldUpdateHeader header;
+    packet >> header;
+
+    auto &targetPositions = _registry.get_components<ecs::component::TargetPosition>();
+    auto &velocities = _registry.get_components<ecs::component::Velocity>();
+
+    for (uint8_t i = 0; i < header.entityCount; ++i) {
+        network::payload::WorldUpdateEntry entry;
+        packet >> entry;
+
+        // Check sequence for this entity to discard out-of-order packets
+        auto seqIt = _lastEntityUpdateSequence.find(entry.entityId);
+        if (seqIt != _lastEntityUpdateSequence.end()) {
+            if (sequence <= seqIt->second && seqIt->second != 0) {
+                continue;
+            }
+        }
+        _lastEntityUpdateSequence[entry.entityId] = sequence;
+
+        size_t entity = findEntityByNetworkId(entry.entityId);
+        if (entity == SIZE_MAX)
+            continue;
+
+        if (entity < targetPositions.size() && targetPositions[entity].has_value()) {
+            targetPositions[entity]->x = entry.x;
+            targetPositions[entity]->y = entry.y;
+        }
+
+        if (entity < velocities.size() && velocities[entity].has_value()) {
+            velocities[entity]->x = entry.velocityX;
+            velocities[entity]->y = entry.velocityY;
+        }
+    }
+}
+
 size_t GameClient::findEntityByNetworkId(uint32_t networkId) const {
     auto it = _networkToEntity.find(networkId);
     if (it != _networkToEntity.end()) {
@@ -226,6 +301,7 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
     size_t entity = _registry.spawn_entity();
 
     _registry.add_component(entity, ecs::component::Position{data.x, data.y});
+    _registry.add_component(entity, ecs::component::TargetPosition{data.x, data.y});
     _registry.add_component(entity, ecs::component::Velocity{data.velocityX, data.velocityY});
     _registry.add_component(entity, ecs::component::Health{data.health, data.health});
     _registry.add_component(entity, ecs::component::NetworkId{data.entityId});
@@ -300,4 +376,9 @@ std::string GameClient::getSpriteForType(network::payload::EntityType type) cons
         default:
             return "";
     }
+}
+
+bool GameClient::isSequenceNewer(uint32_t incoming, uint32_t last) {
+    const uint32_t HALF_RANGE = 2147483648;
+    return (incoming != last) && ((incoming - last) < HALF_RANGE);
 }

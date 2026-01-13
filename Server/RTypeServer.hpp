@@ -56,6 +56,7 @@ struct PlayerData {
     uint32_t score = 0;
     bool connected = true;
     std::chrono::steady_clock::time_point lastActivity;
+    uint32_t lastInputSequence = 0;
 };
 
 class RTypeServer : public network::AsioServer {
@@ -116,6 +117,7 @@ class RTypeServer : public network::AsioServer {
     void broadcastScoreUpdate(uint32_t playerNetId, uint32_t score);
     void broadcastGameStart();
     void broadcastGameEnd(bool victory);
+    void broadcastWorldUpdate(const std::vector<network::payload::WorldUpdateEntry> &entries);
     void sendGameStateToClient(network::ClientId clientId);
 
     size_t findEntityByNetworkId(uint32_t networkId) const;
@@ -154,6 +156,8 @@ class RTypeServer : public network::AsioServer {
     float _gameTime = 0.0f;
     float _endGameTimer = 0.0f;
     bool _bossSpawned = false;
+
+    uint32_t _serverSequence = 0;
 
     static constexpr float END_GAME_DELAY = 5.0f;
 };
