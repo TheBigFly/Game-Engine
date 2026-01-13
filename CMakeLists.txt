@@ -82,6 +82,17 @@ add_executable(r-type_tests
     tests/UnitTests_Input.cpp
     tests/UnitTests_EntityFactory.cpp
     tests/UnitTests_SceneManager.cpp
+    tests/UnitTests_InputManager.cpp
+    tests/UnitTests_GenerateDrawable.cpp
+    tests/UnitTests_LobbyClient.cpp
+    tests/UnitTests_MainMenu.cpp
+    tests/UnitTests_ChangeNameScene.cpp
+    tests/UnitTests_CreateLobbyScene.cpp
+    tests/UnitTests_LobbyListScene.cpp
+    tests/UnitTests_GameResultScene.cpp
+    tests/UnitTests_WaitingRoomScene.cpp
+    tests/UnitTests_GameClient.cpp
+    tests/UnitTests_GameScene.cpp
 
     Ecs/Systems/Sys_Movement.cpp
     Ecs/Systems/Sys_Collision.cpp
@@ -91,6 +102,17 @@ add_executable(r-type_tests
     Ecs/Systems/Sys_Input.cpp
     Client/EntityFactory.cpp
     Client/SceneManager.cpp
+    Client/Generate_Drawable.cpp
+    Client/InputManager.cpp
+    Client/MainMenuScene.cpp
+    Client/LobbyClient.cpp
+    Client/ChangeNameScene.cpp
+    Client/CreateLobbyScene.cpp
+    Client/LobbyListScene.cpp
+    Client/GameResultScene.cpp
+    Client/WaitingRoomScene.cpp
+    Client/GameClient.cpp
+    Client/GameScene.cpp
 )
 
 target_link_libraries(r-type_tests PRIVATE
