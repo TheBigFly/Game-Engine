@@ -27,27 +27,31 @@ else
     STYLE_IGNORE = -not -path "./build/*" -not -path "./vcpkg/*" -not -path "./.git/*" -not -path "./.cache/*"    
     STYLE_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) -i -style=file
     CHECK_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) --dry-run --Werror -style=file
-    ifeq ($(UNAME_S),Darwin)
-        $(error macOS is not supported. Please use Windows or Linux.)
-    endif
-
     NAME         = $(NAME_RAW)
     SNAME        = $(NAME_RAW)_Server
     GEN          = "Unix Makefiles"
-    TRIPLET      = x64-linux
-    HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-linux
 
-    CLANG_BIN    = clang-format
-    STYLE_EXT    = \( -name "*.cpp" -o -name "*.hpp" -o -name "*.h" -o -name "*.c" \)
-    STYLE_IGNORE = -not -path "./build/*" -not -path "./vcpkg/*" -not -path "./.git/*" -not -path "./.cache/*"    
-    STYLE_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) -i -style=file
-    CHECK_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) --dry-run --Werror -style=file
-
-    HAS_DNF := $(shell command -v dnf 2> /dev/null)
-    ifdef HAS_DNF
-        DEPS_CMD = sudo dnf install -y $(DEPS_DNF)
+    ifeq ($(UNAME_S),Darwin)
+        # macOS support
+        UNAME_M := $(shell uname -m)
+        ifeq ($(UNAME_M),arm64)
+            TRIPLET      = arm64-osx
+            HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=arm64-osx
+        else
+            TRIPLET      = x64-osx
+            HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-osx
+        endif
+        DEPS_CMD = brew install cmake pkg-config
     else
-        DEPS_CMD = sudo apt-get update && sudo apt-get install -y $(DEPS_APT)
+        # Linux support
+        TRIPLET      = x64-linux
+        HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-linux
+        HAS_DNF := $(shell command -v dnf 2> /dev/null)
+        ifdef HAS_DNF
+            DEPS_CMD = sudo dnf install -y $(DEPS_DNF)
+        else
+            DEPS_CMD = sudo apt-get update && sudo apt-get install -y $(DEPS_APT)
+        endif
     endif
 endif
 
