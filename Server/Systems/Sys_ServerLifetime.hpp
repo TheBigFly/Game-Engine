@@ -2,6 +2,7 @@
 #define SYS_SERVER_LIFETIME_HPP
 
 #include "../../Ecs/Systems/ISystem.hpp"
+#include "ServerContext.hpp"
 #include <cstdint>
 #include <functional>
 #include <vector>
@@ -18,14 +19,14 @@ class ServerLifetime : public ISystem {
 
     void tick_run(Registry &registry) override;
 
-    void setDeltaTime(float dt) { _deltaTime = dt; }
+    void setContext(ServerContext *ctx) { _context = ctx; }
     void setExpiredCallback(LifetimeExpiredCallback callback) { _callback = callback; }
 
     const std::vector<uint32_t> &getExpiredEntities() const { return _expired; }
     void clearExpired() { _expired.clear(); }
 
   private:
-    float _deltaTime = 0.016f;
+    ServerContext *_context = nullptr;
     LifetimeExpiredCallback _callback;
     std::vector<uint32_t> _expired;
 };

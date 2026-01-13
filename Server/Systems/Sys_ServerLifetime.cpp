@@ -18,7 +18,7 @@ void ServerLifetime::tick_run(Registry &registry) {
         if (entity >= lifetimes.size() || !lifetimes[entity].has_value())
             continue;
 
-        lifetimes[entity]->elapsed += _deltaTime;
+        lifetimes[entity]->elapsed += _context->deltaTime;
 
         if (lifetimes[entity]->elapsed >= lifetimes[entity]->duration) {
             if (entity < networkIds.size() && networkIds[entity].has_value()) {

@@ -41,6 +41,8 @@ void RTypeServer::initializeSystems() {
     _inputProcessing->setContext(&_context);
     _inputProcessing->setPlayerSpeed(config::PLAYER_SPEED);
     _shooting->setContext(&_context);
+    _enemyAI->setContext(&_context);
+    _lifetime->setContext(&_context);
     _damageProcessing->setContext(&_context);
     _damageProcessing->setCollisionSystem(_collision.get());
     _cleanupProcessing->setContext(&_context);
@@ -58,6 +60,20 @@ void RTypeServer::initializeSystems() {
 
     _context.networkToEntity = &_networkToEntity;
     _context.entityTypes = &_entityTypes;
+
+    auto &systemManager = _registry.get_system_manager();
+    systemManager.add_system(_inputProcessing);
+    systemManager.add_system(_shooting);
+    systemManager.add_system(_waveSpawner);
+    systemManager.add_system(_enemyAI);
+    systemManager.add_system(_movement);
+    systemManager.add_system(_collision);
+    systemManager.add_system(_damageProcessing);
+    systemManager.add_system(_bounds);
+    systemManager.add_system(_lifetime);
+    systemManager.add_system(_cleanupProcessing);
+    systemManager.add_system(_gameRules);
+    systemManager.add_system(_networkSync);
 }
 
 void RTypeServer::setupContextCallbacks() {
@@ -156,21 +172,9 @@ void RTypeServer::updateContextState() {
 void RTypeServer::runSystems() {
     _context.clear();
 
-    _lifetime->setDeltaTime(_context.deltaTime);
     _movement->setDeltaTime(_context.deltaTime);
-    _enemyAI->setDeltaTime(_context.deltaTime);
-    _inputProcessing->tick_run(_registry);
-    _shooting->tick_run(_registry);
-    _waveSpawner->tick_run(_registry);
-    _enemyAI->tick_run(_registry);
-    _movement->tick_run(_registry);
-    _collision->tick_run(_registry);
-    _damageProcessing->tick_run(_registry);
-    _bounds->tick_run(_registry);
-    _lifetime->tick_run(_registry);
-    _cleanupProcessing->tick_run(_registry);
-    _gameRules->tick_run(_registry);
-    _networkSync->tick_run(_registry);
+
+    _registry.get_system_manager().run(_registry);
 }
 
 void RTypeServer::processSystemResults() {
