@@ -119,7 +119,7 @@ Drawable Generate_Drawable::Generate_ShootEnnemy() {
 
     return draw;
 }
-Drawable Generate_Drawable::Generate_Bullet() {
+Drawable Generate_Drawable::Generate_PowerUp() {
     std::string texture_path = "Client/Assets/sprites/bullet.gif";
     int layer = 5;
     int width = 14;
@@ -175,6 +175,56 @@ Drawable Generate_Drawable::Generate_BossEnnemy() {
     int left_corner_height = 860;
     float scale = 0.2f;
     int nb_sprites = 4;
+    Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale, nb_sprites);
+
+    return draw;
+}
+
+Drawable Generate_Drawable::Generate_Missile1() {
+    std::string texture_path = "Client/Assets/sprites/Player_missile.gif";
+    int layer = 5;
+    int width = 16;
+    int height = 4;
+    int rect_height = 4;
+    int rect_width = 16;
+    int left_corner_width = 249;
+    int left_corner_height = 90;
+    float scale = 0.025f;
+    Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+Drawable Generate_Drawable::Generate_Missile2() {
+    std::string texture_path = "Client/Assets/sprites/Player_missile.gif";
+    int layer = 5;
+    int width = 3;
+    int height = 12;
+    int rect_height = 12;
+    int rect_width = 3;
+    int left_corner_width = 255;
+    int left_corner_height = 337;
+    float scale = 0.025f;
+    Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+
+Drawable Generate_Drawable::Generate_Pod_ally() {
+    std::string texture_path = "Client/Assets/sprites/Pod.gif";
+    int layer = 5;
+    int width = 16;
+    int height = 24;
+    int rect_height = 24;
+    int rect_width = 16;
+    int left_corner_width = 35;
+    int left_corner_height = 157;
+    float scale = 0.04f;
+    int nb_sprites = 6;
     Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale, nb_sprites);
 

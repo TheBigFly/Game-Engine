@@ -24,8 +24,11 @@ class Generate_Drawable {
     Drawable Generate_BasicEnnemy();
     Drawable Generate_ShootEnnemy();
     Drawable Generate_BossEnnemy();
-    Drawable Generate_Bullet();
+    Drawable Generate_PowerUp();
     Drawable Generate_Lazer();
+    Drawable Generate_Missile1();
+    Drawable Generate_Missile2();
+    Drawable Generate_Pod_ally();
 
   protected:
   private:
