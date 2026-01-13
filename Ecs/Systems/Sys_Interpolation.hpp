@@ -21,7 +21,7 @@ class Interpolation : public ISystem {
 
   private:
     float _deltaTime = 0.016f;
-    float _lerpSpeed = 15.0f;
+    float _lerpSpeed = 24.0f;
 };
 
 } // namespace system
