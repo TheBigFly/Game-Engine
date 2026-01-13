@@ -7,8 +7,8 @@
 #include "../Ecs/Components/Comp_Position.hpp"
 #include "../Ecs/Components/Comp_Scrolling.hpp"
 #include "../Ecs/Components/Comp_Sound.hpp"
-#include "../Ecs/Components/Comp_Velocity.hpp"
 #include "../Ecs/Components/Comp_TargetPosition.hpp"
+#include "../Ecs/Components/Comp_Velocity.hpp"
 #include "../Ecs/Registry/Registry.hpp"
 #include "../Ecs/Systems/Sys_Extrapolation.hpp"
 #include "../Ecs/Systems/Sys_Interpolation.hpp"
@@ -20,8 +20,8 @@
 #include "Generate_Drawable.hpp"
 
 #include <functional>
-#include <memory>
 #include <iostream>
+#include <memory>
 #include <string>
 #include <unordered_map>
 
