@@ -71,6 +71,10 @@ void RTypeServer::setupContextCallbacks() {
         broadcastScoreUpdate(playerNetId, score);
     };
     _context.broadcastGameEnd = [this](bool victory) { broadcastGameEnd(victory); };
+    _context.broadcastWorldUpdate =
+        [this](const std::vector<network::payload::WorldUpdateEntry> &entries) {
+            broadcastWorldUpdate(entries);
+        };
 }
 
 void RTypeServer::setExpectedPlayers(const std::vector<std::string> &playerNames) {
@@ -578,6 +582,13 @@ void RTypeServer::broadcastGameStart() {
 void RTypeServer::broadcastGameEnd(bool victory) {
     auto packet =
         network::PacketBuilder::gameEnd(victory, getTotalScore(), static_cast<uint32_t>(_gameTime));
+    this->broadcast(packet);
+}
+
+void RTypeServer::broadcastWorldUpdate(
+    const std::vector<network::payload::WorldUpdateEntry> &entries) {
+    auto packet = network::PacketBuilder::worldUpdate(entries);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 

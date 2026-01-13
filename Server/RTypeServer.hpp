@@ -117,6 +117,7 @@ class RTypeServer : public network::AsioServer {
     void broadcastScoreUpdate(uint32_t playerNetId, uint32_t score);
     void broadcastGameStart();
     void broadcastGameEnd(bool victory);
+    void broadcastWorldUpdate(const std::vector<network::payload::WorldUpdateEntry> &entries);
     void sendGameStateToClient(network::ClientId clientId);
 
     size_t findEntityByNetworkId(uint32_t networkId) const;

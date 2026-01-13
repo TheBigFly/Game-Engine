@@ -98,6 +98,9 @@ void GameClient::onUdpReceive(const network::Packet &packet) {
         case network::PacketType::GAME_END:
             handleGameEnd(pkt);
             break;
+        case network::PacketType::WORLD_UPDATE:
+            handleWorldUpdate(pkt);
+            break;
         default:
             break;
     }
@@ -213,6 +216,44 @@ void GameClient::handleGameEnd(network::Packet packet) {
 
     if (_onGameEnd) {
         _onGameEnd(data.victory, data.finalScore);
+    }
+}
+
+void GameClient::handleWorldUpdate(network::Packet packet) {
+    uint32_t sequence = packet.getSequence();
+
+    network::payload::WorldUpdateHeader header;
+    packet >> header;
+
+    auto &positions = _registry.get_components<ecs::component::Position>();
+    auto &velocities = _registry.get_components<ecs::component::Velocity>();
+
+    for (uint8_t i = 0; i < header.entityCount; ++i) {
+        network::payload::WorldUpdateEntry entry;
+        packet >> entry;
+
+        // Check sequence for this entity to discard out-of-order packets
+        auto seqIt = _lastEntityUpdateSequence.find(entry.entityId);
+        if (seqIt != _lastEntityUpdateSequence.end()) {
+            if (sequence <= seqIt->second && seqIt->second != 0) {
+                continue;
+            }
+        }
+        _lastEntityUpdateSequence[entry.entityId] = sequence;
+
+        size_t entity = findEntityByNetworkId(entry.entityId);
+        if (entity == SIZE_MAX)
+            continue;
+
+        if (entity < positions.size() && positions[entity].has_value()) {
+            positions[entity]->x = entry.x;
+            positions[entity]->y = entry.y;
+        }
+
+        if (entity < velocities.size() && velocities[entity].has_value()) {
+            velocities[entity]->x = entry.velocityX;
+            velocities[entity]->y = entry.velocityY;
+        }
     }
 }
 

@@ -71,6 +71,7 @@ class GameClient : public network::AsioClient {
     void handleEntityHealth(network::Packet packet);
     void handleScoreUpdate(network::Packet packet);
     void handleGameEnd(network::Packet packet);
+    void handleWorldUpdate(network::Packet packet);
 
     void sendInput();
 
