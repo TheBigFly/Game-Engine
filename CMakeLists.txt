@@ -80,12 +80,17 @@ add_executable(r-type_tests
     tests/UnitTests_GameLogic.cpp
     tests/UnitTests_SystemManager.cpp
     tests/UnitTests_Input.cpp
-    
+    tests/UnitTests_EntityFactory.cpp
+    tests/UnitTests_SceneManager.cpp
+
     Ecs/Systems/Sys_Movement.cpp
     Ecs/Systems/Sys_Collision.cpp
     Ecs/Systems/Sys_Death.cpp
     Ecs/Systems/Sys_Destruction.cpp
     Ecs/Systems/Manager/System_Manager.cpp
+    Ecs/Systems/Sys_Input.cpp
+    Client/EntityFactory.cpp
+    Client/SceneManager.cpp
 )
 
 target_link_libraries(r-type_tests PRIVATE
