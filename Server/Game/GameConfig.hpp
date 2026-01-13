@@ -18,7 +18,7 @@ constexpr float PLAYER_SPAWN_Y_START = 150.0f;
 constexpr float PLAYER_SPAWN_Y_OFFSET = 100.0f;
 constexpr int32_t PLAYER_MAX_HEALTH = 100;
 constexpr float PLAYER_WIDTH = 32.0 * ((SCREEN_WIDTH * 0.05f) / 32.0);
-constexpr float PLAYER_HEIGHT = 16.0 * ((SCREEN_WIDTH * 0.05f) / 32.0);
+constexpr float PLAYER_HEIGHT = 12.0 * ((SCREEN_WIDTH * 0.05f) / 32.0);
 constexpr float PLAYER_FIRE_COOLDOWN = 0.25f;
 
 constexpr float MISSILE_SPEED = 500.0f;
