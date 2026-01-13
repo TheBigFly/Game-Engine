@@ -348,6 +348,12 @@ void RTypeServer::handlePlayerInput(network::ClientId clientId, network::Packet 
     if (!player)
         return;
 
+    if (input.sequence <= player->lastInputSequence && player->lastInputSequence != 0) {
+        // 0 is a reset/start condition (the that later) (danger for endless mod)
+        return;
+    }
+    player->lastInputSequence = input.sequence;
+
     size_t entity = findEntityByNetworkId(player->networkId);
     if (entity == SIZE_MAX)
         return;
@@ -549,6 +555,7 @@ void RTypeServer::broadcastEntityDestroy(uint32_t netId) {
 
 void RTypeServer::broadcastEntityPosition(uint32_t netId, float x, float y, float vx, float vy) {
     auto packet = network::PacketBuilder::entityPosition(netId, x, y, vx, vy);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 

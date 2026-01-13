@@ -94,6 +94,8 @@ class GameClient : public network::AsioClient {
     float _inputTimer = 0.0f;
     static constexpr float INPUT_SEND_INTERVAL = 0.016f;
 
+    std::unordered_map<uint32_t, uint32_t> _lastEntityUpdateSequence;
+
     EntitySpawnCallback _onEntitySpawn;
     EntityDestroyCallback _onEntityDestroy;
     ScoreUpdateCallback _onScoreUpdate;

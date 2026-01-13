@@ -44,14 +44,8 @@ void GameClient::sendInput() {
     int8_t moveX = static_cast<int8_t>(_input.right) - static_cast<int8_t>(_input.left);
     int8_t moveY = static_cast<int8_t>(_input.down) - static_cast<int8_t>(_input.up);
 
-    if (moveX != 0 || moveY != 0 || _input.shoot) {
-        // std::cout << "[GameClient] Sending input: moveX=" << (int)moveX << " moveY=" <<
-        // (int)moveY
-        //           << " shoot=" << _input.shoot << std::endl;
-    }
-
     auto packet = network::PacketBuilder::playerInput(_myNetworkId, moveX, moveY, _input.shoot,
-                                                      _inputSequence++);
+                                                      ++_inputSequence);
     this->send(packet);
     _lastSentInput = _input;
 }
@@ -64,6 +58,7 @@ void GameClient::onUdpConnect() {
 void GameClient::onUdpDisconnect() {
     std::cout << "[Client] Disconnected" << std::endl;
     _networkToEntity.clear();
+    _lastEntityUpdateSequence.clear();
     _myNetworkId = 0;
     network::AsioClient::onUdpDisconnect();
     if (_onDisconnect) {
@@ -151,8 +146,19 @@ void GameClient::handleEntityDestroy(network::Packet packet) {
 }
 
 void GameClient::handleEntityPosition(network::Packet packet) {
+    uint32_t sequence = packet.getSequence();
     network::payload::EntityPosition data;
     packet >> data;
+    uint32_t lastSequence;
+
+    if (_lastEntityUpdateSequence.find(data.entityId) != _lastEntityUpdateSequence.end()) {
+        lastSequence = _lastEntityUpdateSequence[data.entityId];
+        if (sequence <= lastSequence && lastSequence != 0) {
+            return;
+        }
+    }
+
+    _lastEntityUpdateSequence[data.entityId] = sequence;
 
     size_t entity = findEntityByNetworkId(data.entityId);
     if (entity == SIZE_MAX)
