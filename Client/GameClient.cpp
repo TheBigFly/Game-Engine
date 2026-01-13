@@ -59,6 +59,9 @@ void GameClient::onUdpDisconnect() {
     std::cout << "[Client] Disconnected" << std::endl;
     _networkToEntity.clear();
     _lastEntityUpdateSequence.clear();
+    _lastHealthSequence.clear();
+    _lastScoreSequence.clear();
+    _lastLifeCycleSequence.clear();
     _myNetworkId = 0;
     network::AsioClient::onUdpDisconnect();
     if (_onDisconnect) {
@@ -114,8 +117,17 @@ void GameClient::handleConnectAck(network::Packet packet) {
 }
 
 void GameClient::handleEntitySpawn(network::Packet packet) {
+    uint32_t sequence = packet.getSequence();
     network::payload::EntitySpawn data;
     packet >> data;
+
+    if (_lastLifeCycleSequence.find(data.entityId) != _lastLifeCycleSequence.end()) {
+        uint32_t last = _lastLifeCycleSequence[data.entityId];
+        if (!isSequenceNewer(sequence, last)) {
+            return;
+        }
+    }
+    _lastLifeCycleSequence[data.entityId] = sequence;
 
     std::cout << "[Client] Entity spawn: " << data.entityId << std::endl;
 
@@ -132,9 +144,17 @@ void GameClient::handleEntitySpawn(network::Packet packet) {
 }
 
 void GameClient::handleEntityDestroy(network::Packet packet) {
+    uint32_t sequence = packet.getSequence();
     network::payload::EntityDestroy data;
     packet >> data;
 
+    if (_lastLifeCycleSequence.find(data.entityId) != _lastLifeCycleSequence.end()) {
+        uint32_t last = _lastLifeCycleSequence[data.entityId];
+        if (!isSequenceNewer(sequence, last)) {
+            return;
+        }
+    }
+    _lastLifeCycleSequence[data.entityId] = sequence;
     size_t entity = findEntityByNetworkId(data.entityId);
     if (entity != SIZE_MAX) {
         std::cout << "[Client] Entity destroy: " << data.entityId << " (local: " << entity << ")"
@@ -152,14 +172,14 @@ void GameClient::handleEntityPosition(network::Packet packet) {
     uint32_t sequence = packet.getSequence();
     network::payload::EntityPosition data;
     packet >> data;
-    uint32_t lastSequence;
 
     if (_lastEntityUpdateSequence.find(data.entityId) != _lastEntityUpdateSequence.end()) {
-        lastSequence = _lastEntityUpdateSequence[data.entityId];
-        if (sequence <= lastSequence && lastSequence != 0) {
+        uint32_t last = _lastEntityUpdateSequence[data.entityId];
+        if (!isSequenceNewer(sequence, last)) {
             return;
         }
     }
+    _lastEntityUpdateSequence[data.entityId] = sequence;
 
     _lastEntityUpdateSequence[data.entityId] = sequence;
 
@@ -332,4 +352,9 @@ std::string GameClient::getSpriteForType(network::payload::EntityType type) cons
         default:
             return "";
     }
+}
+
+bool GameClient::isSequenceNewer(uint32_t incoming, uint32_t last) {
+    const uint32_t HALF_RANGE = 2147483648;
+    return (incoming != last) && ((incoming - last) < HALF_RANGE);
 }

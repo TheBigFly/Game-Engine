@@ -353,7 +353,6 @@ void RTypeServer::handlePlayerInput(network::ClientId clientId, network::Packet 
         return;
 
     if (input.sequence <= player->lastInputSequence && player->lastInputSequence != 0) {
-        // 0 is a reset/start condition (the that later) (danger for endless mod)
         return;
     }
     player->lastInputSequence = input.sequence;
@@ -549,11 +548,13 @@ uint8_t RTypeServer::getAlivePlayerCount() const {
 void RTypeServer::broadcastEntitySpawn(uint32_t netId, network::payload::EntityType type, float x,
                                        float y, float vx, float vy, int32_t health) {
     auto packet = network::PacketBuilder::entitySpawn(netId, type, x, y, vx, vy, health);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 
 void RTypeServer::broadcastEntityDestroy(uint32_t netId) {
     auto packet = network::PacketBuilder::entityDestroy(netId);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 
@@ -565,11 +566,13 @@ void RTypeServer::broadcastEntityPosition(uint32_t netId, float x, float y, floa
 
 void RTypeServer::broadcastEntityHealth(uint32_t netId, int32_t current, int32_t max) {
     auto packet = network::PacketBuilder::entityHealth(netId, current, max);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 
 void RTypeServer::broadcastScoreUpdate(uint32_t playerNetId, uint32_t score) {
     auto packet = network::PacketBuilder::scoreUpdate(playerNetId, score);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 

@@ -79,6 +79,7 @@ class GameClient : public network::AsioClient {
     size_t createLocalEntity(const network::payload::EntitySpawn &data);
     void registerEcsComponents();
     std::string getSpriteForType(network::payload::EntityType type) const;
+    bool isSequenceNewer(uint32_t incoming, uint32_t last);
 
     network::IClientPtr _network;
     Registry _registry;
@@ -96,6 +97,9 @@ class GameClient : public network::AsioClient {
     static constexpr float INPUT_SEND_INTERVAL = 0.016f;
 
     std::unordered_map<uint32_t, uint32_t> _lastEntityUpdateSequence;
+    std::unordered_map<uint32_t, uint32_t> _lastHealthSequence;
+    std::unordered_map<uint32_t, uint32_t> _lastScoreSequence;
+    std::unordered_map<uint32_t, uint32_t> _lastLifeCycleSequence;
 
     EntitySpawnCallback _onEntitySpawn;
     EntityDestroyCallback _onEntityDestroy;
