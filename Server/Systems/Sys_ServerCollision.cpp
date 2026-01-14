@@ -101,6 +101,29 @@ void ServerCollision::tick_run(Registry &registry) {
             } else if (isPowerup(typeB) && isPlayer(typeA)) {
                 event.destroyB = true;
             }
+            else if (isObstacle(typeA) && isPlayer(typeB)) {
+                event.damageToB = 9999;
+            } else if (isObstacle(typeB) && isPlayer(typeA)) {
+                event.damageToA = 9999;
+            } else if (isObstacle(typeA) && isPlayerProjectile(typeB)) {
+                event.destroyB = true;
+                if (typeA == network::payload::EntityType::OBSTACLE) {
+                    event.damageToA = (eB < damages.size() && damages[eB].has_value())
+                                          ? damages[eB]->amount
+                                          : getDamageForType(typeB);
+                }
+            } else if (isObstacle(typeB) && isPlayerProjectile(typeA)) {
+                event.destroyA = true;
+                if (typeB == network::payload::EntityType::OBSTACLE) {
+                    event.damageToB = (eA < damages.size() && damages[eA].has_value())
+                                          ? damages[eA]->amount
+                                          : getDamageForType(typeA);
+                }
+            } else if (isObstacle(typeA) && isEnemyProjectile(typeB)) {
+                event.destroyB = true;
+            } else if (isObstacle(typeB) && isEnemyProjectile(typeA)) {
+                event.destroyA = true;
+            }
 
             _collisions.push_back(event);
             if (_callback)
@@ -195,6 +218,18 @@ bool ServerCollision::shouldCollide(network::payload::EntityType typeA,
         return true;
     if (isPowerup(typeB) && isPlayer(typeA))
         return true;
+    if (isObstacle(typeA) && isPlayer(typeB))
+        return true;
+    if (isObstacle(typeB) && isPlayer(typeA))
+        return true;
+    if (isObstacle(typeA) && isPlayerProjectile(typeB))
+        return true;
+    if (isObstacle(typeB) && isPlayerProjectile(typeA))
+        return true;
+    if (isObstacle(typeA) && isEnemyProjectile(typeB))
+        return true;
+    if (isObstacle(typeB) && isEnemyProjectile(typeA))
+        return true;
     return false;
 }
 
@@ -222,6 +257,11 @@ bool ServerCollision::isPowerup(network::payload::EntityType type) {
     using ET = network::payload::EntityType;
     return type == ET::POWERUP_HEALTH || type == ET::POWERUP_WEAPON || type == ET::POWERUP_SHIELD ||
            type == ET::POWERUP_SPEED;
+}
+
+bool ServerCollision::isObstacle(network::payload::EntityType type) {
+    using ET = network::payload::EntityType;
+    return type == ET::WALL || type == ET::OBSTACLE;
 }
 
 } // namespace system
