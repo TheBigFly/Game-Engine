@@ -1,5 +1,6 @@
-#include "AsioTcpClient.hpp"
 #include <cstring>
+
+#include "AsioTcpClient.hpp"
 
 namespace network {
 

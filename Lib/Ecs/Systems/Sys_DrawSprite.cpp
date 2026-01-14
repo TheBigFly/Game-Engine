@@ -1,5 +1,5 @@
 #include "Sys_DrawSprite.hpp"
-#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+#include "../../Graphical/GraphicalLibrary.hpp"
 #include "../Components/Comp_Drawable.hpp"
 #include "../Components/Comp_Position.hpp"
 #include "../Components/Comp_Scrolling.hpp"

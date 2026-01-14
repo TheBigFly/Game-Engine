@@ -8,7 +8,7 @@
 #ifndef SYS_BUTTONINTERACTION_HPP
 #define SYS_BUTTONINTERACTION_HPP
 
-#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+#include "../../Graphical/GraphicalLibrary.hpp"
 #include "../Components/Comp_Button.hpp"
 #include "../Components/Comp_Position.hpp"
 #include "../Registry/Registry.hpp"

@@ -1,15 +1,16 @@
 #include "Sys_NetworkSync.hpp"
-#include "../../Ecs/Components/Comp_NetworkId.hpp"
-#include "../../Ecs/Components/Comp_Position.hpp"
-#include "../../Ecs/Components/Comp_Velocity.hpp"
-#include "../../Ecs/Registry/Registry.hpp"
+#include "../../Lib/Network/Protocol/PayloadTypes.hpp"
+#include "../Lib/Ecs/Components/Comp_NetworkId.hpp"
+#include "../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../Lib/Ecs/Components/Comp_Velocity.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
 #include <algorithm>
 
 namespace rtype {
 namespace system {
 
 void NetworkSync::tick_run(Registry &registry) {
-    if (!_context || !_context->broadcastPosition)
+    if (!_context || !_context->broadcastWorldUpdate)
         return;
 
     if (_context->gameState != GameState::RUNNING)
@@ -27,17 +28,35 @@ void NetworkSync::tick_run(Registry &registry) {
 
     size_t maxSize = std::min({positions.size(), networkIds.size()});
 
+    std::vector<network::payload::WorldUpdateEntry> entries;
+    entries.reserve(maxSize);
+
     for (size_t i = 0; i < maxSize; ++i) {
         if (!positions[i] || !networkIds[i])
             continue;
 
-        float vx = 0, vy = 0;
+        network::payload::WorldUpdateEntry entry;
+        entry.entityId = networkIds[i]->id;
+        entry.x = positions[i]->x;
+        entry.y = positions[i]->y;
+
         if (i < velocities.size() && velocities[i]) {
-            vx = velocities[i]->x;
-            vy = velocities[i]->y;
+            entry.velocityX = velocities[i]->x;
+            entry.velocityY = velocities[i]->y;
         }
 
-        _context->broadcastPosition(networkIds[i]->id, positions[i]->x, positions[i]->y, vx, vy);
+        entries.push_back(entry);
+
+        // Split into multiple packets if we exceed max entries per packet
+        if (entries.size() >= MAX_ENTITIES_PER_PACKET) {
+            _context->broadcastWorldUpdate(entries);
+            entries.clear();
+        }
+    }
+
+    // Send remaining entries
+    if (!entries.empty()) {
+        _context->broadcastWorldUpdate(entries);
     }
 }
 

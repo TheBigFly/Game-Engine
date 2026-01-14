@@ -1,14 +1,17 @@
 #ifndef GAME_CLIENT_HPP
 #define GAME_CLIENT_HPP
 
-#include "../Ecs/Components/Comp_Drawable.hpp"
-#include "../Ecs/Components/Comp_Health.hpp"
-#include "../Ecs/Components/Comp_NetworkId.hpp"
-#include "../Ecs/Components/Comp_Position.hpp"
-#include "../Ecs/Components/Comp_Scrolling.hpp"
-#include "../Ecs/Components/Comp_Sound.hpp"
-#include "../Ecs/Components/Comp_Velocity.hpp"
-#include "../Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../Lib/Ecs/Components/Comp_Health.hpp"
+#include "../Lib/Ecs/Components/Comp_NetworkId.hpp"
+#include "../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../Lib/Ecs/Components/Comp_Scrolling.hpp"
+#include "../Lib/Ecs/Components/Comp_Sound.hpp"
+#include "../Lib/Ecs/Components/Comp_TargetPosition.hpp"
+#include "../Lib/Ecs/Components/Comp_Velocity.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Systems/Sys_Extrapolation.hpp"
+#include "../Lib/Ecs/Systems/Sys_Interpolation.hpp"
 #include "../Lib/Network/Asio/AsioClient.hpp"
 #include "../Lib/Network/Interface/INetworkFactory.hpp"
 #include "../Lib/Network/Protocol/Packet.hpp"
@@ -18,6 +21,7 @@
 
 #include <functional>
 #include <iostream>
+#include <memory>
 #include <string>
 #include <unordered_map>
 
@@ -71,6 +75,7 @@ class GameClient : public network::AsioClient {
     void handleEntityHealth(network::Packet packet);
     void handleScoreUpdate(network::Packet packet);
     void handleGameEnd(network::Packet packet);
+    void handleWorldUpdate(network::Packet packet);
 
     void sendInput();
 
@@ -78,10 +83,13 @@ class GameClient : public network::AsioClient {
     size_t createLocalEntity(const network::payload::EntitySpawn &data);
     void registerEcsComponents();
     std::string getSpriteForType(network::payload::EntityType type) const;
+    bool isSequenceNewer(uint32_t incoming, uint32_t last);
 
     network::IClientPtr _network;
     Registry _registry;
     ecs::component::Generate_Drawable _generator;
+    std::shared_ptr<ecs::system::Interpolation> _interpolation;
+    std::shared_ptr<ecs::system::Extrapolation> _extrapolation;
 
     std::unordered_map<uint32_t, size_t> _networkToEntity;
 
@@ -93,6 +101,11 @@ class GameClient : public network::AsioClient {
 
     float _inputTimer = 0.0f;
     static constexpr float INPUT_SEND_INTERVAL = 0.016f;
+
+    std::unordered_map<uint32_t, uint32_t> _lastEntityUpdateSequence;
+    std::unordered_map<uint32_t, uint32_t> _lastHealthSequence;
+    std::unordered_map<uint32_t, uint32_t> _lastScoreSequence;
+    std::unordered_map<uint32_t, uint32_t> _lastLifeCycleSequence;
 
     EntitySpawnCallback _onEntitySpawn;
     EntityDestroyCallback _onEntityDestroy;

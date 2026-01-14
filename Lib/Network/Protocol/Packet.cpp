@@ -1,6 +1,7 @@
-#include "Packet.hpp"
 #include <cstring>
 #include <stdexcept>
+
+#include "Packet.hpp"
 
 namespace network {
 

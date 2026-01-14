@@ -1,7 +1,7 @@
 #include "Sys_ServerLifetime.hpp"
-#include "../../Ecs/Components/Comp_Lifetime.hpp"
-#include "../../Ecs/Components/Comp_NetworkId.hpp"
-#include "../../Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Components/Comp_Lifetime.hpp"
+#include "../Lib/Ecs/Components/Comp_NetworkId.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
 
 namespace rtype {
 namespace system {
@@ -18,7 +18,7 @@ void ServerLifetime::tick_run(Registry &registry) {
         if (entity >= lifetimes.size() || !lifetimes[entity].has_value())
             continue;
 
-        lifetimes[entity]->elapsed += _deltaTime;
+        lifetimes[entity]->elapsed += _context->deltaTime;
 
         if (lifetimes[entity]->elapsed >= lifetimes[entity]->duration) {
             if (entity < networkIds.size() && networkIds[entity].has_value()) {

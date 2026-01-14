@@ -1,11 +1,12 @@
 #ifndef ICLIENT_HPP
 #define ICLIENT_HPP
 
-#include "../Protocol/Packet.hpp"
 #include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
+
+#include "../Protocol/Packet.hpp"
 
 namespace network {
 

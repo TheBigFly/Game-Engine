@@ -9,6 +9,7 @@
 #define DRAWABLETEXTURES_HPP_
 
 #include <SFML/Graphics.hpp>
+
 #include <iostream>
 #include <string>
 

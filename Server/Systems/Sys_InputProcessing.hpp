@@ -1,7 +1,7 @@
 #ifndef SYS_INPUT_PROCESSING_HPP
 #define SYS_INPUT_PROCESSING_HPP
 
-#include "../../Ecs/Systems/ISystem.hpp"
+#include "../Lib/Ecs/Systems/ISystem.hpp"
 #include "ServerContext.hpp"
 
 namespace rtype {

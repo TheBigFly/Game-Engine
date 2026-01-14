@@ -5,6 +5,7 @@ set(LIB_SOURCES
     Graphical/GraphicalLibrary.cpp
 )
 
+add_subdirectory(Ecs)
 add_subdirectory(Graphical)
 add_subdirectory(Network)
 

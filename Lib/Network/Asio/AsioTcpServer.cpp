@@ -1,5 +1,6 @@
-#include "AsioTcpServer.hpp"
 #include <cstring>
+
+#include "AsioTcpServer.hpp"
 
 namespace network {
 

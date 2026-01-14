@@ -1,6 +1,6 @@
-#include "../Ecs/Registry/Registry.hpp"
-#include "../Ecs/Systems/ISystem.hpp"
-#include "../Ecs/Systems/Manager/System_Manager.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Systems/ISystem.hpp"
+#include "../Lib/Ecs/Systems/Manager/System_Manager.hpp"
 #include <gtest/gtest.h>
 #include <memory>
 #include <vector>

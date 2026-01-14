@@ -8,7 +8,7 @@
 #ifndef LOBBYLISTSCENE_HPP
 #define LOBBYLISTSCENE_HPP
 
-#include "../Ecs/Systems/IScene.hpp"
+#include "../Lib/Ecs/Systems/IScene.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../Lib/Network/Interface/INetworkFactory.hpp"
 #include "InputManager.hpp"

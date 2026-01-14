@@ -1,7 +1,6 @@
 #ifndef ASIO_TCP_SERVER_HPP
 #define ASIO_TCP_SERVER_HPP
 
-#include "../Interface/ITcpServer.hpp"
 #include <array>
 #include <asio.hpp>
 #include <atomic>
@@ -9,6 +8,8 @@
 #include <mutex>
 #include <queue>
 #include <unordered_map>
+
+#include "../Interface/ITcpServer.hpp"
 
 namespace network {
 

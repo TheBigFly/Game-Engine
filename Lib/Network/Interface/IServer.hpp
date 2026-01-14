@@ -1,12 +1,13 @@
 #ifndef ISERVER_HPP
 #define ISERVER_HPP
 
-#include "../Protocol/Packet.hpp"
 #include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
 #include <vector>
+
+#include "../Protocol/Packet.hpp"
 
 namespace network {
 

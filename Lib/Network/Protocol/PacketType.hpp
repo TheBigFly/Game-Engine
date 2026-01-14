@@ -30,6 +30,7 @@ enum class PacketType : uint8_t {
     ENTITY_DESTROY = 0x21,
     ENTITY_POSITION = 0x22,
     ENTITY_HEALTH = 0x23,
+    WORLD_UPDATE = 0x24,
 
     GAME_START = 0x30,
     GAME_END = 0x31,

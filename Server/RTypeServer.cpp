@@ -1,5 +1,5 @@
 #include "RTypeServer.hpp"
-#include "../Ecs/Systems/Sys_Movement.hpp"
+#include "Lib/Ecs/Systems/Sys_Movement.hpp"
 
 namespace rtype {
 
@@ -41,6 +41,8 @@ void RTypeServer::initializeSystems() {
     _inputProcessing->setContext(&_context);
     _inputProcessing->setPlayerSpeed(config::PLAYER_SPEED);
     _shooting->setContext(&_context);
+    _enemyAI->setContext(&_context);
+    _lifetime->setContext(&_context);
     _damageProcessing->setContext(&_context);
     _damageProcessing->setCollisionSystem(_collision.get());
     _cleanupProcessing->setContext(&_context);
@@ -58,6 +60,20 @@ void RTypeServer::initializeSystems() {
 
     _context.networkToEntity = &_networkToEntity;
     _context.entityTypes = &_entityTypes;
+
+    auto &systemManager = _registry.get_system_manager();
+    systemManager.add_system(_inputProcessing);
+    systemManager.add_system(_shooting);
+    systemManager.add_system(_waveSpawner);
+    systemManager.add_system(_enemyAI);
+    systemManager.add_system(_movement);
+    systemManager.add_system(_collision);
+    systemManager.add_system(_damageProcessing);
+    systemManager.add_system(_bounds);
+    systemManager.add_system(_lifetime);
+    systemManager.add_system(_cleanupProcessing);
+    systemManager.add_system(_gameRules);
+    systemManager.add_system(_networkSync);
 }
 
 void RTypeServer::setupContextCallbacks() {
@@ -71,6 +87,10 @@ void RTypeServer::setupContextCallbacks() {
         broadcastScoreUpdate(playerNetId, score);
     };
     _context.broadcastGameEnd = [this](bool victory) { broadcastGameEnd(victory); };
+    _context.broadcastWorldUpdate =
+        [this](const std::vector<network::payload::WorldUpdateEntry> &entries) {
+            broadcastWorldUpdate(entries);
+        };
 }
 
 void RTypeServer::setExpectedPlayers(const std::vector<std::string> &playerNames) {
@@ -152,21 +172,9 @@ void RTypeServer::updateContextState() {
 void RTypeServer::runSystems() {
     _context.clear();
 
-    _lifetime->setDeltaTime(_context.deltaTime);
     _movement->setDeltaTime(_context.deltaTime);
-    _enemyAI->setDeltaTime(_context.deltaTime);
-    _inputProcessing->tick_run(_registry);
-    _shooting->tick_run(_registry);
-    _waveSpawner->tick_run(_registry);
-    _enemyAI->tick_run(_registry);
-    _movement->tick_run(_registry);
-    _collision->tick_run(_registry);
-    _damageProcessing->tick_run(_registry);
-    _bounds->tick_run(_registry);
-    _lifetime->tick_run(_registry);
-    _cleanupProcessing->tick_run(_registry);
-    _gameRules->tick_run(_registry);
-    _networkSync->tick_run(_registry);
+
+    _registry.get_system_manager().run(_registry);
 }
 
 void RTypeServer::processSystemResults() {
@@ -347,6 +355,11 @@ void RTypeServer::handlePlayerInput(network::ClientId clientId, network::Packet 
     auto *player = getPlayerByClientId(clientId);
     if (!player)
         return;
+
+    if (input.sequence <= player->lastInputSequence && player->lastInputSequence != 0) {
+        return;
+    }
+    player->lastInputSequence = input.sequence;
 
     size_t entity = findEntityByNetworkId(player->networkId);
     if (entity == SIZE_MAX)
@@ -539,26 +552,31 @@ uint8_t RTypeServer::getAlivePlayerCount() const {
 void RTypeServer::broadcastEntitySpawn(uint32_t netId, network::payload::EntityType type, float x,
                                        float y, float vx, float vy, int32_t health) {
     auto packet = network::PacketBuilder::entitySpawn(netId, type, x, y, vx, vy, health);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 
 void RTypeServer::broadcastEntityDestroy(uint32_t netId) {
     auto packet = network::PacketBuilder::entityDestroy(netId);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 
 void RTypeServer::broadcastEntityPosition(uint32_t netId, float x, float y, float vx, float vy) {
     auto packet = network::PacketBuilder::entityPosition(netId, x, y, vx, vy);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 
 void RTypeServer::broadcastEntityHealth(uint32_t netId, int32_t current, int32_t max) {
     auto packet = network::PacketBuilder::entityHealth(netId, current, max);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 
 void RTypeServer::broadcastScoreUpdate(uint32_t playerNetId, uint32_t score) {
     auto packet = network::PacketBuilder::scoreUpdate(playerNetId, score);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 
@@ -571,6 +589,13 @@ void RTypeServer::broadcastGameStart() {
 void RTypeServer::broadcastGameEnd(bool victory) {
     auto packet =
         network::PacketBuilder::gameEnd(victory, getTotalScore(), static_cast<uint32_t>(_gameTime));
+    this->broadcast(packet);
+}
+
+void RTypeServer::broadcastWorldUpdate(
+    const std::vector<network::payload::WorldUpdateEntry> &entries) {
+    auto packet = network::PacketBuilder::worldUpdate(entries);
+    packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
 

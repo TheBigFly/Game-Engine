@@ -8,13 +8,14 @@
 #ifndef CREATELOBBYSCENE_HPP
 #define CREATELOBBYSCENE_HPP
 
-#include "../Ecs/Systems/IScene.hpp"
+#include <string>
+
+#include "../Lib/Ecs/Systems/IScene.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../Network/Interface/INetworkFactory.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "SceneManager.hpp"
-#include <string>
 
 namespace ecs {
 namespace scene {

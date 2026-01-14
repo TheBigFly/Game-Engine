@@ -21,7 +21,6 @@ endif()
 find_package(asio CONFIG REQUIRED)
 find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Network)
 
-add_subdirectory(Ecs)
 add_subdirectory(Server)
 add_subdirectory(Client)
 add_subdirectory(Lib)

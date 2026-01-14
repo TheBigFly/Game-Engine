@@ -5,16 +5,16 @@
 ** CreateLobbyScene - Implementation
 */
 
+#include <iostream>
+
 #include "CreateLobbyScene.hpp"
-#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "EntityFactory.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
 
-#include "../Ecs/Components/Comp_SceneEntity.hpp"
-#include "../Ecs/Components/Comp_Text.hpp"
-
-#include <iostream>
+#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Lib/Ecs/Components/Comp_Text.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 
 namespace ecs {
 namespace scene {

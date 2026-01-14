@@ -6,7 +6,7 @@
 */
 
 #include "Sys_PlayerEvents.hpp"
-#include "GraphicalLibrary.hpp"
+#include "../../Graphical/GraphicalLibrary.hpp"
 #include <memory>
 
 namespace ecs {

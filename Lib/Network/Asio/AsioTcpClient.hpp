@@ -1,12 +1,13 @@
 #ifndef ASIO_TCP_CLIENT_HPP
 #define ASIO_TCP_CLIENT_HPP
 
-#include "../Interface/ITcpClient.hpp"
 #include <array>
 #include <asio.hpp>
 #include <atomic>
 #include <mutex>
 #include <queue>
+
+#include "../Interface/ITcpClient.hpp"
 
 namespace network {
 

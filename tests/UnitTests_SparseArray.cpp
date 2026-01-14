@@ -1,4 +1,4 @@
-#include "../Ecs/includes/SparseArray.hpp"
+#include "../Lib/Ecs/includes/SparseArray.hpp"
 #include <gtest/gtest.h>
 #include <string>
 

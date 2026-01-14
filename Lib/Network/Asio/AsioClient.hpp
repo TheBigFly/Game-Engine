@@ -1,13 +1,14 @@
 #ifndef ASIO_CLIENT_HPP
 #define ASIO_CLIENT_HPP
 
-#include "../Interface/IClient.hpp"
 #include <asio.hpp>
 #include <atomic>
 #include <chrono>
 #include <memory>
 #include <mutex>
 #include <queue>
+
+#include "../Interface/IClient.hpp"
 
 namespace network {
 

@@ -7,23 +7,23 @@
 #include "../Lib/Network/Protocol/PacketBuilder.hpp"
 #include "../Lib/Network/Protocol/PayloadTypes.hpp"
 
-#include "../Ecs/Components/Comp_Collision.hpp"
-#include "../Ecs/Components/Comp_Damage.hpp"
-#include "../Ecs/Components/Comp_Destructible.hpp"
-#include "../Ecs/Components/Comp_EntityType.hpp"
-#include "../Ecs/Components/Comp_FireCooldown.hpp"
-#include "../Ecs/Components/Comp_Health.hpp"
-#include "../Ecs/Components/Comp_Input.hpp"
-#include "../Ecs/Components/Comp_Lifetime.hpp"
-#include "../Ecs/Components/Comp_NetworkId.hpp"
-#include "../Ecs/Components/Comp_Owner.hpp"
-#include "../Ecs/Components/Comp_Position.hpp"
-#include "../Ecs/Components/Comp_Velocity.hpp"
-#include "../Ecs/Registry/Registry.hpp"
+#include "Lib/Ecs/Components/Comp_Collision.hpp"
+#include "Lib/Ecs/Components/Comp_Damage.hpp"
+#include "Lib/Ecs/Components/Comp_Destructible.hpp"
+#include "Lib/Ecs/Components/Comp_EntityType.hpp"
+#include "Lib/Ecs/Components/Comp_FireCooldown.hpp"
+#include "Lib/Ecs/Components/Comp_Health.hpp"
+#include "Lib/Ecs/Components/Comp_Input.hpp"
+#include "Lib/Ecs/Components/Comp_Lifetime.hpp"
+#include "Lib/Ecs/Components/Comp_NetworkId.hpp"
+#include "Lib/Ecs/Components/Comp_Owner.hpp"
+#include "Lib/Ecs/Components/Comp_Position.hpp"
+#include "Lib/Ecs/Components/Comp_Velocity.hpp"
+#include "Lib/Ecs/Registry/Registry.hpp"
 
-#include "../Ecs/Systems/Sys_Movement.hpp"
 #include "Game/GameConfig.hpp"
 #include "Game/WaveManager.hpp"
+#include "Lib/Ecs/Systems/Sys_Movement.hpp"
 #include "Systems/ServerContext.hpp"
 #include "Systems/Sys_Bounds.hpp"
 #include "Systems/Sys_CleanupProcessing.hpp"
@@ -56,6 +56,7 @@ struct PlayerData {
     uint32_t score = 0;
     bool connected = true;
     std::chrono::steady_clock::time_point lastActivity;
+    uint32_t lastInputSequence = 0;
 };
 
 class RTypeServer : public network::AsioServer {
@@ -116,6 +117,7 @@ class RTypeServer : public network::AsioServer {
     void broadcastScoreUpdate(uint32_t playerNetId, uint32_t score);
     void broadcastGameStart();
     void broadcastGameEnd(bool victory);
+    void broadcastWorldUpdate(const std::vector<network::payload::WorldUpdateEntry> &entries);
     void sendGameStateToClient(network::ClientId clientId);
 
     size_t findEntityByNetworkId(uint32_t networkId) const;
@@ -154,6 +156,8 @@ class RTypeServer : public network::AsioServer {
     float _gameTime = 0.0f;
     float _endGameTimer = 0.0f;
     bool _bossSpawned = false;
+
+    uint32_t _serverSequence = 0;
 
     static constexpr float END_GAME_DELAY = 5.0f;
 };

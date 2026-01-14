@@ -1,6 +1,7 @@
-#include "AsioServer.hpp"
 #include <algorithm>
 #include <iostream>
+
+#include "AsioServer.hpp"
 
 namespace network {
 

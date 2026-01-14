@@ -1,10 +1,12 @@
 #ifndef PACKET_BUILDER_HPP
 #define PACKET_BUILDER_HPP
 
+#include <string>
+#include <vector>
+
 #include "Packet.hpp"
 #include "PacketType.hpp"
 #include "PayloadTypes.hpp"
-#include <string>
 
 namespace network {
 
@@ -84,6 +86,17 @@ class PacketBuilder {
     static Packet entityHealth(uint32_t entityId, int8_t current, int8_t max = 100) {
         Packet packet(PacketType::ENTITY_HEALTH);
         packet << payload::EntityHealth{static_cast<int32_t>(entityId), current, max};
+        return packet;
+    }
+
+    static Packet worldUpdate(const std::vector<payload::WorldUpdateEntry> &entries) {
+        Packet packet(PacketType::WORLD_UPDATE);
+        payload::WorldUpdateHeader header;
+        header.entityCount = static_cast<uint8_t>(entries.size());
+        packet << header;
+        for (const auto &entry : entries) {
+            packet << entry;
+        }
         return packet;
     }
 

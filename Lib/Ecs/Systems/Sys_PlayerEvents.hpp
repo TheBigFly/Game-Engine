@@ -7,7 +7,7 @@
 
 #ifndef SYS_PLAYEREVENTS_HPP_
 #define SYS_PLAYEREVENTS_HPP_
-#include "GraphicalLibrary.hpp"
+#include "../../Graphical/GraphicalLibrary.hpp"
 #include "ISystem.hpp"
 #include <memory>
 

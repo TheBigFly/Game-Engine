@@ -9,8 +9,8 @@
 #include "EntityFactory.hpp"
 #include "MainMenuScene.hpp"
 
-#include "../Ecs/Components/Comp_Button.hpp"
-#include "../Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Lib/Ecs/Components/Comp_Button.hpp"
+#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
 
 #include <iostream>
 

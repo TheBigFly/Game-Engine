@@ -1,11 +1,11 @@
-#include "../Ecs/Registry/Registry.hpp"
-#include "../Ecs/includes/Components.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/includes/Components.hpp"
 #include <gtest/gtest.h>
 
-#include "../Ecs/Systems/Sys_Collision.hpp"
-#include "../Ecs/Systems/Sys_Death.hpp"
-#include "../Ecs/Systems/Sys_Destruction.hpp"
-#include "../Ecs/Systems/Sys_Movement.hpp"
+#include "../Lib/Ecs/Systems/Sys_Collision.hpp"
+#include "../Lib/Ecs/Systems/Sys_Death.hpp"
+#include "../Lib/Ecs/Systems/Sys_Destruction.hpp"
+#include "../Lib/Ecs/Systems/Sys_Movement.hpp"
 
 using Position = ecs::component::Position;
 using Velocity = ecs::component::Velocity;

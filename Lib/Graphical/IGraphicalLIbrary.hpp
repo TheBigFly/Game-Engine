@@ -7,9 +7,12 @@
 
 #ifndef IGRAPHICALLIBRARY_HPP_
 #define IGRAPHICALLIBRARY_HPP_
-#include "DrawableTextures.hpp"
-#include <SFML/Graphics.hpp>
+
 #include <iostream>
+
+#include <SFML/Graphics.hpp>
+
+#include "DrawableTextures.hpp"
 
 class IGraphicalLIbrary {
   public:
