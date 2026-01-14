@@ -29,6 +29,12 @@ class Generate_Drawable {
     Drawable Generate_Missile1();
     Drawable Generate_Missile2();
     Drawable Generate_Pod_ally();
+    Drawable Generate_Wall();
+    Drawable Generate_Wall(float width, float height);
+    Drawable Generate_Obstacle();
+    Drawable Generate_Obstacle(float width, float height);
+    Drawable Generate_PowerUpHealth();
+    Drawable Generate_PowerUpWeapon();
 
   protected:
   private:

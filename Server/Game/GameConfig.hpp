@@ -75,9 +75,9 @@ constexpr uint32_t SCORE_ENEMY_BOSS = 5000;
 constexpr float WAVE_DELAY = 3.0f;
 constexpr float SPAWN_INTERVAL = 0.5f;
 
-constexpr float POWERUP_SPEED = -50.0f;
-constexpr float POWERUP_WIDTH = 24.0f;
-constexpr float POWERUP_HEIGHT = 24.0f;
+constexpr float POWERUP_SPEED = -80.0f;
+constexpr float POWERUP_WIDTH = 20.0f;
+constexpr float POWERUP_HEIGHT = 20.0f;
 constexpr int32_t POWERUP_HEALTH_AMOUNT = 30;
 constexpr float POWERUP_DROP_CHANCE = 0.15f;
 
@@ -85,6 +85,17 @@ constexpr float BOUND_LEFT = -100.0f;
 constexpr float BOUND_RIGHT = SCREEN_WIDTH + 100.0f;
 constexpr float BOUND_TOP = -50.0f;
 constexpr float BOUND_BOTTOM = SCREEN_HEIGHT + 50.0f;
+
+constexpr float SCROLL_SPEED = -100.0f;
+constexpr float OBSTACLE_SPEED = -100.0f;
+
+constexpr float WALL_DEFAULT_WIDTH = 200.0f;
+constexpr float WALL_DEFAULT_HEIGHT = 80.0f;
+constexpr int32_t WALL_HEALTH = 9999;
+
+constexpr float BLOCK_DEFAULT_WIDTH = 64.0f;
+constexpr float BLOCK_DEFAULT_HEIGHT = 64.0f;
+constexpr int32_t BLOCK_DEFAULT_HEALTH = 50;
 
 constexpr float PLAYER_DISCONNECT_TIMEOUT = 30.0f;
 constexpr uint8_t MAX_PLAYERS = 4;

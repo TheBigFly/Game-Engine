@@ -106,11 +106,13 @@ class RTypeServer : public network::AsioServer {
     void spawnPlayer(network::ClientId clientId, const std::string &name);
     void killPlayer(uint32_t playerNetId);
     void addScore(uint32_t playerNetId, uint32_t points);
+    void spawnObstacle(const ObstacleSpawn &obs);
     PlayerData *getPlayerByNetworkId(uint32_t networkId);
     PlayerData *getPlayerByClientId(network::ClientId clientId);
 
     void broadcastEntitySpawn(uint32_t netId, network::payload::EntityType type, float x, float y,
-                              float vx, float vy, int32_t health);
+                              float vx, float vy, int32_t health, float width = 0.0f,
+                              float height = 0.0f);
     void broadcastEntityDestroy(uint32_t netId);
     void broadcastEntityPosition(uint32_t netId, float x, float y, float vx, float vy);
     void broadcastEntityHealth(uint32_t netId, int32_t current, int32_t max);
@@ -159,7 +161,7 @@ class RTypeServer : public network::AsioServer {
 
     uint32_t _serverSequence = 0;
 
-    static constexpr float END_GAME_DELAY = 5.0f;
+    static constexpr float END_GAME_DELAY = 1.5f;
 };
 
 } // namespace rtype

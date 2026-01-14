@@ -229,5 +229,77 @@ Drawable Generate_Drawable::Generate_Pod_ally() {
 
     return draw;
 }
+
+Drawable Generate_Drawable::Generate_Wall() {
+    return Generate_Wall(200.0f, 80.0f);
+}
+
+Drawable Generate_Drawable::Generate_Wall(float width, float height) {
+    std::string texture_path = "Client/Assets/sprites/Wall.png";
+    int layer = 4;
+    int w = static_cast<int>(width);
+    int h = static_cast<int>(height);
+    int rect_height = h;
+    int rect_width = w;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
+    float scale = width / 800.0f;
+    Drawable draw(texture_path, layer, w, h, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+Drawable Generate_Drawable::Generate_Obstacle() {
+    return Generate_Obstacle(64.0f, 64.0f);
+}
+
+Drawable Generate_Drawable::Generate_Obstacle(float width, float height) {
+    std::string texture_path = "Client/Assets/sprites/Obstacle.png";
+    int layer = 4;
+    int w = static_cast<int>(width);
+    int h = static_cast<int>(height);
+    int rect_height = h;
+    int rect_width = w;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
+    float scale = width / 800.0f;
+    Drawable draw(texture_path, layer, w, h, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+Drawable Generate_Drawable::Generate_PowerUpHealth() {
+    std::string texture_path = "Client/Assets/sprites/PowerUp_Health.png";
+    int layer = 5;
+    int width = 20;
+    int height = 20;
+    int rect_height = 20;
+    int rect_width = 20;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
+    float scale = 0.025f;
+    Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+Drawable Generate_Drawable::Generate_PowerUpWeapon() {
+    std::string texture_path = "Client/Assets/sprites/PowerUp_Weapon.png";
+    int layer = 5;
+    int width = 20;
+    int height = 20;
+    int rect_height = 20;
+    int rect_width = 20;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
+    float scale = 0.025f;
+    Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
 } // namespace component
 } // namespace ecs

@@ -82,9 +82,11 @@ void WaitingRoomScene::onEnter(Registry &registry) {
     _chatInputEntity =
         EntityFactory::createText(registry, "", 50, 520, 0.8f, SceneType::WaitingRoom);
 
-    _lobby.onGameStart([this](uint16_t udpPort) {
-        std::cout << "[WaitingRoomScene] Game starting on UDP port " << udpPort << "!" << std::endl;
+    _lobby.onGameStart([this](uint16_t udpPort, uint8_t levelId) {
+        std::cout << "[WaitingRoomScene] Game starting on UDP port " << udpPort << " level "
+                  << (int)levelId << "!" << std::endl;
         _gamePort = udpPort;
+        _gameLevelId = levelId;
         _shouldStartGame = true;
     });
 
@@ -126,9 +128,10 @@ void WaitingRoomScene::tick_run(Registry &registry) {
     updateInputDisplay(registry);
 
     if (_shouldStartGame && _gamePort != 0) {
-        std::cout << "[WaitingRoom] Switching to GameScene..." << std::endl;
+        std::cout << "[WaitingRoom] Switching to GameScene level " << (int)_gameLevelId << "..."
+                  << std::endl;
         _sceneManager->switchScene(std::make_unique<GameScene>(
-            _graphical, _lobby, _inputManager, _factory, _host, _gamePort, _playerName));
+            _graphical, _lobby, _inputManager, _factory, _host, _gamePort, _playerName, _gameLevelId));
         return;
     }
 

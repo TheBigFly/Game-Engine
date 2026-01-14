@@ -98,6 +98,8 @@ struct EntitySpawn {
     float velocityX = 0.0f;
     float velocityY = 0.0f;
     int32_t health = 100;
+    float width = 0.0f;
+    float height = 0.0f;
 };
 
 struct EntityDestroy {

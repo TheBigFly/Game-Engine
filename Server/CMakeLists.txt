@@ -3,6 +3,7 @@ set(SERVER_SOURCES
     LobbyManager.cpp
     RTypeServer.cpp
     Game/WaveManager.cpp
+    Game/LevelLoader.cpp
     Systems/Sys_Bounds.cpp
     Systems/Sys_CleanupProcessing.cpp
     Systems/Sys_DamageProcessing.cpp
@@ -23,6 +24,8 @@ target_include_directories(R-Type_Server PRIVATE
     ${CMAKE_SOURCE_DIR}
 )
 
+find_package(nlohmann_json CONFIG REQUIRED)
+
 target_link_libraries(R-Type_Server PRIVATE
     RTypeECS
     RTypeLib
@@ -31,6 +34,7 @@ target_link_libraries(R-Type_Server PRIVATE
     asio::asio
     SFML::System
     SFML::Network
+    nlohmann_json::nlohmann_json
 )
 
 if(WIN32)

@@ -64,9 +64,10 @@ class PacketBuilder {
     }
 
     static Packet entitySpawn(uint32_t entityId, payload::EntityType type, float x, float y,
-                              float vx = 0.0f, float vy = 0.0f, int32_t health = 100) {
+                              float vx = 0.0f, float vy = 0.0f, int32_t health = 100,
+                              float width = 0.0f, float height = 0.0f) {
         Packet packet(PacketType::ENTITY_SPAWN);
-        packet << payload::EntitySpawn{entityId, type, x, y, vx, vy, health};
+        packet << payload::EntitySpawn{entityId, type, x, y, vx, vy, health, width, height};
         return packet;
     }
 

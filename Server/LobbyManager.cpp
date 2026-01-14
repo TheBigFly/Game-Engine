@@ -176,6 +176,7 @@ void LobbyManager::onLeaveLobby(network::TcpClientId clientId, network::lobby::P
 void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::Payload &payload) {
     std::cout << "[LobbyManager] onLaunchGame called by client " << clientId << std::endl;
     uint8_t lobbyId;
+    uint8_t levelId = 1;
     uint16_t gamePort;
     std::vector<std::string> playerNames;
     std::vector<network::TcpClientId> clientsInLobby;
@@ -184,7 +185,11 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
         std::lock_guard<std::mutex> lock(_lobbyMutex);
         try {
             lobbyId = payload.readU8();
-            std::cout << "[LobbyManager] Launching lobby " << (int)lobbyId << std::endl;
+            if (payload.data.size() > payload.readPos) {
+                levelId = payload.readU8();
+            }
+            std::cout << "[LobbyManager] Launching lobby " << (int)lobbyId << " with level "
+                      << (int)levelId << std::endl;
             // Lobby Exist
             if (_lobbies.find(lobbyId) == _lobbies.end())
                 return;
@@ -246,8 +251,8 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
     std::promise<bool> serverReady;
     std::future<bool> serverReadyFuture = serverReady.get_future();
 
-    std::thread gameThread([this, gamePort, lobbyId, playerNames, &serverReady]() {
-        this->runGameServerWithSignal(gamePort, lobbyId, playerNames, std::move(serverReady));
+    std::thread gameThread([this, gamePort, lobbyId, levelId, playerNames, &serverReady]() {
+        this->runGameServerWithSignal(gamePort, lobbyId, levelId, playerNames, std::move(serverReady));
     });
     gameThread.detach();
 
@@ -261,7 +266,7 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
     }
 
     // Server is ready
-    auto startPacket = network::lobby::ProtocolBuilder::gameStart(gamePort);
+    auto startPacket = network::lobby::ProtocolBuilder::gameStart(gamePort, levelId);
     for (const auto &cid : clientsInLobby) {
         send(cid, startPacket.data);
     }
@@ -270,7 +275,7 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
               << " clients" << std::endl;
 }
 
-void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
+void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId, uint8_t levelId,
                                            std::vector<std::string> playerNames,
                                            std::promise<bool> serverReady) {
     std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Thread started, creating RTypeServer..."
@@ -279,9 +284,9 @@ void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
         rtype::RTypeServer gameServer;
 
         std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Setting up game with "
-                  << playerNames.size() << " players" << std::endl;
+                  << playerNames.size() << " players on level " << (int)levelId << std::endl;
         gameServer.setExpectedPlayers(playerNames);
-        gameServer.setLevel(1);
+        gameServer.setLevel(levelId);
         gameServer.setSeed(static_cast<uint32_t>(std::time(nullptr)) + lobbyId);
 
         std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Starting UDP server on port " << port

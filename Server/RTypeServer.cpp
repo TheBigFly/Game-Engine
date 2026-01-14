@@ -109,6 +109,8 @@ bool RTypeServer::start(uint16_t port) {
     if (!network::AsioServer::start(port))
         return false;
 
+    _waveManager.setObstacleCallback([this](const ObstacleSpawn &obs) { spawnObstacle(obs); });
+
     _waveManager.loadLevel(_levelId);
     _context.gameState = GameState::WAITING_PLAYERS;
     std::cout << "[RTypeServer] Started on port " << port << std::endl;
@@ -550,8 +552,9 @@ uint8_t RTypeServer::getAlivePlayerCount() const {
 }
 
 void RTypeServer::broadcastEntitySpawn(uint32_t netId, network::payload::EntityType type, float x,
-                                       float y, float vx, float vy, int32_t health) {
-    auto packet = network::PacketBuilder::entitySpawn(netId, type, x, y, vx, vy, health);
+                                       float y, float vx, float vy, int32_t health, float width,
+                                       float height) {
+    auto packet = network::PacketBuilder::entitySpawn(netId, type, x, y, vx, vy, health, width, height);
     packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
@@ -636,6 +639,28 @@ void RTypeServer::sendGameStateToClient(network::ClientId clientId) {
 size_t RTypeServer::findEntityByNetworkId(uint32_t networkId) const {
     auto it = _networkToEntity.find(networkId);
     return (it != _networkToEntity.end()) ? it->second : SIZE_MAX;
+}
+
+void RTypeServer::spawnObstacle(const ObstacleSpawn &obs) {
+    size_t entity = _registry.spawn_entity();
+    uint32_t netId = _nextNetworkId++;
+
+    _registry.add_component(entity, ecs::component::Position{obs.x, obs.y});
+    _registry.add_component(entity, ecs::component::Velocity{config::OBSTACLE_SPEED, 0});
+    _registry.add_component(entity, ecs::component::Health{obs.health, obs.health});
+    _registry.add_component(entity, ecs::component::NetworkId{netId});
+    _registry.add_component(entity, ecs::component::EntityTypeComp{obs.type});
+    _registry.add_component(entity, ecs::component::Collision{obs.width, obs.height});
+
+    if (obs.type == network::payload::EntityType::OBSTACLE) {
+        _registry.add_component(entity, ecs::component::Destructible{});
+    }
+
+    _networkToEntity[netId] = entity;
+    _entityTypes[netId] = obs.type;
+
+    broadcastEntitySpawn(netId, obs.type, obs.x, obs.y, config::OBSTACLE_SPEED, 0, obs.health,
+                         obs.width, obs.height);
 }
 
 } // namespace rtype

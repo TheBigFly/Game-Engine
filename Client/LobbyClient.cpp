@@ -236,10 +236,11 @@ void LobbyClient::handleJoinLobbyResponse(network::lobby::Payload &payload) {
 }
 
 void LobbyClient::handleGameStart(network::lobby::Payload &payload) {
-    uint16_t udpPort = network::lobby::ProtocolReader::readGameStart(payload);
-    std::cout << "[LobbyClient] Game starting on UDP port " << udpPort << std::endl;
+    auto gameData = network::lobby::ProtocolReader::readGameStart(payload);
+    std::cout << "[LobbyClient] Game starting on UDP port " << gameData.udpPort << " with level "
+              << (int)gameData.levelId << std::endl;
     if (_gameStartCallback) {
-        _gameStartCallback(udpPort);
+        _gameStartCallback(gameData.udpPort, gameData.levelId);
     }
 }
 
