@@ -6,7 +6,7 @@
 */
 
 #include "Sys_EnemyAI.hpp"
-#include "../Behaviors/BehaviorRegistry.hpp"
+#include "../Game/Behaviors/BehaviorRegistry.hpp"
 #include "../Game/EnemyConfig.hpp"
 #include "../Lib/Ecs/Components/Comp_EntityType.hpp"
 #include "../Lib/Ecs/Components/Comp_NetworkId.hpp"
