@@ -4,6 +4,11 @@ set(SERVER_SOURCES
     RTypeServer.cpp
     Game/WaveManager.cpp
     Game/LevelLoader.cpp
+    Behaviors/LinearBehavior.cpp
+    Behaviors/ZigzagBehavior.cpp
+    Behaviors/ShooterBehavior.cpp
+    Behaviors/BossBehavior.cpp
+    Behaviors/BehaviorRegistry.cpp
     Systems/Sys_Bounds.cpp
     Systems/Sys_CleanupProcessing.cpp
     Systems/Sys_DamageProcessing.cpp

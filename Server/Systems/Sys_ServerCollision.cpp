@@ -1,4 +1,5 @@
 #include "Sys_ServerCollision.hpp"
+#include "../Game/EnemyConfig.hpp"
 #include "../Game/GameConfig.hpp"
 #include "../Lib/Ecs/Components/Comp_Collision.hpp"
 #include "../Lib/Ecs/Components/Comp_Damage.hpp"
@@ -139,65 +140,16 @@ bool ServerCollision::checkAABB(float x1, float y1, float w1, float h1, float x2
 
 void ServerCollision::getSizeForType(network::payload::EntityType type, float &width,
                                      float &height) {
-    using ET = network::payload::EntityType;
-    switch (type) {
-        case ET::PLAYER:
-            width = config::PLAYER_WIDTH;
-            height = config::PLAYER_HEIGHT;
-            break;
-        case ET::PLAYER_MISSILE:
-        case ET::PLAYER_LASER:
-            width = config::MISSILE_WIDTH;
-            height = config::MISSILE_HEIGHT;
-            break;
-        case ET::ENEMY_BASIC:
-            width = config::ENEMY_BASIC_WIDTH;
-            height = config::ENEMY_BASIC_HEIGHT;
-            break;
-        case ET::ENEMY_FAST:
-            width = config::ENEMY_FAST_HEIGHT;
-            height = config::ENEMY_FAST_HEIGHT;
-            break;
-        case ET::ENEMY_TANK:
-            width = config::ENEMY_TANK_WIDTH;
-            height = config::ENEMY_TANK_HEIGHT;
-            break;
-        case ET::ENEMY_SHOOTER:
-            width = config::ENEMY_BASIC_WIDTH;
-            height = config::ENEMY_BASIC_HEIGHT;
-            break;
-        case ET::ENEMY_BOSS:
-            width = config::ENEMY_BOSS_WIDTH;
-            height = config::ENEMY_BOSS_HEIGHT;
-            break;
-        case ET::ENEMY_MISSILE:
-        case ET::ENEMY_LASER:
-            width = config::MISSILE_WIDTH;
-            height = config::MISSILE_HEIGHT;
-            break;
-        case ET::POWERUP_HEALTH:
-        case ET::POWERUP_WEAPON:
-        case ET::POWERUP_SHIELD:
-        case ET::POWERUP_SPEED:
-            width = config::POWERUP_WIDTH;
-            height = config::POWERUP_HEIGHT;
-            break;
-        default:
-            width = 32.0f;
-            height = 32.0f;
-    }
+    const auto &configRegistry = EntityConfigRegistry::getInstance();
+    const auto &config = configRegistry.getConfig(type);
+    width = config.width;
+    height = config.height;
 }
 
 int32_t ServerCollision::getDamageForType(network::payload::EntityType type) {
-    using ET = network::payload::EntityType;
-    switch (type) {
-        case ET::PLAYER_MISSILE:
-            return config::MISSILE_DAMAGE;
-        case ET::ENEMY_MISSILE:
-            return config::ENEMY_MISSILE_DAMAGE;
-        default:
-            return 10;
-    }
+    const auto &configRegistry = EntityConfigRegistry::getInstance();
+    const auto &config = configRegistry.getConfig(type);
+    return config.damage;
 }
 
 bool ServerCollision::shouldCollide(network::payload::EntityType typeA,
