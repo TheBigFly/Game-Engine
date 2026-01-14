@@ -35,7 +35,7 @@ inline const char *getClientName(const network::lobby::LobbyData &lobby, int ind
 class LobbyClient : public network::AsioTcpClient {
   public:
     using LobbyJoinedCallback = std::function<void(const network::lobby::LobbyData &)>;
-    using GameStartCallback = std::function<void(uint16_t udpPort)>;
+    using GameStartCallback = std::function<void(uint16_t udpPort, uint8_t levelId)>;
     using LobbyListCallback = std::function<void(const std::vector<network::lobby::LobbyData> &)>;
     using LobbyDeletedCallback = std::function<void()>;
     using LobbyChatCallback = std::function<void(const std::string &, const std::string &)>;

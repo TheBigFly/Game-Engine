@@ -7,6 +7,7 @@
 
 #include "GameResultScene.hpp"
 #include "EntityFactory.hpp"
+#include "GameScene.hpp"
 #include "MainMenuScene.hpp"
 
 #include "../Lib/Ecs/Components/Comp_Button.hpp"
@@ -21,20 +22,30 @@ namespace Key = graphical_rtype::Key;
 
 namespace {
 constexpr int BTN_BACK_TO_MENU = 1;
+constexpr int BTN_NEXT_LEVEL = 2;
+constexpr uint8_t MAX_LEVEL = 3;
 } // namespace
 
 GameResultScene::GameResultScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
                                  InputManager &inputManager, network::INetworkFactory &factory,
                                  const std::string &host, GameResultType resultType,
-                                 int32_t finalScore)
+                                 int32_t finalScore, uint8_t currentLevel)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
-      _host(host), _resultType(resultType), _finalScore(finalScore) {
+      _host(host), _resultType(resultType), _finalScore(finalScore), _currentLevel(currentLevel) {
     _inputManager.trackKey(Key::Escape);
     _inputManager.trackKey(Key::Enter);
 }
 
 void GameResultScene::onEnter(Registry &registry) {
     std::cout << "Entering Game Result Scene" << std::endl;
+
+    _lobby.onGameStart([this](uint16_t udpPort, uint8_t levelId) {
+        std::cout << "[GameResult] Game starting on port " << udpPort << " level " << (int)levelId
+                  << std::endl;
+        _nextGamePort = udpPort;
+        _nextLevelId = levelId;
+        _shouldStartNextGame = true;
+    });
 
     using namespace ecs::component;
 
@@ -58,7 +69,11 @@ void GameResultScene::onEnter(Registry &registry) {
     switch (_resultType) {
         case GameResultType::Victory:
             title = "VICTORY!";
-            message = "Congratulations! You defeated the boss!";
+            if (_currentLevel < MAX_LEVEL) {
+                message = "Level " + std::to_string(_currentLevel) + " completed!";
+            } else {
+                message = "Congratulations! You beat the game!";
+            }
             break;
         case GameResultType::Defeat:
             title = "DEFEAT";
@@ -70,29 +85,73 @@ void GameResultScene::onEnter(Registry &registry) {
             break;
     }
 
-    _titleEntity = EntityFactory::createText(registry, title, centerX(title, 2.5f), 150, 2.5f,
+    _titleEntity = EntityFactory::createText(registry, title, centerX(title, 2.5f), 120, 2.5f,
                                              SceneType::GameResult);
 
     std::string scoreText = "Final Score: " + std::to_string(_finalScore);
     _scoreEntity = EntityFactory::createText(registry, scoreText, centerX(scoreText, 1.5f) + 40.0f,
-                                             250, 1.5f, SceneType::GameResult);
+                                             220, 1.5f, SceneType::GameResult);
 
     _messageEntity = EntityFactory::createText(registry, message, centerX(message, 1.0f) + 60.0f,
-                                               320, 1.0f, SceneType::GameResult);
+                                               290, 1.0f, SceneType::GameResult);
 
-    _backButtonEntity =
-        EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, 420, BTN_BACK_TO_MENU,
-                                    buttonWidth, 50, SceneType::GameResult);
+    if (_resultType == GameResultType::Victory && _currentLevel < MAX_LEVEL) {
+        std::string nextLevelText = "Next Level (" + std::to_string(_currentLevel + 1) + ")";
+        _nextLevelButtonEntity =
+            EntityFactory::createButton(registry, nextLevelText, buttonCenterX, 370, BTN_NEXT_LEVEL,
+                                        buttonWidth, 50, SceneType::GameResult);
+
+        _backButtonEntity =
+            EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, 440,
+                                        BTN_BACK_TO_MENU, buttonWidth, 50, SceneType::GameResult);
+    } else {
+        _backButtonEntity =
+            EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, 400,
+                                        BTN_BACK_TO_MENU, buttonWidth, 50, SceneType::GameResult);
+    }
 }
 
 void GameResultScene::onExit(Registry &registry) {
     std::cout << "Exiting Game Result Scene" << std::endl;
+    _lobby.onGameStart(nullptr);
 }
 
 void GameResultScene::tick_run(Registry &registry) {
-    if (_inputManager.isKeyJustPressed(Key::Escape) || _inputManager.isKeyJustPressed(Key::Enter)) {
+    _lobby.update();
+
+    if (_shouldStartNextGame && _nextGamePort != 0) {
+        std::cout << "[GameResult] Switching to GameScene level " << (int)_nextLevelId << std::endl;
+        _sceneManager->switchScene(std::make_unique<GameScene>(
+            _graphical, _lobby, _inputManager, _factory, _host, _nextGamePort,
+            _lobby.getPlayerName(), _nextLevelId, _finalScore));
+        return;
+    }
+
+    if (_waitingForNextLevel) {
+        _graphical.drawText("Starting next level...", 280, 500, 1.2f, 255, 255, 0);
+    }
+
+    if (_inputManager.isKeyJustPressed(Key::Escape)) {
+        const auto *lobby = _lobby.getCurrentLobby();
+        if (lobby) {
+            _lobby.leaveLobby(lobby->id);
+        }
         _sceneManager->switchScene(
             std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+        return;
+    }
+
+    if (_inputManager.isKeyJustPressed(Key::Enter) && !_waitingForNextLevel) {
+        if (_resultType == GameResultType::Victory && _currentLevel < MAX_LEVEL) {
+            startNextLevel();
+        } else {
+            const auto *lobby = _lobby.getCurrentLobby();
+            if (lobby) {
+                _lobby.leaveLobby(lobby->id);
+            }
+            _sceneManager->switchScene(
+                std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+        }
         return;
     }
 
@@ -109,15 +168,53 @@ void GameResultScene::handleButtonClicks(Registry &registry) {
         buttons[i]->wasClicked = false;
 
         switch (buttons[i]->buttonId) {
-            case BTN_BACK_TO_MENU:
+            case BTN_BACK_TO_MENU: {
                 std::cout << "Back to Menu clicked!" << std::endl;
+                const auto *lobby = _lobby.getCurrentLobby();
+                if (lobby) {
+                    _lobby.leaveLobby(lobby->id);
+                }
                 _sceneManager->switchScene(std::make_unique<MainMenuScene>(
                     _graphical, _lobby, _inputManager, _factory, _host));
+                return;
+            }
+
+            case BTN_NEXT_LEVEL:
+                if (!_waitingForNextLevel) {
+                    std::cout << "Next Level clicked!" << std::endl;
+                    startNextLevel();
+                }
                 return;
 
             default:
                 break;
         }
+    }
+}
+
+void GameResultScene::startNextLevel() {
+    uint8_t nextLevel = _currentLevel + 1;
+    if (nextLevel > MAX_LEVEL) {
+        const auto *lobby = _lobby.getCurrentLobby();
+        if (lobby) {
+            _lobby.leaveLobby(lobby->id);
+        }
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+        return;
+    }
+
+    const auto *lobby = _lobby.getCurrentLobby();
+    if (lobby) {
+        _waitingForNextLevel = true;
+        std::cout << "[GameResult] Starting level " << (int)nextLevel << ", please wait..."
+                  << std::endl;
+        auto payload = network::lobby::ProtocolBuilder::launchGame(lobby->id, nextLevel);
+        _lobby.send(payload.data);
+    } else {
+        std::cout << "[GameResult] No lobby found, returning to menu" << std::endl;
+        _sceneManager->switchScene(
+            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
     }
 }
 } // namespace scene

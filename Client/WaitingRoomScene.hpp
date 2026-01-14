@@ -44,6 +44,7 @@ class WaitingRoomScene : public IScene {
     bool _shouldStartGame = false;
     bool _shouldReturnToMenu = false;
     uint16_t _gamePort = 0;
+    uint8_t _gameLevelId = 1;
 
     size_t _titleEntity = 0;
     size_t _lobbyIdEntity = 0;

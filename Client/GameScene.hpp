@@ -27,7 +27,8 @@ class GameScene : public IScene {
   public:
     GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
               InputManager &inputManager, network::INetworkFactory &factory,
-              const std::string &host, uint16_t port, const std::string &playerName);
+              const std::string &host, uint16_t port, const std::string &playerName,
+              uint8_t levelId = 1, int32_t initialScore = 0);
     ~GameScene() override = default;
 
     void tick_run(Registry &registry) override;
@@ -64,6 +65,8 @@ class GameScene : public IScene {
     bool _gameEnded = false;
     bool _victory = false;
     bool _disconnected = false;
+
+    uint8_t _levelId = 1;
 };
 } // namespace scene
 } // namespace ecs

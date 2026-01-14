@@ -22,9 +22,10 @@ namespace Key = graphical_rtype::Key;
 
 GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
                      InputManager &inputManager, network::INetworkFactory &factory,
-                     const std::string &host, uint16_t port, const std::string &playerName)
+                     const std::string &host, uint16_t port, const std::string &playerName,
+                     uint8_t levelId, int32_t initialScore)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
-      _host(host), _port(port), _playerName(playerName) {
+      _host(host), _port(port), _playerName(playerName), _levelId(levelId), _currentScore(initialScore) {
     _inputManager.trackKey(Key::Escape);
     _inputManager.trackKey('W');
     _inputManager.trackKey('A');
@@ -104,18 +105,20 @@ void GameScene::tick_run(Registry &registry) {
         }
         _sceneManager->switchScene(
             std::make_unique<GameResultScene>(_graphical, _lobby, _inputManager, _factory, _host,
-                                              GameResultType::Disconnected, _currentScore));
+                                              GameResultType::Disconnected, _currentScore, _levelId));
         return;
     }
 
     if (_gameEnded) {
-        const auto *lobby = _lobby.getCurrentLobby();
-        if (lobby) {
-            _lobby.leaveLobby(lobby->id);
-        }
         GameResultType resultType = _victory ? GameResultType::Victory : GameResultType::Defeat;
+        if (!_victory) {
+            const auto *lobby = _lobby.getCurrentLobby();
+            if (lobby) {
+                _lobby.leaveLobby(lobby->id);
+            }
+        }
         _sceneManager->switchScene(std::make_unique<GameResultScene>(
-            _graphical, _lobby, _inputManager, _factory, _host, resultType, _currentScore));
+            _graphical, _lobby, _inputManager, _factory, _host, resultType, _currentScore, _levelId));
         return;
     }
 }

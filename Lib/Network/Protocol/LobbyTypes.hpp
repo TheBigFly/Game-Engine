@@ -173,9 +173,10 @@ class ProtocolBuilder {
     }
 
     // 5. Game Start (Push)
-    static Payload gameStart(uint16_t udpPort) {
+    static Payload gameStart(uint16_t udpPort, uint8_t levelId = 1) {
         Payload p(CommandType::GAME_START);
         p.writeU16(udpPort);
+        p.writeU8(levelId);
         return p;
     }
 
@@ -187,9 +188,10 @@ class ProtocolBuilder {
     }
 
     // 7. Launch Game (Request)
-    static Payload launchGame(uint8_t lobbyId) {
+    static Payload launchGame(uint8_t lobbyId, uint8_t levelId = 1) {
         Payload p(CommandType::LAUNCH_GAME);
         p.writeU8(lobbyId);
+        p.writeU8(levelId);
         return p;
     }
 
@@ -273,8 +275,17 @@ class ProtocolReader {
         return status == static_cast<uint8_t>(ResponseStatus::OK);
     }
 
-    // 5. Game Start [0x05, UDP Port]
-    static uint16_t readGameStart(Payload &p) { return p.readU16(); }
+    // 5. Game Start [0x05, UDP Port, LevelId]
+    struct GameStartData {
+        uint16_t udpPort;
+        uint8_t levelId;
+    };
+    static GameStartData readGameStart(Payload &p) {
+        GameStartData data;
+        data.udpPort = p.readU16();
+        data.levelId = (p.data.size() > p.readPos) ? p.readU8() : 1;
+        return data;
+    }
 
     // 6. Game End [0x06, Result]
     static GameResult readGameEnd(Payload &p) {

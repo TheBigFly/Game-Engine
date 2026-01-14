@@ -68,7 +68,7 @@ class LobbyManager : public network::AsioTcpServer {
     void removePlayerFromLobby(network::TcpClientId clientId);
 
     // Running game
-    void runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
+    void runGameServerWithSignal(uint16_t port, uint8_t lobbyId, uint8_t levelId,
                                  std::vector<std::string> playerNames,
                                  std::promise<bool> serverReady);
     void setLobbyStatus(uint8_t lobbyId, network::lobby::ServerStatus status);

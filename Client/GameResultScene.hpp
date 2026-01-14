@@ -26,7 +26,8 @@ class GameResultScene : public IScene {
   public:
     GameResultScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
                     InputManager &inputManager, network::INetworkFactory &factory,
-                    const std::string &host, GameResultType resultType, int32_t finalScore);
+                    const std::string &host, GameResultType resultType, int32_t finalScore,
+                    uint8_t currentLevel = 1);
     ~GameResultScene() override = default;
 
     void tick_run(Registry &registry) override;
@@ -37,6 +38,7 @@ class GameResultScene : public IScene {
 
   private:
     void handleButtonClicks(Registry &registry);
+    void startNextLevel();
 
     graphical_rtype::GraphicalLibrary &_graphical;
     LobbyClient &_lobby;
@@ -47,11 +49,18 @@ class GameResultScene : public IScene {
 
     GameResultType _resultType;
     int32_t _finalScore;
+    uint8_t _currentLevel;
 
     size_t _titleEntity = 0;
     size_t _scoreEntity = 0;
     size_t _messageEntity = 0;
     size_t _backButtonEntity = 0;
+    size_t _nextLevelButtonEntity = 0;
+
+    bool _shouldStartNextGame = false;
+    bool _waitingForNextLevel = false;
+    uint16_t _nextGamePort = 0;
+    uint8_t _nextLevelId = 1;
 };
 } // namespace scene
 } // namespace ecs
