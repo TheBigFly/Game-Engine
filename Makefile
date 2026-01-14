@@ -15,6 +15,7 @@ DEPS_DNF    = gcc-c++ make cmake git curl zip unzip tar pkgconf-pkg-config \
 ifeq ($(OS),Windows_NT)
     NAME         = $(NAME_RAW).exe
     SNAME        = $(NAME_RAW)_Server.exe
+    B_SNAME      = Bomberman_server.exe
     GEN          = "MinGW Makefiles"
     TRIPLET      = x64-mingw-dynamic
     HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-mingw-dynamic
@@ -29,6 +30,7 @@ else
     CHECK_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) --dry-run --Werror -style=file
     NAME         = $(NAME_RAW)
     SNAME        = $(NAME_RAW)_Server
+    B_SNAME      = Bomberman_server
     GEN          = "Unix Makefiles"
 
     ifeq ($(UNAME_S),Darwin)
@@ -43,7 +45,6 @@ else
         endif
         DEPS_CMD = brew install cmake pkg-config
     else
-        # Linux support
         TRIPLET      = x64-linux
         HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-linux
         HAS_DNF := $(shell command -v dnf 2> /dev/null)
@@ -74,8 +75,9 @@ build:
 	@echo "Compilation du JEU..."
 	cmake --build $(BUILD_DIR) --parallel
 	cmake -E copy_if_different $(BUILD_DIR)/$(NAME) .
-ifeq ($(OS),Windows_NT)
 	cmake -E copy_if_different $(BUILD_DIR)/Server/$(SNAME) .
+	cmake -E copy_if_different $(BUILD_DIR)/Bomberman/$(B_SNAME) .
+ifeq ($(OS),Windows_NT)
 	cmd /c "copy /Y build\*.dll ."
 endif
 
@@ -84,6 +86,9 @@ run:
 
 serv:
 	./$(BUILD_DIR)/Server/$(SNAME)
+
+bomb_serv:
+	./$(B_SNAME)
 
 config_tests:
 	@echo "Configuration TESTS..."
@@ -125,6 +130,7 @@ fclean: clean
 	cmake -E remove -f $(NAME)
 	cmake -E remove -f $(NAME_RAW)_Server.exe
 	cmake -E remove -f $(NAME_RAW)_Server
+	cmake -E remove -f $(B_SNAME)
 	cmake -E remove -f coverage.html
 ifeq ($(OS),Windows_NT)
 	-cmd /c "del /Q *.dll *.a 2>nul"
@@ -132,4 +138,4 @@ endif
 
 re: fclean config build
 
-.PHONY: all deps config build run serv config_tests build_tests tests_run coverage install_gcovr style check-style clean fclean re
+.PHONY: all deps config build run serv bomb_serv config_tests build_tests tests_run coverage install_gcovr style check-style clean fclean re

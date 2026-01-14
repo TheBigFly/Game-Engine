@@ -149,8 +149,8 @@ void GameResultScene::tick_run(Registry &registry) {
             if (lobby) {
                 _lobby.leaveLobby(lobby->id);
             }
-            _sceneManager->switchScene(
-                std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+            _sceneManager->switchScene(std::make_unique<MainMenuScene>(
+                _graphical, _lobby, _inputManager, _factory, _host));
         }
         return;
     }

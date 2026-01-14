@@ -252,7 +252,8 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
     std::future<bool> serverReadyFuture = serverReady.get_future();
 
     std::thread gameThread([this, gamePort, lobbyId, levelId, playerNames, &serverReady]() {
-        this->runGameServerWithSignal(gamePort, lobbyId, levelId, playerNames, std::move(serverReady));
+        this->runGameServerWithSignal(gamePort, lobbyId, levelId, playerNames,
+                                      std::move(serverReady));
     });
     gameThread.detach();
 

@@ -100,8 +100,7 @@ void ServerCollision::tick_run(Registry &registry) {
                 event.destroyA = true;
             } else if (isPowerup(typeB) && isPlayer(typeA)) {
                 event.destroyB = true;
-            }
-            else if (isObstacle(typeA) && isPlayer(typeB)) {
+            } else if (isObstacle(typeA) && isPlayer(typeB)) {
                 event.damageToB = 9999;
             } else if (isObstacle(typeB) && isPlayer(typeA)) {
                 event.damageToA = 9999;

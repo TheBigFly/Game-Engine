@@ -1,26 +1,30 @@
 #include <gtest/gtest.h>
 #include <map>
 
-namespace boost { namespace asio { class io_context {}; } }
+namespace boost {
+namespace asio {
+class io_context {};
+} // namespace asio
+} // namespace boost
 
 #include "../Client/CreateLobbyScene.hpp"
+#include "../Client/InputManager.hpp"
 #include "../Client/SceneManager.hpp"
-#include "../Lib/Ecs/Registry/Registry.hpp"
 #include "../Lib/Ecs/Components/Comp_Button.hpp"
-#include "../Lib/Ecs/Components/Comp_Position.hpp"
-#include "../Lib/Ecs/Components/Comp_Text.hpp"
 #include "../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
 #include "../Lib/Ecs/Components/Comp_Scrolling.hpp"
-#include "../Client/InputManager.hpp"
+#include "../Lib/Ecs/Components/Comp_Text.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
 
 using namespace ecs;
 
 class MockGraphicalCLS : public graphical_rtype::GraphicalLibrary {
-public:
+  public:
     std::map<int, bool> keys;
 
-    std::pair<unsigned int, unsigned int> getWindowSize() { return {800, 600}; } 
+    std::pair<unsigned int, unsigned int> getWindowSize() { return {800, 600}; }
     void closeWindow() override {}
     void clear() {}
     void display() {}
@@ -28,11 +32,11 @@ public:
 
     bool isBeingPressed(int key) override { return keys[key]; }
     bool isMouseButtonPressed(int) override { return false; }
-    std::pair<int, int> getMousePosition() override { return {0,0}; }
+    std::pair<int, int> getMousePosition() override { return {0, 0}; }
 };
 
 class MockNetworkFactoryCLS : public network::INetworkFactory {
-public:
+  public:
     network::IClientPtr createClient() override { return nullptr; }
     network::IServerPtr createServer() override { return nullptr; }
     network::ITcpClientPtr createTcpClient() override { return nullptr; }
@@ -40,23 +44,23 @@ public:
 };
 
 class MockLobbyClientCLS : public LobbyClient {
-public:
+  public:
     explicit MockLobbyClientCLS(network::INetworkFactory &f) : LobbyClient(f) {}
     bool isConnected() const override { return true; }
-    
+
     bool createLobbyCalled = false;
-    void createLobby(const std::string&) { createLobbyCalled = true; }
+    void createLobby(const std::string &) { createLobbyCalled = true; }
 };
 
 class CreateLobbySceneTest : public ::testing::Test {
-protected:
+  protected:
     Registry registry;
     MockGraphicalCLS graphical;
     MockNetworkFactoryCLS netFactory;
     MockLobbyClientCLS lobbyClient{netFactory};
     InputManager inputManager{graphical};
-    ecs::scene::CreateLobbyScene* scene;
-    SceneManager* sceneManager;
+    ecs::scene::CreateLobbyScene *scene;
+    SceneManager *sceneManager;
 
     void SetUp() override {
         registry.register_component<ecs::component::Button>();
@@ -67,7 +71,8 @@ protected:
         registry.register_component<ecs::component::Scrolling>();
 
         sceneManager = new SceneManager(registry);
-        scene = new ecs::scene::CreateLobbyScene(graphical, lobbyClient, inputManager, netFactory, "127.0.0.1");
+        scene = new ecs::scene::CreateLobbyScene(graphical, lobbyClient, inputManager, netFactory,
+                                                 "127.0.0.1");
         scene->setSceneManager(sceneManager);
     }
 
@@ -80,22 +85,24 @@ protected:
 TEST_F(CreateLobbySceneTest, Initialization) {
     scene->onEnter(registry);
 
-    auto& texts = registry.get_components<ecs::component::Text>();
+    auto &texts = registry.get_components<ecs::component::Text>();
     int count = 0;
-    for(auto& t : texts) if(t.has_value()) count++;
-    
+    for (auto &t : texts)
+        if (t.has_value())
+            count++;
+
     EXPECT_GE(count, 3);
 }
 
 TEST_F(CreateLobbySceneTest, SubmitLobbyCreation) {
     scene->onEnter(registry);
-    
+
     graphical.keys['A'] = true;
     inputManager.update();
     scene->tick_run(registry);
     graphical.keys['A'] = false;
     inputManager.update();
-    
+
     graphical.keys[graphical_rtype::Key::Enter] = true;
     inputManager.update();
     scene->tick_run(registry);

@@ -1,22 +1,18 @@
-#include <gtest/gtest.h>
-#include <unordered_map>
 #include "../Client/InputManager.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
+#include <gtest/gtest.h>
+#include <unordered_map>
 
 class MockGraphicalInput : public graphical_rtype::GraphicalLibrary {
-public:
+  public:
     std::unordered_map<int, bool> keys;
     std::unordered_map<int, bool> buttons;
 
-    bool isBeingPressed(int key) override {
-        return keys[key]; 
-    }
+    bool isBeingPressed(int key) override { return keys[key]; }
 
-    bool isMouseButtonPressed(int btn) override {
-        return buttons[btn];
-    }
-    
-    std::pair<int, int> getMousePosition() override { return {0,0}; }
+    bool isMouseButtonPressed(int btn) override { return buttons[btn]; }
+
+    std::pair<int, int> getMousePosition() override { return {0, 0}; }
 
     void clear() {}
     void display() {}
@@ -24,39 +20,35 @@ public:
 };
 
 class InputManagerTest : public ::testing::Test {
-protected:
+  protected:
     MockGraphicalInput mockGraph;
-    InputManager* inputManager;
+    InputManager *inputManager;
 
-    void SetUp() override {
-        inputManager = new InputManager(mockGraph);
-    }
+    void SetUp() override { inputManager = new InputManager(mockGraph); }
 
-    void TearDown() override {
-        delete inputManager;
-    }
+    void TearDown() override { delete inputManager; }
 };
 
 TEST_F(InputManagerTest, KeyLifecycle_PressedHeldReleased) {
-    int keyA = 0; 
+    int keyA = 0;
     inputManager->trackKey(keyA);
 
     inputManager->update();
     EXPECT_FALSE(inputManager->isKeyJustPressed(keyA));
     EXPECT_FALSE(inputManager->isKeyHeld(keyA));
 
-    mockGraph.keys[keyA] = true; 
+    mockGraph.keys[keyA] = true;
     inputManager->update();
-    EXPECT_TRUE(inputManager->isKeyJustPressed(keyA)); 
-    EXPECT_TRUE(inputManager->isKeyHeld(keyA)); 
+    EXPECT_TRUE(inputManager->isKeyJustPressed(keyA));
+    EXPECT_TRUE(inputManager->isKeyHeld(keyA));
 
     inputManager->update();
-    EXPECT_FALSE(inputManager->isKeyJustPressed(keyA)); 
-    EXPECT_TRUE(inputManager->isKeyHeld(keyA)); 
+    EXPECT_FALSE(inputManager->isKeyJustPressed(keyA));
+    EXPECT_TRUE(inputManager->isKeyHeld(keyA));
 
     mockGraph.keys[keyA] = false;
     inputManager->update();
-    EXPECT_TRUE(inputManager->isKeyJustReleased(keyA)); 
+    EXPECT_TRUE(inputManager->isKeyJustReleased(keyA));
     EXPECT_FALSE(inputManager->isKeyHeld(keyA));
 }
 
