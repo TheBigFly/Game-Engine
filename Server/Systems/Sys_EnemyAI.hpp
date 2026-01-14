@@ -1,3 +1,10 @@
+/*
+** EPITECH PROJECT, 2025
+** RType
+** File description:
+** Sys_EnemyAI - Enemy AI system using behavior registry
+*/
+
 #ifndef SYS_ENEMY_AI_HPP
 #define SYS_ENEMY_AI_HPP
 
@@ -7,7 +14,6 @@
 #include <cstdint>
 #include <functional>
 #include <random>
-#include <unordered_map>
 
 namespace rtype {
 namespace system {
@@ -25,21 +31,14 @@ class EnemyAI : public ISystem {
     void setContext(ServerContext *ctx) { _context = ctx; }
 
   private:
-    void updateBasicEnemy(Registry &registry, size_t entity);
-    void updateFastEnemy(Registry &registry, size_t entity);
-    void updateTankEnemy(Registry &registry, size_t entity);
-    void updateShooterEnemy(Registry &registry, size_t entity, uint32_t netId);
-    void updateBossEnemy(Registry &registry, size_t entity, uint32_t netId);
-
     EnemyShootCallback _shootCallback;
     ServerContext *_context = nullptr;
 
     std::mt19937 _rng;
     std::uniform_real_distribution<float> _shootChance;
-    std::unordered_map<size_t, float> _shootCooldowns;
 };
 
 } // namespace system
 } // namespace rtype
 
-#endif
+#endif // SYS_ENEMY_AI_HPP
