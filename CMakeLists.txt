@@ -21,7 +21,6 @@ endif()
 find_package(asio CONFIG REQUIRED)
 find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Network)
 
-add_subdirectory(Ecs)
 add_subdirectory(Server)
 add_subdirectory(Client)
 add_subdirectory(Lib)
@@ -81,11 +80,11 @@ add_executable(r-type_tests
     tests/UnitTests_SystemManager.cpp
     tests/UnitTests_Input.cpp
     
-    Ecs/Systems/Sys_Movement.cpp
-    Ecs/Systems/Sys_Collision.cpp
-    Ecs/Systems/Sys_Death.cpp
-    Ecs/Systems/Sys_Destruction.cpp
-    Ecs/Systems/Manager/System_Manager.cpp
+    Lib/Ecs/Systems/Sys_Movement.cpp
+    Lib/Ecs/Systems/Sys_Collision.cpp
+    Lib/Ecs/Systems/Sys_Death.cpp
+    Lib/Ecs/Systems/Sys_Destruction.cpp
+    Lib/Ecs/Systems/Manager/System_Manager.cpp
 )
 
 target_link_libraries(r-type_tests PRIVATE

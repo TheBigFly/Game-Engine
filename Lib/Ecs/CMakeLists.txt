@@ -8,5 +8,3 @@ add_subdirectory(Components)
 add_subdirectory(includes)
 add_subdirectory(Registry)
 add_subdirectory(Systems)
-
-target_link_libraries(RTypeECS PRIVATE ClientLib)
