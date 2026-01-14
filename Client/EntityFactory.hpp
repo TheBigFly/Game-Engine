@@ -37,6 +37,10 @@ class EntityFactory {
                                int width, int height, int rectWidth, int rectHeight, int rectX,
                                int rectY, int layer, float scale, component::SceneType scene);
 
+    static size_t createButtonSprite(Registry &registry, const std::string &texturePath, float x, float y,
+                               int width, int height, int rectWidth, int rectHeight, int rectX,
+                               int rectY, int layer, float scale, component::SceneType scene);
+
     static size_t createBackground(Registry &registry, const std::string &texturePath, float x,
                                    float y, int width, int height, float speedX,
                                    float resetThreshold, float resetOffset,
