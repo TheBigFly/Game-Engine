@@ -1,9 +1,9 @@
 #ifndef SYS_WAVE_SPAWNER_HPP
 #define SYS_WAVE_SPAWNER_HPP
 
-#include "../Lib/Ecs/Systems/ISystem.hpp"
 #include "../../Network/Protocol/PayloadTypes.hpp"
 #include "../Game/WaveManager.hpp"
+#include "../Lib/Ecs/Systems/ISystem.hpp"
 #include "ServerContext.hpp"
 
 namespace rtype {

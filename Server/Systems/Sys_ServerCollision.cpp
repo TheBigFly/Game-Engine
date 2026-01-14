@@ -1,4 +1,5 @@
 #include "Sys_ServerCollision.hpp"
+#include "../Game/GameConfig.hpp"
 #include "../Lib/Ecs/Components/Comp_Collision.hpp"
 #include "../Lib/Ecs/Components/Comp_Damage.hpp"
 #include "../Lib/Ecs/Components/Comp_EntityType.hpp"
@@ -7,7 +8,6 @@
 #include "../Lib/Ecs/Components/Comp_Owner.hpp"
 #include "../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../Lib/Ecs/Registry/Registry.hpp"
-#include "../Game/GameConfig.hpp"
 
 namespace rtype {
 namespace system {

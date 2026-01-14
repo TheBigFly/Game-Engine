@@ -1,9 +1,9 @@
 #include "Sys_NetworkSync.hpp"
+#include "../../Lib/Network/Protocol/PayloadTypes.hpp"
 #include "../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../Lib/Ecs/Components/Comp_Velocity.hpp"
 #include "../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Lib/Network/Protocol/PayloadTypes.hpp"
 #include <algorithm>
 
 namespace rtype {

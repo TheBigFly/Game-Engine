@@ -1,8 +1,7 @@
+#include "Sys_Death.hpp"
 #include "../Components/Comp_Destructible.hpp"
 #include "../Components/Comp_Health.hpp"
 #include "../Registry/Registry.hpp"
-#include "Sys_Death.hpp"
-
 
 namespace ecs {
 namespace system {

@@ -12,9 +12,9 @@
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
 
-#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
 #include "../Lib/Ecs/Components/Comp_Text.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
 
 namespace ecs {
 namespace scene {

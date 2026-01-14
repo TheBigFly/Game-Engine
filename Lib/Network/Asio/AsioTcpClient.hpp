@@ -9,7 +9,6 @@
 
 #include "../Interface/ITcpClient.hpp"
 
-
 namespace network {
 
 class AsioTcpClient : public ITcpClient {

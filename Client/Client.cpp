@@ -9,8 +9,6 @@
 #include <iostream>
 #include <thread>
 
-#include "Client.hpp"
-#include "MainMenuScene.hpp"
 #include "../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../Lib/Ecs/Components/Comp_DeltaTime.hpp"
 #include "../Lib/Ecs/Components/Comp_Drawable.hpp"
@@ -28,7 +26,8 @@
 #include "../Lib/Ecs/Systems/Sys_DrawText.hpp"
 #include "../Lib/Ecs/Systems/Sys_Scrolling.hpp"
 #include "../Lib/Ecs/Systems/Sys_Sound.hpp"
-
+#include "Client.hpp"
+#include "MainMenuScene.hpp"
 
 Client::Client(const std::string &host, uint16_t port) : _host(host), _port(port) {
     _graphical = std::make_unique<graphical_rtype::GraphicalLibrary>();

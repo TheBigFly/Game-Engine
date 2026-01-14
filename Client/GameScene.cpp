@@ -7,12 +7,12 @@
 
 #include <iostream>
 
-#include "GameScene.hpp"
 #include "../Lib/Ecs/Components/Comp_DeltaTime.hpp"
 #include "../Lib/Ecs/Systems/Sys_Sound.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "EntityFactory.hpp"
 #include "GameResultScene.hpp"
+#include "GameScene.hpp"
 #include "MainMenuScene.hpp"
 
 namespace ecs {

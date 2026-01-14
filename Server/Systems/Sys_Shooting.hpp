@@ -1,8 +1,8 @@
 #ifndef SYS_SHOOTING_HPP
 #define SYS_SHOOTING_HPP
 
-#include "../Lib/Ecs/Systems/ISystem.hpp"
 #include "../../Network/Protocol/PayloadTypes.hpp"
+#include "../Lib/Ecs/Systems/ISystem.hpp"
 #include "ServerContext.hpp"
 #include <cstdint>
 #include <vector>

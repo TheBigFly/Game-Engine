@@ -21,9 +21,9 @@
 #include "Lib/Ecs/Components/Comp_Velocity.hpp"
 #include "Lib/Ecs/Registry/Registry.hpp"
 
-#include "Lib/Ecs/Systems/Sys_Movement.hpp"
 #include "Game/GameConfig.hpp"
 #include "Game/WaveManager.hpp"
+#include "Lib/Ecs/Systems/Sys_Movement.hpp"
 #include "Systems/ServerContext.hpp"
 #include "Systems/Sys_Bounds.hpp"
 #include "Systems/Sys_CleanupProcessing.hpp"

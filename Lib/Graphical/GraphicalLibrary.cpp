@@ -19,8 +19,8 @@
 #include <SFML/Window/Keyboard.hpp>
 #include <SFML/Window/VideoMode.hpp>
 
-#include "GraphicalLibrary.hpp"
 #include "DrawableTextures.hpp"
+#include "GraphicalLibrary.hpp"
 
 namespace graphical_rtype {
 
