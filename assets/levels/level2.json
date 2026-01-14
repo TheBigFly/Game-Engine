@@ -1,0 +1,101 @@
+{
+  "header": {
+    "level_id": 2,
+    "name": "Stage 2 - The Storm",
+    "game_mode": 1,
+    "seed": 0
+  },
+  "obstacles": {
+    "walls": [
+      { "position": "TOP", "world_x": 1000, "length": 100, "height": 50 },
+      { "position": "BOTTOM", "world_x": 1000, "length": 100, "height": 50 },
+      { "position": "TOP", "world_x": 2200, "length": 80, "height": 60 },
+      { "position": "BOTTOM", "world_x": 3000, "length": 100, "height": 55 },
+      { "position": "TOP", "world_x": 4500, "length": 120, "height": 45 },
+      { "position": "BOTTOM", "world_x": 4500, "length": 120, "height": 45 }
+    ],
+    "blocks": [
+      { "world_x": 1500, "y": 200, "width": 32, "height": 32, "health": 75, "destructible": true },
+      { "world_x": 1500, "y": 350, "width": 32, "height": 32, "health": 75, "destructible": true },
+      { "world_x": 2600, "y": 280, "width": 48, "height": 24, "health": 100, "destructible": true },
+      { "world_x": 3500, "y": 150, "width": 24, "height": 48, "health": 60, "destructible": true },
+      { "world_x": 3500, "y": 400, "width": 24, "height": 48, "health": 60, "destructible": true }
+    ]
+  },
+  "powerups": [
+    { "type": "HEALTH", "world_x": 1200, "y": 300 },
+    { "type": "WEAPON", "world_x": 2400, "y": 280 },
+    { "type": "HEALTH", "world_x": 4000, "y": 200 }
+  ],
+  "waves": [
+    {
+      "id": 1,
+      "delay_before": 3.0,
+      "duration": 10.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": false,
+      "spawns": [
+        { "type": "FAST", "delay": 0.0, "y": -1 },
+        { "type": "FAST", "delay": 0.5, "y": -1 },
+        { "type": "FAST", "delay": 1.0, "y": -1 },
+        { "type": "FAST", "delay": 1.5, "y": -1 },
+        { "type": "FAST", "delay": 2.0, "y": -1 },
+        { "type": "FAST", "delay": 2.5, "y": -1 }
+      ]
+    },
+    {
+      "id": 2,
+      "delay_before": 2.0,
+      "duration": 12.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": false,
+      "spawns": [
+        { "type": "TANK", "delay": 0.0, "y": 150 },
+        { "type": "TANK", "delay": 2.0, "y": 300 },
+        { "type": "TANK", "delay": 4.0, "y": 450 }
+      ]
+    },
+    {
+      "id": 3,
+      "delay_before": 2.0,
+      "duration": 15.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": false,
+      "spawns": [
+        { "type": "SHOOTER", "delay": 0.0, "y": 100 },
+        { "type": "SHOOTER", "delay": 2.0, "y": 300 },
+        { "type": "SHOOTER", "delay": 4.0, "y": 500 },
+        { "type": "FAST", "delay": 6.0, "y": -1 },
+        { "type": "FAST", "delay": 7.0, "y": -1 }
+      ]
+    },
+    {
+      "id": 4,
+      "delay_before": 2.0,
+      "duration": 20.0,
+      "end_condition": "TIME",
+      "is_boss": false,
+      "spawns": [
+        { "type": "BASIC", "delay": 0.0, "y": -1 },
+        { "type": "BASIC", "delay": 2.0, "y": -1 },
+        { "type": "FAST", "delay": 4.0, "y": -1 },
+        { "type": "FAST", "delay": 6.0, "y": -1 },
+        { "type": "TANK", "delay": 8.0, "y": 300 },
+        { "type": "SHOOTER", "delay": 10.0, "y": 150 },
+        { "type": "SHOOTER", "delay": 12.0, "y": 450 }
+      ]
+    },
+    {
+      "id": 5,
+      "delay_before": 3.0,
+      "duration": 60.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": true,
+      "spawns": [
+        { "type": "BOSS", "delay": 0.0, "y": 250 },
+        { "type": "SHOOTER", "delay": 10.0, "y": 100 },
+        { "type": "SHOOTER", "delay": 10.0, "y": 400 }
+      ]
+    }
+  ]
+}
