@@ -82,7 +82,11 @@ void GameResultScene::onEnter(Registry &registry) {
 
     _backButtonEntity =
         EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, 420, BTN_BACK_TO_MENU,
-                                    buttonWidth, 50, SceneType::GameResult);
+                                    buttonWidth, 26, SceneType::GameResult);
+    EntityFactory::createButtonSprite(registry, 
+        "Client/Assets/sprites/Menu_buttons.png", 
+        (winW - buttonWidth) / 2, 410, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+        SceneType::GameResult);
 }
 
 void GameResultScene::onExit(Registry &registry) {

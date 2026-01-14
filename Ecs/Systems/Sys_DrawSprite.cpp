@@ -62,9 +62,9 @@ void DrawSprite::tick_run(Registry &registry) {
             _graphicalLib.drawSprite(draw.texturePath, pos.x, pos.y, draw.width, draw.height,
                                      draw.rect_height, draw.rect_width, draw.left_corner_width,
                                      draw.left_corner_height, draw.scale, draw.nb_sprites,
-                                     draw.current_sprite);
+                                     draw.current_sprite, draw.text_scale);
             entityCount++;
-            if (elapsed.count() >= 0.5) {
+            if (draw.nb_sprites != 0 && elapsed.count() >= 0.5) {
                 if (draw.current_sprite == draw.nb_sprites) {
                     draw.current_sprite = 0;
                 }

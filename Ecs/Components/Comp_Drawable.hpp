@@ -18,15 +18,16 @@ struct Drawable {
     float scale = 1.0f;
     int nb_sprites = 1;
     int current_sprite = 1;
+    float text_scale = 2.0f;
 
     Drawable(const std::string &_texturePath = "", int _layer = 0, int _width = 0, int _height = 0,
              int _rect_height = 0, int _rect_width = 0, int _left_corner_width = 0,
              int _left_corner_height = 0, float _scale = 1.0f, int _nb_sprites = 1,
-             int _current_sprite = 1)
+             int _current_sprite = 1, float _text_scale = 2.0f)
         : texturePath(_texturePath), layer(_layer), width(_width), height(_height),
           rect_height(_rect_height), rect_width(_rect_width), left_corner_width(_left_corner_width),
           left_corner_height(_left_corner_height), scale(_scale), nb_sprites(_nb_sprites),
-          current_sprite(_current_sprite) {}
+          current_sprite(_current_sprite), text_scale(_text_scale) {}
 };
 } // namespace component
 } // namespace ecs
