@@ -1,13 +1,14 @@
 #ifndef ASIO_SERVER_HPP
 #define ASIO_SERVER_HPP
 
-#include "../Interface/IServer.hpp"
 #include <asio.hpp>
 #include <atomic>
 #include <chrono>
 #include <mutex>
 #include <queue>
 #include <unordered_map>
+
+#include "../Interface/IServer.hpp"
 
 namespace network {
 

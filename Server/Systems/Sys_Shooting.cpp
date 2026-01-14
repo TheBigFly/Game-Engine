@@ -1,10 +1,10 @@
 #include "Sys_Shooting.hpp"
-#include "../../Ecs/Components/Comp_EntityType.hpp"
-#include "../../Ecs/Components/Comp_FireCooldown.hpp"
-#include "../../Ecs/Components/Comp_Input.hpp"
-#include "../../Ecs/Components/Comp_NetworkId.hpp"
-#include "../../Ecs/Components/Comp_Position.hpp"
-#include "../../Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Components/Comp_EntityType.hpp"
+#include "../Lib/Ecs/Components/Comp_FireCooldown.hpp"
+#include "../Lib/Ecs/Components/Comp_Input.hpp"
+#include "../Lib/Ecs/Components/Comp_NetworkId.hpp"
+#include "../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
 #include "../Game/GameConfig.hpp"
 #include <algorithm>
 

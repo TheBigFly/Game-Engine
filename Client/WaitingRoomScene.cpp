@@ -4,8 +4,8 @@
 #include "GameScene.hpp"
 #include "MainMenuScene.hpp"
 
-#include "../Ecs/Components/Comp_SceneEntity.hpp"
-#include "../Ecs/Components/Comp_Text.hpp"
+#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Lib/Ecs/Components/Comp_Text.hpp"
 
 #include <iostream>
 #include <sstream>

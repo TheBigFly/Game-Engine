@@ -8,14 +8,15 @@
 #ifndef ENTITYFACTORY_HPP
 #define ENTITYFACTORY_HPP
 
-#include "../Ecs/Components/Comp_Button.hpp"
-#include "../Ecs/Components/Comp_Drawable.hpp"
-#include "../Ecs/Components/Comp_Position.hpp"
-#include "../Ecs/Components/Comp_SceneEntity.hpp"
-#include "../Ecs/Components/Comp_Scrolling.hpp"
-#include "../Ecs/Components/Comp_Text.hpp"
-#include "../Ecs/Registry/Registry.hpp"
 #include <string>
+
+#include "../Lib/Ecs/Components/Comp_Button.hpp"
+#include "../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Lib/Ecs/Components/Comp_Scrolling.hpp"
+#include "../Lib/Ecs/Components/Comp_Text.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
 
 namespace ecs {
 

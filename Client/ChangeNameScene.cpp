@@ -6,12 +6,12 @@
 */
 
 #include "ChangeNameScene.hpp"
-#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "EntityFactory.hpp"
 #include "MainMenuScene.hpp"
 
-#include "../Ecs/Components/Comp_SceneEntity.hpp"
-#include "../Ecs/Components/Comp_Text.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Lib/Ecs/Components/Comp_Text.hpp"
 
 #include <iostream>
 

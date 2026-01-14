@@ -7,11 +7,13 @@
 
 #ifndef GRAPHICALLIBRARY_HPP_
 #define GRAPHICALLIBRARY_HPP_
-#include "DrawableTextures.hpp"
-#include "IGraphicalLIbrary.hpp"
+
 #include <iostream>
 #include <memory>
 #include <utility>
+
+#include "DrawableTextures.hpp"
+#include "IGraphicalLIbrary.hpp"
 
 namespace graphical_rtype {
 

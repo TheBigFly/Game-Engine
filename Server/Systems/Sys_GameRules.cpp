@@ -1,5 +1,5 @@
 #include "Sys_GameRules.hpp"
-#include "../../Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
 
 namespace rtype {
 namespace system {

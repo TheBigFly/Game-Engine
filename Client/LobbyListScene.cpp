@@ -11,8 +11,8 @@
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
 
-#include "../Ecs/Components/Comp_Button.hpp"
-#include "../Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Lib/Ecs/Components/Comp_Button.hpp"
+#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
 
 #include <iostream>
 #include <sstream>

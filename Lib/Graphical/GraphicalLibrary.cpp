@@ -5,8 +5,12 @@
 ** GraphicalLibrary
 */
 
-#include "GraphicalLibrary.hpp"
-#include "DrawableTextures.hpp"
+#include <cctype>
+#include <iostream>
+#include <list>
+#include <memory>
+#include <unordered_map>
+
 #include <SFML/Audio.hpp>
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Rect.hpp>
@@ -14,11 +18,9 @@
 #include <SFML/Window/Event.hpp>
 #include <SFML/Window/Keyboard.hpp>
 #include <SFML/Window/VideoMode.hpp>
-#include <cctype>
-#include <iostream>
-#include <list>
-#include <memory>
-#include <unordered_map>
+
+#include "GraphicalLibrary.hpp"
+#include "DrawableTextures.hpp"
 
 namespace graphical_rtype {
 

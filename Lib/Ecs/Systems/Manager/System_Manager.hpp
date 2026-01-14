@@ -1,12 +1,12 @@
 #ifndef SYSTEM_MANAGER_HPP
 #define SYSTEM_MANAGER_HPP
 
-#include "../ISystem.hpp"
 #include <cstddef>
 #include <memory>
 #include <vector>
 
-// Forward declaration
+#include "../ISystem.hpp"
+
 class Registry;
 
 class System_Manager {

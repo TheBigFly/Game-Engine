@@ -1,5 +1,6 @@
-#include "AsioClient.hpp"
 #include <iostream>
+
+#include "AsioClient.hpp"
 
 namespace network {
 

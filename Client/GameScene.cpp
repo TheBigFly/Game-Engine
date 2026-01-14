@@ -5,14 +5,15 @@
 ** GameScene - Implementation
 */
 
+#include <iostream>
+
 #include "GameScene.hpp"
-#include "../Ecs/Components/Comp_DeltaTime.hpp"
-#include "../Ecs/Systems/Sys_Sound.hpp"
+#include "../Lib/Ecs/Components/Comp_DeltaTime.hpp"
+#include "../Lib/Ecs/Systems/Sys_Sound.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "EntityFactory.hpp"
 #include "GameResultScene.hpp"
 #include "MainMenuScene.hpp"
-#include <iostream>
 
 namespace ecs {
 namespace scene {

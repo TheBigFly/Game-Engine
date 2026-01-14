@@ -1,5 +1,5 @@
 #include "Sys_WaveSpawner.hpp"
-#include "../../Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
 #include "../Game/GameConfig.hpp"
 
 namespace rtype {

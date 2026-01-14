@@ -1,7 +1,7 @@
 #ifndef SYS_SERVER_COLLISION_HPP
 #define SYS_SERVER_COLLISION_HPP
 
-#include "../../Ecs/Systems/ISystem.hpp"
+#include "../Lib/Ecs/Systems/ISystem.hpp"
 #include "../../Network/Protocol/PayloadTypes.hpp"
 #include <cstdint>
 #include <functional>

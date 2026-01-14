@@ -1,7 +1,7 @@
 #ifndef WAITINGROOMSCENE_HPP
 #define WAITINGROOMSCENE_HPP
 
-#include "../Ecs/Systems/IScene.hpp"
+#include "../Lib/Ecs/Systems/IScene.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../Lib/Network/Interface/INetworkFactory.hpp"
 #include "InputManager.hpp"

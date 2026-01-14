@@ -1,4 +1,4 @@
-#include "../Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
 #include <gtest/gtest.h>
 
 TEST(ECSTest, SpawnEntityIncrementsCount) { EXPECT_EQ(1, 1); }

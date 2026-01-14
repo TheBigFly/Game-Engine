@@ -1,7 +1,7 @@
 #include "Sys_DamageProcessing.hpp"
-#include "../../Ecs/Components/Comp_Health.hpp"
-#include "../../Ecs/Components/Comp_Position.hpp"
-#include "../../Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Components/Comp_Health.hpp"
+#include "../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
 #include "../Game/GameConfig.hpp"
 #include <random>
 

@@ -5,9 +5,10 @@
 ** DrawableTextures
 */
 
-#include "DrawableTextures.hpp"
 #include <iostream>
 #include <string>
+
+#include "DrawableTextures.hpp"
 
 DrawableTextures::DrawableTextures(std::string _sprite_path) {
     this->sprite_path = _sprite_path;

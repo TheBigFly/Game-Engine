@@ -1,11 +1,12 @@
 #ifndef PACKET_BUILDER_HPP
 #define PACKET_BUILDER_HPP
 
+#include <string>
+#include <vector>
+
 #include "Packet.hpp"
 #include "PacketType.hpp"
 #include "PayloadTypes.hpp"
-#include <string>
-#include <vector>
 
 namespace network {
 

@@ -1,12 +1,13 @@
 #ifndef PACKET_HPP
 #define PACKET_HPP
 
-#include "PacketType.hpp"
 #include <cstdint>
 #include <cstring>
 #include <stdexcept>
 #include <type_traits>
 #include <vector>
+
+#include "PacketType.hpp"
 
 namespace network {
 

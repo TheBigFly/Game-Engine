@@ -8,15 +8,16 @@
 #ifndef CLIENT_HPP_
 #define CLIENT_HPP_
 
-#include "../Ecs/Registry/Registry.hpp"
-#include "../Ecs/Systems/Sys_Scrolling.hpp"
-#include "../Lib/Graphical/GraphicalLibrary.hpp"
-#include "../Lib/Network/Asio/AsioNetworkFactory.hpp"
+#include <memory>
+#include <string>
+
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "SceneManager.hpp"
-#include <memory>
-#include <string>
+#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Systems/Sys_Scrolling.hpp"
+#include "../Lib/Graphical/GraphicalLibrary.hpp"
+#include "../Lib/Network/Asio/AsioNetworkFactory.hpp"
 
 class Client {
   public:

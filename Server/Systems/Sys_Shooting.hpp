@@ -1,7 +1,7 @@
 #ifndef SYS_SHOOTING_HPP
 #define SYS_SHOOTING_HPP
 
-#include "../../Ecs/Systems/ISystem.hpp"
+#include "../Lib/Ecs/Systems/ISystem.hpp"
 #include "../../Network/Protocol/PayloadTypes.hpp"
 #include "ServerContext.hpp"
 #include <cstdint>

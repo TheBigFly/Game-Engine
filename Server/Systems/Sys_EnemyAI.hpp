@@ -1,7 +1,7 @@
 #ifndef SYS_ENEMY_AI_HPP
 #define SYS_ENEMY_AI_HPP
 
-#include "../../Ecs/Systems/ISystem.hpp"
+#include "../Lib/Ecs/Systems/ISystem.hpp"
 #include "../../Lib/Network/Protocol/PayloadTypes.hpp"
 #include "ServerContext.hpp"
 #include <cstdint>

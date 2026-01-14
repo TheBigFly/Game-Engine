@@ -8,11 +8,12 @@
 #ifndef SCENEMANAGER_HPP
 #define SCENEMANAGER_HPP
 
-#include "../Ecs/Components/Comp_SceneEntity.hpp"
-#include "../Ecs/Registry/Registry.hpp"
-#include "../Ecs/Systems/IScene.hpp"
 #include <iostream>
 #include <memory>
+
+#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Systems/IScene.hpp"
 
 class SceneManager {
   public:

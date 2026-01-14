@@ -1,7 +1,7 @@
 #ifndef SYS_DAMAGE_PROCESSING_HPP
 #define SYS_DAMAGE_PROCESSING_HPP
 
-#include "../../Ecs/Systems/ISystem.hpp"
+#include "../Lib/Ecs/Systems/ISystem.hpp"
 #include "ServerContext.hpp"
 #include "Sys_ServerCollision.hpp"
 #include <vector>

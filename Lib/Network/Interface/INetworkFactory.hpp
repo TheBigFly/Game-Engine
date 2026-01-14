@@ -1,11 +1,12 @@
 #ifndef INETWORK_FACTORY_HPP
 #define INETWORK_FACTORY_HPP
 
+#include <memory>
+
 #include "IClient.hpp"
 #include "IServer.hpp"
 #include "ITcpClient.hpp"
 #include "ITcpServer.hpp"
-#include <memory>
 
 namespace network {
 
