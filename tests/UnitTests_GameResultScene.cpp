@@ -5,13 +5,13 @@ namespace boost { namespace asio { class io_context {}; } }
 
 #include "../Client/GameResultScene.hpp"
 #include "../Client/SceneManager.hpp"
-#include "../Ecs/Registry/Registry.hpp"
-#include "../Ecs/Components/Comp_Button.hpp"
-#include "../Ecs/Components/Comp_Position.hpp"
-#include "../Ecs/Components/Comp_Text.hpp"
-#include "../Ecs/Components/Comp_Drawable.hpp"
-#include "../Ecs/Components/Comp_SceneEntity.hpp"
-#include "../Ecs/Components/Comp_Scrolling.hpp"
+#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "../Lib/Ecs/Components/Comp_Button.hpp"
+#include "../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../Lib/Ecs/Components/Comp_Text.hpp"
+#include "../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../Lib/Ecs/Components/Comp_Scrolling.hpp"
 #include "../Client/InputManager.hpp"
 
 using namespace ecs;

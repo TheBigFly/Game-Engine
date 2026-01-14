@@ -2,6 +2,11 @@ cmake_minimum_required(VERSION 3.18)
 
 project(R-Type VERSION 1.0 LANGUAGES CXX)
 
+if(WIN32)
+    add_compile_definitions(_WIN32_WINNT=0x0601)
+    add_compile_definitions(WIN32_LEAN_AND_MEAN)
+endif()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(BUILD_SHARED_LIBS OFF)
@@ -93,12 +98,12 @@ add_executable(r-type_tests
     tests/UnitTests_GameClient.cpp
     tests/UnitTests_GameScene.cpp
 
-    Ecs/Systems/Sys_Movement.cpp
-    Ecs/Systems/Sys_Collision.cpp
-    Ecs/Systems/Sys_Death.cpp
-    Ecs/Systems/Sys_Destruction.cpp
-    Ecs/Systems/Manager/System_Manager.cpp
-    Ecs/Systems/Sys_Input.cpp
+    Lib/Ecs/Systems/Sys_Movement.cpp
+    Lib/Ecs/Systems/Sys_Collision.cpp
+    Lib/Ecs/Systems/Sys_Death.cpp
+    Lib/Ecs/Systems/Sys_Destruction.cpp
+    Lib/Ecs/Systems/Manager/System_Manager.cpp
+    Lib/Ecs/Systems/Sys_Input.cpp
     Client/EntityFactory.cpp
     Client/SceneManager.cpp
     Client/Generate_Drawable.cpp

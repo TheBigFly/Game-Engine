@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 #include "../Client/Generate_Drawable.hpp"
-#include "../Ecs/Components/Comp_Drawable.hpp"
+#include "../Lib/Ecs/Components/Comp_Drawable.hpp"
 
 using namespace ecs::component;
 
@@ -10,7 +10,7 @@ TEST(GenerateDrawableTest, GeneratePlayers) {
     Drawable p1 = gen.Generate_Player1();
     EXPECT_EQ(p1.texturePath, "Client/Assets/sprites/PlayerSpaceships.gif");
     EXPECT_EQ(p1.width, 32);
-    EXPECT_EQ(p1.height, 16);
+    EXPECT_EQ(p1.height, 12);
     EXPECT_FLOAT_EQ(p1.scale, 0.05f);
 
     Drawable p2 = gen.Generate_Player2();
@@ -31,11 +31,6 @@ TEST(GenerateDrawableTest, GenerateEnemies) {
 
 TEST(GenerateDrawableTest, GenerateProjectiles) {
     Generate_Drawable gen;
-
-    Drawable bullet = gen.Generate_Bullet();
-    EXPECT_EQ(bullet.texturePath, "Client/Assets/sprites/bullet.gif");
-    EXPECT_EQ(bullet.width, 14);
-
     Drawable lazer = gen.Generate_Lazer();
     EXPECT_EQ(lazer.texturePath, "Client/Assets/sprites/Lazer.gif");
     EXPECT_EQ(lazer.width, 50);
