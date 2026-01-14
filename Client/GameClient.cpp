@@ -370,6 +370,28 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
             _registry.add_component(entity, _generator.Generate_TankEnnemy());
             _registry.add_component(entity, ecs::component::Sound{});
             break;
+        case network::payload::EntityType::ENEMY_FAST:
+            _registry.add_component(entity, _generator.Generate_FastEnnemy());
+            _registry.add_component(entity, ecs::component::Sound{});
+            break;
+        case network::payload::EntityType::ENEMY_SHOOTER:
+            _registry.add_component(entity, _generator.Generate_ShootEnnemy());
+            _registry.add_component(entity, ecs::component::Sound{});
+            break;
+        case network::payload::EntityType::WALL:
+            _registry.add_component(entity, _generator.Generate_Wall(data.width, data.height));
+            break;
+        case network::payload::EntityType::OBSTACLE:
+            _registry.add_component(entity, _generator.Generate_Obstacle(data.width, data.height));
+            break;
+        case network::payload::EntityType::POWERUP_HEALTH:
+            _registry.add_component(entity, _generator.Generate_PowerUpHealth());
+            break;
+        case network::payload::EntityType::POWERUP_WEAPON:
+            _registry.add_component(entity, _generator.Generate_PowerUpWeapon());
+            break;
+        default:
+            break;
     }
     std::cout << "[GameClient] Created entity " << data.entityId << " at (" << data.x << ","
               << data.y << ") with sprite: " << sprite << std::endl;
@@ -389,6 +411,20 @@ std::string GameClient::getSpriteForType(network::payload::EntityType type) cons
             return "enemy.png";
         case network::payload::EntityType::ENEMY_BOSS:
             return "boss.png";
+        case network::payload::EntityType::ENEMY_FAST:
+            return "fast_enemy.png";
+        case network::payload::EntityType::ENEMY_TANK:
+            return "tank_enemy.png";
+        case network::payload::EntityType::ENEMY_SHOOTER:
+            return "shooter_enemy.png";
+        case network::payload::EntityType::WALL:
+            return "wall.png";
+        case network::payload::EntityType::OBSTACLE:
+            return "obstacle.png";
+        case network::payload::EntityType::POWERUP_HEALTH:
+            return "powerup_health.png";
+        case network::payload::EntityType::POWERUP_WEAPON:
+            return "powerup_weapon.png";
         default:
             return "";
     }
