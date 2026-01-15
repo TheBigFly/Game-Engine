@@ -62,15 +62,32 @@ void MainMenuScene::onEnter(Registry &registry) {
     if (_lobby.isConnected()) {
         _createButtonEntity =
             EntityFactory::createButton(registry, "Create Lobby", buttonCenterX, 250,
-                                        BTN_CREATE_LOBBY, buttonWidth, 50, SceneType::MainMenu);
+                                        BTN_CREATE_LOBBY, buttonWidth, 26, SceneType::MainMenu);
+        _createButtonEntity = 
+        EntityFactory::createButtonSprite(registry, 
+            "Client/Assets/sprites/Menu_buttons.png", 
+            (winW - buttonWidth) / 2, 240, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, 
+            SceneType::MainMenu);
 
         _joinButtonEntity =
             EntityFactory::createButton(registry, "Join Lobby", buttonCenterX, 320, BTN_JOIN_LOBBY,
-                                        buttonWidth, 50, SceneType::MainMenu);
+                                        buttonWidth, 26, SceneType::MainMenu);
+        _joinButtonEntity =
+        EntityFactory::createButtonSprite(registry, 
+            "Client/Assets/sprites/Menu_buttons.png", 
+            (winW - buttonWidth) / 2, 310, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+            SceneType::MainMenu);
+
 
         _changeNameButtonEntity =
             EntityFactory::createButton(registry, "Change Name", buttonCenterX, 390,
-                                        BTN_CHANGE_NAME, buttonWidth, 50, SceneType::MainMenu);
+                                        BTN_CHANGE_NAME, buttonWidth, 26, SceneType::MainMenu);
+
+        _changeNameButtonEntity = 
+        EntityFactory::createButtonSprite(registry, 
+            "Client/Assets/sprites/Menu_buttons.png", 
+            (winW - buttonWidth) / 2, 380, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+            SceneType::MainMenu);
 
         _instructionEntity = EntityFactory::createText(registry, "Press ESC to quit",
                                                        centerTextX("Press ESC to quit", 0.8f), 500,

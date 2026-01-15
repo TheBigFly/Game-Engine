@@ -136,7 +136,11 @@ void LobbyListScene::refreshLobbyList(Registry &registry) {
 
         size_t entity =
             EntityFactory::createButton(registry, oss.str(), buttonCenterX, startY, buttonId,
-                                        buttonWidth, 60.0f, component::SceneType::LobbyList);
+                                        buttonWidth, 26.0f, component::SceneType::LobbyList);
+        EntityFactory::createButtonSprite(registry, 
+            "Client/Assets/sprites/Menu_buttons.png", 
+            (winW - buttonWidth) / 2, startY - 10, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+            component::SceneType::LobbyList);
 
         _lobbyEntities.push_back(entity);
         _buttonToLobbyId[buttonId] = lobbyInfo.id;

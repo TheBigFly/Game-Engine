@@ -24,7 +24,7 @@ class IGraphicalLIbrary {
     virtual void drawSprite(std::string sprite, float pos_x, float pos_y, int width, int height,
                             int rect_height, int rect_width, int left_corner_widht,
                             int left_corner_height, float scale, int nb_sprites,
-                            int current_sprite) = 0;
+                            int current_sprite, float text_scale) = 0;
     virtual std::pair<int, int> getMousePosition() = 0;
     virtual bool isBeingPressed(int key) = 0;
     virtual void drawText(std::string text, float pos_x, float pos_y, float scale, int r = 255,
