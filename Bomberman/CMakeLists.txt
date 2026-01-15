@@ -8,6 +8,7 @@ add_subdirectory(Client)
 set(SERVER_SOURCES
     Server/BombermanMain.cpp
     Server/LobbyManager.cpp
+    Server/BombermanGame.cpp
 )
 
 add_executable(Bomberman_server ${SERVER_SOURCES})
