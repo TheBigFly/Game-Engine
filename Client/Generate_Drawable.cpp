@@ -6,7 +6,7 @@
 */
 
 #include "Generate_Drawable.hpp"
-#include "Comp_Drawable.hpp"
+#include "../Lib/Ecs/Components/Comp_Drawable.hpp"
 
 namespace ecs {
 namespace component {
@@ -214,14 +214,14 @@ Drawable Generate_Drawable::Generate_Missile2() {
 }
 
 Drawable Generate_Drawable::Generate_Pod_ally() {
-    std::string texture_path = "Client/Assets/sprites/Pod.gif";
+    std::string texture_path = "Client/Assets/sprites/pod_ally.gif";
     int layer = 5;
-    int width = 16;
-    int height = 24;
-    int rect_height = 24;
-    int rect_width = 16;
-    int left_corner_width = 35;
-    int left_corner_height = 157;
+    int width = 24;
+    int height = 16;
+    int rect_height = 16;
+    int rect_width = 24;
+    int left_corner_width = 157;
+    int left_corner_height = 35;
     float scale = 0.04f;
     int nb_sprites = 6;
     Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
@@ -235,15 +235,16 @@ Drawable Generate_Drawable::Generate_Wall() {
 }
 
 Drawable Generate_Drawable::Generate_Wall(float width, float height) {
-    std::string texture_path = "Client/Assets/sprites/Wall.png";
+    std::string texture_path = "Client/Assets/sprites/world_borders.png";
     int layer = 4;
     int w = static_cast<int>(width);
     int h = static_cast<int>(height);
-    int rect_height = h;
-    int rect_width = w;
+    int rect_height = 16;
+    int rect_width = 48;
     int left_corner_width = 0;
-    int left_corner_height = 0;
-    float scale = width / 800.0f;
+    int left_corner_height = 48;
+    //float scale = width / 800.0f;
+    float scale  = -1.0f;
     Drawable draw(texture_path, layer, w, h, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale);
 
@@ -255,15 +256,16 @@ Drawable Generate_Drawable::Generate_Obstacle() {
 }
 
 Drawable Generate_Drawable::Generate_Obstacle(float width, float height) {
-    std::string texture_path = "Client/Assets/sprites/Obstacle.png";
+    std::string texture_path = "Client/Assets/sprites/world_borders.png";
     int layer = 4;
     int w = static_cast<int>(width);
     int h = static_cast<int>(height);
-    int rect_height = h;
-    int rect_width = w;
-    int left_corner_width = 0;
-    int left_corner_height = 0;
-    float scale = width / 800.0f;
+    int rect_height = 22;
+    int rect_width = 31;
+    int left_corner_width = 495;
+    int left_corner_height = 22;
+    //float scale = width / 800.0f;
+    float scale  = -1.0f;
     Drawable draw(texture_path, layer, w, h, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale);
 

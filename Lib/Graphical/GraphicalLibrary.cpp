@@ -117,6 +117,22 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
         sf::Vector2i(rect_width, rect_height)));
 
     sf::Vector2u win = this->impl->display_window.getSize();
+
+    if (scale == -1) {
+        float scaleX = width / rect_width;
+        float scaleY = height / rect_height;
+        sprite_from_texture.setScale(sf::Vector2f(scaleX, scaleY));
+        this->impl->display_window.draw(sprite_from_texture);
+        sf::RectangleShape hitbox;
+        hitbox.setPosition(sf::Vector2f(pos_x, pos_y));
+        hitbox.setSize(sf::Vector2f(rect_width, rect_height));
+        hitbox.setScale(sf::Vector2f(scaleX, scaleY));
+        hitbox.setFillColor(sf::Color::Transparent);
+        hitbox.setOutlineThickness(1.f);
+        hitbox.setOutlineColor(sf::Color::Red);
+        this->impl->display_window.draw(hitbox);
+        return;
+    }
     float targetW = 800.0 * scale;
     float targetH = win.y * scale;
 
@@ -131,7 +147,6 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
     hitbox.setFillColor(sf::Color::Transparent);
     hitbox.setOutlineThickness(1.f);
     hitbox.setOutlineColor(sf::Color::Red);
-
     this->impl->display_window.draw(hitbox);
 }
 
