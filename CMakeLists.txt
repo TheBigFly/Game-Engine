@@ -100,6 +100,8 @@ add_executable(r-type_tests
     tests/Server/UnitTests_Sys_Bounds.cpp
     tests/Server/UnitTests_Sys_DamageProcessing.cpp
     tests/Server/UnitTests_Sys_GameRules.cpp
+    tests/Server/UnitTests_Sys_CleanupProcessing.cpp
+    tests/Server/UnitTests_Sys_Shooting.cpp
 
     Lib/Ecs/Systems/Sys_Movement.cpp
     Lib/Ecs/Systems/Sys_Collision.cpp
@@ -123,6 +125,10 @@ add_executable(r-type_tests
     Server/Systems/Sys_Bounds.cpp
     Server/Systems/Sys_DamageProcessing.cpp
     Server/Systems/Sys_GameRules.cpp
+    Server/Systems/Sys_CleanupProcessing.cpp
+    Server/Systems/Sys_Shooting.cpp
+    Server/Systems/Sys_ServerLifetime.cpp
+    Server/Systems/Sys_ServerCollision.cpp
 )
 
 target_link_libraries(r-type_tests PRIVATE
