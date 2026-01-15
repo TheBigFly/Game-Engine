@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
-#include "../Client/SceneManager.hpp"
-#include "../Lib/Ecs/Systems/IScene.hpp" 
-#include "../Lib/Ecs/Registry/Registry.hpp"
-#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../../Client/SceneManager.hpp"
+#include "../../Lib/Ecs/Systems/IScene.hpp" 
+#include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
 
 using namespace ecs;
 

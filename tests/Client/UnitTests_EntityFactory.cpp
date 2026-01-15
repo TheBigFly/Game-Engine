@@ -1,12 +1,12 @@
 #include <gtest/gtest.h>
-#include "../Client/EntityFactory.hpp"
-#include "../Lib/Ecs/Registry/Registry.hpp"
-#include "../Lib/Ecs/Components/Comp_Position.hpp"
-#include "../Lib/Ecs/Components/Comp_Text.hpp"
-#include "../Lib/Ecs/Components/Comp_Button.hpp"
-#include "../Lib/Ecs/Components/Comp_Drawable.hpp"
-#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
-#include "../Lib/Ecs/Components/Comp_Scrolling.hpp"
+#include "../../Client/EntityFactory.hpp"
+#include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../../Lib/Ecs/Components/Comp_Text.hpp"
+#include "../../Lib/Ecs/Components/Comp_Button.hpp"
+#include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
 
 using namespace ecs;
 

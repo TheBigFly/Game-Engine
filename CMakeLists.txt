@@ -79,24 +79,27 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(r-type_tests 
     tests/UnitTests.cpp
-    tests/UnitTests_Registry.cpp 
-    tests/UnitTests_SparseArray.cpp
-    tests/UnitTests_GameLogic.cpp
-    tests/UnitTests_SystemManager.cpp
-    tests/UnitTests_Input.cpp
-    tests/UnitTests_EntityFactory.cpp
-    tests/UnitTests_SceneManager.cpp
-    tests/UnitTests_InputManager.cpp
-    tests/UnitTests_GenerateDrawable.cpp
-    tests/UnitTests_LobbyClient.cpp
-    tests/UnitTests_MainMenu.cpp
-    tests/UnitTests_ChangeNameScene.cpp
-    tests/UnitTests_CreateLobbyScene.cpp
-    tests/UnitTests_LobbyListScene.cpp
-    tests/UnitTests_GameResultScene.cpp
-    tests/UnitTests_WaitingRoomScene.cpp
-    tests/UnitTests_GameClient.cpp
-    tests/UnitTests_GameScene.cpp
+    tests/Ecs/UnitTests_Registry.cpp 
+    tests/Ecs/UnitTests_SparseArray.cpp
+    tests/Ecs/UnitTests_GameLogic.cpp
+    tests/Ecs/UnitTests_SystemManager.cpp
+    tests/Ecs/UnitTests_Input.cpp
+    tests/Client/UnitTests_EntityFactory.cpp
+    tests/Client/UnitTests_SceneManager.cpp
+    tests/Client/UnitTests_InputManager.cpp
+    tests/Client/UnitTests_GenerateDrawable.cpp
+    tests/Client/UnitTests_LobbyClient.cpp
+    tests/Client/UnitTests_MainMenu.cpp
+    tests/Client/UnitTests_ChangeNameScene.cpp
+    tests/Client/UnitTests_CreateLobbyScene.cpp
+    tests/Client/UnitTests_LobbyListScene.cpp
+    tests/Client/UnitTests_GameResultScene.cpp
+    tests/Client/UnitTests_WaitingRoomScene.cpp
+    tests/Client/UnitTests_GameClient.cpp
+    tests/Client/UnitTests_GameScene.cpp
+    tests/Server/UnitTests_Sys_Bounds.cpp
+    tests/Server/UnitTests_Sys_DamageProcessing.cpp
+    tests/Server/UnitTests_Sys_GameRules.cpp
 
     Lib/Ecs/Systems/Sys_Movement.cpp
     Lib/Ecs/Systems/Sys_Collision.cpp
@@ -117,6 +120,9 @@ add_executable(r-type_tests
     Client/WaitingRoomScene.cpp
     Client/GameClient.cpp
     Client/GameScene.cpp
+    Server/Systems/Sys_Bounds.cpp
+    Server/Systems/Sys_DamageProcessing.cpp
+    Server/Systems/Sys_GameRules.cpp
 )
 
 target_link_libraries(r-type_tests PRIVATE

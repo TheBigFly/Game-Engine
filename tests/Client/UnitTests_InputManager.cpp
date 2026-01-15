@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include <unordered_map>
-#include "../Client/InputManager.hpp"
-#include "../Lib/Graphical/GraphicalLibrary.hpp"
+#include "../../Client/InputManager.hpp"
+#include "../../Lib/Graphical/GraphicalLibrary.hpp"
 
 class MockGraphicalInput : public graphical_rtype::GraphicalLibrary {
 public:

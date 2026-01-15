@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
-#include "../Client/Generate_Drawable.hpp"
-#include "../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../../Client/Generate_Drawable.hpp"
+#include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
 
 using namespace ecs::component;
 

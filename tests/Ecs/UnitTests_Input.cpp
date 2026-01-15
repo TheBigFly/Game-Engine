@@ -1,7 +1,7 @@
-#include "../Lib/Ecs/Components/Comp_Controllable.hpp"
-#include "../Lib/Ecs/Components/Comp_Velocity.hpp"
-#include "../Lib/Ecs/Registry/Registry.hpp"
-#include "../Lib/Ecs/Systems/Sys_Input.hpp"
+#include "../../Lib/Ecs/Components/Comp_Controllable.hpp"
+#include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
+#include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../../Lib/Ecs/Systems/Sys_Input.hpp"
 #include <cstddef>
 #include <gtest/gtest.h>
 

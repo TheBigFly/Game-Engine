@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
-#include "../Client/LobbyClient.hpp"
-#include "../Lib/Network/Protocol/LobbyTypes.hpp"
-#include "../Lib/Network/Interface/INetworkFactory.hpp"
+#include "../../Client/LobbyClient.hpp"
+#include "../../Lib/Network/Protocol/LobbyTypes.hpp"
+#include "../../Lib/Network/Interface/INetworkFactory.hpp"
 
 class MockNetworkFactory : public network::INetworkFactory {
 public:

@@ -1,14 +1,14 @@
 #include <gtest/gtest.h>
-#include "../Client/MainMenuScene.hpp"
-#include "../Client/SceneManager.hpp"
-#include "../Lib/Ecs/Registry/Registry.hpp"
-#include "../Lib/Ecs/Components/Comp_Button.hpp"
-#include "../Lib/Ecs/Components/Comp_Position.hpp"
-#include "../Lib/Ecs/Components/Comp_Text.hpp"
-#include "../Lib/Ecs/Components/Comp_Drawable.hpp"
-#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
-#include "../Lib/Ecs/Components/Comp_Scrolling.hpp"
-#include "../Client/InputManager.hpp"
+#include "../../Client/MainMenuScene.hpp"
+#include "../../Client/SceneManager.hpp"
+#include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../../Lib/Ecs/Components/Comp_Button.hpp"
+#include "../../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../../Lib/Ecs/Components/Comp_Text.hpp"
+#include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
+#include "../../Client/InputManager.hpp"
 
 using namespace ecs;
 
