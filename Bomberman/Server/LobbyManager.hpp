@@ -3,20 +3,32 @@
 
 #include "../../Lib/Network/Asio/AsioTcpServer.hpp"
 #include "../../Lib/Network/Protocol/LobbyTypes.hpp"
+#include "BombermanGame.hpp"
+#include <atomic>
 #include <future>
 #include <iostream>
+#include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
 namespace server {
 
+struct GameInstance {
+    std::unique_ptr<bomberman::BombermanGame> game;
+    std::unique_ptr<std::thread> gameThread;
+    uint8_t lobbyId = 0;
+    uint16_t port = 0;
+    std::atomic<bool> running{false};
+};
+
 class LobbyManager : public network::AsioTcpServer {
   public:
     LobbyManager();
-    ~LobbyManager() override = default;
+    ~LobbyManager() override;
 
     bool start(uint16_t port) override;
 
@@ -67,6 +79,16 @@ class LobbyManager : public network::AsioTcpServer {
     void removePlayerFromLobby(network::TcpClientId clientId);
 
     void setLobbyStatus(uint8_t lobbyId, network::lobby::ServerStatus status);
+
+    // Game Instance Management
+    std::unordered_map<uint8_t, std::unique_ptr<GameInstance>> _gameInstances;
+    std::mutex _gameMutex;
+
+    void startGameInstance(uint8_t lobbyId, uint16_t gamePort,
+                           const std::vector<std::string> &playerNames);
+    void stopGameInstance(uint8_t lobbyId);
+    void onGameEnd(uint8_t lobbyId, uint8_t winnerId, bool isTimeout, uint8_t winnerLives);
+    void cleanupFinishedGames();
 };
 } // namespace server
 

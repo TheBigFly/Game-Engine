@@ -9,6 +9,22 @@ namespace server {
 
 LobbyManager::LobbyManager() {}
 
+LobbyManager::~LobbyManager() {
+    std::lock_guard<std::mutex> lock(_gameMutex);
+    for (auto &[lobbyId, instance] : _gameInstances) {
+        if (instance && instance->running) {
+            instance->running = false;
+            if (instance->game) {
+                instance->game->stop();
+            }
+            if (instance->gameThread && instance->gameThread->joinable()) {
+                instance->gameThread->join();
+            }
+        }
+    }
+    _gameInstances.clear();
+}
+
 bool LobbyManager::start(uint16_t port) {
     onReceive([this](network::TcpClientId id, const std::vector<uint8_t> &data) {
         this->handleMessages(id, data);
@@ -171,18 +187,61 @@ void LobbyManager::onLeaveLobby(network::TcpClientId clientId, network::lobby::P
     }
 }
 
-// LAUNCH_GAME (SIMPLIFIED STUB)
+// LAUNCH_GAME
 void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::Payload &payload) {
     std::cout << "[LobbyManager] onLaunchGame called by client " << clientId << std::endl;
 
     std::lock_guard<std::mutex> lock(_lobbyMutex);
     try {
         uint8_t lobbyId = payload.readU8();
-        if (_lobbies.find(lobbyId) != _lobbies.end()) {
-            std::cout << "[LobbyManager] Request to launch Lobby " << (int)lobbyId
-                      << " received (Game Launch Disabled in this build)" << std::endl;
+
+        auto lobbyIt = _lobbies.find(lobbyId);
+        if (lobbyIt == _lobbies.end()) {
+            std::cerr << "[LobbyManager] Lobby " << (int)lobbyId << " not found" << std::endl;
+            return;
         }
-    } catch (...) {
+
+        if (lobbyIt->second.status == static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING)) {
+            std::cerr << "[LobbyManager] Lobby " << (int)lobbyId << " is already running"
+                      << std::endl;
+            return;
+        }
+
+        std::vector<std::string> playerNames;
+        for (int i = 0; i < 4; ++i) {
+            if (lobbyIt->second.playerNames[i][0] != '\0') {
+                playerNames.push_back(lobbyIt->second.playerNames[i]);
+            }
+        }
+
+        if (playerNames.size() < 2) {
+            std::cerr << "[LobbyManager] Need at least 2 players to start game" << std::endl;
+            return;
+        }
+
+        uint16_t gamePort = allocateGamePort();
+        if (gamePort == 0) {
+            std::cerr << "[LobbyManager] No available ports for game server" << std::endl;
+            return;
+        }
+
+        lobbyIt->second.status = static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING);
+        broadcastLobbyList();
+
+        startGameInstance(lobbyId, gamePort, playerNames);
+
+        auto gameStartPacket = network::lobby::ProtocolBuilder::gameStart(gamePort);
+        for (const auto &[cid, loc] : _clientLobbyMap) {
+            if (loc.lobbyId == lobbyId) {
+                send(cid, gameStartPacket.data);
+            }
+        }
+
+        std::cout << "[LobbyManager] Game started for Lobby " << (int)lobbyId << " on port "
+                  << gamePort << " with " << playerNames.size() << " players" << std::endl;
+
+    } catch (const std::exception &e) {
+        std::cerr << "[LobbyManager] Launch game error: " << e.what() << std::endl;
     }
 }
 
@@ -314,4 +373,127 @@ void LobbyManager::releaseGamePort(uint16_t port) {
     std::lock_guard<std::mutex> lock(_portMutex);
     _usedPorts.erase(port);
 }
+
+void LobbyManager::startGameInstance(uint8_t lobbyId, uint16_t gamePort,
+                                     const std::vector<std::string> &playerNames) {
+    std::lock_guard<std::mutex> lock(_gameMutex);
+
+    auto instance = std::make_unique<GameInstance>();
+    instance->lobbyId = lobbyId;
+    instance->port = gamePort;
+    instance->game = std::make_unique<bomberman::BombermanGame>();
+    instance->game->setExpectedPlayers(playerNames);
+
+    instance->game->setGameEndCallback(
+        [this, lobbyId](uint8_t winnerId, bool isTimeout, uint8_t winnerLives) {
+            onGameEnd(lobbyId, winnerId, isTimeout, winnerLives);
+        });
+
+    if (!instance->game->start(gamePort)) {
+        std::cerr << "[LobbyManager] Failed to start game on port " << gamePort << std::endl;
+        releaseGamePort(gamePort);
+        return;
+    }
+
+    instance->running = true;
+
+    auto *gamePtr = instance->game.get();
+    auto *runningPtr = &instance->running;
+
+    instance->gameThread = std::make_unique<std::thread>([gamePtr, runningPtr]() {
+        auto lastTime = std::chrono::steady_clock::now();
+        while (*runningPtr && gamePtr->isRunning()) {
+            auto now = std::chrono::steady_clock::now();
+            float deltaTime =
+                std::chrono::duration<float>(now - lastTime).count();
+            lastTime = now;
+
+            gamePtr->update(deltaTime);
+            std::this_thread::sleep_for(std::chrono::milliseconds(16));
+        }
+    });
+
+    _gameInstances[lobbyId] = std::move(instance);
+    std::cout << "[LobbyManager] Game instance started for lobby " << (int)lobbyId << std::endl;
+}
+
+void LobbyManager::stopGameInstance(uint8_t lobbyId) {
+    std::lock_guard<std::mutex> lock(_gameMutex);
+
+    auto it = _gameInstances.find(lobbyId);
+    if (it == _gameInstances.end()) {
+        return;
+    }
+
+    if (it->second->running) {
+        it->second->running = false;
+        if (it->second->game) {
+            it->second->game->stop();
+        }
+        if (it->second->gameThread && it->second->gameThread->joinable()) {
+            it->second->gameThread->join();
+        }
+    }
+
+    releaseGamePort(it->second->port);
+    _gameInstances.erase(it);
+
+    std::cout << "[LobbyManager] Game instance stopped for lobby " << (int)lobbyId << std::endl;
+}
+
+void LobbyManager::onGameEnd(uint8_t lobbyId, uint8_t winnerId, bool isTimeout,
+                             uint8_t winnerLives) {
+    std::cout << "[LobbyManager] Game ended for lobby " << (int)lobbyId << ". Winner: Player "
+              << (int)winnerId << " (timeout: " << (isTimeout ? "yes" : "no") << ")" << std::endl;
+
+    {
+        std::lock_guard<std::mutex> lock(_lobbyMutex);
+        auto lobbyIt = _lobbies.find(lobbyId);
+        if (lobbyIt != _lobbies.end()) {
+            lobbyIt->second.status =
+                static_cast<uint8_t>(network::lobby::ServerStatus::WAITING);
+
+            network::lobby::GameResult result = (winnerId != 0)
+                                                    ? network::lobby::GameResult::VICTORY
+                                                    : network::lobby::GameResult::DEFEAT;
+
+            auto gameEndPacket = network::lobby::ProtocolBuilder::gameEnd(result);
+            for (const auto &[cid, loc] : _clientLobbyMap) {
+                if (loc.lobbyId == lobbyId) {
+                    send(cid, gameEndPacket.data);
+                }
+            }
+
+            broadcastLobbyList();
+        }
+    }
+
+    std::thread([this, lobbyId]() {
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        stopGameInstance(lobbyId);
+    }).detach();
+}
+
+void LobbyManager::cleanupFinishedGames() {
+    std::lock_guard<std::mutex> lock(_gameMutex);
+
+    std::vector<uint8_t> toRemove;
+    for (auto &[lobbyId, instance] : _gameInstances) {
+        if (instance && !instance->running) {
+            toRemove.push_back(lobbyId);
+        }
+    }
+
+    for (uint8_t lobbyId : toRemove) {
+        auto it = _gameInstances.find(lobbyId);
+        if (it != _gameInstances.end()) {
+            if (it->second->gameThread && it->second->gameThread->joinable()) {
+                it->second->gameThread->join();
+            }
+            releaseGamePort(it->second->port);
+            _gameInstances.erase(it);
+        }
+    }
+}
+
 } // namespace server
