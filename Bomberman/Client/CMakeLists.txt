@@ -5,6 +5,7 @@ set(BOMBERMAN_CLIENT_SOURCES
     Client.cpp
     MainMenuScene.cpp
     WaitingRoomScene.cpp
+    LobbyListScene.cpp
     BombermanGameClient.cpp
     BombermanGameScene.cpp
 )

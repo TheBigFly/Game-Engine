@@ -7,10 +7,10 @@
 
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
+#include "LobbyListScene.hpp"
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../../Client/ChangeNameScene.hpp"
 #include "../../Client/EntityFactory.hpp"
-#include "../../Client/LobbyListScene.hpp"
 
 #include "../../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
@@ -134,7 +134,7 @@ void MainMenuScene::handleButtonClicks(Registry &registry) {
 
             case BTN_JOIN_LOBBY:
                 std::cout << "Join Lobby clicked!" << std::endl;
-                _sceneManager->switchScene(std::make_unique<ecs::scene::LobbyListScene>(
+                _sceneManager->switchScene(std::make_unique<LobbyListScene>(
                     _graphical, _lobby, _inputManager, _factory, _host));
                 return;
 
