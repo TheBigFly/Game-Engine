@@ -344,7 +344,7 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
             break;
         }
         case network::payload::EntityType::PLAYER_MISSILE:
-            _registry.add_component(entity, _generator.Generate_Lazer());
+            _registry.add_component(entity, _generator.Generate_Missile1());
             _registry.add_component(
                 entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
             break;
@@ -388,7 +388,7 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
             _registry.add_component(entity, _generator.Generate_PowerUpHealth());
             break;
         case network::payload::EntityType::POWERUP_WEAPON:
-            _registry.add_component(entity, _generator.Generate_PowerUpWeapon());
+            _registry.add_component(entity, _generator.Generate_Pod_ally());
             break;
         default:
             break;
