@@ -17,14 +17,6 @@
 
 namespace server {
 
-struct GameInstance {
-    std::unique_ptr<bomberman::BombermanGame> game;
-    std::unique_ptr<std::thread> gameThread;
-    uint8_t lobbyId = 0;
-    uint16_t port = 0;
-    std::atomic<bool> running{false};
-};
-
 class LobbyManager : public network::AsioTcpServer {
   public:
     LobbyManager();
@@ -80,15 +72,10 @@ class LobbyManager : public network::AsioTcpServer {
 
     void setLobbyStatus(uint8_t lobbyId, network::lobby::ServerStatus status);
 
-    // Game Instance Management
-    std::unordered_map<uint8_t, std::unique_ptr<GameInstance>> _gameInstances;
-    std::mutex _gameMutex;
-
-    void startGameInstance(uint8_t lobbyId, uint16_t gamePort,
-                           const std::vector<std::string> &playerNames);
-    void stopGameInstance(uint8_t lobbyId);
-    void onGameEnd(uint8_t lobbyId, uint8_t winnerId, bool isTimeout, uint8_t winnerLives);
-    void cleanupFinishedGames();
+    // Game Server Thread (same pattern as R-Type)
+    void runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
+                                  std::vector<std::string> playerNames,
+                                  std::promise<bool> serverReady);
 };
 } // namespace server
 
