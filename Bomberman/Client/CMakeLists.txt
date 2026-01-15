@@ -4,6 +4,9 @@ set(BOMBERMAN_CLIENT_SOURCES
     Main.cpp
     Client.cpp
     MainMenuScene.cpp
+    WaitingRoomScene.cpp
+    BombermanGameClient.cpp
+    BombermanGameScene.cpp
 )
 
 add_executable(Bomberman_Client ${BOMBERMAN_CLIENT_SOURCES})

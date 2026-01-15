@@ -6,11 +6,11 @@
 */
 
 #include "MainMenuScene.hpp"
+#include "WaitingRoomScene.hpp"
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../../Client/ChangeNameScene.hpp"
 #include "../../Client/EntityFactory.hpp"
 #include "../../Client/LobbyListScene.hpp"
-#include "../../Client/WaitingRoomScene.hpp"
 
 #include "../../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
@@ -107,7 +107,7 @@ void MainMenuScene::tick_run(Registry &registry) {
         if (playerName.empty()) {
             playerName = "Player";
         }
-        _sceneManager->switchScene(std::make_unique<ecs::scene::WaitingRoomScene>(
+        _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(
             _graphical, _lobby, _inputManager, _factory, _host, playerName));
     }
 }
