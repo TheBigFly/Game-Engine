@@ -146,6 +146,9 @@ void ServerCollision::getSizeForType(network::payload::EntityType type, float &w
             height = config::PLAYER_HEIGHT;
             break;
         case ET::PLAYER_MISSILE:
+            width = config::PLAYER_MISSILE_WIDTH;
+            height = config::PLAYER_MISSILE_HEIGHT;
+            break;
         case ET::PLAYER_LASER:
             width = config::MISSILE_WIDTH;
             height = config::MISSILE_HEIGHT;

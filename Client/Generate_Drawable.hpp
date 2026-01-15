@@ -7,7 +7,7 @@
 
 #ifndef GENERATE_DRAWABLE_HPP_
 #define GENERATE_DRAWABLE_HPP_
-#include "Comp_Drawable.hpp"
+#include "../Lib/Ecs/Components/Comp_Drawable.hpp"
 
 namespace ecs {
 namespace component {

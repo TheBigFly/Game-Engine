@@ -407,6 +407,9 @@ uint32_t RTypeServer::spawnEntity(float x, float y, network::payload::EntityType
             height = config::PLAYER_HEIGHT;
             break;
         case network::payload::EntityType::PLAYER_MISSILE:
+            width = config::PLAYER_MISSILE_WIDTH;
+            height = config::PLAYER_MISSILE_HEIGHT;
+            break;
         case network::payload::EntityType::ENEMY_MISSILE:
             width = config::MISSILE_WIDTH;
             height = config::MISSILE_HEIGHT;
