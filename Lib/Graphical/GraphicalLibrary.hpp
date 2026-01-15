@@ -55,6 +55,7 @@ class GraphicalLibrary : public IGraphicalLIbrary {
     void playShoot() override;
     void soundUpdate() override;
     void playKey() override;
+    void drawRectangle(float x, float y, float width, float height, uint32_t color) override;
     std::pair<int, int> getWindowSize() const;
 
   protected:

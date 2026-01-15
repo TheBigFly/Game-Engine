@@ -267,4 +267,18 @@ std::pair<int, int> GraphicalLibrary::getWindowSize() const {
     return {static_cast<int>(size.x), static_cast<int>(size.y)};
 }
 
+void GraphicalLibrary::drawRectangle(float x, float y, float width, float height, uint32_t color) {
+    sf::RectangleShape rect;
+    rect.setPosition(sf::Vector2f(x, y));
+    rect.setSize(sf::Vector2f(width, height));
+
+    uint8_t r = (color >> 24) & 0xFF;
+    uint8_t g = (color >> 16) & 0xFF;
+    uint8_t b = (color >> 8) & 0xFF;
+    uint8_t a = color & 0xFF;
+    rect.setFillColor(sf::Color(r, g, b, a));
+
+    this->impl->display_window.draw(rect);
+}
+
 } // namespace graphical_rtype

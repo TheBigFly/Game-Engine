@@ -38,6 +38,7 @@ class IGraphicalLIbrary {
     virtual void playShoot() = 0;
     virtual void soundUpdate() = 0;
     virtual void playKey() = 0;
+    virtual void drawRectangle(float x, float y, float width, float height, uint32_t color) = 0;
 
   protected:
   private:
