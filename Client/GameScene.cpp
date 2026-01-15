@@ -25,7 +25,8 @@ GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &
                      const std::string &host, uint16_t port, const std::string &playerName,
                      uint8_t levelId, int32_t initialScore)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
-      _host(host), _port(port), _playerName(playerName), _levelId(levelId), _currentScore(initialScore) {
+      _host(host), _port(port), _playerName(playerName), _levelId(levelId),
+      _currentScore(initialScore) {
     _inputManager.trackKey(Key::Escape);
     _inputManager.trackKey('W');
     _inputManager.trackKey('A');
@@ -103,9 +104,9 @@ void GameScene::tick_run(Registry &registry) {
         if (lobby) {
             _lobby.leaveLobby(lobby->id);
         }
-        _sceneManager->switchScene(
-            std::make_unique<GameResultScene>(_graphical, _lobby, _inputManager, _factory, _host,
-                                              GameResultType::Disconnected, _currentScore, _levelId));
+        _sceneManager->switchScene(std::make_unique<GameResultScene>(
+            _graphical, _lobby, _inputManager, _factory, _host, GameResultType::Disconnected,
+            _currentScore, _levelId));
         return;
     }
 
@@ -117,8 +118,9 @@ void GameScene::tick_run(Registry &registry) {
                 _lobby.leaveLobby(lobby->id);
             }
         }
-        _sceneManager->switchScene(std::make_unique<GameResultScene>(
-            _graphical, _lobby, _inputManager, _factory, _host, resultType, _currentScore, _levelId));
+        _sceneManager->switchScene(
+            std::make_unique<GameResultScene>(_graphical, _lobby, _inputManager, _factory, _host,
+                                              resultType, _currentScore, _levelId));
         return;
     }
 }

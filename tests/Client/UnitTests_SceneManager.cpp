@@ -1,55 +1,53 @@
-#include <gtest/gtest.h>
 #include "../../Client/SceneManager.hpp"
-#include "../../Lib/Ecs/Systems/IScene.hpp" 
-#include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../../Lib/Ecs/Systems/IScene.hpp"
+#include <gtest/gtest.h>
 
 using namespace ecs;
 
 class MockScene : public ecs::scene::IScene {
-public:
+  public:
     bool onEnterCalled = false;
     bool onExitCalled = false;
     bool tickCalled = false;
-    SceneManager* manager = nullptr;
+    SceneManager *manager = nullptr;
 
     void onEnter(Registry &registry) override { onEnterCalled = true; }
     void onExit(Registry &registry) override { onExitCalled = true; }
     void tick_run(Registry &registry) override { tickCalled = true; }
-    void render(Registry &registry) override { }
-    
-    void setSceneManager(SceneManager* mgr) override { manager = mgr; }
-    
-    SceneManager* getSceneManager() const override { return manager; }
+    void render(Registry &registry) override {}
+
+    void setSceneManager(SceneManager *mgr) override { manager = mgr; }
+
+    SceneManager *getSceneManager() const override { return manager; }
 };
 
 class SceneManagerTest : public ::testing::Test {
-protected:
+  protected:
     Registry registry;
-    SceneManager* sceneManager;
+    SceneManager *sceneManager;
 
     void SetUp() override {
         registry.register_component<component::SceneEntity>();
         sceneManager = new SceneManager(registry);
     }
 
-    void TearDown() override {
-        delete sceneManager;
-    }
+    void TearDown() override { delete sceneManager; }
 };
 
 TEST_F(SceneManagerTest, SwitchSceneLifecycle) {
     auto scene1 = std::make_unique<MockScene>();
     auto scene2 = std::make_unique<MockScene>();
-    
-    MockScene* ptrScene1 = scene1.get();
-    MockScene* ptrScene2 = scene2.get();
+
+    MockScene *ptrScene1 = scene1.get();
+    MockScene *ptrScene2 = scene2.get();
 
     sceneManager->switchScene(std::move(scene1));
-    EXPECT_TRUE(sceneManager->hasScene()); 
-    
+    EXPECT_TRUE(sceneManager->hasScene());
+
     sceneManager->processPendingSwitch(registry);
-    
+
     EXPECT_TRUE(ptrScene1->onEnterCalled);
     EXPECT_EQ(ptrScene1->manager, sceneManager);
 
@@ -62,7 +60,7 @@ TEST_F(SceneManagerTest, SwitchSceneLifecycle) {
 
 TEST_F(SceneManagerTest, TickPropagatesToCurrentScene) {
     auto scene = std::make_unique<MockScene>();
-    MockScene* ptrScene = scene.get();
+    MockScene *ptrScene = scene.get();
 
     sceneManager->switchScene(std::move(scene));
     sceneManager->processPendingSwitch(registry);
@@ -82,13 +80,13 @@ TEST_F(SceneManagerTest, CleanupEntitiesOnSwitch) {
     registry.add_component(entityGlobal, component::SceneEntity(component::SceneType::Global));
 
     sceneManager->switchScene(std::make_unique<MockScene>());
-    sceneManager->processPendingSwitch(registry); 
-    
+    sceneManager->processPendingSwitch(registry);
+
     sceneManager->switchScene(std::make_unique<MockScene>());
     sceneManager->processPendingSwitch(registry);
 
     auto &sceneEntities = registry.get_components<component::SceneEntity>();
-    
+
     EXPECT_FALSE(sceneEntities[entityMenu].has_value());
     EXPECT_FALSE(sceneEntities[entityGame].has_value());
     EXPECT_TRUE(sceneEntities[entityGlobal].has_value());

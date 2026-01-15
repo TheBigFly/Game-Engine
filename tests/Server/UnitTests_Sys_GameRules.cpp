@@ -1,14 +1,14 @@
+#include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../../Server/Systems/ServerContext.hpp"
+#include "../../Server/Systems/Sys_GameRules.hpp"
 #include <gtest/gtest.h>
 #include <unordered_map>
-#include "../../Server/Systems/Sys_GameRules.hpp"
-#include "../../Server/Systems/ServerContext.hpp"
-#include "../../Lib/Ecs/Registry/Registry.hpp"
 
 // Nous n'avons pas besoin de mocker ServerContext car nous avons le vrai header.
 // Nous allons simplement injecter les dépendances nécessaires (la map entityTypes).
 
 class GameRulesTest : public ::testing::Test {
-protected:
+  protected:
     Registry registry;
     rtype::system::GameRules rulesSystem;
     rtype::system::ServerContext context;
@@ -19,7 +19,7 @@ protected:
     void SetUp() override {
         // On lie le système au contexte
         rulesSystem.setContext(&context);
-        
+
         // IMPORTANT : On initialise les pointeurs du contexte vers nos maps locales
         // pour éviter le nullptr dans hasEnemies()
         context.entityTypes = &entityTypesMap;
@@ -30,7 +30,7 @@ TEST_F(GameRulesTest, VictoryCondition) {
     // 1. Setup : Niveau fini et PAS d'ennemis
     context.gameState = rtype::system::GameState::RUNNING;
     context.levelComplete = true;
-    
+
     // On s'assure que la map est vide -> hasEnemies() renverra false
     entityTypesMap.clear();
 
@@ -46,7 +46,7 @@ TEST_F(GameRulesTest, NoVictoryIfEnemiesRemain) {
     // 1. Setup : Niveau fini MAIS il reste un ennemi
     context.gameState = rtype::system::GameState::RUNNING;
     context.levelComplete = true;
-    
+
     // On ajoute un ennemi dans la map
     entityTypesMap[100] = network::payload::EntityType::ENEMY_BASIC;
 
@@ -78,7 +78,7 @@ TEST_F(GameRulesTest, NoChangeNormally) {
     context.levelComplete = false;
     context.alivePlayerCount = 1;
     entityTypesMap.clear(); // Pas d'ennemis, mais levelComplete est false
-    
+
     // 2. Action
     rulesSystem.tick_run(registry);
 

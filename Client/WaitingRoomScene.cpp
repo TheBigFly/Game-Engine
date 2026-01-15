@@ -130,8 +130,9 @@ void WaitingRoomScene::tick_run(Registry &registry) {
     if (_shouldStartGame && _gamePort != 0) {
         std::cout << "[WaitingRoom] Switching to GameScene level " << (int)_gameLevelId << "..."
                   << std::endl;
-        _sceneManager->switchScene(std::make_unique<GameScene>(
-            _graphical, _lobby, _inputManager, _factory, _host, _gamePort, _playerName, _gameLevelId));
+        _sceneManager->switchScene(std::make_unique<GameScene>(_graphical, _lobby, _inputManager,
+                                                               _factory, _host, _gamePort,
+                                                               _playerName, _gameLevelId));
         return;
     }
 

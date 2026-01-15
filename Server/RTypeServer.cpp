@@ -532,7 +532,8 @@ uint8_t RTypeServer::getAlivePlayerCount() const {
 void RTypeServer::broadcastEntitySpawn(uint32_t netId, network::payload::EntityType type, float x,
                                        float y, float vx, float vy, int32_t health, float width,
                                        float height) {
-    auto packet = network::PacketBuilder::entitySpawn(netId, type, x, y, vx, vy, health, width, height);
+    auto packet =
+        network::PacketBuilder::entitySpawn(netId, type, x, y, vx, vy, health, width, height);
     packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }

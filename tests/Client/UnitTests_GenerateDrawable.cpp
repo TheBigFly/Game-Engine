@@ -1,6 +1,6 @@
-#include <gtest/gtest.h>
 #include "../../Client/Generate_Drawable.hpp"
 #include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include <gtest/gtest.h>
 
 using namespace ecs::component;
 
@@ -14,7 +14,7 @@ TEST(GenerateDrawableTest, GeneratePlayers) {
     EXPECT_FLOAT_EQ(p1.scale, 0.05f);
 
     Drawable p2 = gen.Generate_Player2();
-    EXPECT_EQ(p2.left_corner_height, 20); 
+    EXPECT_EQ(p2.left_corner_height, 20);
 }
 
 TEST(GenerateDrawableTest, GenerateEnemies) {
@@ -22,7 +22,7 @@ TEST(GenerateDrawableTest, GenerateEnemies) {
 
     Drawable fast = gen.Generate_FastEnnemy();
     EXPECT_EQ(fast.texturePath, "Client/Assets/sprites/Ennemy_Fast.gif");
-    EXPECT_EQ(fast.nb_sprites, 8); 
+    EXPECT_EQ(fast.nb_sprites, 8);
 
     Drawable boss = gen.Generate_BossEnnemy();
     EXPECT_EQ(boss.texturePath, "Client/Assets/sprites/Ennemy_Boss.gif");
@@ -38,13 +38,13 @@ TEST(GenerateDrawableTest, GenerateProjectiles) {
 
 TEST(GenerateDrawableTest, GenerateOthers) {
     Generate_Drawable gen;
-    
+
     auto tank = gen.Generate_TankEnnemy();
     EXPECT_EQ(tank.rect_width, 30);
-    
+
     auto shoot = gen.Generate_ShootEnnemy();
     EXPECT_EQ(shoot.rect_height, 28);
-    
+
     auto basic = gen.Generate_BasicEnnemy();
     EXPECT_EQ(basic.layer, 5);
 }

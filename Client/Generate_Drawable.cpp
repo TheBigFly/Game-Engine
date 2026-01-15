@@ -230,9 +230,7 @@ Drawable Generate_Drawable::Generate_Pod_ally() {
     return draw;
 }
 
-Drawable Generate_Drawable::Generate_Wall() {
-    return Generate_Wall(200.0f, 80.0f);
-}
+Drawable Generate_Drawable::Generate_Wall() { return Generate_Wall(200.0f, 80.0f); }
 
 Drawable Generate_Drawable::Generate_Wall(float width, float height) {
     std::string texture_path = "Client/Assets/sprites/world_borders.png";
@@ -243,17 +241,15 @@ Drawable Generate_Drawable::Generate_Wall(float width, float height) {
     int rect_width = 48;
     int left_corner_width = 0;
     int left_corner_height = 48;
-    //float scale = width / 800.0f;
-    float scale  = -1.0f;
+    // float scale = width / 800.0f;
+    float scale = -1.0f;
     Drawable draw(texture_path, layer, w, h, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale);
 
     return draw;
 }
 
-Drawable Generate_Drawable::Generate_Obstacle() {
-    return Generate_Obstacle(64.0f, 64.0f);
-}
+Drawable Generate_Drawable::Generate_Obstacle() { return Generate_Obstacle(64.0f, 64.0f); }
 
 Drawable Generate_Drawable::Generate_Obstacle(float width, float height) {
     std::string texture_path = "Client/Assets/sprites/world_borders.png";
@@ -264,8 +260,8 @@ Drawable Generate_Drawable::Generate_Obstacle(float width, float height) {
     int rect_width = 31;
     int left_corner_width = 495;
     int left_corner_height = 22;
-    //float scale = width / 800.0f;
-    float scale  = -1.0f;
+    // float scale = width / 800.0f;
+    float scale = -1.0f;
     Drawable draw(texture_path, layer, w, h, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale);
 
