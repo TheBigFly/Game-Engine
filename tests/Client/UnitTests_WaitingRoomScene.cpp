@@ -4,17 +4,17 @@
 
 namespace boost { namespace asio { class io_context {}; } }
 
-#include "../Client/WaitingRoomScene.hpp"
-#include "../Client/SceneManager.hpp"
-#include "../Lib/Ecs/Registry/Registry.hpp"
-#include "../Lib/Ecs/Components/Comp_Button.hpp"
-#include "../Lib/Ecs/Components/Comp_Position.hpp"
-#include "../Lib/Ecs/Components/Comp_Text.hpp"
-#include "../Lib/Ecs/Components/Comp_Drawable.hpp"
-#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
-#include "../Lib/Ecs/Components/Comp_Scrolling.hpp"
-#include "../Client/InputManager.hpp"
-#include "../Lib/Network/Protocol/LobbyTypes.hpp"
+#include "../../Client/WaitingRoomScene.hpp"
+#include "../../Client/SceneManager.hpp"
+#include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../../Lib/Ecs/Components/Comp_Button.hpp"
+#include "../../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../../Lib/Ecs/Components/Comp_Text.hpp"
+#include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
+#include "../../Client/InputManager.hpp"
+#include "../../Lib/Network/Protocol/LobbyTypes.hpp"
 
 using namespace ecs;
 

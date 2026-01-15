@@ -1,4 +1,4 @@
-#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "../../Lib/Ecs/Registry/Registry.hpp"
 #include <gtest/gtest.h>
 
 struct Position {

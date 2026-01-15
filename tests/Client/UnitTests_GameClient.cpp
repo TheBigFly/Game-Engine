@@ -3,9 +3,9 @@
 
 namespace boost { namespace asio { class io_context {}; } }
 
-#include "../Client/GameClient.hpp"
-#include "../Lib/Network/Protocol/PacketBuilder.hpp"
-#include "../Lib/Network/Interface/INetworkFactory.hpp"
+#include "../../Client/GameClient.hpp"
+#include "../../Lib/Network/Protocol/PacketBuilder.hpp"
+#include "../../Lib/Network/Interface/INetworkFactory.hpp"
 
 class MockNetworkFactoryGC : public network::INetworkFactory {
 public:

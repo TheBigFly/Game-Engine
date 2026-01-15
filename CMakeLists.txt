@@ -66,8 +66,6 @@ if(UNIX)
     endforeach()
 endif()
 
-enable_testing()
-
 include(FetchContent)
 FetchContent_Declare(
   googletest
@@ -77,102 +75,8 @@ FetchContent_Declare(
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
-add_executable(r-type_tests 
-    tests/UnitTests.cpp
-    tests/UnitTests_Registry.cpp 
-    tests/UnitTests_SparseArray.cpp
-    tests/UnitTests_GameLogic.cpp
-    tests/UnitTests_SystemManager.cpp
-    tests/UnitTests_Input.cpp
-    tests/UnitTests_EntityFactory.cpp
-    tests/UnitTests_SceneManager.cpp
-    tests/UnitTests_InputManager.cpp
-    tests/UnitTests_GenerateDrawable.cpp
-    tests/UnitTests_LobbyClient.cpp
-    tests/UnitTests_MainMenu.cpp
-    tests/UnitTests_ChangeNameScene.cpp
-    tests/UnitTests_CreateLobbyScene.cpp
-    tests/UnitTests_LobbyListScene.cpp
-    tests/UnitTests_GameResultScene.cpp
-    tests/UnitTests_WaitingRoomScene.cpp
-    tests/UnitTests_GameClient.cpp
-    tests/UnitTests_GameScene.cpp
-
-    Lib/Ecs/Systems/Sys_Movement.cpp
-    Lib/Ecs/Systems/Sys_Collision.cpp
-    Lib/Ecs/Systems/Sys_Death.cpp
-    Lib/Ecs/Systems/Sys_Destruction.cpp
-    Lib/Ecs/Systems/Manager/System_Manager.cpp
-    Lib/Ecs/Systems/Sys_Input.cpp
-    Client/EntityFactory.cpp
-    Client/SceneManager.cpp
-    Client/Generate_Drawable.cpp
-    Client/InputManager.cpp
-    Client/MainMenuScene.cpp
-    Client/LobbyClient.cpp
-    Client/ChangeNameScene.cpp
-    Client/CreateLobbyScene.cpp
-    Client/LobbyListScene.cpp
-    Client/GameResultScene.cpp
-    Client/WaitingRoomScene.cpp
-    Client/GameClient.cpp
-    Client/GameScene.cpp
-)
-
-target_link_libraries(r-type_tests PRIVATE
-    GTest::gtest_main GTest::gmock
-    RTypeECS ProtocolLib RTypeNetworkLib RTypeLib asio::asio SFML::System SFML::Network
-)
-
-if(WIN32)
-    foreach(DLL ${DLLS_REL} ${DLLS_DBG})
-        add_custom_command(TARGET r-type_tests POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:r-type_tests>
-            COMMENT "Copie DLL Tests: ${DLL}"
-        )
-    endforeach()
-    if(MINGW)
-        target_link_options(r-type_tests PRIVATE -static-libgcc -static-libstdc++ -Wl,-Bstatic -lstdc++ -lpthread -Wl,-Bdynamic)
-    endif()
-    set(INTERNAL_LIBS 
-        RTypeNetworkLib 
-        RTypeECS 
-        ProtocolLib
-    )
-    foreach(TARGET_LIB ${INTERNAL_LIBS})
-        add_custom_command(TARGET r-type_tests POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_FILE:${TARGET_LIB}>      
-            $<TARGET_FILE_DIR:r-type_tests>
-            COMMENT "Copie de la lib interne : ${TARGET_LIB}"
-        )
-    endforeach()
-endif()
-
-if(UNIX)
-    foreach(LIB ${LIBS_REL} ${LIBS_DBG})
-        add_custom_command(TARGET r-type_tests POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIB}" $<TARGET_FILE_DIR:r-type_tests>
-            COMMENT "Copie Lib Unix Tests: ${LIB}"
-        )
-    endforeach()
-endif()
-
-include(GoogleTest)
-
-get_filename_component(COMPILER_DIR ${CMAKE_CXX_COMPILER} DIRECTORY)
-
-if(WIN32)
-    file(TO_NATIVE_PATH "${COMPILER_DIR}" NATIVE_COMPILER_DIR)
-    file(TO_NATIVE_PATH "${CMAKE_CURRENT_BINARY_DIR}" NATIVE_BUILD_DIR)
-
-    gtest_discover_tests(r-type_tests
-        DISCOVERY_MODE PRE_TEST
-        PROPERTIES ENVIRONMENT "PATH=${NATIVE_COMPILER_DIR};${NATIVE_BUILD_DIR};$ENV{PATH}"
-    )
-else()
-    gtest_discover_tests(r-type_tests DISCOVERY_MODE PRE_TEST)
-endif()
+enable_testing()
+add_subdirectory(tests)
 
 if(ENABLE_COVERAGE)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
