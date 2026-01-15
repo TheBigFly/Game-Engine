@@ -400,52 +400,27 @@ uint32_t RTypeServer::spawnEntity(float x, float y, network::payload::EntityType
     _registry.add_component(entity, ecs::component::NetworkId{netId});
     _registry.add_component(entity, ecs::component::EntityTypeComp{type});
 
-    float width = 32.0f, height = 32.0f;
-    switch (type) {
-        case network::payload::EntityType::PLAYER:
-            width = config::PLAYER_WIDTH;
-            height = config::PLAYER_HEIGHT;
-            break;
-        case network::payload::EntityType::PLAYER_MISSILE:
-            width = config::PLAYER_MISSILE_WIDTH;
-            height = config::PLAYER_MISSILE_HEIGHT;
-            break;
-        case network::payload::EntityType::ENEMY_MISSILE:
-            width = config::MISSILE_WIDTH;
-            height = config::MISSILE_HEIGHT;
-            break;
-        case network::payload::EntityType::ENEMY_BOSS:
-            width = config::ENEMY_BOSS_WIDTH;
-            height = config::ENEMY_BOSS_HEIGHT;
-            _bossSpawned = true;
-            break;
-        case network::payload::EntityType::POWERUP_HEALTH:
-            width = config::POWERUP_WIDTH;
-            height = config::POWERUP_HEIGHT;
-            break;
-        case network::payload::EntityType::ENEMY_TANK:
-            width = config::ENEMY_TANK_WIDTH;
-            height = config::ENEMY_TANK_HEIGHT;
-            break;
-        case network::payload::EntityType::ENEMY_FAST:
-            width = config::ENEMY_FAST_WIDTH;
-            height = config::ENEMY_FAST_HEIGHT;
-            break;
-        default:
-            width = config::ENEMY_BASIC_WIDTH;
-            height = config::ENEMY_BASIC_HEIGHT;
+    const auto &configRegistry = EntityConfigRegistry::getInstance();
+    const auto &entityConfig = configRegistry.getConfig(type);
+    float width = entityConfig.width;
+    float height = entityConfig.height;
+
+    if (type == network::payload::EntityType::ENEMY_BOSS) {
+        _bossSpawned = true;
     }
+
     _registry.add_component(entity, ecs::component::Collision{width, height});
 
     if (ownerId != 0) {
         _registry.add_component(entity, ecs::component::Owner{ownerId});
     }
 
+    const auto &missileConfig = configRegistry.getConfig(type);
     if (type == network::payload::EntityType::PLAYER_MISSILE) {
-        _registry.add_component(entity, ecs::component::Damage{config::MISSILE_DAMAGE});
+        _registry.add_component(entity, ecs::component::Damage{missileConfig.damage});
         _registry.add_component(entity, ecs::component::Lifetime{config::MISSILE_LIFETIME});
     } else if (type == network::payload::EntityType::ENEMY_MISSILE) {
-        _registry.add_component(entity, ecs::component::Damage{config::ENEMY_MISSILE_DAMAGE});
+        _registry.add_component(entity, ecs::component::Damage{missileConfig.damage});
         _registry.add_component(entity, ecs::component::Lifetime{config::MISSILE_LIFETIME});
     }
 
