@@ -106,7 +106,7 @@ void GraphicalLibrary::drawSprite(DrawableTextures texture, float pos_x, float p
 void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, int width,
                                   int height, int rect_height, int rect_width,
                                   int left_corner_widht, int left_corner_height, float scale,
-                                  int nb_sprites, int current_sprite) {
+                                  int nb_sprites, int current_sprite, float text_scale) {
     DrawableTextures texture(sprite);
 
     sf::Sprite sprite_from_texture(texture.get_texture());
@@ -118,6 +118,15 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
 
     sf::Vector2u win = this->impl->display_window.getSize();
 
+    if (nb_sprites == 0) {
+        float targetW = 800.0 * scale;
+        float targetH = 600.0 * scale;
+        float scaleX = targetW / rect_width;
+        float scaleY = targetH / rect_height;
+        sprite_from_texture.setScale(sf::Vector2f(scaleX, text_scale));
+        this->impl->display_window.draw(sprite_from_texture);
+        return;
+    }
     if (scale == -1) {
         float scaleX = width / rect_width;
         float scaleY = height / rect_height;
@@ -134,7 +143,7 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
         return;
     }
     float targetW = 800.0 * scale;
-    float targetH = win.y * scale;
+    float targetH = 600.0 * scale;
 
     float scaleX = targetW / rect_width;
     float the_scale = scaleX;
