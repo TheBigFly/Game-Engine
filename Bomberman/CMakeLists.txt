@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.18)
 
 project(Bomberman VERSION 1.0 LANGUAGES CXX)
 
+# Include Client subdirectory
+add_subdirectory(Client)
+
 set(SERVER_SOURCES
     Server/BombermanMain.cpp
     Server/LobbyManager.cpp

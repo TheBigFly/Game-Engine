@@ -19,7 +19,7 @@ std::atomic<bool> g_running(true);
 void setupSignalHandlers(uint16_t port) { (void)port; }
 
 uint16_t parsePort(int argc, char **argv) {
-    uint16_t port = 8080;
+    uint16_t port = 8081;
     if (argc == 2) {
         try {
             int p = std::stoi(argv[1]);
