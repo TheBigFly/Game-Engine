@@ -24,7 +24,8 @@ class DamageProcessing : public ISystem {
                              network::payload::EntityType entityType, uint32_t damageSourceOwner);
 
     uint32_t getScoreForEnemy(network::payload::EntityType type);
-    bool shouldDropPowerup();
+    bool shouldDropPod(Registry &registry);
+    uint8_t countExistingPods(Registry &registry);
 
     ServerContext *_context = nullptr;
     ServerCollision *_collision = nullptr;

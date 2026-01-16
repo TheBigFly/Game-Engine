@@ -29,14 +29,7 @@
       { "world_x": 4800, "y": 400, "width": 32, "height": 32, "health": 60, "destructible": true }
     ]
   },
-  "powerups": [
-    { "type": "HEALTH", "world_x": 900, "y": 300 },
-    { "type": "WEAPON", "world_x": 1600, "y": 280 },
-    { "type": "HEALTH", "world_x": 2600, "y": 200 },
-    { "type": "SHIELD", "world_x": 3400, "y": 280 },
-    { "type": "HEALTH", "world_x": 4600, "y": 300 },
-    { "type": "WEAPON", "world_x": 5200, "y": 200 }
-  ],
+  "powerups": [],
   "waves": [
     {
       "id": 1,

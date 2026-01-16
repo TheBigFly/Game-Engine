@@ -31,6 +31,7 @@ struct InputState {
     bool up = false;
     bool down = false;
     bool shoot = false;
+    bool attachPod = false;
 };
 
 class GameClient : public network::AsioClient {
@@ -49,14 +50,25 @@ class GameClient : public network::AsioClient {
         std::function<void(uint32_t, network::payload::EntityType, float, float)>;
     using EntityDestroyCallback = std::function<void(uint32_t)>;
     using ScoreUpdateCallback = std::function<void(uint32_t, int32_t)>;
-    using GameEndCallback = std::function<void(bool, int32_t)>;
+    using GameEndCallback = std::function<void(bool, int32_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t)>;
     using DisconnectCallback = std::function<void()>;
+    using LevelTransitionCallback =
+        std::function<void(uint8_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t)>;
+    using ReadyStatusCallback =
+        std::function<void(uint8_t, uint8_t, bool, bool, bool, bool)>;
+    using GameStartCallback = std::function<void(uint8_t)>;
 
     void onEntitySpawn(EntitySpawnCallback cb) { _onEntitySpawn = cb; }
     void onEntityDestroy(EntityDestroyCallback cb) { _onEntityDestroy = cb; }
     void onScoreUpdate(ScoreUpdateCallback cb) { _onScoreUpdate = cb; }
     void onGameEnd(GameEndCallback cb) { _onGameEnd = cb; }
     void onDisconnect(DisconnectCallback cb) { _onDisconnect = cb; }
+    void onLevelTransition(LevelTransitionCallback cb) { _onLevelTransition = cb; }
+    void onReadyStatus(ReadyStatusCallback cb) { _onReadyStatus = cb; }
+    void onGameStart(GameStartCallback cb) { _onGameStart = cb; }
+
+    void sendReady(bool ready);
+    void sendLeave();
 
     Registry &getRegistry() { return _registry; }
     uint32_t getMyNetworkId() const { return _myNetworkId; }
@@ -76,6 +88,9 @@ class GameClient : public network::AsioClient {
     void handleScoreUpdate(network::Packet packet);
     void handleGameEnd(network::Packet packet);
     void handleWorldUpdate(network::Packet packet);
+    void handleLevelTransition(network::Packet packet);
+    void handleReadyStatus(network::Packet packet);
+    void handleGameStart(network::Packet packet);
 
     void sendInput();
 
@@ -112,6 +127,9 @@ class GameClient : public network::AsioClient {
     ScoreUpdateCallback _onScoreUpdate;
     GameEndCallback _onGameEnd;
     DisconnectCallback _onDisconnect;
+    LevelTransitionCallback _onLevelTransition;
+    ReadyStatusCallback _onReadyStatus;
+    GameStartCallback _onGameStart;
 };
 
 #endif

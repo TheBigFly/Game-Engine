@@ -21,19 +21,20 @@ constexpr float PLAYER_WIDTH = 32.0 * ((SCREEN_WIDTH * 0.05f) / 32.0);
 constexpr float PLAYER_HEIGHT = 12.0 * ((SCREEN_WIDTH * 0.05f) / 32.0);
 constexpr float PLAYER_FIRE_COOLDOWN = 0.25f;
 
-// add pod stats
+constexpr float POD_SPEED = 200.0f;
+constexpr int32_t POD_MAX_HEALTH = 50;
+constexpr float POD_WIDTH = 24.0 * ((SCREEN_WIDTH * 0.05f) / 24.0);
+constexpr float POD_HEIGHT = 16.0 * ((SCREEN_WIDTH * 0.05f) / 24.0);
+constexpr float POD_FIRE_COOLDOWN = 0.5f;
+constexpr float POD_DROP_CHANCE = 0.30f;
+constexpr float POD_ATTACH_OFFSET_X = 40.0f;
+constexpr int32_t POD_ATTACHED_DAMAGE_BONUS = 15;
 
 constexpr float PLAYER_MISSILE_SPEED = 500.0f;
 constexpr float PLAYER_MISSILE_WIDTH = 16.0f * ((SCREEN_WIDTH * 0.025f) / 16.0f);
 constexpr float PLAYER_MISSILE_HEIGHT = 5.0f * ((SCREEN_WIDTH * 0.025f) / 16.0f);
 constexpr int32_t PLAYER_MISSILE_DAMAGE = 25;
 constexpr float PLAYER_MISSILE_LIFETIME = 3.0f;
-
-constexpr float PLAYER_MISSILE2_SPEED = 500.0f;
-constexpr float PLAYER_MISSILE2_WIDTH = 16.0f * ((SCREEN_WIDTH * 0.025f) / 16.0f);
-constexpr float PLAYER_MISSILE2_HEIGHT = 5.0f * ((SCREEN_WIDTH * 0.025f) / 16.0f);
-constexpr int32_t PLAYER_MISSILE2_DAMAGE = 25;
-constexpr float PLAYER_MISSILE2_LIFETIME = 3.0f;
 
 constexpr float MISSILE_SPEED = 500.0f;
 constexpr float MISSILE_WIDTH = 50.0f * ((SCREEN_WIDTH * 0.025f) / 50.0f);
@@ -78,8 +79,6 @@ constexpr float SPAWN_INTERVAL = 0.5f;
 constexpr float POWERUP_SPEED = -80.0f;
 constexpr float POWERUP_WIDTH = 20.0f;
 constexpr float POWERUP_HEIGHT = 20.0f;
-constexpr int32_t POWERUP_HEALTH_AMOUNT = 30;
-constexpr float POWERUP_DROP_CHANCE = 0.15f;
 
 constexpr float BOUND_LEFT = -100.0f;
 constexpr float BOUND_RIGHT = SCREEN_WIDTH + 100.0f;

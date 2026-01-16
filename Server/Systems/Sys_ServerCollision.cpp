@@ -124,6 +124,23 @@ void ServerCollision::tick_run(Registry &registry) {
             } else if (isObstacle(typeB) && isEnemyProjectile(typeA)) {
                 event.destroyA = true;
             }
+            else if (isPod(typeA) && isPlayer(typeB)) {
+            } else if (isPod(typeB) && isPlayer(typeA)) {
+            } else if (isPod(typeA) && isEnemy(typeB)) {
+                event.damageToA = 9999;
+            } else if (isPod(typeB) && isEnemy(typeA)) {
+                event.damageToB = 9999;
+            } else if (isPod(typeA) && isObstacle(typeB)) {
+                event.damageToA = 9999;
+            } else if (isPod(typeB) && isObstacle(typeA)) {
+                event.damageToB = 9999;
+            } else if (isPod(typeA) && isEnemyProjectile(typeB)) {
+                event.damageToA = 9999;
+                event.destroyB = true;
+            } else if (isPod(typeB) && isEnemyProjectile(typeA)) {
+                event.damageToB = 9999;
+                event.destroyA = true;
+            }
 
             _collisions.push_back(event);
             if (_callback)
@@ -181,6 +198,22 @@ bool ServerCollision::shouldCollide(network::payload::EntityType typeA,
         return true;
     if (isObstacle(typeB) && isEnemyProjectile(typeA))
         return true;
+    if (isPod(typeA) && isPlayer(typeB))
+        return true;
+    if (isPod(typeB) && isPlayer(typeA))
+        return true;
+    if (isPod(typeA) && isEnemy(typeB))
+        return true;
+    if (isPod(typeB) && isEnemy(typeA))
+        return true;
+    if (isPod(typeA) && isObstacle(typeB))
+        return true;
+    if (isPod(typeB) && isObstacle(typeA))
+        return true;
+    if (isPod(typeA) && isEnemyProjectile(typeB))
+        return true;
+    if (isPod(typeB) && isEnemyProjectile(typeA))
+        return true;
     return false;
 }
 
@@ -206,13 +239,16 @@ bool ServerCollision::isPlayer(network::payload::EntityType type) {
 
 bool ServerCollision::isPowerup(network::payload::EntityType type) {
     using ET = network::payload::EntityType;
-    return type == ET::POWERUP_HEALTH || type == ET::POWERUP_WEAPON || type == ET::POWERUP_SHIELD ||
-           type == ET::POWERUP_SPEED;
+    return type == ET::POWERUP_WEAPON || type == ET::POWERUP_SHIELD || type == ET::POWERUP_SPEED;
 }
 
 bool ServerCollision::isObstacle(network::payload::EntityType type) {
     using ET = network::payload::EntityType;
     return type == ET::WALL || type == ET::OBSTACLE;
+}
+
+bool ServerCollision::isPod(network::payload::EntityType type) {
+    return type == network::payload::EntityType::POD;
 }
 
 } // namespace system

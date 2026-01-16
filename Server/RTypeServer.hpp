@@ -17,6 +17,7 @@
 #include "Lib/Ecs/Components/Comp_Lifetime.hpp"
 #include "Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "Lib/Ecs/Components/Comp_Owner.hpp"
+#include "Lib/Ecs/Components/Comp_PodState.hpp"
 #include "Lib/Ecs/Components/Comp_Position.hpp"
 #include "Lib/Ecs/Components/Comp_Velocity.hpp"
 #include "Lib/Ecs/Registry/Registry.hpp"
@@ -56,8 +57,10 @@ struct PlayerData {
     std::string name;
     uint32_t score = 0;
     bool connected = true;
+    bool readyForNextLevel = false;
     std::chrono::steady_clock::time_point lastActivity;
     uint32_t lastInputSequence = 0;
+    uint8_t playerIndex = 0;
 };
 
 class RTypeServer : public network::AsioServer {
@@ -108,20 +111,29 @@ class RTypeServer : public network::AsioServer {
     void killPlayer(uint32_t playerNetId);
     void addScore(uint32_t playerNetId, uint32_t points);
     void spawnObstacle(const ObstacleSpawn &obs);
+    void loadNextLevel();
     PlayerData *getPlayerByNetworkId(uint32_t networkId);
     PlayerData *getPlayerByClientId(network::ClientId clientId);
 
     void broadcastEntitySpawn(uint32_t netId, network::payload::EntityType type, float x, float y,
                               float vx, float vy, int32_t health, float width = 0.0f,
-                              float height = 0.0f);
+                              float height = 0.0f, uint8_t playerIndex = 0);
     void broadcastEntityDestroy(uint32_t netId);
     void broadcastEntityPosition(uint32_t netId, float x, float y, float vx, float vy);
     void broadcastEntityHealth(uint32_t netId, int32_t current, int32_t max);
     void broadcastScoreUpdate(uint32_t playerNetId, uint32_t score);
     void broadcastGameStart();
     void broadcastGameEnd(bool victory);
+    void broadcastLevelTransition(uint8_t completedLevel, uint8_t nextLevel);
+    void broadcastReadyStatus();
+    uint8_t collectPlayerScores(uint32_t outScores[4]) const;
     void broadcastWorldUpdate(const std::vector<network::payload::WorldUpdateEntry> &entries);
     void sendGameStateToClient(network::ClientId clientId);
+    void respawnDeadPlayers();
+    void handlePlayerReady(network::ClientId clientId, bool ready);
+    void handlePlayerLeave(network::ClientId clientId);
+    bool areAllPlayersReady() const;
+    void resetPlayersReady();
 
     size_t findEntityByNetworkId(uint32_t networkId) const;
     void registerComponents();
@@ -163,6 +175,10 @@ class RTypeServer : public network::AsioServer {
     uint32_t _serverSequence = 0;
 
     static constexpr float END_GAME_DELAY = 1.5f;
+    static constexpr uint8_t MAX_LEVEL = 3;
+    static constexpr float LEVEL_TRANSITION_DELAY = 2.0f;
+    float _levelTransitionTimer = 0.0f;
+    bool _isTransitioning = false;
 };
 
 } // namespace rtype

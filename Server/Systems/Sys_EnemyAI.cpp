@@ -32,6 +32,7 @@ void EnemyAI::tick_run(Registry &registry) {
     behavior::BehaviorContext ctx;
     ctx.deltaTime = _context ? _context->deltaTime : 0.016f;
     ctx.shootCallback = _shootCallback;
+    ctx.playerShootCallback = _playerShootCallback;
 
     auto &behaviorRegistry = behavior::BehaviorRegistry::getInstance();
     auto &configRegistry = EntityConfigRegistry::getInstance();

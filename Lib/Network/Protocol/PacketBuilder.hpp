@@ -31,9 +31,9 @@ class PacketBuilder {
     }
 
     static Packet playerInput(uint8_t playerId, int8_t moveX, int8_t moveY, bool shoot,
-                              uint32_t sequence) {
+                              bool attachPod, uint32_t sequence) {
         Packet packet(PacketType::PLAYER_INPUT);
-        packet << payload::PlayerInput{playerId, moveX, moveY, shoot, sequence};
+        packet << payload::PlayerInput{playerId, moveX, moveY, shoot, attachPod, sequence};
         return packet;
     }
 
@@ -65,9 +65,9 @@ class PacketBuilder {
 
     static Packet entitySpawn(uint32_t entityId, payload::EntityType type, float x, float y,
                               float vx = 0.0f, float vy = 0.0f, int32_t health = 100,
-                              float width = 0.0f, float height = 0.0f) {
+                              float width = 0.0f, float height = 0.0f, uint8_t playerIndex = 0) {
         Packet packet(PacketType::ENTITY_SPAWN);
-        packet << payload::EntitySpawn{entityId, type, x, y, vx, vy, health, width, height};
+        packet << payload::EntitySpawn{entityId, type, x, y, vx, vy, health, width, height, playerIndex};
         return packet;
     }
 
@@ -113,6 +113,13 @@ class PacketBuilder {
         return packet;
     }
 
+    static Packet levelTransition(uint8_t completedLevel, uint8_t nextLevel,
+                                  uint32_t score1, uint32_t score2, uint32_t score3, uint32_t score4) {
+        Packet packet(PacketType::LEVEL_TRANSITION);
+        packet << payload::LevelTransition{completedLevel, nextLevel, score1, score2, score3, score4};
+        return packet;
+    }
+
     static Packet gameStart(uint8_t levelId, uint8_t maxPlayers, uint8_t currentPlayers,
                             uint32_t seed) {
         Packet packet(PacketType::GAME_START);
@@ -120,9 +127,12 @@ class PacketBuilder {
         return packet;
     }
 
-    static Packet gameEnd(bool victory, uint32_t finalScore, uint32_t timePlayed = 0) {
+    static Packet gameEnd(bool victory, uint32_t finalScore, uint32_t timePlayed,
+                          uint8_t playerCount, uint32_t score1, uint32_t score2,
+                          uint32_t score3, uint32_t score4) {
         Packet packet(PacketType::GAME_END);
-        packet << payload::GameEnd{victory, finalScore, timePlayed};
+        packet << payload::GameEnd{victory, finalScore, timePlayed, playerCount,
+                                   score1, score2, score3, score4};
         return packet;
     }
 
@@ -135,6 +145,19 @@ class PacketBuilder {
     static Packet pong(uint32_t originalTimestamp, uint32_t serverTimestamp) {
         Packet packet(PacketType::PONG);
         packet << payload::Pong{originalTimestamp, serverTimestamp};
+        return packet;
+    }
+
+    static Packet playerReady(bool ready) {
+        Packet packet(PacketType::PLAYER_READY);
+        packet << payload::PlayerReady{ready};
+        return packet;
+    }
+
+    static Packet readyStatus(uint8_t playerCount, uint8_t readyCount,
+                              bool p1, bool p2, bool p3, bool p4) {
+        Packet packet(PacketType::READY_STATUS);
+        packet << payload::ReadyStatus{playerCount, readyCount, p1, p2, p3, p4};
         return packet;
     }
 };

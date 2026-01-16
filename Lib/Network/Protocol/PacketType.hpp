@@ -25,6 +25,8 @@ enum class PacketType : uint8_t {
     PLAYER_SHOOT = 0x12,
     PLAYER_DEATH = 0x13,
     PLAYER_RESPAWN = 0x14,
+    PLAYER_READY = 0x15,
+    PLAYER_LEAVE = 0x16,
 
     ENTITY_SPAWN = 0x20,
     ENTITY_DESTROY = 0x21,
@@ -37,6 +39,8 @@ enum class PacketType : uint8_t {
     GAME_PAUSE = 0x32,
     SCORE_UPDATE = 0x33,
     LEVEL_CHANGE = 0x34,
+    LEVEL_TRANSITION = 0x35,
+    READY_STATUS = 0x36,
 
     PKT_ERROR_INVALID = 0xF0,
     PKT_ERROR_FULL = 0xF1,

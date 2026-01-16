@@ -19,6 +19,7 @@ namespace rtype {
 namespace system {
 
 using EnemyShootCallback = std::function<void(uint32_t enemyNetId, float x, float y)>;
+using PlayerShootCallback = std::function<void(uint32_t ownerNetId, float x, float y)>;
 
 class EnemyAI : public ISystem {
   public:
@@ -28,10 +29,12 @@ class EnemyAI : public ISystem {
     void tick_run(Registry &registry) override;
 
     void setShootCallback(EnemyShootCallback callback) { _shootCallback = callback; }
+    void setPlayerShootCallback(PlayerShootCallback callback) { _playerShootCallback = callback; }
     void setContext(ServerContext *ctx) { _context = ctx; }
 
   private:
     EnemyShootCallback _shootCallback;
+    PlayerShootCallback _playerShootCallback;
     ServerContext *_context = nullptr;
 
     std::mt19937 _rng;

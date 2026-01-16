@@ -42,7 +42,6 @@ class WaveManager {
     const LevelData &getLevelData() const { return _levelData; }
 
     float getRandomY();
-    bool shouldDropPowerup();
 
     bool checkWaveEndCondition() const;
     void setEnemyCount(uint32_t count) { _currentEnemyCount = count; }
