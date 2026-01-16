@@ -10,10 +10,7 @@ namespace rtype {
 
 enum class WallPosition { TOP, BOTTOM };
 
-enum class WaveEndCondition {
-    ALL_DEAD,
-    TIME
-};
+enum class WaveEndCondition { ALL_DEAD, TIME };
 
 struct WallData {
     WallPosition position = WallPosition::TOP;
@@ -70,9 +67,7 @@ struct LevelData {
     std::vector<PowerupSpawnData> powerups;
     std::vector<WaveData> waves;
 
-    bool isValid() const {
-        return !waves.empty() && header.levelId > 0;
-    }
+    bool isValid() const { return !waves.empty() && header.levelId > 0; }
 };
 
 } // namespace rtype

@@ -21,6 +21,7 @@
 
 #include "DrawableTextures.hpp"
 #include "GraphicalLibrary.hpp"
+#include "GameSettings.hpp"
 
 namespace graphical_rtype {
 
@@ -100,6 +101,14 @@ void GraphicalLibrary::drawSprite(DrawableTextures texture, float pos_x, float p
 
     sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
 
+    // Apply colorblind filter
+    auto mode = GameSettings::getInstance().getColorblindMode();
+    if (mode != ColorblindMode::NONE) {
+        int r = 255, g = 255, b = 255;
+        GameSettings::getInstance().adjustColor(r, g, b);
+        sprite_from_texture.setColor(sf::Color(r, g, b));
+    }
+
     this->impl->display_window.draw(sprite_from_texture);
 }
 
@@ -115,6 +124,14 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
     sprite_from_texture.setTextureRect(sf::IntRect(
         sf::Vector2i(left_corner_widht + (rect_width * (current_sprite - 1)), left_corner_height),
         sf::Vector2i(rect_width, rect_height)));
+
+    // Apply colorblind filter
+    auto mode = GameSettings::getInstance().getColorblindMode();
+    if (mode != ColorblindMode::NONE) {
+        int r = 255, g = 255, b = 255;
+        GameSettings::getInstance().adjustColor(r, g, b);
+        sprite_from_texture.setColor(sf::Color(r, g, b));
+    }
 
     sf::Vector2u win = this->impl->display_window.getSize();
 
@@ -164,6 +181,9 @@ void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, floa
     if (!this->impl->font.hasGlyph('A')) {
         return;
     }
+
+    // Apply colorblind adjustment
+    GameSettings::getInstance().adjustColor(r, g, b);
 
     sf::Text drawtext(this->impl->font, text);
 
@@ -275,6 +295,14 @@ void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_
     sf::Texture &tex = cache[texturePath];
     sf::Sprite sprite(tex);
     sprite.setPosition(sf::Vector2f(pos_x, pos_y));
+
+    // Apply colorblind filter
+    auto mode = GameSettings::getInstance().getColorblindMode();
+    if (mode != ColorblindMode::NONE) {
+        int r = 255, g = 255, b = 255;
+        GameSettings::getInstance().adjustColor(r, g, b);
+        sprite.setColor(sf::Color(r, g, b));
+    }
 
     sf::Vector2u winSize = this->impl->display_window.getSize();
     sf::Vector2u texSize = tex.getSize();

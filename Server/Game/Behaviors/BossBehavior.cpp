@@ -6,11 +6,11 @@
 */
 
 #include "BossBehavior.hpp"
-#include "../EnemyConfig.hpp"
-#include "../GameConfig.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../EnemyConfig.hpp"
+#include "../GameConfig.hpp"
 #include <cmath>
 
 namespace rtype {
@@ -50,8 +50,8 @@ void BossBehavior::update(Registry &registry, size_t entity, uint32_t netId,
     velocities[entity]->x = 0.0f;
     velocities[entity]->y = std::sin(_phases[entity]) * _verticalAmplitude;
 
-    auto &bossConfig = EntityConfigRegistry::getInstance().getConfig(
-        network::payload::EntityType::ENEMY_BOSS);
+    auto &bossConfig =
+        EntityConfigRegistry::getInstance().getConfig(network::payload::EntityType::ENEMY_BOSS);
 
     float minY = 100.0f;
     float maxY = config::SCREEN_HEIGHT - 100.0f - bossConfig.height;

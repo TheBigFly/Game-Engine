@@ -21,7 +21,8 @@ enum class SceneType {
     WaitingRoom,
     Game,
     GameResult,
-    ChangeName
+    ChangeName,
+    Settings
 };
 
 struct SceneEntity {

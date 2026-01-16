@@ -66,10 +66,10 @@ size_t EntityFactory::createSprite(Registry &registry, const std::string &textur
     return entity;
 }
 
-size_t EntityFactory::createButtonSprite(Registry &registry, const std::string &texturePath, float x,
-                                   float y, int width, int height, int rectWidth, int rectHeight,
-                                   int rectX, int rectY, int layer, float scale,
-                                   component::SceneType scene) {
+size_t EntityFactory::createButtonSprite(Registry &registry, const std::string &texturePath,
+                                         float x, float y, int width, int height, int rectWidth,
+                                         int rectHeight, int rectX, int rectY, int layer,
+                                         float scale, component::SceneType scene) {
     size_t entity = registry.spawn_entity();
 
     registry.add_component<component::Position>(entity, component::Position(x, y));

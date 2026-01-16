@@ -10,6 +10,7 @@
 #include "ChangeNameScene.hpp"
 #include "EntityFactory.hpp"
 #include "LobbyListScene.hpp"
+#include "SettingsScene.hpp"
 #include "WaitingRoomScene.hpp"
 
 #include "../Lib/Ecs/Components/Comp_Button.hpp"
@@ -26,6 +27,7 @@ namespace {
 constexpr int BTN_CREATE_LOBBY = 1;
 constexpr int BTN_JOIN_LOBBY = 2;
 constexpr int BTN_CHANGE_NAME = 3;
+constexpr int BTN_SETTINGS = 4;
 } // namespace
 
 MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
@@ -63,36 +65,35 @@ void MainMenuScene::onEnter(Registry &registry) {
         _createButtonEntity =
             EntityFactory::createButton(registry, "Create Lobby", buttonCenterX, 250,
                                         BTN_CREATE_LOBBY, buttonWidth, 26, SceneType::MainMenu);
-        _createButtonEntity = 
-        EntityFactory::createButtonSprite(registry, 
-            "Client/Assets/sprites/Menu_buttons.png", 
-            (winW - buttonWidth) / 2, 240, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, 
-            SceneType::MainMenu);
+        _createButtonEntity = EntityFactory::createButtonSprite(
+            registry, "Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 240, 61,
+            26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::MainMenu);
 
         _joinButtonEntity =
             EntityFactory::createButton(registry, "Join Lobby", buttonCenterX, 320, BTN_JOIN_LOBBY,
                                         buttonWidth, 26, SceneType::MainMenu);
-        _joinButtonEntity =
-        EntityFactory::createButtonSprite(registry, 
-            "Client/Assets/sprites/Menu_buttons.png", 
-            (winW - buttonWidth) / 2, 310, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
-            SceneType::MainMenu);
-
+        _joinButtonEntity = EntityFactory::createButtonSprite(
+            registry, "Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 310, 61,
+            26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::MainMenu);
 
         _changeNameButtonEntity =
             EntityFactory::createButton(registry, "Change Name", buttonCenterX, 390,
                                         BTN_CHANGE_NAME, buttonWidth, 26, SceneType::MainMenu);
 
-        _changeNameButtonEntity = 
-        EntityFactory::createButtonSprite(registry, 
-            "Client/Assets/sprites/Menu_buttons.png", 
-            (winW - buttonWidth) / 2, 380, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
-            SceneType::MainMenu);
+        _changeNameButtonEntity = EntityFactory::createButtonSprite(
+            registry, "Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 380, 61,
+            26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::MainMenu);
 
         _instructionEntity = EntityFactory::createText(registry, "Press ESC to quit",
                                                        centerTextX("Press ESC to quit", 0.8f), 500,
                                                        0.8f, SceneType::MainMenu);
-    } else {
+    }
+
+    // Settings button in top right corner (always visible)
+    EntityFactory::createButton(registry, "Settings", winW - 120, 10,
+                                BTN_SETTINGS, 100, 35, SceneType::MainMenu);
+
+    if (!_lobby.isConnected()) {
         _instructionEntity = EntityFactory::createText(registry, "Connecting to server...",
                                                        centerTextX("Connecting to server...", 1.0f),
                                                        300, 1.0f, SceneType::MainMenu);
@@ -159,6 +160,12 @@ void MainMenuScene::handleButtonClicks(Registry &registry) {
                 std::cout << "Change Name clicked!" << std::endl;
                 _sceneManager->switchScene(std::make_unique<ChangeNameScene>(
                     _graphical, _lobby, _inputManager, _factory, _host, _lobby.getPlayerName()));
+                return;
+
+            case BTN_SETTINGS:
+                std::cout << "Settings clicked!" << std::endl;
+                _sceneManager->switchScene(std::make_unique<SettingsScene>(
+                    _graphical, _lobby, _inputManager, _factory, _host, SettingsGameType::RTYPE));
                 return;
 
             default:

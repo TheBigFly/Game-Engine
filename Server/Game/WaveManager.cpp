@@ -214,8 +214,8 @@ void WaveManager::processObstacles(float deltaTime) {
             _obstacleCallback(spawn);
             _blockSpawned[i] = true;
 
-            std::cout << "[WaveManager] Spawned BLOCK at y=" << spawn.y << " (health="
-                      << spawn.health << ")" << std::endl;
+            std::cout << "[WaveManager] Spawned BLOCK at y=" << spawn.y
+                      << " (health=" << spawn.health << ")" << std::endl;
         }
     }
 }
@@ -254,9 +254,7 @@ bool WaveManager::isBossWave() const {
     return _levelData.waves[_currentWaveIndex].isBoss;
 }
 
-uint8_t WaveManager::getTotalWaves() const {
-    return static_cast<uint8_t>(_levelData.waves.size());
-}
+uint8_t WaveManager::getTotalWaves() const { return static_cast<uint8_t>(_levelData.waves.size()); }
 
 float WaveManager::getWaveProgress() const {
     if (_currentWaveIndex >= _levelData.waves.size())

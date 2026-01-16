@@ -13,6 +13,7 @@
 #include "EntityFactory.hpp"
 #include "GameResultScene.hpp"
 #include "GameScene.hpp"
+#include "../Lib/Graphical/GameSettings.hpp"
 #include "MainMenuScene.hpp"
 
 namespace ecs {
@@ -25,8 +26,19 @@ GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &
                      const std::string &host, uint16_t port, const std::string &playerName,
                      uint8_t levelId, int32_t initialScore)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
-      _host(host), _port(port), _playerName(playerName), _levelId(levelId), _currentScore(initialScore) {
+      _host(host), _port(port), _playerName(playerName), _levelId(levelId),
+      _currentScore(initialScore) {
     _inputManager.trackKey(Key::Escape);
+
+    // Track keys from settings
+    auto &settings = GameSettings::getInstance();
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_UP));
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_DOWN));
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_LEFT));
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_RIGHT));
+    _inputManager.trackKey(settings.getKey(GameAction::ACTION_PRIMARY));
+
+    // Also track default keys as fallback
     _inputManager.trackKey('W');
     _inputManager.trackKey('A');
     _inputManager.trackKey('S');
@@ -131,9 +143,9 @@ void GameScene::tick_run(Registry &registry) {
         if (lobby) {
             _lobby.leaveLobby(lobby->id);
         }
-        _sceneManager->switchScene(
-            std::make_unique<GameResultScene>(_graphical, _lobby, _inputManager, _factory, _host,
-                                              GameResultType::Disconnected, _currentScore, _levelId));
+        _sceneManager->switchScene(std::make_unique<GameResultScene>(
+            _graphical, _lobby, _inputManager, _factory, _host, GameResultType::Disconnected,
+            _currentScore, _levelId));
         return;
     }
 

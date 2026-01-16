@@ -16,8 +16,8 @@ namespace behavior {
 
 class BossBehavior : public IBehavior {
   public:
-    BossBehavior(float entrySpeed = -50.0f, float stopThreshold = 0.75f,
-                 float shootCooldown = 1.0f, float verticalAmplitude = 80.0f)
+    BossBehavior(float entrySpeed = -50.0f, float stopThreshold = 0.75f, float shootCooldown = 1.0f,
+                 float verticalAmplitude = 80.0f)
         : _entrySpeed(entrySpeed), _stopThreshold(stopThreshold), _shootCooldown(shootCooldown),
           _verticalAmplitude(verticalAmplitude) {}
 

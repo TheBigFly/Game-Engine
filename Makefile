@@ -20,6 +20,9 @@ ifeq ($(OS),Windows_NT)
     HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-mingw-dynamic
     DEPS_CMD     = echo "On Windows, please ensure MinGW and CMake are installed manually."
     CHECK_CMD    = echo "Style check skipped on Windows"
+    CLANG_BIN    = clang-format
+    STYLE_CMD    = powershell -Command "Get-ChildItem -Recurse -Include *.cpp,*.hpp,*.h,*.c | Where-Object { $$_.FullName -notmatch 'build' -and $$_.FullName -notmatch 'vcpkg' -and $$_.FullName -notmatch '.git' } | ForEach-Object { clang-format -i -style=file $$_.FullName }"
+    CHECK_CMD    = powershell -Command "Get-ChildItem -Recurse -Include *.cpp,*.hpp,*.h,*.c | Where-Object { $$_.FullName -notmatch 'build' -and $$_.FullName -notmatch 'vcpkg' -and $$_.FullName -notmatch '.git' } | ForEach-Object { clang-format --dry-run --Werror -style=file $$_.FullName }"
 else
     CLANG_BIN = clang-format
     UNAME_S := $(shell uname -s)

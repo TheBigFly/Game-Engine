@@ -230,9 +230,7 @@ Drawable Generate_Drawable::Generate_Pod_ally() {
     return draw;
 }
 
-Drawable Generate_Drawable::Generate_Wall() {
-    return Generate_Wall(200.0f, 80.0f);
-}
+Drawable Generate_Drawable::Generate_Wall() { return Generate_Wall(200.0f, 80.0f); }
 
 Drawable Generate_Drawable::Generate_Wall(float width, float height) {
     std::string texture_path = "Client/Assets/sprites/world_borders.png";
@@ -250,9 +248,7 @@ Drawable Generate_Drawable::Generate_Wall(float width, float height) {
     return draw;
 }
 
-Drawable Generate_Drawable::Generate_Obstacle() {
-    return Generate_Obstacle(64.0f, 64.0f);
-}
+Drawable Generate_Drawable::Generate_Obstacle() { return Generate_Obstacle(64.0f, 64.0f); }
 
 Drawable Generate_Drawable::Generate_Obstacle(float width, float height) {
     std::string texture_path = "Client/Assets/sprites/world_borders.png";
