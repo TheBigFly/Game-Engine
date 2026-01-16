@@ -47,6 +47,7 @@ set(TEST_SOURCES
     ../Client/WaitingRoomScene.cpp
     ../Client/GameClient.cpp
     ../Client/GameScene.cpp
+    ../Client/SettingsScene.cpp
     ../Server/Systems/Sys_Bounds.cpp
     ../Server/Systems/Sys_DamageProcessing.cpp
     ../Server/Systems/Sys_GameRules.cpp
