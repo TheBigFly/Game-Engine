@@ -22,6 +22,7 @@ void BombermanGameClient::registerEcsComponents() {
     _registry.register_component<ecs::component::NetworkId>();
     _registry.register_component<ecs::component::Drawable>();
     _registry.register_component<ecs::component::TargetPosition>();
+    _registry.register_component<ecs::component::Scrolling>();  // Required by DrawSprite system
     _registry.register_component<component::GridPosition>();
     _registry.register_component<component::PlayerInfo>();
     _registry.register_component<component::BombInfo>();
@@ -542,6 +543,15 @@ size_t BombermanGameClient::createPlayerEntity(uint8_t playerId, uint8_t gridX, 
     _registry.add_component(entityId, component::GridPosition{gridX, gridY});
     _registry.add_component(entityId, component::PlayerInfo{playerId, 3, 1, 0, true});
 
+    // Add player sprite using Generate_Drawable
+    // Uncomment when sprite files are available in Bomberman/Client/Assets/sprites/
+    // switch (playerId % 4) {
+    //     case 0: _registry.add_component(entityId, _drawableGenerator.Generate_Player1()); break;
+    //     case 1: _registry.add_component(entityId, _drawableGenerator.Generate_Player2()); break;
+    //     case 2: _registry.add_component(entityId, _drawableGenerator.Generate_Player3()); break;
+    //     case 3: _registry.add_component(entityId, _drawableGenerator.Generate_Player4()); break;
+    // }
+
     _playerToEntity[playerId] = entityId;
 
     std::cout << "[BombermanClient] Created player entity " << entityId << " for player "
@@ -564,6 +574,10 @@ size_t BombermanGameClient::createBombEntity(uint16_t bombId, uint8_t ownerId, u
     _registry.add_component(entityId, component::GridPosition{gridX, gridY});
     _registry.add_component(entityId, component::BombInfo{bombId, ownerId});
 
+    // Add bomb sprite using Generate_Drawable
+    // Uncomment when sprite files are available in Bomberman/Client/Assets/sprites/
+    // _registry.add_component(entityId, _drawableGenerator.Generate_Bomb());
+
     _bombToEntity[bombId] = entityId;
 
     return entityId;
@@ -584,6 +598,10 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
     _registry.add_component(entityId, component::GridPosition{gridX, gridY});
     _registry.add_component(entityId,
                             component::ExplosionInfo{rangeUp, rangeDown, rangeLeft, rangeRight, 0.5f});
+
+    // Add explosion sprite using Generate_Drawable
+    // Uncomment when sprite files are available in Bomberman/Client/Assets/sprites/
+    // _registry.add_component(entityId, _drawableGenerator.Generate_Explosion());
 
     _explosionEntities.push_back(entityId);
 

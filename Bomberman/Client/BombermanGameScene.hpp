@@ -16,6 +16,7 @@
 #include "../../Client/LobbyClient.hpp"
 #include "../../Client/SceneManager.hpp"
 #include "BombermanGameClient.hpp"
+#include "../../Lib/Ecs/Systems/Sys_DrawSprite.hpp"
 
 #include <memory>
 #include <string>
@@ -74,6 +75,7 @@ class BombermanGameScene : public ecs::scene::IScene {
     SceneManager *_sceneManager = nullptr;
 
     std::unique_ptr<BombermanGameClient> _gameClient;
+    std::unique_ptr<ecs::system::DrawSprite> _drawSpriteSystem;
 
     BombermanInputState _currentInput;
     bool _gameEnded = false;
@@ -83,8 +85,10 @@ class BombermanGameScene : public ecs::scene::IScene {
     bool _isDraw = false;
 
     static constexpr float CELL_SIZE = 40.0f;
-    static constexpr float GRID_OFFSET_X = 40.0f;
-    static constexpr float GRID_OFFSET_Y = 60.0f;
+    static constexpr float HUD_HEIGHT = 40.0f;
+
+    float getGridOffsetX() const;
+    float getGridOffsetY() const;
 
     static constexpr uint32_t COLOR_FLOOR = 0x333333FF;
     static constexpr uint32_t COLOR_WALL_INDESTRUCTIBLE = 0x888888FF;

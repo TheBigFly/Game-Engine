@@ -4,6 +4,7 @@
 #include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
 #include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
 #include "../../Lib/Ecs/Components/Comp_TargetPosition.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
@@ -15,6 +16,7 @@
 #include "Components/Comp_ExplosionInfo.hpp"
 #include "Components/Comp_GridPosition.hpp"
 #include "Components/Comp_PlayerInfo.hpp"
+#include "Generate_Drawable.hpp"
 
 #include <functional>
 #include <iostream>
@@ -117,6 +119,7 @@ class BombermanGameClient : public network::AsioClient {
     void destroyEntity(size_t entityId);
 
     Registry _registry;
+    Generate_Drawable _drawableGenerator;
     std::shared_ptr<ecs::system::Interpolation> _interpolation;
 
     network::bomberman::MapInit _map;

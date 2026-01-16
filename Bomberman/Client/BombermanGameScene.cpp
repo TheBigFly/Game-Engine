@@ -12,6 +12,7 @@
 #include "Components/Comp_ExplosionInfo.hpp"
 #include "Components/Comp_GridPosition.hpp"
 #include "Components/Comp_PlayerInfo.hpp"
+#include "GameResultScene.hpp"
 #include "MainMenuScene.hpp"
 
 #include <iomanip>
@@ -41,6 +42,7 @@ BombermanGameScene::BombermanGameScene(graphical_rtype::GraphicalLibrary &graphi
     _inputManager.trackKey(Key::Right);
 
     _gameClient = std::make_unique<BombermanGameClient>();
+    _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
 }
 
 void BombermanGameScene::onEnter(Registry &registry) {
@@ -132,22 +134,28 @@ void BombermanGameScene::tick_run(Registry &registry) {
     }
 
     if (_disconnected) {
-        const auto *lobby = _lobby.getCurrentLobby();
-        if (lobby) {
-            _lobby.leaveLobby(lobby->id);
-        }
-        _sceneManager->switchScene(
-            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+        std::cout << "[BombermanGameScene] Disconnected detected - showing result screen" << std::endl;
+        _sceneManager->switchScene(std::make_unique<GameResultScene>(
+            _graphical, _lobby, _inputManager, _factory, _host,
+            GameResultType::Disconnected, 0));
         return;
     }
 
     if (_gameEnded) {
-        const auto *lobby = _lobby.getCurrentLobby();
-        if (lobby) {
-            _lobby.leaveLobby(lobby->id);
+        std::cout << "[BombermanGameScene] Game ended - Winner: " << (int)_winnerId
+                  << " (timeout: " << _isTimeoutWin << ", draw: " << _isDraw << ")" << std::endl;
+
+        GameResultType resultType;
+        if (_isDraw) {
+            resultType = GameResultType::Draw;
+        } else if (_winnerId == _gameClient->getMyPlayerId()) {
+            resultType = GameResultType::Victory;
+        } else {
+            resultType = GameResultType::Defeat;
         }
-        _sceneManager->switchScene(
-            std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+
+        _sceneManager->switchScene(std::make_unique<GameResultScene>(
+            _graphical, _lobby, _inputManager, _factory, _host, resultType, _winnerId));
         return;
     }
 }
@@ -173,11 +181,18 @@ void BombermanGameScene::render(Registry &registry) {
         return;
     }
 
+    // Render game elements
     renderGrid();
     renderPowerups();
     renderBombs();
     renderExplosions();
     renderPlayers();
+
+    // Render sprites from entities with Drawable component
+    auto &gameRegistry = _gameClient->getRegistry();
+    _drawSpriteSystem->tick_run(gameRegistry);
+
+    // Render HUD on top
     renderHUD();
 }
 
@@ -332,68 +347,85 @@ void BombermanGameScene::renderPowerups() {
 }
 
 void BombermanGameScene::renderHUD() {
+    // Time centered at top
     uint16_t remainingTime = _gameClient->getRemainingTime();
     int minutes = remainingTime / 60;
     int seconds = remainingTime % 60;
 
     std::ostringstream timeStr;
-    timeStr << "Time: " << minutes << ":" << std::setfill('0') << std::setw(2) << seconds;
-    _graphical.drawText(timeStr.str(), 650, 10, 1.0f);
+    timeStr << minutes << ":" << std::setfill('0') << std::setw(2) << seconds;
+    _graphical.drawText(timeStr.str(), 370, 8, 1.2f);
 
     auto &clientRegistry = _gameClient->getRegistry();
     auto &playerInfos = clientRegistry.get_components<component::PlayerInfo>();
 
     const uint32_t playerColors[] = {COLOR_PLAYER_1, COLOR_PLAYER_2, COLOR_PLAYER_3, COLOR_PLAYER_4};
-    int yOffset = 50;
 
-    uint8_t myId = _gameClient->getMyPlayerId();
-    component::PlayerInfo *myPlayer = nullptr;
-
+    // Collect player info
+    std::vector<const component::PlayerInfo *> players(4, nullptr);
     for (size_t i = 0; i < playerInfos.size(); ++i) {
         if (!playerInfos[i].has_value())
             continue;
-
         const auto &player = playerInfos[i].value();
-
-        std::ostringstream playerStr;
-        playerStr << "P" << (int)(player.playerId + 1) << ": ";
-        for (uint8_t j = 0; j < player.lives; ++j) {
-            playerStr << "* ";
+        if (player.playerId < 4) {
+            players[player.playerId] = &player;
         }
-        if (!player.isAlive) {
-            playerStr << "(DEAD)";
-        }
+    }
 
-        uint32_t color = playerColors[player.playerId % 4];
+    auto drawPlayerHUD = [&](const component::PlayerInfo *player, uint8_t playerId, float x) {
+        uint32_t color = playerColors[playerId % 4];
         uint8_t r = (color >> 24) & 0xFF;
         uint8_t g = (color >> 16) & 0xFF;
         uint8_t b = (color >> 8) & 0xFF;
 
-        _graphical.drawText(playerStr.str(), 650, yOffset, 0.8f, r, g, b);
-        yOffset += 30;
+        std::ostringstream playerStr;
+        playerStr << "P" << (int)(playerId + 1) << ": ";
 
-        if (player.playerId == myId) {
-            myPlayer = &playerInfos[i].value();
+        if (player) {
+            for (uint8_t j = 0; j < player->lives; ++j) {
+                playerStr << "* ";
+            }
+            if (!player->isAlive) {
+                playerStr << "X";
+            }
+        } else {
+            playerStr << "-";
         }
-    }
 
-    if (myPlayer) {
-        std::ostringstream bombStr;
-        bombStr << "Bombs: " << (int)myPlayer->activeBombs << "/" << (int)myPlayer->maxBombs;
-        _graphical.drawText(bombStr.str(), 650, yOffset + 20, 0.8f);
-    }
+        _graphical.drawText(playerStr.str(), x, 10, 0.8f, r, g, b);
+    };
 
-    _graphical.drawText("WASD/Arrows: Move", 650, 500, 0.6f);
-    _graphical.drawText("Space: Place Bomb", 650, 520, 0.6f);
-    _graphical.drawText("Escape: Quit", 650, 540, 0.6f);
+    // P3 and P4 to the LEFT of time
+    drawPlayerHUD(players[2], 2, 20);   // P3
+    drawPlayerHUD(players[3], 3, 130);  // P4
+
+    // P1 and P2 to the RIGHT of time
+    drawPlayerHUD(players[0], 0, 500);  // P1
+    drawPlayerHUD(players[1], 1, 610);  // P2
+}
+
+float BombermanGameScene::getGridOffsetX() const {
+    if (!_gameClient || !_gameClient->isMapInitialized())
+        return 0.0f;
+    const auto &map = _gameClient->getMap();
+    float mapWidth = map.width * CELL_SIZE;
+    return (800.0f - mapWidth) / 2.0f;
+}
+
+float BombermanGameScene::getGridOffsetY() const {
+    if (!_gameClient || !_gameClient->isMapInitialized())
+        return HUD_HEIGHT;
+    const auto &map = _gameClient->getMap();
+    float mapHeight = map.height * CELL_SIZE;
+    return HUD_HEIGHT + (600.0f - HUD_HEIGHT - mapHeight) / 2.0f;
 }
 
 float BombermanGameScene::gridToPixelX(uint8_t gridX) const {
-    return GRID_OFFSET_X + gridX * CELL_SIZE;
+    return getGridOffsetX() + gridX * CELL_SIZE;
 }
 
 float BombermanGameScene::gridToPixelY(uint8_t gridY) const {
-    return GRID_OFFSET_Y + gridY * CELL_SIZE;
+    return getGridOffsetY() + gridY * CELL_SIZE;
 }
 
 void BombermanGameScene::onMapInit(uint8_t width, uint8_t height,
@@ -449,6 +481,7 @@ void BombermanGameScene::onGameEnd(uint8_t winnerId, bool isTimeout, bool isDraw
 }
 
 void BombermanGameScene::onDisconnect() {
+    std::cout << "[BombermanGameScene] onDisconnect callback triggered!" << std::endl;
     _disconnected = true;
 }
 
