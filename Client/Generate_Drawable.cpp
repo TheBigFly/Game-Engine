@@ -200,12 +200,12 @@ Drawable Generate_Drawable::Generate_Missile1() {
 Drawable Generate_Drawable::Generate_Missile2() {
     std::string texture_path = "Client/Assets/sprites/Player_missile.gif";
     int layer = 5;
-    int width = 3;
-    int height = 12;
-    int rect_height = 12;
-    int rect_width = 3;
-    int left_corner_width = 255;
-    int left_corner_height = 337;
+    int width = 17;
+    int height = 14;
+    int rect_height = 14;
+    int rect_width = 17;
+    int left_corner_width = 232;
+    int left_corner_height = 102;
     float scale = 0.025f;
     Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale);
@@ -243,8 +243,7 @@ Drawable Generate_Drawable::Generate_Wall(float width, float height) {
     int rect_width = 48;
     int left_corner_width = 0;
     int left_corner_height = 48;
-    //float scale = width / 800.0f;
-    float scale  = -1.0f;
+    float scale = -1.0f;
     Drawable draw(texture_path, layer, w, h, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale);
 
@@ -264,8 +263,7 @@ Drawable Generate_Drawable::Generate_Obstacle(float width, float height) {
     int rect_width = 31;
     int left_corner_width = 495;
     int left_corner_height = 22;
-    //float scale = width / 800.0f;
-    float scale  = -1.0f;
+    float scale = -1.0f;
     Drawable draw(texture_path, layer, w, h, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale);
 

@@ -375,7 +375,7 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
                 entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
             break;
         case network::payload::EntityType::PLAYER_LASER:
-            _registry.add_component(entity, _generator.Generate_Lazer());
+            _registry.add_component(entity, _generator.Generate_Missile2());
             _registry.add_component(
                 entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
             break;
