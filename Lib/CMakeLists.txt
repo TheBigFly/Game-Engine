@@ -3,7 +3,6 @@ cmake_minimum_required(VERSION 3.16)
 set(LIB_SOURCES
     Graphical/DrawableTextures.cpp
     Graphical/GraphicalLibrary.cpp
-    GameSettings.cpp
 )
 
 add_subdirectory(Ecs)

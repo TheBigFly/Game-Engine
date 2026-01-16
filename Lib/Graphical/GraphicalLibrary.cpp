@@ -21,7 +21,7 @@
 
 #include "DrawableTextures.hpp"
 #include "GraphicalLibrary.hpp"
-#include "../GameSettings.hpp"
+#include "GameSettings.hpp"
 
 namespace graphical_rtype {
 
