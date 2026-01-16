@@ -30,6 +30,11 @@ set(TEST_SOURCES
     Server/UnitTests_Sys_ServerLifetime.cpp
     Server/UnitTests_Sys_NetworkSync.cpp
     Server/UnitTests_Sys_EnemyAI.cpp
+    Server/UnitTests_Sys_WaveSpawner.cpp
+    Server/UnitTests_Behaviors.cpp
+    Server/UnitTests_LevelLoader.cpp
+    Server/UnitTests_WaveManager.cpp
+    Server/UnitTests_LobbyManager_Simple.cpp
 
     ../Lib/Ecs/Systems/Sys_Movement.cpp
     ../Lib/Ecs/Systems/Sys_Collision.cpp
@@ -58,19 +63,24 @@ set(TEST_SOURCES
     ../Server/Systems/Sys_ServerLifetime.cpp
     ../Server/Systems/Sys_ServerCollision.cpp
     ../Server/Systems/Sys_InputProcessing.cpp
-    ../Server/Systems/Sys_ServerLifetime.cpp
     ../Server/Systems/Sys_NetworkSync.cpp
-    ../Server/Systems/Sys_EnemyAI.cpp    
+    ../Server/Systems/Sys_EnemyAI.cpp
+    ../Server/Systems/Sys_WaveSpawner.cpp  
     ../Server/Game/Behaviors/BehaviorRegistry.cpp
     ../Server/Game/Behaviors/LinearBehavior.cpp
     ../Server/Game/Behaviors/ZigzagBehavior.cpp
     ../Server/Game/Behaviors/ShooterBehavior.cpp
     ../Server/Game/Behaviors/BossBehavior.cpp
+    ../Server/Game/WaveManager.cpp
+    ../Server/LobbyManager.cpp
+    ../Server/Game/LevelLoader.cpp
+    ../Server/RTypeServer.cpp
 )
 
 add_executable(r-type_tests ${TEST_SOURCES})
 
 target_include_directories(r-type_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}/Client
     ${CMAKE_SOURCE_DIR}/Server
     ${CMAKE_SOURCE_DIR}/Lib

@@ -110,7 +110,7 @@ tests_run: config_tests build_tests
 
 coverage: tests_run
 	cmake --build $(TEST_DIR) --target coverage
-	@echo "Rapport généré : $(TEST_DIR)/coverage.html"
+	@echo "Generated coverage report: $(TEST_DIR)/coverage.html"
 
 style:
 	@echo "Applying coding style..."
