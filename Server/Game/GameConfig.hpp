@@ -36,12 +36,6 @@ constexpr float PLAYER_MISSILE_HEIGHT = 5.0f * ((SCREEN_WIDTH * 0.025f) / 16.0f)
 constexpr int32_t PLAYER_MISSILE_DAMAGE = 25;
 constexpr float PLAYER_MISSILE_LIFETIME = 3.0f;
 
-constexpr float PLAYER_MISSILE2_SPEED = 500.0f;
-constexpr float PLAYER_MISSILE2_WIDTH = 16.0f * ((SCREEN_WIDTH * 0.025f) / 16.0f);
-constexpr float PLAYER_MISSILE2_HEIGHT = 5.0f * ((SCREEN_WIDTH * 0.025f) / 16.0f);
-constexpr int32_t PLAYER_MISSILE2_DAMAGE = 25;
-constexpr float PLAYER_MISSILE2_LIFETIME = 3.0f;
-
 constexpr float MISSILE_SPEED = 500.0f;
 constexpr float MISSILE_WIDTH = 50.0f * ((SCREEN_WIDTH * 0.025f) / 50.0f);
 constexpr float MISSILE_HEIGHT = 5.0f * ((SCREEN_WIDTH * 0.025f) / 50.0f);
