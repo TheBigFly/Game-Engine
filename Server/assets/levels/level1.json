@@ -19,6 +19,7 @@
   },
   "powerups": [
     { "type": "HEALTH", "world_x": 1800, "y": 300 },
+    { "type": "WEAPON", "world_x": 1200, "y": 280 },
     { "type": "HEALTH", "world_x": 3200, "y": 200 }
   ],
   "waves": [

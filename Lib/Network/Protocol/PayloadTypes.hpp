@@ -77,6 +77,7 @@ enum class EntityType : uint8_t {
     ENEMY_TANK = 22,
     ENEMY_SHOOTER = 23,
     ENEMY_BOSS = 24,
+    POD = 25,
 
     ENEMY_MISSILE = 30,
     ENEMY_LASER = 31,

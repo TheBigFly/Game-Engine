@@ -222,7 +222,7 @@ Drawable Generate_Drawable::Generate_Pod_ally() {
     int rect_width = 24;
     int left_corner_width = 157;
     int left_corner_height = 35;
-    float scale = 0.04f;
+    float scale = 0.05f;
     int nb_sprites = 6;
     Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale, nb_sprites);

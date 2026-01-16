@@ -10,6 +10,7 @@
 #include "LinearBehavior.hpp"
 #include "ShooterBehavior.hpp"
 #include "ZigzagBehavior.hpp"
+#include "PodBehavior.hpp"
 
 namespace rtype {
 namespace behavior {
@@ -19,6 +20,7 @@ void BehaviorRegistry::initializeDefaultBehaviors() {
     registerBehavior("zigzag", std::make_unique<ZigzagBehavior>(-200.0f, 150.0f, 3.0f));
     registerBehavior("shooter", std::make_unique<ShooterBehavior>(-80.0f, 0.7f, 2.0f));
     registerBehavior("boss", std::make_unique<BossBehavior>(-50.0f, 0.75f, 1.0f, 80.0f));
+    registerBehavior("pod", std::make_unique<BossBehavior>(-50.0f, 0.75f, 1.0f, 80.0f));
 }
 
 } // namespace behavior

@@ -62,6 +62,17 @@ class EntityConfigRegistry {
             .canShoot = true,
             .shootCooldown = 0.25f};
 
+        _configs[ET::POD] = {
+            .speed = 200.0f,
+            .health = 50,
+            .width = 24.0f * 0.05f * 800.0f / 24.0f,
+            .height = 12.0f * 0.05f * 800.0f / 24.0f,
+            .score = 0,
+            .damage = 0,
+            .behaviorType = "pod",
+            .canShoot = true,
+            .shootCooldown = 0.25f};
+
         _configs[ET::ENEMY_BASIC] = {
             .speed = -100.0f,
             .health = 50,
