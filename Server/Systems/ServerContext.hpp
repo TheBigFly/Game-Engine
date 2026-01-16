@@ -10,7 +10,7 @@
 namespace rtype {
 namespace system {
 
-enum class GameState { WAITING_PLAYERS, RUNNING, VICTORY, DEFEAT, ENDED };
+enum class GameState { WAITING_PLAYERS, RUNNING, LEVEL_TRANSITION, VICTORY, DEFEAT, ENDED };
 
 struct EntityToDestroy {
     uint32_t networkId;
@@ -53,7 +53,7 @@ class ServerContext {
     std::vector<ScoreUpdate> scoreUpdates;
 
     std::vector<uint32_t> playerDeaths;
-    std::vector<std::pair<float, float>> powerupsToSpawn;
+    std::vector<std::pair<float, float>> podsToSpawn;
 
     bool victoryTriggered = false;
     bool defeatTriggered = false;
@@ -75,7 +75,7 @@ class ServerContext {
         healthUpdates.clear();
         scoreUpdates.clear();
         playerDeaths.clear();
-        powerupsToSpawn.clear();
+        podsToSpawn.clear();
         victoryTriggered = false;
         defeatTriggered = false;
     }

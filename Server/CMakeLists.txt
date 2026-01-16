@@ -8,6 +8,7 @@ set(SERVER_SOURCES
     Game/Behaviors/ZigzagBehavior.cpp
     Game/Behaviors/ShooterBehavior.cpp
     Game/Behaviors/BossBehavior.cpp
+    Game/Behaviors/PodBehavior.cpp
     Game/Behaviors/BehaviorRegistry.cpp
     Systems/Sys_Bounds.cpp
     Systems/Sys_CleanupProcessing.cpp

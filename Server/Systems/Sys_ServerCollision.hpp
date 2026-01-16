@@ -49,6 +49,7 @@ class ServerCollision : public ISystem {
     bool isPlayer(network::payload::EntityType type);
     bool isPowerup(network::payload::EntityType type);
     bool isObstacle(network::payload::EntityType type);
+    bool isPod(network::payload::EntityType type);
 
     CollisionCallback _callback;
     std::vector<CollisionEvent> _collisions;

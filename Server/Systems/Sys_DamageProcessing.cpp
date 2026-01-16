@@ -1,6 +1,8 @@
 #include "Sys_DamageProcessing.hpp"
 #include "../Game/GameConfig.hpp"
+#include "../Lib/Ecs/Components/Comp_EntityType.hpp"
 #include "../Lib/Ecs/Components/Comp_Health.hpp"
+#include "../Lib/Ecs/Components/Comp_PodState.hpp"
 #include "../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../Lib/Ecs/Registry/Registry.hpp"
 #include <random>
@@ -34,15 +36,35 @@ void DamageProcessing::tick_run(Registry &registry) {
         }
 
         using ET = network::payload::EntityType;
-        if ((collision.typeA == ET::POWERUP_HEALTH && collision.typeB == ET::PLAYER) ||
-            (collision.typeB == ET::POWERUP_HEALTH && collision.typeA == ET::PLAYER)) {
+
+        if ((collision.typeA == ET::POD && collision.typeB == ET::PLAYER) ||
+            (collision.typeB == ET::POD && collision.typeA == ET::PLAYER)) {
             uint32_t playerNetId =
                 (collision.typeA == ET::PLAYER) ? collision.entityA_netId : collision.entityB_netId;
-            size_t entity = _context->findEntityByNetworkId(playerNetId);
-            if (entity != SIZE_MAX && entity < healths.size() && healths[entity]) {
-                healths[entity]->current = std::min(
-                    healths[entity]->current + config::POWERUP_HEALTH_AMOUNT, healths[entity]->max);
-                _context->healthUpdates.push_back({playerNetId, 0});
+            uint32_t podNetId =
+                (collision.typeA == ET::POD) ? collision.entityA_netId : collision.entityB_netId;
+
+            size_t podEntity = _context->findEntityByNetworkId(podNetId);
+            auto &podStates = registry.get_components<ecs::component::PodState>();
+
+            bool playerHasPod = false;
+            for (size_t i = 0; i < podStates.size(); ++i) {
+                if (podStates[i].has_value() && podStates[i]->isCollected &&
+                    podStates[i]->ownerNetId == playerNetId) {
+                    playerHasPod = true;
+                    break;
+                }
+            }
+
+            if (!playerHasPod && podEntity != SIZE_MAX && podEntity < podStates.size()) {
+                if (!podStates[podEntity].has_value()) {
+                    registry.add_component<ecs::component::PodState>(
+                        podEntity, ecs::component::PodState(playerNetId, true, false));
+                } else if (!podStates[podEntity]->isCollected) {
+                    podStates[podEntity]->ownerNetId = playerNetId;
+                    podStates[podEntity]->isCollected = true;
+                    podStates[podEntity]->isAttached = false;
+                }
             }
         }
     }
@@ -76,8 +98,10 @@ void DamageProcessing::processEntityDamage(Registry &registry, uint32_t entityNe
                 _context->scoreUpdates.push_back({damageSourceOwner, getScoreForEnemy(entityType)});
             }
 
-            if (entity < positions.size() && positions[entity] && shouldDropPowerup()) {
-                _context->powerupsToSpawn.push_back({positions[entity]->x, positions[entity]->y});
+            if (entity < positions.size() && positions[entity]) {
+                if (shouldDropPod(registry)) {
+                    _context->podsToSpawn.push_back({positions[entity]->x, positions[entity]->y});
+                }
             }
 
             _context->entitiesToDestroy.push_back({entityNetId, true});
@@ -103,11 +127,30 @@ uint32_t DamageProcessing::getScoreForEnemy(network::payload::EntityType type) {
     }
 }
 
-bool DamageProcessing::shouldDropPowerup() {
+bool DamageProcessing::shouldDropPod(Registry &registry) {
+    uint8_t existingPods = countExistingPods(registry);
+    if (existingPods >= _context->connectedPlayerCount)
+        return false;
+
     static std::random_device rd;
     static std::mt19937 gen(rd());
     static std::uniform_real_distribution<float> dis(0.0f, 1.0f);
-    return dis(gen) < config::POWERUP_DROP_CHANCE;
+    return dis(gen) < config::POD_DROP_CHANCE;
+}
+
+uint8_t DamageProcessing::countExistingPods(Registry &registry) {
+    uint8_t count = 0;
+    auto &entityTypes = registry.get_components<ecs::component::EntityTypeComp>();
+
+    const auto &entities = registry.get_entity_manager().entity_get_all();
+    for (size_t entity : entities) {
+        if (entity < entityTypes.size() && entityTypes[entity].has_value()) {
+            if (entityTypes[entity]->type == network::payload::EntityType::POD) {
+                count++;
+            }
+        }
+    }
+    return count;
 }
 
 } // namespace system
