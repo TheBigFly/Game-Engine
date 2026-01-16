@@ -6,18 +6,7 @@
     "seed": 0
   },
   "obstacles": {
-    "walls": [
-      { "position": "TOP", "world_x": 800, "length": 100, "height": 60 },
-      { "position": "BOTTOM", "world_x": 1200, "length": 100, "height": 60 },
-      { "position": "TOP", "world_x": 1800, "length": 110, "height": 70 },
-      { "position": "BOTTOM", "world_x": 1800, "length": 110, "height": 70 },
-      { "position": "TOP", "world_x": 2800, "length": 80, "height": 50 },
-      { "position": "BOTTOM", "world_x": 3200, "length": 80, "height": 50 },
-      { "position": "TOP", "world_x": 4000, "length": 150, "height": 60 },
-      { "position": "BOTTOM", "world_x": 4000, "length": 150, "height": 60 },
-      { "position": "TOP", "world_x": 5500, "length": 100, "height": 55 },
-      { "position": "BOTTOM", "world_x": 5500, "length": 100, "height": 55 }
-    ],
+    "walls": [],
     "blocks": [
       { "world_x": 1000, "y": 280, "width": 40, "height": 40, "health": 100, "destructible": true },
       { "world_x": 1500, "y": 150, "width": 32, "height": 32, "health": 75, "destructible": true },
