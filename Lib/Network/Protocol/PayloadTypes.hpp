@@ -33,6 +33,7 @@ struct PlayerInput {
     int8_t moveX = 0;
     int8_t moveY = 0;
     bool shoot = false;
+    bool attachPod = false;
     uint32_t sequence = 0;
 };
 
@@ -101,6 +102,7 @@ struct EntitySpawn {
     int32_t health = 100;
     float width = 0.0f;
     float height = 0.0f;
+    uint8_t playerIndex = 0;  // Used to identify player sprite (0-3)
 };
 
 struct EntityDestroy {
@@ -149,10 +151,37 @@ struct GameEnd {
     bool victory = false;
     uint32_t finalScore = 0;
     uint32_t timePlayed = 0;
+    uint8_t playerCount = 0;
+    uint32_t player1Score = 0;
+    uint32_t player2Score = 0;
+    uint32_t player3Score = 0;
+    uint32_t player4Score = 0;
 };
 
 struct LevelChange {
     uint8_t newLevelId = 0;
+};
+
+struct LevelTransition {
+    uint8_t completedLevel = 0;
+    uint8_t nextLevel = 0;
+    uint32_t player1Score = 0;
+    uint32_t player2Score = 0;
+    uint32_t player3Score = 0;
+    uint32_t player4Score = 0;
+};
+
+struct PlayerReady {
+    bool ready = false;
+};
+
+struct ReadyStatus {
+    uint8_t playerCount = 0;
+    uint8_t readyCount = 0;
+    bool player1Ready = false;
+    bool player2Ready = false;
+    bool player3Ready = false;
+    bool player4Ready = false;
 };
 
 struct Ping {

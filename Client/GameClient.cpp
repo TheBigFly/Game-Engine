@@ -55,7 +55,7 @@ void GameClient::sendInput() {
     int8_t moveY = static_cast<int8_t>(_input.down) - static_cast<int8_t>(_input.up);
 
     auto packet = network::PacketBuilder::playerInput(_myNetworkId, moveX, moveY, _input.shoot,
-                                                      ++_inputSequence);
+                                                      _input.attachPod, ++_inputSequence);
     this->send(packet);
     _lastSentInput = _input;
 }
@@ -113,6 +113,15 @@ void GameClient::onUdpReceive(const network::Packet &packet) {
             break;
         case network::PacketType::WORLD_UPDATE:
             handleWorldUpdate(pkt);
+            break;
+        case network::PacketType::LEVEL_TRANSITION:
+            handleLevelTransition(pkt);
+            break;
+        case network::PacketType::READY_STATUS:
+            handleReadyStatus(pkt);
+            break;
+        case network::PacketType::GAME_START:
+            handleGameStart(pkt);
             break;
         default:
             break;
@@ -191,8 +200,6 @@ void GameClient::handleEntityPosition(network::Packet packet) {
     }
     _lastEntityUpdateSequence[data.entityId] = sequence;
 
-    _lastEntityUpdateSequence[data.entityId] = sequence;
-
     size_t entity = findEntityByNetworkId(data.entityId);
     if (entity == SIZE_MAX)
         return;
@@ -247,9 +254,12 @@ void GameClient::handleGameEnd(network::Packet packet) {
     packet >> data;
 
     std::cout << "[Client] Game ended! Victory: " << (data.victory ? "YES" : "NO") << std::endl;
+    std::cout << "[Client] Scores - P1: " << data.player1Score << ", P2: " << data.player2Score
+              << ", P3: " << data.player3Score << ", P4: " << data.player4Score << std::endl;
 
     if (_onGameEnd) {
-        _onGameEnd(data.victory, data.finalScore);
+        _onGameEnd(data.victory, data.finalScore, data.playerCount,
+                   data.player1Score, data.player2Score, data.player3Score, data.player4Score);
     }
 }
 
@@ -295,6 +305,21 @@ void GameClient::handleWorldUpdate(network::Packet packet) {
     }
 }
 
+void GameClient::handleLevelTransition(network::Packet packet) {
+    network::payload::LevelTransition data;
+    packet >> data;
+
+    std::cout << "[Client] Level " << (int)data.completedLevel << " complete! Next level: "
+              << (int)data.nextLevel << std::endl;
+    std::cout << "[Client] Scores - P1: " << data.player1Score << ", P2: " << data.player2Score
+              << ", P3: " << data.player3Score << ", P4: " << data.player4Score << std::endl;
+
+    if (_onLevelTransition) {
+        _onLevelTransition(data.completedLevel, data.nextLevel, data.player1Score,
+                           data.player2Score, data.player3Score, data.player4Score);
+    }
+}
+
 size_t GameClient::findEntityByNetworkId(uint32_t networkId) const {
     auto it = _networkToEntity.find(networkId);
     if (it != _networkToEntity.end()) {
@@ -316,6 +341,7 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
     _registry.add_component(entity, ecs::component::NetworkId{data.entityId});
 
     bool needsInterpolation = (data.type != network::payload::EntityType::PLAYER_MISSILE &&
+                               data.type != network::payload::EntityType::PLAYER_LASER &&
                                data.type != network::payload::EntityType::ENEMY_LASER &&
                                data.type != network::payload::EntityType::ENEMY_MISSILE);
     if (needsInterpolation) {
@@ -325,8 +351,8 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
     std::string sprite = getSpriteForType(data.type);
     switch (data.type) {
         case network::payload::EntityType::PLAYER: {
-            int playerIndex = static_cast<int>((data.y - 150.0f) / 100.0f) % 4;
-            switch (playerIndex) {
+            // Use playerIndex from server to select correct sprite
+            switch (data.playerIndex % 4) {
                 case 0:
                     _registry.add_component(entity, _generator.Generate_Player1());
                     break;
@@ -345,6 +371,11 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
         }
         case network::payload::EntityType::PLAYER_MISSILE:
             _registry.add_component(entity, _generator.Generate_Missile1());
+            _registry.add_component(
+                entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
+            break;
+        case network::payload::EntityType::PLAYER_LASER:
+            _registry.add_component(entity, _generator.Generate_Lazer());
             _registry.add_component(
                 entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
             break;
@@ -390,6 +421,17 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
         case network::payload::EntityType::POWERUP_WEAPON:
             _registry.add_component(entity, _generator.Generate_Pod_ally());
             break;
+        case network::payload::EntityType::POWERUP_SHIELD:
+            // Use health powerup sprite as placeholder until shield sprite is added
+            _registry.add_component(entity, _generator.Generate_PowerUpHealth());
+            break;
+        case network::payload::EntityType::POWERUP_SPEED:
+            // Use health powerup sprite as placeholder until speed sprite is added
+            _registry.add_component(entity, _generator.Generate_PowerUpHealth());
+            break;
+        case network::payload::EntityType::POD:
+            _registry.add_component(entity, _generator.Generate_Pod_ally());
+            break;
         default:
             break;
     }
@@ -425,6 +467,18 @@ std::string GameClient::getSpriteForType(network::payload::EntityType type) cons
             return "powerup_health.png";
         case network::payload::EntityType::POWERUP_WEAPON:
             return "powerup_weapon.png";
+        case network::payload::EntityType::POWERUP_SHIELD:
+            return "powerup_health.png";  // Placeholder
+        case network::payload::EntityType::POWERUP_SPEED:
+            return "powerup_health.png";  // Placeholder
+        case network::payload::EntityType::POD:
+            return "pod.png";
+        case network::payload::EntityType::PLAYER_LASER:
+            return "laser.png";
+        case network::payload::EntityType::ENEMY_LASER:
+            return "laser.png";
+        case network::payload::EntityType::ENEMY_MISSILE:
+            return "missile.png";
         default:
             return "";
     }
@@ -433,4 +487,43 @@ std::string GameClient::getSpriteForType(network::payload::EntityType type) cons
 bool GameClient::isSequenceNewer(uint32_t incoming, uint32_t last) {
     const uint32_t HALF_RANGE = 2147483648;
     return (incoming != last) && ((incoming - last) < HALF_RANGE);
+}
+
+void GameClient::handleReadyStatus(network::Packet packet) {
+    network::payload::ReadyStatus data;
+    packet >> data;
+
+    std::cout << "[Client] Ready status: " << (int)data.readyCount << "/" << (int)data.playerCount
+              << " players ready" << std::endl;
+
+    if (_onReadyStatus) {
+        _onReadyStatus(data.playerCount, data.readyCount,
+                       data.player1Ready, data.player2Ready,
+                       data.player3Ready, data.player4Ready);
+    }
+}
+
+void GameClient::sendReady(bool ready) {
+    auto packet = network::PacketBuilder::playerReady(ready);
+    packet.setSequence(++_inputSequence);
+    this->send(packet);
+    std::cout << "[Client] Sent ready status: " << (ready ? "ready" : "not ready") << std::endl;
+}
+
+void GameClient::sendLeave() {
+    network::Packet packet(network::PacketType::PLAYER_LEAVE);
+    packet.setSequence(++_inputSequence);
+    this->send(packet);
+    std::cout << "[Client] Sent leave request" << std::endl;
+}
+
+void GameClient::handleGameStart(network::Packet packet) {
+    network::payload::GameStart data;
+    packet >> data;
+
+    std::cout << "[Client] Game started! Level: " << (int)data.levelId << std::endl;
+
+    if (_onGameStart) {
+        _onGameStart(data.levelId);
+    }
 }
