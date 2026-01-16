@@ -13,6 +13,7 @@
 #include "EntityFactory.hpp"
 #include "GameResultScene.hpp"
 #include "GameScene.hpp"
+#include "../Lib/Graphical/GameSettings.hpp"
 #include "MainMenuScene.hpp"
 
 namespace ecs {
@@ -28,6 +29,16 @@ GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &
       _host(host), _port(port), _playerName(playerName), _levelId(levelId),
       _currentScore(initialScore) {
     _inputManager.trackKey(Key::Escape);
+
+    // Track keys from settings
+    auto &settings = GameSettings::getInstance();
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_UP));
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_DOWN));
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_LEFT));
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_RIGHT));
+    _inputManager.trackKey(settings.getKey(GameAction::ACTION_PRIMARY));
+
+    // Also track default keys as fallback
     _inputManager.trackKey('W');
     _inputManager.trackKey('A');
     _inputManager.trackKey('S');
@@ -37,6 +48,7 @@ GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &
     _inputManager.trackKey(Key::Left);
     _inputManager.trackKey(Key::Down);
     _inputManager.trackKey(Key::Right);
+
     _gameClient = std::make_unique<GameClient>(factory);
     _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
     _sound_System = std::make_unique<ecs::system::Sound>(_graphical);
@@ -126,11 +138,20 @@ void GameScene::tick_run(Registry &registry) {
 }
 
 void GameScene::handleInput() {
-    _currentInput.up = _inputManager.isKeyHeld('W') || _inputManager.isKeyHeld(Key::Up);
-    _currentInput.down = _inputManager.isKeyHeld('S') || _inputManager.isKeyHeld(Key::Down);
-    _currentInput.left = _inputManager.isKeyHeld('A') || _inputManager.isKeyHeld(Key::Left);
-    _currentInput.right = _inputManager.isKeyHeld('D') || _inputManager.isKeyHeld(Key::Right);
-    _currentInput.shoot = _inputManager.isKeyHeld(Key::Space);
+    auto &settings = GameSettings::getInstance();
+
+    // Use configured keys from settings
+    int keyUp = settings.getKey(GameAction::MOVE_UP);
+    int keyDown = settings.getKey(GameAction::MOVE_DOWN);
+    int keyLeft = settings.getKey(GameAction::MOVE_LEFT);
+    int keyRight = settings.getKey(GameAction::MOVE_RIGHT);
+    int keyShoot = settings.getKey(GameAction::ACTION_PRIMARY);
+
+    _currentInput.up = _inputManager.isKeyHeld(keyUp);
+    _currentInput.down = _inputManager.isKeyHeld(keyDown);
+    _currentInput.left = _inputManager.isKeyHeld(keyLeft);
+    _currentInput.right = _inputManager.isKeyHeld(keyRight);
+    _currentInput.shoot = _inputManager.isKeyHeld(keyShoot);
 }
 
 void GameScene::render(Registry &registry) {
