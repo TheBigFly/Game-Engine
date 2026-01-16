@@ -9,6 +9,11 @@ set(SERVER_SOURCES
     Server/BombermanMain.cpp
     Server/LobbyManager.cpp
     Server/BombermanGame.cpp
+    Server/Systems/Sys_BombUpdate.cpp
+    Server/Systems/Sys_ExplosionProcessing.cpp
+    Server/Systems/Sys_GameRules.cpp
+    Server/Systems/Sys_PlayerMovement.cpp
+    Server/Systems/Sys_PowerupCollection.cpp
 )
 
 add_executable(Bomberman_server ${SERVER_SOURCES})
