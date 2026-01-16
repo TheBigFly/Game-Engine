@@ -154,7 +154,7 @@ void PodBehavior::updateAttachedState(Registry &registry, size_t entity, uint32_
     auto &podPos = positions[entity].value();
 
     float targetX = ownerPos.x + _attachOffsetX;
-    float targetY = ownerPos.y;
+    float targetY = ownerPos.y + (config::PLAYER_HEIGHT / 2.0f) - (config::POD_HEIGHT / 2.0f);
 
     float dx = targetX - podPos.x;
     float dy = targetY - podPos.y;
