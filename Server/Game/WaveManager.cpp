@@ -279,6 +279,4 @@ bool WaveManager::checkWaveEndCondition() const {
 
 float WaveManager::getRandomY() { return _yDistribution(_rng); }
 
-bool WaveManager::shouldDropPowerup() { return _dropChance(_rng) < config::POWERUP_DROP_CHANCE; }
-
 } // namespace rtype

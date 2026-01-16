@@ -197,10 +197,10 @@ class EntityConfigRegistry {
         _configs[ET::PLAYER_LASER] = {
             .speed = 600.0f,
             .health = 1,
-            .width = 50.0f * 0.025f * 800.0f / 50.0f,
-            .height = 5.0f * 0.025f * 800.0f / 50.0f,
+            .width = 60.0f * 0.025f * 800.0f / 50.0f,
+            .height = 8.0f * 0.025f * 800.0f / 50.0f,
             .score = 0,
-            .damage = 15,
+            .damage = 40,
             .behaviorType = "none",
             .canShoot = false,
             .shootCooldown = 0.0f};
