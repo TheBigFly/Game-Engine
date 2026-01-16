@@ -13,7 +13,7 @@
 #include "EntityFactory.hpp"
 #include "GameResultScene.hpp"
 #include "GameScene.hpp"
-#include "../Lib/GameSettings.hpp"
+#include "../Lib/Graphical/GameSettings.hpp"
 #include "MainMenuScene.hpp"
 
 namespace ecs {
