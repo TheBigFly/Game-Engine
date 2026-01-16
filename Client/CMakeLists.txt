@@ -14,6 +14,7 @@ set(CLIENT_SOURCES
     ChangeNameScene.cpp
     LobbyListScene.cpp
     WaitingRoomScene.cpp
+    SettingsScene.cpp
     Generate_Drawable.cpp
 )
 
