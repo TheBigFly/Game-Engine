@@ -300,10 +300,15 @@ size_t BombermanGame::spawnPlayer(network::ClientId clientId, const std::string 
     _playerIdToEntity[playerId] = entityId;
     _nextPlayerId++;
 
+    // Send standard CONNECT_ACK first (for base AsioClient)
+    network::Packet connectAckPacket(network::PacketType::CONNECT_ACK);
+    connectAckPacket.setClientId(clientId);
+    sendPacket(clientId, connectAckPacket);
+
     // Send map init
     broadcastMapInit(clientId);
 
-    // Send connect ack
+    // Send Bomberman-specific connect ack
     network::bomberman::ConnectAck ack;
     ack.playerId = playerId;
     ack.success = 1;
