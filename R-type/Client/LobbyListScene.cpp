@@ -120,7 +120,12 @@ void LobbyListScene::refreshLobbyList(Registry &registry) {
 
     for (const auto &lobbyInfo : lobbies) {
         std::ostringstream oss;
-        oss << "Lobby #" << static_cast<int>(lobbyInfo.id) << " - ";
+        std::string lobbyName = lobbyInfo.getName();
+        if (!lobbyName.empty()) {
+            oss << lobbyName << " - ";
+        } else {
+            oss << "Lobby #" << static_cast<int>(lobbyInfo.id) << " - ";
+        }
 
         if (lobbyInfo.status != 0) {
             oss << "IN GAME";

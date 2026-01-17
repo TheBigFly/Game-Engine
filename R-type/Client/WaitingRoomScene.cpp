@@ -26,6 +26,7 @@ WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary &graphical,
     _inputManager.trackKey('C');
     _inputManager.trackKey(Key::Enter);
     _inputManager.trackKey(Key::Space);
+    _inputManager.trackKey(Key::Tab);
 
     for (int key = 'A'; key <= 'Z'; ++key) {
         _inputManager.trackKey(key);
@@ -34,6 +35,13 @@ WaitingRoomScene::WaitingRoomScene(graphical_rtype::GraphicalLibrary &graphical,
 
 void WaitingRoomScene::onEnter(Registry &registry) {
     std::cout << "Entering Waiting Room Scene" << std::endl;
+
+    const auto *currentLobby = _lobby.getCurrentLobby();
+    if (!currentLobby) {
+        std::cout << "[WaitingRoom] No lobby found, returning to main menu" << std::endl;
+        _shouldReturnToMenu = true;
+        return;
+    }
 
     using namespace ecs::component;
 
@@ -44,20 +52,26 @@ void WaitingRoomScene::onEnter(Registry &registry) {
 
     _titleEntity =
         EntityFactory::createText(registry, "WAITING ROOM", 200, 50, 2.0f, SceneType::WaitingRoom);
-
-    const auto *currentLobby = _lobby.getCurrentLobby();
     if (currentLobby) {
         std::ostringstream oss;
         oss << "Lobby #" << static_cast<int>(currentLobby->id);
         _lobbyIdEntity =
-            EntityFactory::createText(registry, oss.str(), 300, 120, 1.5f, SceneType::WaitingRoom);
+            EntityFactory::createText(registry, oss.str(), 300, 100, 1.5f, SceneType::WaitingRoom);
+
+        std::string modeStr = (currentLobby->getGameMode() == network::lobby::GameMode::ENDLESS)
+                                  ? "Mode: ENDLESS"
+                                  : "Mode: NORMAL";
+        _gameModeEntity =
+            EntityFactory::createText(registry, modeStr, 300, 140, 1.0f, SceneType::WaitingRoom);
     } else {
         _lobbyIdEntity =
-            EntityFactory::createText(registry, "Lobby #?", 300, 120, 1.5f, SceneType::WaitingRoom);
+            EntityFactory::createText(registry, "Lobby #?", 300, 100, 1.5f, SceneType::WaitingRoom);
+        _gameModeEntity =
+            EntityFactory::createText(registry, "Mode: ?", 300, 140, 1.0f, SceneType::WaitingRoom);
     }
 
     _playersLabelEntity =
-        EntityFactory::createText(registry, "Players:", 300, 180, 1.2f, SceneType::WaitingRoom);
+        EntityFactory::createText(registry, "Players:", 300, 185, 1.2f, SceneType::WaitingRoom);
 
     _player1Entity =
         EntityFactory::createText(registry, "1. ...", 320, 220, 1.0f, SceneType::WaitingRoom);
@@ -71,8 +85,8 @@ void WaitingRoomScene::onEnter(Registry &registry) {
     _instructionEntity = EntityFactory::createText(registry, "Waiting for other players...", 200,
                                                    350, 1.0f, SceneType::WaitingRoom);
     _backInstructionEntity =
-        EntityFactory::createText(registry, "ESC: Leave | BKSP: Delete | L: Launch | C: Chat", 150,
-                                  550, 0.8f, SceneType::WaitingRoom);
+        EntityFactory::createText(registry, "ESC: Leave | BKSP: Delete | TAB: Mode | L: Launch | C: Chat", 80,
+                                  550, 0.7f, SceneType::WaitingRoom);
 
     // Chat history
     _chatTextEntity =
@@ -181,6 +195,20 @@ void WaitingRoomScene::tick_run(Registry &registry) {
         _chatInput.clear();
         std::cout << "[WaitingRoom] Chat mode enabled" << std::endl;
     }
+
+    if (_inputManager.isKeyJustPressed(Key::Tab)) {
+        const auto *currentLobby = _lobby.getCurrentLobby();
+        if (currentLobby) {
+            auto newMode = (currentLobby->getGameMode() == network::lobby::GameMode::NORMAL)
+                               ? network::lobby::GameMode::ENDLESS
+                               : network::lobby::GameMode::NORMAL;
+            _lobby.changeMode(currentLobby->id, newMode);
+            _graphical.playKey();
+            std::cout << "[WaitingRoom] Requesting mode change to: "
+                      << (newMode == network::lobby::GameMode::ENDLESS ? "ENDLESS" : "NORMAL")
+                      << std::endl;
+        }
+    }
 }
 
 void WaitingRoomScene::handleChatInput(Registry &registry) {
@@ -245,6 +273,14 @@ void WaitingRoomScene::updatePlayerList(Registry &registry) {
         return;
 
     auto &textComponents = registry.get_components<component::Text>();
+
+    // Update game mode display
+    if (_gameModeEntity < textComponents.size() && textComponents[_gameModeEntity].has_value()) {
+        std::string modeStr = (currentLobby->getGameMode() == network::lobby::GameMode::ENDLESS)
+                                  ? "Mode: ENDLESS"
+                                  : "Mode: NORMAL";
+        textComponents[_gameModeEntity]->content = modeStr;
+    }
 
     size_t playerEntities[] = {_player1Entity, _player2Entity, _player3Entity, _player4Entity};
     for (int i = 0; i < 4; i++) {

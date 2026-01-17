@@ -121,6 +121,16 @@ class EntityConfigRegistry {
                                     .canShoot = true,
                                     .shootCooldown = 1.0f};
 
+        _configs[ET::ENEMY_BOSS_FINAL] = {.speed = -40.0f,
+                                          .health = 2500,
+                                          .width = 100.0f,
+                                          .height = 50.0f,
+                                          .score = 15000,
+                                          .damage = 75,
+                                          .behaviorType = "boss_final",
+                                          .canShoot = true,
+                                          .shootCooldown = 0.8f};
+
         _configs[ET::PLAYER_MISSILE] = {.speed = 500.0f,
                                         .health = 1,
                                         .width = 50.0f * 0.025f * 800.0f / 50.0f,
@@ -140,6 +150,16 @@ class EntityConfigRegistry {
                                        .behaviorType = "none",
                                        .canShoot = false,
                                        .shootCooldown = 0.0f};
+
+        _configs[ET::ENEMY_MISSILE_HEAVY] = {.speed = -250.0f,
+                                             .health = 1,
+                                             .width = 35.0f * 0.05f * 800.0f / 35.0f,
+                                             .height = 19.0f * 0.05f * 800.0f / 35.0f,
+                                             .score = 0,
+                                             .damage = 40,
+                                             .behaviorType = "none",
+                                             .canShoot = false,
+                                             .shootCooldown = 0.0f};
 
         _configs[ET::POWERUP_HEALTH] = {.speed = -80.0f,
                                         .health = 1,

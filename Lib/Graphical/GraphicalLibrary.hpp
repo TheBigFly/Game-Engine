@@ -28,6 +28,7 @@ constexpr int Left = 262;
 constexpr int Right = 263;
 constexpr int LShift = 264;
 constexpr int RShift = 265;
+constexpr int Tab = 266;
 } // namespace Key
 
 class GraphicalLibrary : public IGraphicalLIbrary {

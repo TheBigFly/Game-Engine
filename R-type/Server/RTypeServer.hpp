@@ -70,7 +70,9 @@ class RTypeServer : public network::AsioServer {
 
     void setExpectedPlayers(const std::vector<std::string> &playerNames);
     void setLevel(uint8_t levelId);
+    void setGameMode(uint8_t mode);
     void setSeed(uint32_t seed);
+    bool isEndlessMode() const { return _gameMode == 1; }
 
     bool start(uint16_t port) override;
     void stop() override;
@@ -126,10 +128,13 @@ class RTypeServer : public network::AsioServer {
     void broadcastGameEnd(bool victory);
     void broadcastLevelTransition(uint8_t completedLevel, uint8_t nextLevel);
     void broadcastReadyStatus();
+    void broadcastRespawnCountdown(network::ClientId clientId, float timeRemaining, float totalTime);
     uint8_t collectPlayerScores(uint32_t outScores[4]) const;
     void broadcastWorldUpdate(const std::vector<network::payload::WorldUpdateEntry> &entries);
     void sendGameStateToClient(network::ClientId clientId);
     void respawnDeadPlayers();
+    void updateDeadPlayerRespawns(float deltaTime);
+    void respawnPlayer(network::ClientId clientId, const std::string &name);
     void handlePlayerReady(network::ClientId clientId, bool ready);
     void handlePlayerLeave(network::ClientId clientId);
     bool areAllPlayersReady() const;
@@ -159,7 +164,22 @@ class RTypeServer : public network::AsioServer {
 
     WaveManager _waveManager;
     uint8_t _levelId = 1;
+    uint8_t _gameMode = 0;  // 0 = NORMAL, 1 = ENDLESS
     uint32_t _seed = 0;
+
+    // Endless mode respawn
+    struct DeadPlayer {
+        network::ClientId clientId;
+        std::string name;
+        float respawnTimer;
+        float initialRespawnTime;
+    };
+    std::vector<DeadPlayer> _deadPlayers;
+    static constexpr float BASE_RESPAWN_DELAY = 5.0f;
+    static constexpr float RESPAWN_DELAY_INCREMENT = 0.5f;
+    static constexpr float MAX_RESPAWN_DELAY = 30.0f;
+
+    float calculateRespawnDelay() const;
     std::unordered_map<uint32_t, size_t> _networkToEntity;
     uint32_t _nextNetworkId = 1;
 
@@ -175,7 +195,7 @@ class RTypeServer : public network::AsioServer {
     uint32_t _serverSequence = 0;
 
     static constexpr float END_GAME_DELAY = 1.5f;
-    static constexpr uint8_t MAX_LEVEL = 3;
+    static constexpr uint8_t MAX_LEVEL = 5;
     static constexpr float LEVEL_TRANSITION_DELAY = 2.0f;
     float _levelTransitionTimer = 0.0f;
     bool _isTransitioning = false;

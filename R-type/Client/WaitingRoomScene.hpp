@@ -48,6 +48,7 @@ class WaitingRoomScene : public IScene {
 
     size_t _titleEntity = 0;
     size_t _lobbyIdEntity = 0;
+    size_t _gameModeEntity = 0;
     size_t _playersLabelEntity = 0;
     size_t _player1Entity = 0;
     size_t _player2Entity = 0;

@@ -223,13 +223,13 @@ bool ServerCollision::isPlayerProjectile(network::payload::EntityType type) {
 
 bool ServerCollision::isEnemyProjectile(network::payload::EntityType type) {
     using ET = network::payload::EntityType;
-    return type == ET::ENEMY_MISSILE || type == ET::ENEMY_LASER;
+    return type == ET::ENEMY_MISSILE || type == ET::ENEMY_LASER || type == ET::ENEMY_MISSILE_HEAVY;
 }
 
 bool ServerCollision::isEnemy(network::payload::EntityType type) {
     using ET = network::payload::EntityType;
     return type == ET::ENEMY_BASIC || type == ET::ENEMY_FAST || type == ET::ENEMY_TANK ||
-           type == ET::ENEMY_SHOOTER || type == ET::ENEMY_BOSS;
+           type == ET::ENEMY_SHOOTER || type == ET::ENEMY_BOSS || type == ET::ENEMY_BOSS_FINAL;
 }
 
 bool ServerCollision::isPlayer(network::payload::EntityType type) {

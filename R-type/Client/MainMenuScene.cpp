@@ -7,6 +7,7 @@
 
 #include "MainMenuScene.hpp"
 #include "ChangeNameScene.hpp"
+#include "CreateLobbyScene.hpp"
 #include "EntityFactory.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
 #include "LobbyListScene.hpp"
@@ -142,11 +143,8 @@ void MainMenuScene::handleButtonClicks(Registry &registry) {
         switch (buttons[i]->buttonId) {
             case BTN_CREATE_LOBBY: {
                 std::cout << "Create Lobby clicked!" << std::endl;
-                std::string playerName = _lobby.getPlayerName();
-                if (playerName.empty()) {
-                    playerName = "Player";
-                }
-                _lobby.createLobby(playerName);
+                _sceneManager->switchScene(std::make_unique<CreateLobbyScene>(
+                    _graphical, _lobby, _inputManager, _factory, _host));
                 return;
             }
 

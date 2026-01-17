@@ -30,6 +30,11 @@ CreateLobbyScene::CreateLobbyScene(graphical_rtype::GraphicalLibrary &graphical,
     _inputManager.trackKey(Key::Enter);
     _inputManager.trackKey(Key::Space);
     _inputManager.trackKey(Key::Backspace);
+    _inputManager.trackKey(Key::Left);
+    _inputManager.trackKey(Key::Right);
+    _inputManager.trackKey(Key::Up);
+    _inputManager.trackKey(Key::Down);
+    _inputManager.trackKey(Key::Tab);
 
     for (int key = 'A'; key <= 'Z'; ++key) {
         _inputManager.trackKey(key);
@@ -63,12 +68,17 @@ void CreateLobbyScene::onEnter(Registry &registry) {
     _inputEntity =
         EntityFactory::createText(registry, "> ", inputLeftX, 300, 1.2f, SceneType::CreateLobby);
 
-    _instructionEntity = EntityFactory::createText(registry, "Press ENTER to create",
-                                                   centerX("Press ENTER to create", 0.8f), 400,
-                                                   0.8f, SceneType::CreateLobby);
+    _modeEntity = EntityFactory::createText(registry, "Game Mode:", centerX("Game Mode:", 1.0f),
+                                             350, 1.0f, SceneType::CreateLobby);
+    _modeValueEntity = EntityFactory::createText(registry, "< NORMAL >", centerX("< NORMAL >", 1.2f),
+                                                  390, 1.2f, SceneType::CreateLobby);
+
+    _instructionEntity = EntityFactory::createText(registry, "TAB to change mode, ENTER to create",
+                                                   centerX("TAB to change mode, ENTER to create", 0.7f), 460,
+                                                   0.7f, SceneType::CreateLobby);
 
     _backInstructionEntity = EntityFactory::createText(registry, "Press ESC to go back",
-                                                       centerX("Press ESC to go back", 0.8f), 450,
+                                                       centerX("Press ESC to go back", 0.8f), 500,
                                                        0.8f, SceneType::CreateLobby);
 
     _lobby.onLobbyJoined([this](const auto &lobbyInfo) {
@@ -125,17 +135,28 @@ void CreateLobbyScene::handleTextInput(Registry &registry) {
         }
     }
 
+    // Toggle game mode with Tab key
+    if (_inputManager.isKeyJustPressed(Key::Tab)) {
+        _selectedMode = (_selectedMode == network::lobby::GameMode::NORMAL)
+                            ? network::lobby::GameMode::ENDLESS
+                            : network::lobby::GameMode::NORMAL;
+        _graphical.playKey();
+        std::cout << "[CreateLobby] Mode changed to: "
+                  << (_selectedMode == network::lobby::GameMode::ENDLESS ? "ENDLESS" : "NORMAL")
+                  << std::endl;
+    }
+
     if (_inputManager.isKeyJustPressed(Key::Enter)) {
         if (!_textInput.empty()) {
-            std::cout << "Creating lobby with name: " << _textInput << std::endl;
+            std::cout << "Creating lobby with name: " << _textInput
+                      << " mode: " << (_selectedMode == network::lobby::GameMode::ENDLESS ? "ENDLESS" : "NORMAL")
+                      << std::endl;
             _lobbyName = _textInput;
-            // TODO: Send lobby name to server when protocol supports it
-            // Use existing player name (from ChangeNameScene) or default to "Player"
             std::string playerName = _lobby.getPlayerName();
             if (playerName.empty()) {
                 playerName = "Player";
             }
-            _lobby.createLobby(playerName);
+            _lobby.createLobby(playerName, _selectedMode, _lobbyName);
         }
     }
 }
@@ -151,6 +172,13 @@ void CreateLobbyScene::updateInputDisplay(Registry &registry) {
         }
 
         textComponents[_inputEntity]->content = displayText;
+    }
+
+    if (_modeValueEntity < textComponents.size() && textComponents[_modeValueEntity].has_value()) {
+        std::string modeText = (_selectedMode == network::lobby::GameMode::ENDLESS)
+                                   ? "< ENDLESS >"
+                                   : "< NORMAL >";
+        textComponents[_modeValueEntity]->content = modeText;
     }
 }
 

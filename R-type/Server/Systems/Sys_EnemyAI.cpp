@@ -32,6 +32,7 @@ void EnemyAI::tick_run(Registry &registry) {
     behavior::BehaviorContext ctx;
     ctx.deltaTime = _context ? _context->deltaTime : 0.016f;
     ctx.shootCallback = _shootCallback;
+    ctx.shootHeavyCallback = _shootHeavyCallback;
     ctx.playerShootCallback = _playerShootCallback;
 
     auto &behaviorRegistry = behavior::BehaviorRegistry::getInstance();
@@ -47,7 +48,7 @@ void EnemyAI::tick_run(Registry &registry) {
 
         using ET = network::payload::EntityType;
         if (type == ET::PLAYER || type == ET::PLAYER_MISSILE || type == ET::ENEMY_MISSILE ||
-            type == ET::POWERUP_HEALTH || type == ET::POWERUP_WEAPON ||
+            type == ET::ENEMY_MISSILE_HEAVY || type == ET::POWERUP_HEALTH || type == ET::POWERUP_WEAPON ||
             type == ET::POWERUP_SHIELD || type == ET::POWERUP_SPEED || type == ET::WALL ||
             type == ET::OBSTACLE || type == ET::PLAYER_LASER || type == ET::ENEMY_LASER ||
             type == ET::PLAYER_BOMB) {

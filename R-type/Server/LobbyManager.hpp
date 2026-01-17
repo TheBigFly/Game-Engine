@@ -50,8 +50,8 @@ class LobbyManager : public network::AsioTcpServer {
 
     // CONNECT
     void onConnectRequest(network::TcpClientId clientId);
-    // CREATE_LOBBY empty
-    void onCreateLobby(network::TcpClientId clientId);
+    // CREATE_LOBBY
+    void onCreateLobby(network::TcpClientId clientId, network::lobby::Payload &payload);
     // JOIN_LOBBY
     void onJoinLobby(network::TcpClientId clientId, network::lobby::Payload &payload);
     // LEAVE_LOBBY
@@ -62,6 +62,8 @@ class LobbyManager : public network::AsioTcpServer {
     void onDeleteLobby(network::TcpClientId clientId, network::lobby::Payload &payload);
     // LOBBY_CHAT
     void onLobbyChat(network::TcpClientId clientId, network::lobby::Payload &payload);
+    // CHANGE_MODE
+    void onChangeMode(network::TcpClientId clientId, network::lobby::Payload &payload);
 
     // LOBBY_LIST
     void broadcastLobbyList();
@@ -69,7 +71,7 @@ class LobbyManager : public network::AsioTcpServer {
 
     // Running game
     void runGameServerWithSignal(uint16_t port, uint8_t lobbyId, uint8_t levelId,
-                                 std::vector<std::string> playerNames,
+                                 uint8_t gameMode, std::vector<std::string> playerNames,
                                  std::promise<bool> serverReady);
     void setLobbyStatus(uint8_t lobbyId, network::lobby::ServerStatus status);
 };

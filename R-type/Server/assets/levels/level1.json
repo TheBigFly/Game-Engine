@@ -62,11 +62,11 @@
     {
       "id": 4,
       "delay_before": 3.0,
-      "duration": 60.0,
+      "duration": 120.0,
       "end_condition": "ALL_DEAD",
       "is_boss": true,
       "spawns": [
-        { "type": "BOSS", "delay": 0.0, "y": 250 }
+        { "type": "BOSS", "delay": 0.0, "y": 220 }
       ]
     }
   ]

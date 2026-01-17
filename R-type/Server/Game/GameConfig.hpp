@@ -53,6 +53,7 @@ constexpr int32_t ENEMY_FAST_HEALTH = 25;
 constexpr int32_t ENEMY_TANK_HEALTH = 150;
 constexpr int32_t ENEMY_SHOOTER_HEALTH = 75;
 constexpr int32_t ENEMY_BOSS_HEALTH = 1000;
+constexpr int32_t ENEMY_BOSS_FINAL_HEALTH = 2500;
 
 constexpr float ENEMY_FAST_WIDTH = 32.0f * ((SCREEN_WIDTH * 0.05f) / 32.0f);
 constexpr float ENEMY_FAST_HEIGHT = 30.0f * ((SCREEN_WIDTH * 0.05f) / 32.0f);

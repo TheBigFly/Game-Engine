@@ -79,9 +79,11 @@ enum class EntityType : uint8_t {
     ENEMY_SHOOTER = 23,
     ENEMY_BOSS = 24,
     POD = 25,
+    ENEMY_BOSS_FINAL = 26,
 
     ENEMY_MISSILE = 30,
     ENEMY_LASER = 31,
+    ENEMY_MISSILE_HEAVY = 32,
 
     POWERUP_WEAPON = 40,
     POWERUP_HEALTH = 41,
@@ -156,6 +158,10 @@ struct GameEnd {
     uint32_t player2Score = 0;
     uint32_t player3Score = 0;
     uint32_t player4Score = 0;
+    // Endless mode specific data
+    bool isEndlessMode = false;
+    uint32_t waveReached = 0;
+    float survivalTime = 0.0f;
 };
 
 struct LevelChange {
@@ -182,6 +188,18 @@ struct ReadyStatus {
     bool player2Ready = false;
     bool player3Ready = false;
     bool player4Ready = false;
+};
+
+struct RespawnCountdown {
+    float timeRemaining = 0.0f;
+    float totalTime = 0.0f;
+};
+
+struct EndlessInfo {
+    uint32_t waveNumber = 0;
+    float survivalTime = 0.0f;
+    float difficultyMultiplier = 1.0f;
+    bool bossActive = false;
 };
 
 struct Ping {

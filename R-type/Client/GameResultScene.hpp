@@ -29,7 +29,8 @@ class GameResultScene : public IScene {
                     InputManager &inputManager, network::INetworkFactory &factory,
                     const std::string &host, GameResultType resultType, int32_t finalScore,
                     uint8_t currentLevel = 1, uint8_t playerCount = 1, uint32_t score1 = 0,
-                    uint32_t score2 = 0, uint32_t score3 = 0, uint32_t score4 = 0);
+                    uint32_t score2 = 0, uint32_t score3 = 0, uint32_t score4 = 0,
+                    bool isEndlessMode = false, uint32_t waveReached = 0, float survivalTime = 0.0f);
     ~GameResultScene() override = default;
 
     void tick_run(Registry &registry) override;
@@ -66,6 +67,11 @@ class GameResultScene : public IScene {
     bool _waitingForNextLevel = false;
     uint16_t _nextGamePort = 0;
     uint8_t _nextLevelId = 1;
+
+    // Endless mode data
+    bool _isEndlessMode = false;
+    uint32_t _waveReached = 0;
+    float _survivalTime = 0.0f;
 };
 } // namespace scene
 } // namespace ecs

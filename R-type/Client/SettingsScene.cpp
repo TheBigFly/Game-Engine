@@ -24,9 +24,10 @@ constexpr int BTN_MOVE_DOWN = 2;
 constexpr int BTN_MOVE_LEFT = 3;
 constexpr int BTN_MOVE_RIGHT = 4;
 constexpr int BTN_ACTION = 5;
-constexpr int BTN_COLORBLIND = 6;
-constexpr int BTN_RESET = 7;
-constexpr int BTN_SAVE = 8;
+constexpr int BTN_POD_CONTROL = 6;
+constexpr int BTN_COLORBLIND = 7;
+constexpr int BTN_RESET = 8;
+constexpr int BTN_SAVE = 9;
 } // namespace
 
 SettingsScene::SettingsScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
@@ -122,7 +123,19 @@ void SettingsScene::onEnter(Registry &registry) {
     std::string actionKey = settings.getKeyName(settings.getKey(GameAction::ACTION_PRIMARY));
     _actionButtonEntity = EntityFactory::createButton(
         registry, actionKey, buttonX, startY, BTN_ACTION, buttonWidth, 32, SceneType::Settings);
-    startY += spacing + 15;
+    startY += spacing;
+
+    // Pod Control (R-Type only)
+    if (_gameType == SettingsGameType::RTYPE) {
+        EntityFactory::createText(registry, "Pod Control:", labelX, startY + 8, 0.8f,
+                                  SceneType::Settings);
+        std::string podKey = settings.getKeyName(settings.getKey(GameAction::ACTION_SECONDARY));
+        _podControlButtonEntity =
+            EntityFactory::createButton(registry, podKey, buttonX, startY, BTN_POD_CONTROL,
+                                        buttonWidth, 32, SceneType::Settings);
+        startY += spacing;
+    }
+    startY += 15;
 
     // Accessibility section
     EntityFactory::createText(registry, "ACCESSIBILITY", labelX, startY, 0.9f, SceneType::Settings);
@@ -220,6 +233,14 @@ void SettingsScene::handleButtonClicks(Registry &registry) {
                 std::cout << "[Settings] Waiting for new Action key..." << std::endl;
                 break;
 
+            case BTN_POD_CONTROL:
+                _isCapturingKey = true;
+                _capturingAction = GameAction::ACTION_SECONDARY;
+                _capturingButtonEntity = _podControlButtonEntity;
+                showPressAKey(registry);
+                std::cout << "[Settings] Waiting for new Pod Control key..." << std::endl;
+                break;
+
             case BTN_COLORBLIND: {
                 // Cycle through colorblind modes
                 auto currentMode = settings.getColorblindMode();
@@ -311,6 +332,9 @@ void SettingsScene::updateKeyDisplays(Registry &registry) {
     updateButton(_moveLeftButtonEntity, GameAction::MOVE_LEFT);
     updateButton(_moveRightButtonEntity, GameAction::MOVE_RIGHT);
     updateButton(_actionButtonEntity, GameAction::ACTION_PRIMARY);
+    if (_podControlButtonEntity != 0) {
+        updateButton(_podControlButtonEntity, GameAction::ACTION_SECONDARY);
+    }
 }
 
 void SettingsScene::updateColorblindDisplay(Registry &registry) {
