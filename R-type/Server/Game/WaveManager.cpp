@@ -8,7 +8,7 @@ WaveManager::WaveManager(uint32_t seed)
       _yDistribution(50.0f, config::SCREEN_HEIGHT - 50.0f), _dropChance(0.0f, 1.0f) {}
 
 void WaveManager::loadLevel(uint8_t levelId) {
-    std::string path = "Server/assets/levels/level" + std::to_string(levelId) + ".json";
+    std::string path = "R-type/Server/assets/levels/level" + std::to_string(levelId) + ".json";
     _levelData = LevelLoader::loadFromFile(path);
 
     if (!_levelData.isValid()) {

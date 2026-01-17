@@ -40,9 +40,9 @@ void LobbyListScene::onEnter(Registry &registry) {
 
     using namespace ecs::component;
 
-    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 0, 0, 800,
+    EntityFactory::createBackground(registry, "R-type/Client/Assets/sprites/background.png", 0, 0, 800,
                                     600, -50.0f, -800.0f, 1600.0f, SceneType::LobbyList);
-    EntityFactory::createBackground(registry, "Client/Assets/sprites/background.png", 800, 0, 800,
+    EntityFactory::createBackground(registry, "R-type/Client/Assets/sprites/background.png", 800, 0, 800,
                                     600, -50.0f, -800.0f, 1600.0f, SceneType::LobbyList);
 
     auto winSize = _graphical.getWindowSize();
@@ -137,7 +137,7 @@ void LobbyListScene::refreshLobbyList(Registry &registry) {
         size_t entity =
             EntityFactory::createButton(registry, oss.str(), buttonCenterX, startY, buttonId,
                                         buttonWidth, 26.0f, component::SceneType::LobbyList);
-        EntityFactory::createButtonSprite(registry, "Client/Assets/sprites/Menu_buttons.png",
+        EntityFactory::createButtonSprite(registry, "R-type/Client/Assets/sprites/Menu_buttons.png",
                                           (winW - buttonWidth) / 2, startY - 10, 61, 26, 61, 26,
                                           448, 269, 5, buttonWidth / WINDOW_WIDTH,
                                           component::SceneType::LobbyList);

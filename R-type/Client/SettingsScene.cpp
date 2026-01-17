@@ -59,7 +59,7 @@ void SettingsScene::onEnter(Registry &registry) {
 
     std::string bgPath = (_gameType == SettingsGameType::BOMBERMAN)
                              ? "Bomberman/Client/Assets/sprites/background.png"
-                             : "Client/Assets/sprites/background.png";
+                             : "R-type/Client/Assets/sprites/background.png";
 
     EntityFactory::createBackground(registry, bgPath, 0, 0, 800, 600, -50.0f, -800.0f, 1600.0f,
                                     SceneType::Settings);
