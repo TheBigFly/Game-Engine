@@ -20,15 +20,19 @@ bool LobbyClient::connect(const std::string &host, uint16_t port) {
 
 void LobbyClient::update() { this->poll(); }
 
-void LobbyClient::createLobby(const std::string &playerName) {
+void LobbyClient::createLobby(const std::string &playerName, network::lobby::GameMode mode,
+                              const std::string &lobbyName) {
     if (!isConnected()) {
         std::cerr << "[LobbyClient] Not connected, cannot create lobby" << std::endl;
         return;
     }
     _playerName = playerName;
-    auto payload = network::lobby::ProtocolBuilder::createLobby();
+    _pendingGameMode = mode;
+    auto payload = network::lobby::ProtocolBuilder::createLobby(mode, lobbyName);
     this->send(payload.data);
-    std::cout << "[LobbyClient] Sent CREATE_LOBBY command" << std::endl;
+    std::cout << "[LobbyClient] Sent CREATE_LOBBY command with mode "
+              << (mode == network::lobby::GameMode::ENDLESS ? "ENDLESS" : "NORMAL")
+              << " name: " << lobbyName << std::endl;
 }
 
 void LobbyClient::joinLobby(uint8_t lobbyId, const std::string &playerName) {
@@ -61,12 +65,13 @@ void LobbyClient::deleteLobby(uint8_t lobbyId) {
     std::cout << "[LobbyClient] Sent DELETE_LOBBY command for lobby " << (int)lobbyId << std::endl;
 }
 
-void LobbyClient::launchGame(uint8_t lobbyId) {
+void LobbyClient::launchGame(uint8_t lobbyId, uint8_t levelId) {
     if (!isConnected())
         return;
-    auto payload = network::lobby::ProtocolBuilder::launchGame(lobbyId);
+    auto payload = network::lobby::ProtocolBuilder::launchGame(lobbyId, levelId);
     this->send(payload.data);
-    std::cout << "[LobbyClient] Sent LAUNCH_GAME command for lobby " << (int)lobbyId << std::endl;
+    std::cout << "[LobbyClient] Sent LAUNCH_GAME command for lobby " << (int)lobbyId
+              << " level " << (int)levelId << std::endl;
 }
 
 void LobbyClient::sendChat(const std::string &message) {
@@ -75,6 +80,15 @@ void LobbyClient::sendChat(const std::string &message) {
     auto payload = network::lobby::ProtocolBuilder::sendChat(message);
     this->send(payload.data);
     std::cout << "[LobbyClient] Sent LOBBY_CHAT command" << std::endl;
+}
+
+void LobbyClient::changeMode(uint8_t lobbyId, network::lobby::GameMode mode) {
+    if (!isConnected())
+        return;
+    auto payload = network::lobby::ProtocolBuilder::changeMode(lobbyId, mode);
+    this->send(payload.data);
+    std::cout << "[LobbyClient] Sent CHANGE_MODE command: "
+              << (mode == network::lobby::GameMode::ENDLESS ? "ENDLESS" : "NORMAL") << std::endl;
 }
 
 const std::vector<network::lobby::LobbyData> &LobbyClient::getLobbies() const { return _lobbies; }
@@ -148,6 +162,9 @@ void LobbyClient::handleIncomingMessage(const std::vector<uint8_t> &data) {
                 break;
             case network::lobby::CommandType::LOBBY_CHAT:
                 handleLobbyChat(payload);
+                break;
+            case network::lobby::CommandType::CHANGE_MODE:
+                handleChangeModeResponse(payload);
                 break;
             default:
                 std::cerr << "[LobbyClient] Unknown command type: " << static_cast<int>(command)
@@ -280,5 +297,14 @@ void LobbyClient::handleLobbyChat(network::lobby::Payload &payload) {
     std::cout << "[LobbyClient] Chat Received - " << name << ": " << msg << std::endl;
     if (_lobbyChatCallback) {
         _lobbyChatCallback(name, msg);
+    }
+}
+
+void LobbyClient::handleChangeModeResponse(network::lobby::Payload &payload) {
+    bool ok = network::lobby::ProtocolReader::readChangeModeResponse(payload);
+    if (ok) {
+        std::cout << "[LobbyClient] Game mode changed successfully" << std::endl;
+    } else {
+        std::cerr << "[LobbyClient] Failed to change game mode" << std::endl;
     }
 }

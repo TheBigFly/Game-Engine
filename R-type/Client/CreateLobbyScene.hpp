@@ -48,12 +48,15 @@ class CreateLobbyScene : public IScene {
     std::string _lobbyName;
     bool _lobbyJoined = false;
     int _frameCount = 0;
+    network::lobby::GameMode _selectedMode = network::lobby::GameMode::NORMAL;
 
     size_t _titleEntity = 0;
     size_t _promptEntity = 0;
     size_t _inputEntity = 0;
     size_t _instructionEntity = 0;
     size_t _backInstructionEntity = 0;
+    size_t _modeEntity = 0;
+    size_t _modeValueEntity = 0;
 };
 
 } // namespace scene

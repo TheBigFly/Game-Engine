@@ -40,7 +40,7 @@ void LobbyManager::handleMessages(network::TcpClientId clientId, const std::vect
                 onConnectRequest(clientId);
                 break;
             case network::lobby::CommandType::CREATE_LOBBY:
-                onCreateLobby(clientId);
+                onCreateLobby(clientId, payload);
                 break;
             case network::lobby::CommandType::JOIN_LOBBY:
                 onJoinLobby(clientId, payload);
@@ -56,6 +56,9 @@ void LobbyManager::handleMessages(network::TcpClientId clientId, const std::vect
                 break;
             case network::lobby::CommandType::LOBBY_CHAT:
                 onLobbyChat(clientId, payload);
+                break;
+            case network::lobby::CommandType::CHANGE_MODE:
+                onChangeMode(clientId, payload);
                 break;
             default:
                 std::cerr << "Unknown command: " << static_cast<int>(cmd) << std::endl;
@@ -82,19 +85,32 @@ void LobbyManager::onConnectRequest(network::TcpClientId clientId) {
 }
 
 // CREATE_LOBBY
-void LobbyManager::onCreateLobby(network::TcpClientId clientId) {
+void LobbyManager::onCreateLobby(network::TcpClientId clientId, network::lobby::Payload &payload) {
     std::lock_guard<std::mutex> lock(_lobbyMutex);
 
     try {
+        uint8_t gameMode = 0;
+        if (payload.data.size() > payload.readPos) {
+            gameMode = payload.readU8();
+        }
+
+        std::string lobbyName = "";
+        if (payload.data.size() > payload.readPos) {
+            lobbyName = payload.readString();
+        }
+
         network::lobby::LobbyData newLobby;
         newLobby.id = _nextLobbyId++;
         newLobby.status = static_cast<uint8_t>(network::lobby::ServerStatus::WAITING);
+        newLobby.gameMode = gameMode;
+        newLobby.setName(lobbyName);
         std::memset(newLobby.playerNames, 0, sizeof(newLobby.playerNames));
 
         _lobbies[newLobby.id] = newLobby;
 
-        std::cout << "[LobbyManager] Lobby " << (int)newLobby.id << " created by Client "
-                  << clientId << std::endl;
+        std::cout << "[LobbyManager] Lobby " << (int)newLobby.id << " '" << lobbyName
+                  << "' created by Client " << clientId << " with mode "
+                  << (gameMode == 1 ? "ENDLESS" : "NORMAL") << std::endl;
         auto response = network::lobby::ProtocolBuilder::createLobbyResponse(true, newLobby);
         send(clientId, response.data);
 
@@ -251,8 +267,17 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
     std::promise<bool> serverReady;
     std::future<bool> serverReadyFuture = serverReady.get_future();
 
-    std::thread gameThread([this, gamePort, lobbyId, levelId, playerNames, &serverReady]() {
-        this->runGameServerWithSignal(gamePort, lobbyId, levelId, playerNames,
+    uint8_t gameMode = 0;
+    {
+        std::lock_guard<std::mutex> lock(_lobbyMutex);
+        auto it = _lobbies.find(lobbyId);
+        if (it != _lobbies.end()) {
+            gameMode = it->second.gameMode;
+        }
+    }
+
+    std::thread gameThread([this, gamePort, lobbyId, levelId, gameMode, playerNames, &serverReady]() {
+        this->runGameServerWithSignal(gamePort, lobbyId, levelId, gameMode, playerNames,
                                       std::move(serverReady));
     });
     gameThread.detach();
@@ -277,7 +302,7 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
 }
 
 void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId, uint8_t levelId,
-                                           std::vector<std::string> playerNames,
+                                           uint8_t gameMode, std::vector<std::string> playerNames,
                                            std::promise<bool> serverReady) {
     std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Thread started, creating RTypeServer..."
               << std::endl;
@@ -285,9 +310,11 @@ void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId, uint8
         rtype::RTypeServer gameServer;
 
         std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Setting up game with "
-                  << playerNames.size() << " players on level " << (int)levelId << std::endl;
+                  << playerNames.size() << " players on level " << (int)levelId
+                  << " mode " << (gameMode == 1 ? "ENDLESS" : "NORMAL") << std::endl;
         gameServer.setExpectedPlayers(playerNames);
         gameServer.setLevel(levelId);
+        gameServer.setGameMode(gameMode);
         gameServer.setSeed(static_cast<uint32_t>(std::time(nullptr)) + lobbyId);
 
         std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Starting UDP server on port " << port
@@ -410,6 +437,36 @@ void LobbyManager::onLobbyChat(network::TcpClientId clientId, network::lobby::Pa
         }
 
     } catch (...) {
+    }
+}
+
+void LobbyManager::onChangeMode(network::TcpClientId clientId, network::lobby::Payload &payload) {
+    std::lock_guard<std::mutex> lock(_lobbyMutex);
+    try {
+        auto data = network::lobby::ProtocolReader::readChangeModeRequest(payload);
+
+        auto it = _lobbies.find(data.lobbyId);
+        if (it == _lobbies.end()) {
+            send(clientId, network::lobby::ProtocolBuilder::changeModeResponse(false).data);
+            return;
+        }
+
+        // Only allow mode change if game is not running
+        if (it->second.status == static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING)) {
+            send(clientId, network::lobby::ProtocolBuilder::changeModeResponse(false).data);
+            return;
+        }
+
+        it->second.setGameMode(data.mode);
+        std::cout << "[LobbyManager] Lobby " << (int)data.lobbyId << " mode changed to "
+                  << (data.mode == network::lobby::GameMode::ENDLESS ? "ENDLESS" : "NORMAL")
+                  << std::endl;
+
+        send(clientId, network::lobby::ProtocolBuilder::changeModeResponse(true).data);
+        broadcastLobbyList();
+
+    } catch (...) {
+        send(clientId, network::lobby::ProtocolBuilder::changeModeResponse(false).data);
     }
 }
 

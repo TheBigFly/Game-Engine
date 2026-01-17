@@ -45,12 +45,15 @@ class LobbyClient : public network::AsioTcpClient {
 
     bool connect(const std::string &host, uint16_t port) override;
 
-    void createLobby(const std::string &playerName);
+    void createLobby(const std::string &playerName,
+                     network::lobby::GameMode mode = network::lobby::GameMode::NORMAL,
+                     const std::string &lobbyName = "");
     void joinLobby(uint8_t lobbyId, const std::string &playerName = "Player");
     void leaveLobby(uint8_t lobbyId);
     void deleteLobby(uint8_t lobbyId);
-    void launchGame(uint8_t lobbyId);
+    void launchGame(uint8_t lobbyId, uint8_t levelId = 1);
     void sendChat(const std::string &message);
+    void changeMode(uint8_t lobbyId, network::lobby::GameMode mode);
 
     void setPlayerName(const std::string &name) { _playerName = name; }
     std::string getPlayerName() const { return _playerName; }
@@ -84,6 +87,7 @@ class LobbyClient : public network::AsioTcpClient {
     void handleGameEnd(network::lobby::Payload &payload);
     void handleLeaveLobbyResponse(network::lobby::Payload &payload);
     void handleLobbyChat(network::lobby::Payload &payload);
+    void handleChangeModeResponse(network::lobby::Payload &payload);
 
     std::vector<network::lobby::LobbyData> _lobbies;
     std::optional<network::lobby::LobbyData> _currentLobby;
@@ -97,6 +101,7 @@ class LobbyClient : public network::AsioTcpClient {
 
     bool _waitingForJoinUpdate = false;
     uint8_t _pendingJoinLobbyId = 0;
+    network::lobby::GameMode _pendingGameMode = network::lobby::GameMode::NORMAL;
 };
 
 #endif // LOBBY_CLIENT_HPP
