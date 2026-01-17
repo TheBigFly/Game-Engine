@@ -76,17 +76,20 @@ config:
 build:
 	@echo "Compilation du JEU..."
 	cmake --build $(BUILD_DIR) --parallel
-	cmake -E copy_if_different $(BUILD_DIR)/$(NAME) .
+	# Update paths: The binaries are now inside build/R-type/
+	cmake -E copy_if_different $(BUILD_DIR)/R-type/$(NAME) .
+	cmake -E copy_if_different $(BUILD_DIR)/R-type/Server/$(SNAME) .
 ifeq ($(OS),Windows_NT)
-	cmake -E copy_if_different $(BUILD_DIR)/Server/$(SNAME) .
 	cmd /c "copy /Y build\*.dll ."
 endif
 
 run:
-	./$(BUILD_DIR)/$(NAME)
+	# Run the binary from the build folder (updated path)
+	./$(BUILD_DIR)/R-type/$(NAME)
 
 serv:
-	./$(BUILD_DIR)/Server/$(SNAME)
+	# Run the server from the build folder (updated path)
+	./$(BUILD_DIR)/R-type/Server/$(SNAME)
 
 config_tests:
 	@echo "Configuration TESTS..."
