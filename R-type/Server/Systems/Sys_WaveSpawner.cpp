@@ -73,7 +73,7 @@ float WaveSpawner::getSpeedForType(network::payload::EntityType type) {
             return config::ENEMY_SHOOTER_SPEED;
         case ET::ENEMY_BOSS:
         case ET::ENEMY_BOSS_FINAL:
-            return -40.0f; // Slow boss movement
+            return -40.0f;
         default:
             return config::ENEMY_BASIC_SPEED;
     }

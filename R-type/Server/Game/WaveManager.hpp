@@ -69,7 +69,6 @@ class WaveManager {
     bool _inDelay = true;
     bool _levelComplete = false;
 
-    // Endless mode
     bool _isEndless = false;
     uint32_t _endlessWaveNumber = 0;
     float _endlessSpawnTimer = 0.0f;

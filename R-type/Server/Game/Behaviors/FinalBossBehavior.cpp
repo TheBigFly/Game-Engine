@@ -66,17 +66,14 @@ void FinalBossBehavior::update(Registry &registry, size_t entity, uint32_t netId
     int pattern = _attackPatterns[entity];
     switch (pattern) {
         case 0:
-            // Sinusoidal movement with larger amplitude
             velocities[entity]->x = 0.0f;
             velocities[entity]->y = std::sin(_phases[entity]) * _verticalAmplitude;
             break;
         case 1:
-            // Figure-8 pattern
             velocities[entity]->x = std::sin(_phases[entity] * 2.0f) * 30.0f;
             velocities[entity]->y = std::sin(_phases[entity]) * _verticalAmplitude * 0.8f;
             break;
         case 2:
-            // Aggressive dash pattern
             velocities[entity]->x = std::cos(_phases[entity] * 3.0f) * 50.0f;
             velocities[entity]->y = std::sin(_phases[entity] * 1.5f) * _verticalAmplitude * 1.2f;
             break;
@@ -111,7 +108,6 @@ void FinalBossBehavior::update(Registry &registry, size_t entity, uint32_t netId
 
         switch (pattern) {
             case 0:
-                // 5-way spread shot with HEAVY missiles
                 ctx.shootHeavyCallback(netId, baseX, baseY - 60.0f);
                 ctx.shootHeavyCallback(netId, baseX, baseY - 30.0f);
                 ctx.shootHeavyCallback(netId, baseX, baseY);
@@ -119,13 +115,11 @@ void FinalBossBehavior::update(Registry &registry, size_t entity, uint32_t netId
                 ctx.shootHeavyCallback(netId, baseX, baseY + 60.0f);
                 break;
             case 1:
-                // Triple burst with HEAVY missiles
                 ctx.shootHeavyCallback(netId, baseX, baseY - 40.0f);
                 ctx.shootHeavyCallback(netId, baseX - 10.0f, baseY);
                 ctx.shootHeavyCallback(netId, baseX, baseY + 40.0f);
                 break;
             case 2:
-                // Rapid double shot with HEAVY missiles
                 ctx.shootHeavyCallback(netId, baseX, baseY - 20.0f);
                 ctx.shootHeavyCallback(netId, baseX, baseY + 20.0f);
                 break;

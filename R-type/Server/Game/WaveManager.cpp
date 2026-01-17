@@ -318,23 +318,19 @@ void WaveManager::processEndlessSpawns(float deltaTime, SpawnCallback onSpawn) {
     _waveTimer += deltaTime;
     _endlessSpawnTimer += deltaTime;
 
-    // Check for wave number update (every 30 seconds)
     uint32_t newWaveNumber = static_cast<uint32_t>(_waveTimer / 30.0f) + 1;
     if (newWaveNumber > _endlessWaveNumber) {
         _endlessWaveNumber = newWaveNumber;
         std::cout << "[WaveManager] Endless wave " << _endlessWaveNumber
                   << " (difficulty: " << _difficultyMultiplier << "x)" << std::endl;
 
-        // Final boss every FINAL_BOSS_WAVE_INTERVAL waves (harder, spawns later)
         if (_endlessWaveNumber % FINAL_BOSS_WAVE_INTERVAL == 0 && _endlessWaveNumber > _lastFinalBossWave) {
             _endlessFinalBossActive = true;
             _lastFinalBossWave = _endlessWaveNumber;
             float bossY = config::SCREEN_HEIGHT / 2.0f - 25.0f;
             onSpawn(network::payload::EntityType::ENEMY_BOSS_FINAL, config::ENEMY_SPAWN_X, bossY);
             std::cout << "[WaveManager] FINAL BOSS WAVE! Spawning final boss at wave " << _endlessWaveNumber << std::endl;
-        }
-        // Normal boss every BOSS_WAVE_INTERVAL waves (but not on final boss waves)
-        else if (_endlessWaveNumber % BOSS_WAVE_INTERVAL == 0 && _endlessWaveNumber > _lastBossWave) {
+        } else if (_endlessWaveNumber % BOSS_WAVE_INTERVAL == 0 && _endlessWaveNumber > _lastBossWave) {
             _endlessBossActive = true;
             _lastBossWave = _endlessWaveNumber;
             float bossY = config::SCREEN_HEIGHT / 2.0f;
