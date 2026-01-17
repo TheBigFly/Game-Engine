@@ -257,7 +257,7 @@ void BombermanGame::onClientDisconnect(network::ClientId clientId) {
     if (it != _players.end()) {
         uint8_t playerId = it->second.playerId;
         _playerIdToEntity.erase(playerId);
-        it->second.connected = false;
+        _players.erase(it);  // Remove completely to prevent memory leak
     }
     _clientToEntity.erase(clientId);
 }
