@@ -8,6 +8,8 @@ set(BOMBERMAN_CLIENT_SOURCES
     LobbyListScene.cpp
     BombermanGameClient.cpp
     BombermanGameScene.cpp
+    GameResultScene.cpp
+    Generate_Drawable.cpp
 )
 
 add_executable(Bomberman_Client ${BOMBERMAN_CLIENT_SOURCES})
