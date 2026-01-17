@@ -205,11 +205,12 @@ void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, floa
 }
 
 std::pair<int, int> GraphicalLibrary::getMousePosition() {
-    sf::Vector2i mouse_position = sf::Mouse::getPosition(this->impl->display_window);
-    std::pair<int, int> position;
-    position.first = mouse_position.x;
-    position.second = mouse_position.y;
-    return position;
+    sf::Vector2i pixelPos = sf::Mouse::getPosition(this->impl->display_window);
+    if (!this->impl->display_window.isOpen()) {
+        return {pixelPos.x, pixelPos.y};
+    }
+    sf::Vector2f worldPos = this->impl->display_window.mapPixelToCoords(pixelPos);
+    return {static_cast<int>(worldPos.x), static_cast<int>(worldPos.y)};
 }
 
 bool GraphicalLibrary::isBeingPressed(int key) {
