@@ -22,6 +22,10 @@ class Generate_Drawable {
     ecs::component::Drawable Generate_Player2(int cellsize);
     ecs::component::Drawable Generate_Player3(int cellsize);
     ecs::component::Drawable Generate_Player4(int cellsize);
+    ecs::component::Drawable Generate_IconPlayer1(int hud_size);
+    ecs::component::Drawable Generate_IconPlayer2(int hud_size);
+    ecs::component::Drawable Generate_IconPlayer3(int hud_size);
+    ecs::component::Drawable Generate_IconPlayer4(int hud_size);
 
     // Game elements
     ecs::component::Drawable Generate_Bomb(int cellsize);
@@ -40,7 +44,7 @@ class Generate_Drawable {
     ecs::component::Drawable Generate_PowerupFlame(int cellsize);
     ecs::component::Drawable Generate_PowerupSpeed(int cellsize);
 
-    ecs::component::Drawable Generate_hud_heart(int hud_size);
+    ecs::component::Drawable Generate_heart(int hud_size);
 };
 
 } // namespace bomberman

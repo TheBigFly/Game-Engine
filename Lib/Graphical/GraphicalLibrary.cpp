@@ -155,7 +155,6 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
     if (scale == -1) {
         float scaleX = static_cast<float>(width) / static_cast<float>(rect_width);
         float scaleY = static_cast<float>(height) / static_cast<float>(rect_height);
-        std::cout << scaleX << " " << scaleY <<  " " << static_cast<float>(width) / rect_width << " " << static_cast<float>(height) / rect_height << std::endl;
         sprite_from_texture.setScale(sf::Vector2f(scaleX, scaleY));
         this->impl->display_window.draw(sprite_from_texture);
         return;
