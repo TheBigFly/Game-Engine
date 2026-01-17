@@ -55,15 +55,7 @@ class BombermanGameScene : public ecs::scene::IScene {
     void onGameEnd(uint8_t winnerId, bool isTimeout, bool isDraw);
     void onDisconnect();
 
-    void renderGrid();
-    void renderPlayers();
-    void renderBombs();
-    void renderExplosions();
-    void renderPowerups();
     void renderHUD();
-
-    float gridToPixelX(uint8_t gridX) const;
-    float gridToPixelY(uint8_t gridY) const;
 
     graphical_rtype::GraphicalLibrary &_graphical;
     LobbyClient &_lobby;
@@ -90,13 +82,7 @@ class BombermanGameScene : public ecs::scene::IScene {
     float getGridOffsetX() const;
     float getGridOffsetY() const;
 
-    static constexpr uint32_t COLOR_FLOOR = 0x333333FF;
-    static constexpr uint32_t COLOR_WALL_INDESTRUCTIBLE = 0x888888FF;
-    static constexpr uint32_t COLOR_WALL_DESTRUCTIBLE = 0x8B4513FF;
-    static constexpr uint32_t COLOR_BOMB = 0x000000FF;
-    static constexpr uint32_t COLOR_EXPLOSION = 0xFF4500FF;
-    static constexpr uint32_t COLOR_POWERUP = 0x9400D3FF;
-
+    // Player colors for HUD display
     static constexpr uint32_t COLOR_PLAYER_1 = 0x0000FFFF;
     static constexpr uint32_t COLOR_PLAYER_2 = 0xFF0000FF;
     static constexpr uint32_t COLOR_PLAYER_3 = 0x00FF00FF;

@@ -1,8 +1,14 @@
 #ifndef BOMBERMAN_GAME_CLIENT_HPP
 #define BOMBERMAN_GAME_CLIENT_HPP
 
+// Lib/Ecs components
+#include "../../Lib/Ecs/Components/Comp_Destructible.hpp"
 #include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../../Lib/Ecs/Components/Comp_BombermanEntityType.hpp"
+#include "../../Lib/Ecs/Components/Comp_Health.hpp"
+#include "../../Lib/Ecs/Components/Comp_Lifetime.hpp"
 #include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
+#include "../../Lib/Ecs/Components/Comp_Owner.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
 #include "../../Lib/Ecs/Components/Comp_TargetPosition.hpp"
@@ -12,12 +18,6 @@
 #include "../../Lib/Network/Asio/AsioClient.hpp"
 #include "../../Lib/Network/Protocol/BombermanPayloads.hpp"
 #include "../../Lib/Network/Protocol/Packet.hpp"
-#include "Components/Comp_BombInfo.hpp"
-#include "Components/Comp_ExplosionInfo.hpp"
-#include "Components/Comp_GridPosition.hpp"
-#include "Components/Comp_PlayerInfo.hpp"
-#include "Components/Comp_PowerupInfo.hpp"
-#include "Components/Comp_WallInfo.hpp"
 #include "Generate_Drawable.hpp"
 
 #include <functional>
@@ -36,6 +36,12 @@ struct BombermanInputState {
     bool up = false;
     bool down = false;
     bool placeBomb = false;
+};
+
+// Client-side player data for HUD display (NOT an ECS component)
+struct PlayerHudData {
+    uint8_t maxBombs = 1;
+    uint8_t activeBombs = 0;
 };
 
 class BombermanGameClient : public network::AsioClient {
@@ -120,6 +126,7 @@ class BombermanGameClient : public network::AsioClient {
                                   uint8_t rangeLeft, uint8_t rangeRight);
     size_t createWallEntity(uint8_t gridX, uint8_t gridY, bool isDestructible);
     size_t createPowerupEntity(uint8_t gridX, uint8_t gridY);
+    size_t createFloorEntity(uint8_t gridX, uint8_t gridY);
     void createMapEntities();
     void updateExplosions(float deltaTime);
     void destroyEntity(size_t entityId);
@@ -146,6 +153,7 @@ class BombermanGameClient : public network::AsioClient {
     std::vector<size_t> _explosionEntities;
     std::map<std::pair<uint8_t, uint8_t>, size_t> _wallEntities;
     std::map<std::pair<uint8_t, uint8_t>, size_t> _powerupEntities;
+    std::unordered_map<uint8_t, PlayerHudData> _playerHudData;  // For HUD display
 
     uint8_t _myPlayerId = 0;
     uint16_t _remainingTime = 180;
