@@ -43,6 +43,14 @@ struct BombermanInputState {
 struct PlayerHudData {
     uint8_t maxBombs = 1;
     uint8_t activeBombs = 0;
+    uint8_t bombRange = 1;
+    uint8_t dashRange = 0;
+    uint8_t lives = 3;
+    bool isAlive = true;
+    // Track individual powerup pickup counts for HUD icons
+    uint8_t bombPowerupsCollected = 0;
+    uint8_t rangePowerupsCollected = 0;
+    uint8_t dashPowerupsCollected = 0;
 };
 
 class BombermanGameClient : public network::AsioClient {
@@ -61,7 +69,7 @@ class BombermanGameClient : public network::AsioClient {
                                                const network::bomberman::MapInit &map)>;
     using PlayerStateCallback = std::function<void(const network::bomberman::PlayerState &)>;
     using BombSpawnCallback = std::function<void(const network::bomberman::BombSpawn &)>;
-    using BombExplodeCallback = std::function<void(const network::bomberman::BombExplode &)>;
+    using BombExplodeCallback = std::function<void(const network::bomberman::BombExplode &, uint8_t ownerId)>;
     using PlayerHitCallback = std::function<void(uint8_t playerId, uint8_t remainingLives)>;
     using PlayerEliminatedCallback = std::function<void(uint8_t playerId)>;
     using WallDestroyedCallback = std::function<void(uint8_t gridX, uint8_t gridY, bool hasPowerup)>;
@@ -89,6 +97,11 @@ class BombermanGameClient : public network::AsioClient {
     uint16_t getRemainingTime() const { return _remainingTime; }
     const network::bomberman::MapInit &getMap() const { return _map; }
     bool isMapInitialized() const { return _mapInitialized; }
+    const std::unordered_map<uint8_t, PlayerHudData> &getPlayerHudData() const { return _playerHudData; }
+    const PlayerHudData *getPlayerHudDataFor(uint8_t playerId) const {
+        auto it = _playerHudData.find(playerId);
+        return it != _playerHudData.end() ? &it->second : nullptr;
+    }
 
     size_t findPlayerEntity(uint8_t playerId) const;
     size_t findBombEntity(uint16_t bombId) const;
@@ -138,7 +151,7 @@ class BombermanGameClient : public network::AsioClient {
     float getGridOffsetY() const;
 
     static constexpr float CELL_SIZE = 40.0f;
-    static constexpr float HUD_HEIGHT = 40.0f;
+    static constexpr float HUD_HEIGHT = 82.0f;
     static constexpr float SCREEN_WIDTH = 800.0f;
     static constexpr float SCREEN_HEIGHT = 600.0f;
 
@@ -151,6 +164,7 @@ class BombermanGameClient : public network::AsioClient {
 
     std::unordered_map<uint8_t, size_t> _playerToEntity;
     std::unordered_map<uint16_t, size_t> _bombToEntity;
+    std::unordered_map<uint16_t, uint8_t> _bombToOwner;  // Track bomb ownership for flash effects
     std::vector<size_t> _explosionEntities;
     std::map<std::pair<uint8_t, uint8_t>, size_t> _wallEntities;
     std::map<std::pair<uint8_t, uint8_t>, size_t> _powerupEntities;

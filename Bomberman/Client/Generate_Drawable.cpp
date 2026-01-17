@@ -83,7 +83,7 @@ ecs::component::Drawable Generate_Drawable::Generate_Player4(int cellsize) {
 ecs::component::Drawable Generate_Drawable::Generate_IconPlayer1(int hud_size) {
     // Blue player
     std::string texture_path = "Bomberman/Client/Assets/sprites/Player.png";
-    int layer = 10;
+    int layer = 100;  // HUD layer
     int width = hud_size;
     int height = hud_size;
     int rect_height = 32;
@@ -100,7 +100,7 @@ ecs::component::Drawable Generate_Drawable::Generate_IconPlayer1(int hud_size) {
 ecs::component::Drawable Generate_Drawable::Generate_IconPlayer2(int hud_size) {
     // Red player
     std::string texture_path = "Bomberman/Client/Assets/sprites/Player.png";
-    int layer = 10;
+    int layer = 100;  // HUD layer
     int width = hud_size;
     int height = hud_size;
     int rect_height = 32;
@@ -117,7 +117,7 @@ ecs::component::Drawable Generate_Drawable::Generate_IconPlayer2(int hud_size) {
 ecs::component::Drawable Generate_Drawable::Generate_IconPlayer3(int hud_size) {
     // Green player
     std::string texture_path = "Bomberman/Client/Assets/sprites/Player.png";
-    int layer = 10;
+    int layer = 100;  // HUD layer
     int width = hud_size;
     int height = hud_size;
     int rect_height = 32;
@@ -134,7 +134,7 @@ ecs::component::Drawable Generate_Drawable::Generate_IconPlayer3(int hud_size) {
 ecs::component::Drawable Generate_Drawable::Generate_IconPlayer4(int hud_size) {
     // Yellow player
     std::string texture_path = "Bomberman/Client/Assets/sprites/Player.png";
-    int layer = 10;
+    int layer = 100;  // HUD layer
     int width = hud_size;
     int height = hud_size;
     int rect_height = 32;
@@ -148,13 +148,75 @@ ecs::component::Drawable Generate_Drawable::Generate_IconPlayer4(int hud_size) {
     return draw;
 }
 
-ecs::component::Drawable Generate_heart(int hud_size) {
+ecs::component::Drawable Generate_Drawable::Generate_heart(int hud_size) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/heart.png";
-    int layer = 3;
+    int layer = 100;  // HUD layer (above everything)
     int width = hud_size;
     int height = hud_size;
     int rect_height = 225;
     int rect_width = 225;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
+    float scale = -1.0f;
+    ecs::component::Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+ecs::component::Drawable Generate_Drawable::Generate_HudBackground(int width, int height) {
+    std::string texture_path = "Bomberman/Client/Assets/sprites/hud_bg.png";
+    int layer = 99;  // HUD background layer (below HUD elements)
+    int rect_height = 1;
+    int rect_width = 1;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
+    float scale = -1.0f;
+    ecs::component::Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+ecs::component::Drawable Generate_Drawable::Generate_HudPowerupBomb(int hud_size) {
+    std::string texture_path = "Bomberman/Client/Assets/sprites/POW.png";
+    int layer = 100;
+    int width = hud_size;
+    int height = hud_size;
+    int rect_height = 862;
+    int rect_width = 862;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
+    float scale = -1.0f;
+    ecs::component::Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+ecs::component::Drawable Generate_Drawable::Generate_HudPowerupFlame(int hud_size) {
+    std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
+    int layer = 100;
+    int width = hud_size;
+    int height = hud_size;
+    int rect_height = 16;
+    int rect_width = 16;
+    int left_corner_width = 272;
+    int left_corner_height = 119;
+    float scale = -1.0f;
+    ecs::component::Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+ecs::component::Drawable Generate_Drawable::Generate_HudPowerupSpeed(int hud_size) {
+    std::string texture_path = "Bomberman/Client/Assets/sprites/powerup_dash.png";
+    int layer = 100;
+    int width = hud_size;
+    int height = hud_size;
+    int rect_height = 159;
+    int rect_width = 159;
     int left_corner_width = 0;
     int left_corner_height = 0;
     float scale = -1.0f;
@@ -323,6 +385,34 @@ ecs::component::Drawable Generate_Drawable::Generate_PowerupSpeed(int cellsize) 
     int height = cellsize;
     int rect_height = 159;
     int rect_width = 159;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
+    float scale = -1.0f;
+    ecs::component::Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+ecs::component::Drawable Generate_Drawable::Generate_FlashOrange(int width, int height) {
+    std::string texture_path = "Bomberman/Client/Assets/sprites/flash_orange.png";
+    int layer = 200;  // Above everything (flash overlay)
+    int rect_height = 1;
+    int rect_width = 1;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
+    float scale = -1.0f;
+    ecs::component::Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+ecs::component::Drawable Generate_Drawable::Generate_FlashRed(int width, int height) {
+    std::string texture_path = "Bomberman/Client/Assets/sprites/flash_red.png";
+    int layer = 200;  // Above everything (flash overlay)
+    int rect_height = 1;
+    int rect_width = 1;
     int left_corner_width = 0;
     int left_corner_height = 0;
     float scale = -1.0f;
