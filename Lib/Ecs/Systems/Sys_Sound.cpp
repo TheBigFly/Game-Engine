@@ -17,9 +17,15 @@ void Sound::tick_run(Registry &registry) {
 
     for (size_t i = 0; i < max_size; ++i) {
         auto &sounds_opt = sounds[i];
-        if (sounds_opt->entity == component::EntityType::PLAYER_LASER &&
+        if (sounds_opt->entity == component::Sound_type::SHOOT &&
             sounds_opt->played == false) {
             _graphicalLib.playShoot();
+            sounds_opt->played = true;
+        }
+        if (sounds_opt->entity == component::Sound_type::BOMB &&
+            sounds_opt->played == false) {
+            std::cout << "\nsalut je fais boom\n" << max_size << std::endl;
+            _graphicalLib.playBomb();
             sounds_opt->played = true;
         }
     }

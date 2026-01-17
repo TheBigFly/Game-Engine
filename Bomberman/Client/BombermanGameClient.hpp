@@ -13,6 +13,7 @@
 #include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
 #include "../../Lib/Ecs/Components/Comp_TargetPosition.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
+#include "../../Lib/Ecs/Components/Comp_Sound.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Systems/Sys_Interpolation.hpp"
 #include "../../Lib/Network/Asio/AsioClient.hpp"

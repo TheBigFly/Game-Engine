@@ -36,6 +36,7 @@ class IGraphicalLIbrary {
     virtual void drawBackground(const std::string &texturePath, float pos_x, float pos_y, int width,
                                 int height) = 0;
     virtual void playShoot() = 0;
+    virtual void playBomb() = 0;
     virtual void soundUpdate() = 0;
     virtual void playKey() = 0;
 

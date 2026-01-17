@@ -32,6 +32,7 @@ struct GraphicalLibrary::Graphical_Impl {
     std::unordered_map<std::string, sf::Texture> textureCache;
     sf::SoundBuffer Shootbuffer;
     sf::SoundBuffer keypress;
+    sf::SoundBuffer Bombbuffer;
     std::list<sf::Sound> sounds;
     sf::View view;
 
@@ -42,7 +43,13 @@ GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) 
 
 void GraphicalLibrary::playShoot() {
     impl->sounds.emplace_back(impl->Shootbuffer);
-    impl->sounds.back().setVolume(4.f);
+    impl->sounds.back().setVolume(4.0f);
+    impl->sounds.back().play();
+}
+
+void GraphicalLibrary::playBomb() {
+    impl->sounds.emplace_back(impl->Bombbuffer);
+    impl->sounds.back().setVolume(100.0f);
     impl->sounds.back().play();
 }
 
@@ -86,6 +93,9 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title) {
     }
     if (!this->impl->keypress.loadFromFile("Client/Assets/sounds/Button_sound.wav")) {
         std::cerr << "Erreur : impossible de charger Button_sound.wav\n";
+    }
+    if (!this->impl->Bombbuffer.loadFromFile("Client/Assets/sounds/Boom.wav")) {
+        std::cerr << "Erreur : impossible de charger Boom.wav\n";
     }
     this->impl->view.setSize(sf::Vector2f(800.f, 600.f));
     this->impl->view.setCenter(sf::Vector2f(400.f, 300.f));

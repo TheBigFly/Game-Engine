@@ -44,6 +44,8 @@ BombermanGameScene::BombermanGameScene(graphical_rtype::GraphicalLibrary &graphi
 
     _gameClient = std::make_unique<BombermanGameClient>();
     _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
+    _sound_System = std::make_unique<ecs::system::Sound>(_graphical);
+
 }
 
 void BombermanGameScene::onEnter(Registry &registry) {
@@ -196,6 +198,7 @@ void BombermanGameScene::render(Registry &registry) {
     // Render all entities with Drawable component via DrawSprite system
     // (floor, walls, powerups, bombs, explosions, players - sorted by layer)
     auto &gameRegistry = _gameClient->getRegistry();
+    _sound_System->tick_run(gameRegistry);
     _drawSpriteSystem->tick_run(gameRegistry);
 
     // Render HUD on top (text-based, not sprite)

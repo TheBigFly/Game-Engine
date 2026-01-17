@@ -29,6 +29,7 @@ void BombermanGameClient::registerEcsComponents() {
     _registry.register_component<ecs::component::Destructible>();
     _registry.register_component<ecs::component::Scrolling>();  // Required by DrawSprite system
     _registry.register_component<ecs::component::BombermanEntityType>();
+    _registry.register_component<ecs::component::Sound>();
 }
 
 bool BombermanGameClient::connect(const std::string &host, uint16_t port) {
@@ -618,6 +619,8 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
     _registry.add_component(centerId, ecs::component::Lifetime{0.5f, 0.0f});
     _registry.add_component(centerId, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
     _registry.add_component(centerId, _drawableGenerator.Generate_ExplosionCenter(CELL_SIZE));
+    _registry.add_component(
+        centerId, ecs::component::Sound{false, ecs::component::Sound_type::BOMB});
     _explosionEntities.push_back(centerId);
 
     // Create explosion entities for each direction
@@ -630,6 +633,8 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
         _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
         _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
         _registry.add_component(id, _drawableGenerator.Generate_ExplosionVertical(CELL_SIZE));
+        _registry.add_component(
+            id, ecs::component::Sound{false, ecs::component::Sound_type::BOMB});
         _explosionEntities.push_back(id);
     }
 
@@ -642,6 +647,8 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
         _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
         _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
         _registry.add_component(id, _drawableGenerator.Generate_ExplosionVertical(CELL_SIZE));
+        _registry.add_component(
+            id, ecs::component::Sound{false, ecs::component::Sound_type::BOMB});
         _explosionEntities.push_back(id);
     }
 
@@ -654,6 +661,8 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
         _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
         _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
         _registry.add_component(id, _drawableGenerator.Generate_ExplosionHorizontal(CELL_SIZE));
+        _registry.add_component(
+            id, ecs::component::Sound{false, ecs::component::Sound_type::BOMB});
         _explosionEntities.push_back(id);
     }
 
@@ -666,6 +675,8 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
         _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
         _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
         _registry.add_component(id, _drawableGenerator.Generate_ExplosionHorizontal(CELL_SIZE));
+        _registry.add_component(
+            id, ecs::component::Sound{false, ecs::component::Sound_type::BOMB});
         _explosionEntities.push_back(id);
     }
 

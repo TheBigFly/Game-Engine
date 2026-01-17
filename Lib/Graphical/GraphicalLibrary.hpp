@@ -53,6 +53,7 @@ class GraphicalLibrary : public IGraphicalLIbrary {
     void drawBackground(const std::string &texturePath, float pos_x, float pos_y, int width,
                         int height) override;
     void playShoot() override;
+    void playBomb() override;
     void soundUpdate() override;
     void playKey() override;
     std::pair<int, int> getWindowSize() const;

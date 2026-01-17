@@ -4,36 +4,16 @@
 namespace ecs {
 namespace component {
 
-enum class EntityType : uint8_t {
-    NONE = 13,
-    PLAYER = 0,
-
-    PLAYER_MISSILE = 10,
-    PLAYER_LASER = 11,
-    PLAYER_BOMB = 12,
-
-    ENEMY_BASIC = 20,
-    ENEMY_FAST = 21,
-    ENEMY_TANK = 22,
-    ENEMY_SHOOTER = 23,
-    ENEMY_BOSS = 24,
-
-    ENEMY_MISSILE = 30,
-    ENEMY_LASER = 31,
-
-    POWERUP_WEAPON = 40,
-    POWERUP_HEALTH = 41,
-    POWERUP_SHIELD = 42,
-    POWERUP_SPEED = 43,
-
-    OBSTACLE = 50,
-    WALL = 51,
+enum class Sound_type : uint8_t {
+    NONE = 0,
+    SHOOT = 10,
+    BOMB = 11,
 };
 
 struct Sound {
     bool played = false;
-    EntityType entity = EntityType::NONE;
-    Sound(bool _played = false, EntityType _entity = EntityType::NONE)
+    Sound_type entity = Sound_type::NONE;
+    Sound(bool _played = false, Sound_type _entity = Sound_type::NONE)
         : played(_played), entity(_entity) {}
 };
 

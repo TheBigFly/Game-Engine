@@ -12,6 +12,7 @@
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../../Lib/Network/Interface/INetworkFactory.hpp"
 #include "../../Lib/Network/Protocol/BombermanPayloads.hpp"
+#include "../../Lib/Ecs/Systems/Sys_Sound.hpp"
 #include "../../Client/InputManager.hpp"
 #include "../../Client/LobbyClient.hpp"
 #include "../../Client/SceneManager.hpp"
@@ -68,6 +69,7 @@ class BombermanGameScene : public ecs::scene::IScene {
 
     std::unique_ptr<BombermanGameClient> _gameClient;
     std::unique_ptr<ecs::system::DrawSprite> _drawSpriteSystem;
+    std::unique_ptr<ecs::system::Sound> _sound_System;
 
     BombermanInputState _currentInput;
     bool _gameEnded = false;
