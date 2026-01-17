@@ -8,10 +8,8 @@
 #ifndef SYS_EXPLOSION_PROCESSING_HPP_
 #define SYS_EXPLOSION_PROCESSING_HPP_
 
+#include "../../../Lib/Ecs/Components/Comp_BombermanExplosion.hpp"
 #include "../../../Lib/Ecs/Systems/ISystem.hpp"
-#include "../../../Lib/Ecs/includes/SparseArray.hpp"
-#include "../Components/Comp_BombermanPlayer.hpp"
-#include "../Components/Comp_Explosion.hpp"
 #include "ServerContext.hpp"
 
 namespace bomberman {
@@ -25,11 +23,9 @@ class ExplosionProcessing : public ISystem {
     void tick_run(Registry &registry) override;
 
   private:
-    void applyExplosionDamage(const component::Explosion &explosion,
-                              SparseArray<component::BombermanPlayer> &players);
-    void checkPlayerDamage(uint8_t x, uint8_t y,
-                           SparseArray<component::BombermanPlayer> &players);
-    void destroyWalls(const component::Explosion &explosion);
+    void applyExplosionDamage(const ecs::component::BombermanExplosion &explosion, Registry &registry);
+    void checkPlayerDamage(uint8_t x, uint8_t y, Registry &registry);
+    void destroyWalls(const ecs::component::BombermanExplosion &explosion);
     bool checkWallDestruction(uint8_t x, uint8_t y);
 
     ServerContext &_context;

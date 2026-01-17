@@ -6,7 +6,14 @@
 */
 
 #include "Sys_ExplosionProcessing.hpp"
+#include "../../../Lib/Ecs/Components/Comp_BombermanPlayer.hpp"
+#include "../../../Lib/Ecs/Components/Comp_Destructible.hpp"
+#include "../../../Lib/Ecs/Components/Comp_GridPosition.hpp"
+#include "../../../Lib/Ecs/Components/Comp_Health.hpp"
+#include "../../../Lib/Ecs/Components/Comp_Lifetime.hpp"
+#include "../../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../../../Lib/Ecs/Registry/Registry.hpp"
+#include "../GameConfig.hpp"
 #include <random>
 
 namespace bomberman {
@@ -18,117 +25,130 @@ void ExplosionProcessing::tick_run(Registry &registry) {
     if (_context.gameState != GameState::RUNNING)
         return;
 
-    auto &explosions = registry.get_components<component::Explosion>();
-    auto &players = registry.get_components<component::BombermanPlayer>();
+    auto &explosions = registry.get_components<ecs::component::BombermanExplosion>();
+    auto &gridPositions = registry.get_components<ecs::component::GridPosition>();
+    auto &lifetimes = registry.get_components<ecs::component::Lifetime>();
 
     for (size_t i = 0; i < explosions.size(); ++i) {
         if (!explosions[i].has_value())
             continue;
+        if (i >= gridPositions.size() || !gridPositions[i].has_value())
+            continue;
+        if (i >= lifetimes.size() || !lifetimes[i].has_value())
+            continue;
 
         auto &explosion = explosions[i].value();
+        auto &gridPos = gridPositions[i].value();
+        auto &lifetime = lifetimes[i].value();
 
         // Apply damage once
         if (!explosion.damageApplied) {
             explosion.damageApplied = true;
-            applyExplosionDamage(explosion, players);
-            destroyWalls(explosion);
+
+            // Check center
+            checkPlayerDamage(gridPos.x, gridPos.y, registry);
+            checkWallDestruction(gridPos.x, gridPos.y);
+
+            // Check up
+            for (uint8_t j = 1; j <= explosion.rangeUp; ++j) {
+                checkPlayerDamage(gridPos.x, gridPos.y - j, registry);
+                if (checkWallDestruction(gridPos.x, gridPos.y - j))
+                    break;
+            }
+            // Check down
+            for (uint8_t j = 1; j <= explosion.rangeDown; ++j) {
+                checkPlayerDamage(gridPos.x, gridPos.y + j, registry);
+                if (checkWallDestruction(gridPos.x, gridPos.y + j))
+                    break;
+            }
+            // Check left
+            for (uint8_t j = 1; j <= explosion.rangeLeft; ++j) {
+                checkPlayerDamage(gridPos.x - j, gridPos.y, registry);
+                if (checkWallDestruction(gridPos.x - j, gridPos.y))
+                    break;
+            }
+            // Check right
+            for (uint8_t j = 1; j <= explosion.rangeRight; ++j) {
+                checkPlayerDamage(gridPos.x + j, gridPos.y, registry);
+                if (checkWallDestruction(gridPos.x + j, gridPos.y))
+                    break;
+            }
         }
 
         // Update timer
-        explosion.duration -= _context.deltaTime;
-        if (explosion.duration <= 0) {
+        lifetime.elapsed += _context.deltaTime;
+        if (lifetime.elapsed >= lifetime.duration) {
             _context.entitiesToDestroy.push_back(i);
         }
     }
 }
 
-void ExplosionProcessing::applyExplosionDamage(const component::Explosion &explosion,
-                                                SparseArray<component::BombermanPlayer> &players) {
-    // Check center
-    checkPlayerDamage(explosion.gridX, explosion.gridY, players);
-
-    // Check up
-    for (uint8_t j = 1; j <= explosion.rangeUp; ++j) {
-        checkPlayerDamage(explosion.gridX, explosion.gridY - j, players);
-    }
-    // Check down
-    for (uint8_t j = 1; j <= explosion.rangeDown; ++j) {
-        checkPlayerDamage(explosion.gridX, explosion.gridY + j, players);
-    }
-    // Check left
-    for (uint8_t j = 1; j <= explosion.rangeLeft; ++j) {
-        checkPlayerDamage(explosion.gridX - j, explosion.gridY, players);
-    }
-    // Check right
-    for (uint8_t j = 1; j <= explosion.rangeRight; ++j) {
-        checkPlayerDamage(explosion.gridX + j, explosion.gridY, players);
-    }
+void ExplosionProcessing::applyExplosionDamage(const ecs::component::BombermanExplosion &explosion,
+                                                Registry &registry) {
+    // This method is no longer used - damage is applied directly in tick_run
 }
 
-void ExplosionProcessing::checkPlayerDamage(uint8_t x, uint8_t y,
-                                             SparseArray<component::BombermanPlayer> &players) {
+void ExplosionProcessing::checkPlayerDamage(uint8_t x, uint8_t y, Registry &registry) {
+    auto &players = registry.get_components<ecs::component::BombermanPlayer>();
+    auto &gridPositions = registry.get_components<ecs::component::GridPosition>();
+    auto &networkIds = registry.get_components<ecs::component::NetworkId>();
+    auto &healths = registry.get_components<ecs::component::Health>();
+    auto &destructibles = registry.get_components<ecs::component::Destructible>();
+
     for (size_t i = 0; i < players.size(); ++i) {
         if (!players[i].has_value())
             continue;
+        if (i >= gridPositions.size() || !gridPositions[i].has_value())
+            continue;
+        if (i >= destructibles.size() || !destructibles[i].has_value())
+            continue;
+        if (i >= healths.size() || !healths[i].has_value())
+            continue;
+        if (i >= networkIds.size() || !networkIds[i].has_value())
+            continue;
+
         auto &player = players[i].value();
-        if (!player.isAlive)
+        auto &gridPos = gridPositions[i].value();
+        auto &destructible = destructibles[i].value();
+        auto &health = healths[i].value();
+        uint8_t playerId = static_cast<uint8_t>(networkIds[i]->id);
+
+        if (!destructible.isAlive)
             continue;
         // Skip if player has spawn invincibility
         if (player.invincibilityTime > 0)
             continue;
-        if (player.gridX == x && player.gridY == y) {
-            player.lives--;
-            if (player.lives == 0) {
-                player.isAlive = false;
+        if (gridPos.x == x && gridPos.y == y) {
+            health.current--;
+            if (health.current <= 0) {
+                destructible.isAlive = false;
                 PlayerEliminatedRequest elimReq;
-                elimReq.playerId = player.playerId;
+                elimReq.playerId = playerId;
                 elimReq.killedBy = 0; // Could track who placed the bomb
                 _context.playerEliminatedRequests.push_back(elimReq);
             } else {
                 PlayerHitRequest hitReq;
-                hitReq.playerId = player.playerId;
-                hitReq.remainingLives = player.lives;
+                hitReq.playerId = playerId;
+                hitReq.remainingLives = health.current;
                 _context.playerHitRequests.push_back(hitReq);
             }
         }
     }
 }
 
-void ExplosionProcessing::destroyWalls(const component::Explosion &explosion) {
-    // Check center (shouldn't be a wall but just in case)
-    checkWallDestruction(explosion.gridX, explosion.gridY);
-
-    // Check directions
-    for (uint8_t j = 1; j <= explosion.rangeUp; ++j) {
-        if (checkWallDestruction(explosion.gridX, explosion.gridY - j))
-            break;
-    }
-    for (uint8_t j = 1; j <= explosion.rangeDown; ++j) {
-        if (checkWallDestruction(explosion.gridX, explosion.gridY + j))
-            break;
-    }
-    for (uint8_t j = 1; j <= explosion.rangeLeft; ++j) {
-        if (checkWallDestruction(explosion.gridX - j, explosion.gridY))
-            break;
-    }
-    for (uint8_t j = 1; j <= explosion.rangeRight; ++j) {
-        if (checkWallDestruction(explosion.gridX + j, explosion.gridY))
-            break;
-    }
+void ExplosionProcessing::destroyWalls(const ecs::component::BombermanExplosion &explosion) {
+    // This method is no longer used - wall destruction is handled directly in tick_run
 }
 
 bool ExplosionProcessing::checkWallDestruction(uint8_t x, uint8_t y) {
-    if (x >= network::bomberman::MAP_WIDTH || y >= network::bomberman::MAP_HEIGHT)
+    if (x >= config::MAP_WIDTH || y >= config::MAP_HEIGHT)
         return true;
 
     if (_context.map[x][y] == network::bomberman::CellType::WALL_DESTRUCTIBLE) {
         _context.map[x][y] = network::bomberman::CellType::EMPTY;
 
-        // Random powerup spawn
-        static std::random_device rd;
-        static std::mt19937 gen(rd());
-        static std::uniform_real_distribution<> dis(0.0, 1.0);
-        bool hasPowerup = dis(gen) < 0.3f;
+        // Random powerup spawn using context RNG (thread-safe per game instance)
+        bool hasPowerup = _context.powerupChance(_context.rng) < config::POWERUP_DROP_CHANCE;
 
         if (hasPowerup) {
             _context.map[x][y] = network::bomberman::CellType::POWERUP;

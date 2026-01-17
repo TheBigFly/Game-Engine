@@ -6,9 +6,13 @@
 */
 
 #include "Sys_BombUpdate.hpp"
+#include "../../../Lib/Ecs/Components/Comp_BombermanBomb.hpp"
+#include "../../../Lib/Ecs/Components/Comp_BombermanPlayer.hpp"
+#include "../../../Lib/Ecs/Components/Comp_GridPosition.hpp"
+#include "../../../Lib/Ecs/Components/Comp_Lifetime.hpp"
+#include "../../../Lib/Ecs/Components/Comp_NetworkId.hpp"
+#include "../../../Lib/Ecs/Components/Comp_Owner.hpp"
 #include "../../../Lib/Ecs/Registry/Registry.hpp"
-#include "../Components/Comp_Bomb.hpp"
-#include "../Components/Comp_BombermanPlayer.hpp"
 
 namespace bomberman {
 namespace system {
@@ -19,32 +23,53 @@ void BombUpdate::tick_run(Registry &registry) {
     if (_context.gameState != GameState::RUNNING)
         return;
 
-    auto &bombs = registry.get_components<component::Bomb>();
-    auto &players = registry.get_components<component::BombermanPlayer>();
+    auto &bombs = registry.get_components<ecs::component::BombermanBomb>();
+    auto &gridPositions = registry.get_components<ecs::component::GridPosition>();
+    auto &networkIds = registry.get_components<ecs::component::NetworkId>();
+    auto &owners = registry.get_components<ecs::component::Owner>();
+    auto &lifetimes = registry.get_components<ecs::component::Lifetime>();
+    auto &players = registry.get_components<ecs::component::BombermanPlayer>();
+    auto &playerNetworkIds = registry.get_components<ecs::component::NetworkId>();
 
     for (size_t i = 0; i < bombs.size(); ++i) {
         if (!bombs[i].has_value())
             continue;
+        if (i >= gridPositions.size() || !gridPositions[i].has_value())
+            continue;
+        if (i >= lifetimes.size() || !lifetimes[i].has_value())
+            continue;
 
         auto &bomb = bombs[i].value();
+        auto &gridPos = gridPositions[i].value();
+        auto &lifetime = lifetimes[i].value();
+
         if (bomb.exploded)
             continue;
 
-        bomb.fuseTimer -= _context.deltaTime;
-        if (bomb.fuseTimer <= 0) {
+        // Update fuse timer using Lifetime component
+        lifetime.elapsed += _context.deltaTime;
+        if (lifetime.elapsed >= lifetime.duration) {
             bomb.exploded = true;
 
+            // Get bomb ID and owner ID
+            uint16_t bombId = (i < networkIds.size() && networkIds[i].has_value())
+                                  ? static_cast<uint16_t>(networkIds[i]->id)
+                                  : 0;
+            uint8_t ownerId = (i < owners.size() && owners[i].has_value())
+                                  ? static_cast<uint8_t>(owners[i]->networkId)
+                                  : 0;
+
             // Calculate explosion ranges
-            uint8_t rangeUp = calculateRange(bomb.gridX, bomb.gridY, 0, -1);
-            uint8_t rangeDown = calculateRange(bomb.gridX, bomb.gridY, 0, 1);
-            uint8_t rangeLeft = calculateRange(bomb.gridX, bomb.gridY, -1, 0);
-            uint8_t rangeRight = calculateRange(bomb.gridX, bomb.gridY, 1, 0);
+            uint8_t rangeUp = calculateRange(gridPos.x, gridPos.y, 0, -1);
+            uint8_t rangeDown = calculateRange(gridPos.x, gridPos.y, 0, 1);
+            uint8_t rangeLeft = calculateRange(gridPos.x, gridPos.y, -1, 0);
+            uint8_t rangeRight = calculateRange(gridPos.x, gridPos.y, 1, 0);
 
             // Request explosion
             BombExplodeRequest req;
-            req.bombId = bomb.bombId;
-            req.gridX = bomb.gridX;
-            req.gridY = bomb.gridY;
+            req.bombId = bombId;
+            req.gridX = gridPos.x;
+            req.gridY = gridPos.y;
             req.rangeUp = rangeUp;
             req.rangeDown = rangeDown;
             req.rangeLeft = rangeLeft;
@@ -55,8 +80,13 @@ void BombUpdate::tick_run(Registry &registry) {
             for (size_t j = 0; j < players.size(); ++j) {
                 if (!players[j].has_value())
                     continue;
+                if (j >= playerNetworkIds.size() || !playerNetworkIds[j].has_value())
+                    continue;
+
                 auto &player = players[j].value();
-                if (player.playerId == bomb.ownerId && player.activeBombs > 0) {
+                uint8_t playerId = static_cast<uint8_t>(playerNetworkIds[j]->id);
+
+                if (playerId == ownerId && player.activeBombs > 0) {
                     player.activeBombs--;
                     break;
                 }
