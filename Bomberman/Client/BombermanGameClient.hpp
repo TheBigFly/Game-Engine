@@ -118,6 +118,14 @@ class BombermanGameClient : public network::AsioClient {
     void updateExplosions(float deltaTime);
     void destroyEntity(size_t entityId);
 
+    float getGridOffsetX() const;
+    float getGridOffsetY() const;
+
+    static constexpr float CELL_SIZE = 40.0f;
+    static constexpr float HUD_HEIGHT = 40.0f;
+    static constexpr float SCREEN_WIDTH = 800.0f;
+    static constexpr float SCREEN_HEIGHT = 600.0f;
+
     Registry _registry;
     Generate_Drawable _drawableGenerator;
     std::shared_ptr<ecs::system::Interpolation> _interpolation;
