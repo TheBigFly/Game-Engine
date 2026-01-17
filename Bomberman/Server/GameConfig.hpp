@@ -14,10 +14,9 @@ namespace bomberman {
 namespace config {
 
 // Map Configuration
-
 constexpr uint8_t MAP_WIDTH = 15;
 constexpr uint8_t MAP_HEIGHT = 13;
-constexpr float WALL_SPAWN_CHANCE = 0.7f;           // 70% chance for destructible wall
+constexpr float WALL_SPAWN_CHANCE = 0.4f;           // 40% chance for destructible wall (reduced)
 constexpr uint8_t SPAWN_PROTECTION_DISTANCE = 2;    // Tiles around spawn kept clear
 
 // Game Timing
@@ -50,14 +49,22 @@ constexpr SpawnPosition PLAYER_SPAWNS[MAX_PLAYERS] = {
 
 // Bomb Configuration
 constexpr float BOMB_FUSE_TIME = 3.0f;              // Seconds before explosion
-constexpr uint8_t BOMB_DEFAULT_RANGE = 2;           // Default explosion range
+constexpr uint8_t BOMB_DEFAULT_RANGE = 1;           // Default explosion range (starts at 1)
 constexpr uint8_t BOMB_MAX_RANGE = 15;              // Maximum explosion range
 constexpr float EXPLOSION_DURATION = 0.5f;          // How long explosion stays
 
 // Powerup Configuration
-constexpr float POWERUP_DROP_CHANCE = 0.3f;         // 30% chance on wall destroy
+constexpr float POWERUP_DROP_CHANCE = 0.60f;        // 60% chance on wall destroy
 constexpr uint8_t POWERUP_BOMB_INCREASE = 1;        // Extra bombs per powerup
 constexpr uint8_t POWERUP_MAX_BOMBS = 5;            // Maximum bombs a player can have
+constexpr uint8_t POWERUP_RANGE_INCREASE = 2;       // +2 range per powerup
+constexpr uint8_t POWERUP_DASH_INCREASE = 1;        // +1 dash distance per powerup
+constexpr uint8_t INITIAL_DASH_ON_PICKUP = 2;       // First dash powerup gives 2 tiles
+
+// Dash Configuration
+constexpr uint8_t INITIAL_DASH_RANGE = 0;           // No dash at start
+constexpr uint8_t MAX_DASH_RANGE = 5;               // Max dash distance
+constexpr float DASH_COOLDOWN = 1.0f;               // 1 second between dashes
 
 // Input Validation
 constexpr int8_t INPUT_DIR_MIN = -1;

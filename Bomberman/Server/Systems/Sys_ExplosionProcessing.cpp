@@ -161,9 +161,25 @@ bool ExplosionProcessing::checkWallDestruction(uint8_t x, uint8_t y) {
         if (hasPowerup) {
             _context.map[x][y] = network::bomberman::CellType::POWERUP;
             _context.powerupMap[x][y] = true;
+
+            // Randomly select powerup type with weighted distribution
+            // 20% EXTRA_BOMB, 50% EXTRA_RANGE, 30% DASH
+            std::uniform_int_distribution<int> typeDist(0, 99);
+            int roll = typeDist(_context.rng);
+            uint8_t powerupType;
+            if (roll < 20) {
+                powerupType = 0;  // EXTRA_BOMB (20%)
+            } else if (roll < 70) {
+                powerupType = 1;  // EXTRA_RANGE (50%)
+            } else {
+                powerupType = 2;  // DASH (30%)
+            }
+            _context.powerupTypeMap[x][y] = powerupType;
+
             PowerupSpawnRequest req;
             req.gridX = x;
             req.gridY = y;
+            req.powerupType = powerupType;
             _context.powerupSpawnRequests.push_back(req);
         }
 

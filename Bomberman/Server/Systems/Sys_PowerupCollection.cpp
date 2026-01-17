@@ -11,6 +11,8 @@
 #include "../../../Lib/Ecs/Components/Comp_GridPosition.hpp"
 #include "../../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../../../Lib/Ecs/Registry/Registry.hpp"
+#include "../GameConfig.hpp"
+#include <iostream>
 
 namespace bomberman {
 namespace system {
@@ -50,17 +52,54 @@ void PowerupCollection::tick_run(Registry &registry) {
             _context.powerupMap[x][y] = false;
             _context.map[x][y] = network::bomberman::CellType::EMPTY;
 
-            // Increase max bombs (cap at 2)
-            if (player.maxBombs < 2) {
-                player.maxBombs++;
+            // Get the stored powerup type
+            auto powerupType = static_cast<network::bomberman::PowerupType>(_context.powerupTypeMap[x][y]);
+
+            // Apply powerup based on type
+            switch (powerupType) {
+                case network::bomberman::PowerupType::EXTRA_BOMB:
+                    if (player.maxBombs < config::POWERUP_MAX_BOMBS) {
+                        player.maxBombs += config::POWERUP_BOMB_INCREASE;
+                        if (player.maxBombs > config::POWERUP_MAX_BOMBS) {
+                            player.maxBombs = config::POWERUP_MAX_BOMBS;
+                        }
+                    }
+                    break;
+                case network::bomberman::PowerupType::EXTRA_RANGE:
+                    if (player.bombRange < config::BOMB_MAX_RANGE) {
+                        player.bombRange += config::POWERUP_RANGE_INCREASE;
+                        if (player.bombRange > config::BOMB_MAX_RANGE) {
+                            player.bombRange = config::BOMB_MAX_RANGE;
+                        }
+                    }
+                    break;
+                case network::bomberman::PowerupType::DASH:
+                    if (player.dashRange < config::MAX_DASH_RANGE) {
+                        if (player.dashRange == 0) {
+                            // First dash powerup gives 2 tiles
+                            player.dashRange = config::INITIAL_DASH_ON_PICKUP;
+                        } else {
+                            // Subsequent pickups add +1
+                            player.dashRange += config::POWERUP_DASH_INCREASE;
+                        }
+                        if (player.dashRange > config::MAX_DASH_RANGE) {
+                            player.dashRange = config::MAX_DASH_RANGE;
+                        }
+                        std::cout << "[Powerup] Player " << (int)playerId << " got DASH! dashRange="
+                                  << (int)player.dashRange << " (press Shift to dash)" << std::endl;
+                    }
+                    break;
             }
 
-            // Always notify about powerup collection (to remove from map)
+            // Notify about powerup collection
             PowerupCollectedRequest req;
             req.playerId = playerId;
             req.gridX = x;
             req.gridY = y;
+            req.powerupType = static_cast<uint8_t>(powerupType);
             req.newMaxBombs = player.maxBombs;
+            req.newBombRange = player.bombRange;
+            req.newDashRange = player.dashRange;
             _context.powerupCollectedRequests.push_back(req);
         }
     }

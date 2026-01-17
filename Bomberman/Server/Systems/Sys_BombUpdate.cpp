@@ -59,11 +59,11 @@ void BombUpdate::tick_run(Registry &registry) {
                                   ? static_cast<uint8_t>(owners[i]->networkId)
                                   : 0;
 
-            // Calculate explosion ranges
-            uint8_t rangeUp = calculateRange(gridPos.x, gridPos.y, 0, -1);
-            uint8_t rangeDown = calculateRange(gridPos.x, gridPos.y, 0, 1);
-            uint8_t rangeLeft = calculateRange(gridPos.x, gridPos.y, -1, 0);
-            uint8_t rangeRight = calculateRange(gridPos.x, gridPos.y, 1, 0);
+            // Calculate explosion ranges using the bomb's stored range
+            uint8_t rangeUp = calculateRange(gridPos.x, gridPos.y, 0, -1, bomb.range);
+            uint8_t rangeDown = calculateRange(gridPos.x, gridPos.y, 0, 1, bomb.range);
+            uint8_t rangeLeft = calculateRange(gridPos.x, gridPos.y, -1, 0, bomb.range);
+            uint8_t rangeRight = calculateRange(gridPos.x, gridPos.y, 1, 0, bomb.range);
 
             // Request explosion
             BombExplodeRequest req;
@@ -98,14 +98,14 @@ void BombUpdate::tick_run(Registry &registry) {
     }
 }
 
-uint8_t BombUpdate::calculateRange(uint8_t startX, uint8_t startY, int8_t dirX, int8_t dirY) {
+uint8_t BombUpdate::calculateRange(uint8_t startX, uint8_t startY, int8_t dirX, int8_t dirY, uint8_t maxRange) {
     uint8_t range = 0;
     int x = startX + dirX;
     int y = startY + dirY;
 
     while (x >= 0 && x < network::bomberman::MAP_WIDTH &&
            y >= 0 && y < network::bomberman::MAP_HEIGHT &&
-           range < network::bomberman::MAX_EXPLOSION_RANGE) {
+           range < maxRange) {
 
         auto cell = _context.map[x][y];
         if (cell == network::bomberman::CellType::WALL_INDESTRUCTIBLE) {

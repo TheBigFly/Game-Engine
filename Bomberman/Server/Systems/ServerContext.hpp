@@ -62,13 +62,17 @@ struct WallDestroyedRequest {
 struct PowerupSpawnRequest {
     uint8_t gridX;
     uint8_t gridY;
+    uint8_t powerupType;  // 0 = EXTRA_BOMB, 1 = EXTRA_RANGE, 2 = DASH
 };
 
 struct PowerupCollectedRequest {
     uint8_t playerId;
     uint8_t gridX;
     uint8_t gridY;
+    uint8_t powerupType;
     uint8_t newMaxBombs;
+    uint8_t newBombRange;
+    uint8_t newDashRange;
 };
 
 struct PlayerStateUpdate {
@@ -79,6 +83,8 @@ struct PlayerStateUpdate {
     uint8_t maxBombs;
     uint8_t activeBombs;
     bool isAlive;
+    uint8_t bombRange;
+    uint8_t dashRange;
 };
 
 struct ServerContext {
@@ -90,6 +96,7 @@ struct ServerContext {
     // Map data
     network::bomberman::CellType map[config::MAP_WIDTH][config::MAP_HEIGHT];
     bool powerupMap[config::MAP_WIDTH][config::MAP_HEIGHT];
+    uint8_t powerupTypeMap[config::MAP_WIDTH][config::MAP_HEIGHT];  // Type of powerup at each cell
 
     // Thread-safe RNG (one per game instance)
     std::mt19937 rng{std::random_device{}()};

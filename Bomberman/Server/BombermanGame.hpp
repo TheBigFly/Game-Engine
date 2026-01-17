@@ -77,7 +77,7 @@ class BombermanGame : public network::AsioServer {
     void initializeSystems();
 
     size_t spawnPlayer(network::ClientId clientId, const std::string &name);
-    size_t spawnBomb(uint8_t ownerId, uint8_t gridX, uint8_t gridY);
+    size_t spawnBomb(uint8_t ownerId, uint8_t gridX, uint8_t gridY, uint8_t range);
     size_t spawnExplosion(uint8_t gridX, uint8_t gridY, uint8_t rangeUp, uint8_t rangeDown,
                           uint8_t rangeLeft, uint8_t rangeRight);
 
