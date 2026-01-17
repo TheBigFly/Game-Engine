@@ -16,6 +16,7 @@
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
 #include "SceneManager.hpp"
+#include "WaitingRoomScene.hpp"
 
 namespace ecs {
 namespace scene {
@@ -58,6 +59,7 @@ class GameResultScene : public IScene {
     size_t _scoreEntity = 0;
     size_t _messageEntity = 0;
     size_t _backButtonEntity = 0;
+    size_t _lobbyButtonEntity = 0;
     size_t _nextLevelButtonEntity = 0;
 
     bool _shouldStartNextGame = false;

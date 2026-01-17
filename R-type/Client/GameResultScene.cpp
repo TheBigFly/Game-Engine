@@ -23,6 +23,7 @@ namespace Key = graphical_rtype::Key;
 namespace {
 constexpr int BTN_BACK_TO_MENU = 1;
 constexpr int BTN_NEXT_LEVEL = 2;
+constexpr int BTN_BACK_TO_LOBBY = 3;
 constexpr uint8_t MAX_LEVEL = 3;
 } // namespace
 
@@ -167,11 +168,19 @@ void GameResultScene::onEnter(Registry &registry) {
         EntityFactory::createText(registry, totalValue, centerX(totalValue, 1.2f) + 150,
                                   yOffset + 45, 1.2f, SceneType::GameResult);
         int btnY = yOffset + 100;
-        _backButtonEntity =
-            EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, btnY,
-                                        BTN_BACK_TO_MENU, buttonWidth, 50, SceneType::GameResult);
+        _lobbyButtonEntity =
+            EntityFactory::createButton(registry, "Back to Lobby", buttonCenterX, btnY,
+                                        BTN_BACK_TO_LOBBY, buttonWidth, 50, SceneType::GameResult);
         EntityFactory::createButtonSprite(registry, "R-type/Client/Assets/sprites/Menu_buttons.png",
                                           (winW - buttonWidth) / 2, btnY - 10, 61, 26, 61, 26, 448,
+                                          269, 5, buttonWidth / WINDOW_WIDTH,
+                                          SceneType::GameResult);
+
+        _backButtonEntity =
+            EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, btnY + 70,
+                                        BTN_BACK_TO_MENU, buttonWidth, 50, SceneType::GameResult);
+        EntityFactory::createButtonSprite(registry, "R-type/Client/Assets/sprites/Menu_buttons.png",
+                                          (winW - buttonWidth) / 2, btnY + 60, 61, 26, 61, 26, 448,
                                           269, 5, buttonWidth / WINDOW_WIDTH,
                                           SceneType::GameResult);
 
@@ -190,28 +199,44 @@ void GameResultScene::onEnter(Registry &registry) {
         if (_resultType == GameResultType::Victory && _currentLevel < MAX_LEVEL) {
             std::string nextLevelText = "Next Level (" + std::to_string(_currentLevel + 1) + ")";
             _nextLevelButtonEntity =
-                EntityFactory::createButton(registry, nextLevelText, buttonCenterX, 370,
+                EntityFactory::createButton(registry, nextLevelText, buttonCenterX, 340,
                                             BTN_NEXT_LEVEL, buttonWidth, 50, SceneType::GameResult);
             EntityFactory::createButtonSprite(
                 registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
-                360, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+                330, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
                 SceneType::GameResult);
 
-            _backButtonEntity = EntityFactory::createButton(registry, "Back to Menu", buttonCenterX,
-                                                            440, BTN_BACK_TO_MENU, buttonWidth, 50,
+            _lobbyButtonEntity = EntityFactory::createButton(registry, "Back to Lobby", buttonCenterX,
+                                                            410, BTN_BACK_TO_LOBBY, buttonWidth, 50,
                                                             SceneType::GameResult);
             EntityFactory::createButtonSprite(
                 registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
-                430, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+                400, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+                SceneType::GameResult);
+
+            _backButtonEntity = EntityFactory::createButton(registry, "Back to Menu", buttonCenterX,
+                                                            480, BTN_BACK_TO_MENU, buttonWidth, 50,
+                                                            SceneType::GameResult);
+            EntityFactory::createButtonSprite(
+                registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
+                470, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
                 SceneType::GameResult);
 
         } else {
-            _backButtonEntity = EntityFactory::createButton(registry, "Back to Menu", buttonCenterX,
-                                                            400, BTN_BACK_TO_MENU, buttonWidth, 50,
+            _lobbyButtonEntity = EntityFactory::createButton(registry, "Back to Lobby", buttonCenterX,
+                                                            380, BTN_BACK_TO_LOBBY, buttonWidth, 50,
                                                             SceneType::GameResult);
             EntityFactory::createButtonSprite(
                 registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
-                390, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+                370, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+                SceneType::GameResult);
+
+            _backButtonEntity = EntityFactory::createButton(registry, "Back to Menu", buttonCenterX,
+                                                            450, BTN_BACK_TO_MENU, buttonWidth, 50,
+                                                            SceneType::GameResult);
+            EntityFactory::createButtonSprite(
+                registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
+                440, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
                 SceneType::GameResult);
         }
     }
@@ -282,6 +307,13 @@ void GameResultScene::handleButtonClicks(Registry &registry) {
                 }
                 _sceneManager->switchScene(std::make_unique<MainMenuScene>(
                     _graphical, _lobby, _inputManager, _factory, _host));
+                return;
+            }
+
+            case BTN_BACK_TO_LOBBY: {
+                std::cout << "Back to Lobby clicked!" << std::endl;
+                _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(
+                    _graphical, _lobby, _inputManager, _factory, _host, _lobby.getPlayerName()));
                 return;
             }
 
