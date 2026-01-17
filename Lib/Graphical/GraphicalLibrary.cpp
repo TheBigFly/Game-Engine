@@ -116,9 +116,17 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
                                   int height, int rect_height, int rect_width,
                                   int left_corner_widht, int left_corner_height, float scale,
                                   int nb_sprites, int current_sprite, float text_scale) {
-    DrawableTextures texture(sprite);
+    auto &cache = this->impl->textureCache;
+    if (cache.find(sprite) == cache.end()) {
+        sf::Texture tex;
+        if (!tex.loadFromFile(sprite)) {
+            std::cerr << "Failed to load texture: " << sprite << std::endl;
+            return;
+        }
+        cache[sprite] = std::move(tex);
+    }
 
-    sf::Sprite sprite_from_texture(texture.get_texture());
+    sf::Sprite sprite_from_texture(cache[sprite]);
 
     sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
     sprite_from_texture.setTextureRect(sf::IntRect(
