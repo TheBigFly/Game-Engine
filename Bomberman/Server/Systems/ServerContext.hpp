@@ -9,8 +9,12 @@
 #define BOMBERMAN_SERVER_CONTEXT_HPP_
 
 #include "../../../Lib/Network/Protocol/BombermanPayloads.hpp"
+#include "../GameConfig.hpp"
+#include "../PlayerData.hpp"
 #include <cstdint>
 #include <functional>
+#include <random>
+#include <unordered_map>
 #include <vector>
 
 namespace bomberman {
@@ -80,12 +84,19 @@ struct PlayerStateUpdate {
 struct ServerContext {
     // Game state
     GameState gameState = GameState::WAITING_PLAYERS;
-    float remainingTime = network::bomberman::GAME_DURATION_SECONDS;
+    float remainingTime = config::GAME_DURATION_SECONDS;
     float deltaTime = 0.0f;
 
     // Map data
-    network::bomberman::CellType map[network::bomberman::MAP_WIDTH][network::bomberman::MAP_HEIGHT];
-    bool powerupMap[network::bomberman::MAP_WIDTH][network::bomberman::MAP_HEIGHT];
+    network::bomberman::CellType map[config::MAP_WIDTH][config::MAP_HEIGHT];
+    bool powerupMap[config::MAP_WIDTH][config::MAP_HEIGHT];
+
+    // Thread-safe RNG (one per game instance)
+    std::mt19937 rng{std::random_device{}()};
+    std::uniform_real_distribution<float> powerupChance{0.0f, 1.0f};
+
+    // Player data (server-side tracking, NOT in ECS)
+    std::unordered_map<network::ClientId, PlayerData> *players = nullptr;
 
     // Requests from systems
     std::vector<BombSpawnRequest> bombSpawnRequests;
@@ -122,11 +133,21 @@ struct ServerContext {
     }
 
     bool isWalkable(uint8_t gridX, uint8_t gridY) const {
-        if (gridX >= network::bomberman::MAP_WIDTH || gridY >= network::bomberman::MAP_HEIGHT) {
+        if (gridX >= config::MAP_WIDTH || gridY >= config::MAP_HEIGHT) {
             return false;
         }
         return map[gridX][gridY] == network::bomberman::CellType::EMPTY ||
                map[gridX][gridY] == network::bomberman::CellType::POWERUP;
+    }
+
+    PlayerData *getPlayerByPlayerId(uint8_t playerId) {
+        if (!players) return nullptr;
+        for (auto &[clientId, data] : *players) {
+            if (data.playerId == playerId) {
+                return &data;
+            }
+        }
+        return nullptr;
     }
 };
 

@@ -6,8 +6,11 @@
 */
 
 #include "Sys_GameRules.hpp"
+#include "../../../Lib/Ecs/Components/Comp_BombermanPlayer.hpp"
+#include "../../../Lib/Ecs/Components/Comp_Destructible.hpp"
+#include "../../../Lib/Ecs/Components/Comp_Health.hpp"
+#include "../../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../../../Lib/Ecs/Registry/Registry.hpp"
-#include "../Components/Comp_BombermanPlayer.hpp"
 #include <iostream>
 
 namespace bomberman {
@@ -19,9 +22,9 @@ void GameRules::tick_run(Registry &registry) {
     if (_context.gameState != GameState::RUNNING)
         return;
 
-    // Grace period at start - don't check win conditions for first 2 seconds
+    // Grace period at start - don't check win conditions
     _elapsedTime += _context.deltaTime;
-    if (_elapsedTime < GRACE_PERIOD) {
+    if (_elapsedTime < config::GRACE_PERIOD) {
         // Still update the timer but don't check win conditions
         _context.remainingTime -= _context.deltaTime;
         if (_context.remainingTime <= 0) {
@@ -30,7 +33,10 @@ void GameRules::tick_run(Registry &registry) {
         return;
     }
 
-    auto &players = registry.get_components<component::BombermanPlayer>();
+    auto &players = registry.get_components<ecs::component::BombermanPlayer>();
+    auto &networkIds = registry.get_components<ecs::component::NetworkId>();
+    auto &healths = registry.get_components<ecs::component::Health>();
+    auto &destructibles = registry.get_components<ecs::component::Destructible>();
 
     // Update timer
     _context.remainingTime -= _context.deltaTime;
@@ -41,22 +47,30 @@ void GameRules::tick_run(Registry &registry) {
     // Count alive players
     uint8_t aliveCount = 0;
     uint8_t lastAliveId = 0;
-    uint8_t maxLives = 0;
+    int maxLives = 0;
     uint8_t maxLivesPlayerId = 0;
     uint8_t maxLivesCount = 0;
 
     for (size_t i = 0; i < players.size(); ++i) {
         if (!players[i].has_value())
             continue;
-        auto &player = players[i].value();
-        if (player.isAlive) {
+        if (i >= networkIds.size() || !networkIds[i].has_value())
+            continue;
+        if (i >= destructibles.size() || !destructibles[i].has_value())
+            continue;
+
+        uint8_t playerId = static_cast<uint8_t>(networkIds[i]->id);
+        bool isAlive = destructibles[i]->isAlive;
+        int lives = (i < healths.size() && healths[i].has_value()) ? healths[i]->current : 0;
+
+        if (isAlive) {
             aliveCount++;
-            lastAliveId = player.playerId;
-            if (player.lives > maxLives) {
-                maxLives = player.lives;
-                maxLivesPlayerId = player.playerId;
+            lastAliveId = playerId;
+            if (lives > maxLives) {
+                maxLives = lives;
+                maxLivesPlayerId = playerId;
                 maxLivesCount = 1;
-            } else if (player.lives == maxLives) {
+            } else if (lives == maxLives) {
                 maxLivesCount++;
             }
         }

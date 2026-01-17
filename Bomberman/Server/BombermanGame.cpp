@@ -6,23 +6,36 @@
 */
 
 #include "BombermanGame.hpp"
-#include <cstring>
+#include "GameConfig.hpp"
 #include <random>
 
 namespace bomberman {
 
 BombermanGame::BombermanGame() {
-    std::memset(_context.map, 0, sizeof(_context.map));
-    std::memset(_context.powerupMap, 0, sizeof(_context.powerupMap));
+    // Initialize map arrays properly (avoid memset on enum array)
+    for (uint8_t x = 0; x < network::bomberman::MAP_WIDTH; ++x) {
+        for (uint8_t y = 0; y < network::bomberman::MAP_HEIGHT; ++y) {
+            _context.map[x][y] = network::bomberman::CellType::EMPTY;
+            _context.powerupMap[x][y] = false;
+        }
+    }
+    _context.players = &_players;
     registerComponents();
     initializeSystems();
 }
 
 void BombermanGame::registerComponents() {
-    _registry.register_component<component::BombermanPlayer>();
-    _registry.register_component<component::Bomb>();
-    _registry.register_component<component::Explosion>();
-    _registry.register_component<component::Powerup>();
+    // Lib/Ecs components
+    _registry.register_component<ecs::component::GridPosition>();
+    _registry.register_component<ecs::component::NetworkId>();
+    _registry.register_component<ecs::component::Health>();
+    _registry.register_component<ecs::component::Owner>();
+    _registry.register_component<ecs::component::Lifetime>();
+    _registry.register_component<ecs::component::Destructible>();
+    _registry.register_component<ecs::component::BombermanEntityType>();
+    _registry.register_component<ecs::component::BombermanPlayer>();
+    _registry.register_component<ecs::component::BombermanBomb>();
+    _registry.register_component<ecs::component::BombermanExplosion>();
 }
 
 void BombermanGame::initializeSystems() {
@@ -41,10 +54,10 @@ void BombermanGame::initializeSystems() {
 }
 
 void BombermanGame::initializeMap() {
-    for (uint8_t x = 0; x < network::bomberman::MAP_WIDTH; ++x) {
-        for (uint8_t y = 0; y < network::bomberman::MAP_HEIGHT; ++y) {
-            if (x == 0 || x == network::bomberman::MAP_WIDTH - 1 ||
-                y == 0 || y == network::bomberman::MAP_HEIGHT - 1) {
+    for (uint8_t x = 0; x < config::MAP_WIDTH; ++x) {
+        for (uint8_t y = 0; y < config::MAP_HEIGHT; ++y) {
+            if (x == 0 || x == config::MAP_WIDTH - 1 ||
+                y == 0 || y == config::MAP_HEIGHT - 1) {
                 _context.map[x][y] = network::bomberman::CellType::WALL_INDESTRUCTIBLE;
             } else if (x % 2 == 0 && y % 2 == 0) {
                 _context.map[x][y] = network::bomberman::CellType::WALL_INDESTRUCTIBLE;
@@ -59,24 +72,24 @@ void BombermanGame::initializeMap() {
     std::mt19937 gen(rd());
     std::uniform_real_distribution<> dis(0.0, 1.0);
 
-    for (uint8_t x = 1; x < network::bomberman::MAP_WIDTH - 1; ++x) {
-        for (uint8_t y = 1; y < network::bomberman::MAP_HEIGHT - 1; ++y) {
+    for (uint8_t x = 1; x < config::MAP_WIDTH - 1; ++x) {
+        for (uint8_t y = 1; y < config::MAP_HEIGHT - 1; ++y) {
             if (_context.map[x][y] != network::bomberman::CellType::EMPTY)
                 continue;
 
             bool nearSpawn = false;
-            for (int i = 0; i < 4; ++i) {
-                uint8_t sx = network::bomberman::PLAYER_SPAWN_POSITIONS[i].x;
-                uint8_t sy = network::bomberman::PLAYER_SPAWN_POSITIONS[i].y;
+            for (uint8_t i = 0; i < config::MAX_PLAYERS; ++i) {
+                uint8_t sx = config::PLAYER_SPAWNS[i].x;
+                uint8_t sy = config::PLAYER_SPAWNS[i].y;
                 int dx = std::abs(static_cast<int>(x) - static_cast<int>(sx));
                 int dy = std::abs(static_cast<int>(y) - static_cast<int>(sy));
-                if (dx + dy <= 2) {
+                if (dx + dy <= config::SPAWN_PROTECTION_DISTANCE) {
                     nearSpawn = true;
                     break;
                 }
             }
 
-            if (!nearSpawn && dis(gen) < 0.7) {
+            if (!nearSpawn && dis(gen) < config::WALL_SPAWN_CHANCE) {
                 _context.map[x][y] = network::bomberman::CellType::WALL_DESTRUCTIBLE;
             }
         }
@@ -117,6 +130,16 @@ void BombermanGame::update(float deltaTime) {
     _context.deltaTime = deltaTime;
     _context.clearRequests();
 
+    // Update player timers
+    for (auto &[clientId, playerData] : _players) {
+        if (playerData.moveCooldown > 0) {
+            playerData.moveCooldown -= deltaTime;
+        }
+        if (playerData.invincibilityTime > 0) {
+            playerData.invincibilityTime -= deltaTime;
+        }
+    }
+
     switch (_context.gameState) {
         case GameState::WAITING_PLAYERS:
             if (_expectedPlayers.empty() && _connectedPlayers >= 2) {
@@ -139,7 +162,7 @@ void BombermanGame::update(float deltaTime) {
             processDestroyRequests();
 
             _gameStateUpdateTimer += deltaTime;
-            if (_gameStateUpdateTimer >= GAME_STATE_UPDATE_INTERVAL) {
+            if (_gameStateUpdateTimer >= config::GAME_STATE_UPDATE_INTERVAL) {
                 _gameStateUpdateTimer = 0;
                 broadcastGameState();
             }
@@ -163,46 +186,36 @@ void BombermanGame::runSystems() {
 }
 
 void BombermanGame::processSystemRequests() {
-    // Process bomb explosions
     for (const auto &req : _context.bombExplodeRequests) {
         spawnExplosion(req.gridX, req.gridY, req.rangeUp, req.rangeDown, req.rangeLeft,
                        req.rangeRight);
         broadcastBombExplode(req);
     }
 
-    // Process player hits
     for (const auto &req : _context.playerHitRequests) {
         broadcastPlayerHit(req);
     }
 
-    // Process player eliminations
     for (const auto &req : _context.playerEliminatedRequests) {
         broadcastPlayerEliminated(req);
     }
 
-    // Process wall destructions
     for (const auto &req : _context.wallDestroyedRequests) {
         broadcastWallDestroyed(req);
     }
 
-    // Process powerup spawns
     for (const auto &req : _context.powerupSpawnRequests) {
         broadcastPowerupSpawn(req);
     }
 
-    // Process powerup collections
     for (const auto &req : _context.powerupCollectedRequests) {
         broadcastPowerupCollected(req);
     }
 
-    // Process player state updates
     for (const auto &update : _context.playerStateUpdates) {
         size_t entityId = findPlayerEntityByPlayerId(update.playerId);
         if (entityId != SIZE_MAX) {
-            auto &players = _registry.get_components<component::BombermanPlayer>();
-            if (entityId < players.size() && players[entityId].has_value()) {
-                broadcastPlayerState(players[entityId].value());
-            }
+            broadcastPlayerState(entityId);
         }
     }
 }
@@ -232,12 +245,21 @@ void BombermanGame::onClientDisconnect(network::ClientId clientId) {
 
     size_t entityId = findPlayerEntityByClientId(clientId);
     if (entityId != SIZE_MAX) {
-        auto &players = _registry.get_components<component::BombermanPlayer>();
-        if (entityId < players.size() && players[entityId].has_value()) {
-            players[entityId]->isAlive = false;
-            _connectedPlayers--;
+        auto &destructibles = _registry.get_components<ecs::component::Destructible>();
+        if (entityId < destructibles.size() && destructibles[entityId].has_value()) {
+            destructibles[entityId]->isAlive = false;
         }
+        _connectedPlayers--;
     }
+
+    // Cleanup player data and mappings
+    auto it = _players.find(clientId);
+    if (it != _players.end()) {
+        uint8_t playerId = it->second.playerId;
+        _playerIdToEntity.erase(playerId);
+        it->second.connected = false;
+    }
+    _clientToEntity.erase(clientId);
 }
 
 void BombermanGame::onClientReceive(network::ClientId clientId, const network::Packet &packet) {
@@ -255,12 +277,9 @@ void BombermanGame::onClientReceive(network::ClientId clientId, const network::P
             break;
     }
 
-    size_t entityId = findPlayerEntityByClientId(clientId);
-    if (entityId != SIZE_MAX) {
-        auto &players = _registry.get_components<component::BombermanPlayer>();
-        if (entityId < players.size() && players[entityId].has_value()) {
-            players[entityId]->lastActivity = std::chrono::steady_clock::now();
-        }
+    PlayerData *playerData = getPlayerByClientId(clientId);
+    if (playerData) {
+        playerData->lastActivity = std::chrono::steady_clock::now();
     }
 }
 
@@ -269,38 +288,41 @@ void BombermanGame::onServerError(const std::string &error) {
 }
 
 size_t BombermanGame::spawnPlayer(network::ClientId clientId, const std::string &name) {
-    if (_nextPlayerId >= network::bomberman::MAX_PLAYERS) {
+    if (_nextPlayerId >= config::MAX_PLAYERS) {
         std::cerr << "[BombermanGame] Cannot spawn more than "
-                  << (int)network::bomberman::MAX_PLAYERS << " players" << std::endl;
+                  << (int)config::MAX_PLAYERS << " players" << std::endl;
         return SIZE_MAX;
     }
 
     size_t entityId = _registry.spawn_entity();
 
     uint8_t playerId = _nextPlayerId;
-    uint8_t spawnX = network::bomberman::PLAYER_SPAWN_POSITIONS[playerId].x;
-    uint8_t spawnY = network::bomberman::PLAYER_SPAWN_POSITIONS[playerId].y;
+    uint8_t spawnX = config::PLAYER_SPAWNS[playerId].x;
+    uint8_t spawnY = config::PLAYER_SPAWNS[playerId].y;
 
-    component::BombermanPlayer player;
-    player.clientId = clientId;
-    player.playerId = playerId;
-    player.name = name;
-    player.gridX = spawnX;
-    player.gridY = spawnY;
-    player.lives = network::bomberman::INITIAL_LIVES;
-    player.maxBombs = network::bomberman::INITIAL_MAX_BOMBS;
-    player.activeBombs = 0;
-    player.isAlive = true;
-    player.lastActivity = std::chrono::steady_clock::now();
-    player.lastInputSequence = 0;
+    // Lib/Ecs components
+    _registry.add_component(entityId, ecs::component::GridPosition{spawnX, spawnY});
+    _registry.add_component(entityId, ecs::component::NetworkId{playerId});
+    _registry.add_component(entityId, ecs::component::Health{config::INITIAL_LIVES, config::INITIAL_LIVES});
+    _registry.add_component(entityId, ecs::component::Destructible{true});
+    _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::PLAYER});
+    _registry.add_component(entityId, ecs::component::BombermanPlayer{config::INITIAL_MAX_BOMBS, 0});
 
-    _registry.add_component(entityId, std::move(player));
+    // Server-side player data
+    PlayerData playerData;
+    playerData.clientId = clientId;
+    playerData.playerId = playerId;
+    playerData.name = name;
+    playerData.connected = true;
+    playerData.lastActivity = std::chrono::steady_clock::now();
+    playerData.lastInputSequence = 0;
+    _players[clientId] = playerData;
 
     _clientToEntity[clientId] = entityId;
     _playerIdToEntity[playerId] = entityId;
     _nextPlayerId++;
 
-    // Send standard CONNECT_ACK first (for base AsioClient)
+    // Send standard CONNECT_ACK first
     network::Packet connectAckPacket(network::PacketType::CONNECT_ACK);
     connectAckPacket.setClientId(clientId);
     sendPacket(clientId, connectAckPacket);
@@ -316,11 +338,8 @@ size_t BombermanGame::spawnPlayer(network::ClientId clientId, const std::string 
     packet << ack;
     sendPacket(clientId, packet);
 
-    // Broadcast player state - get the player back from registry
-    auto &players = _registry.get_components<component::BombermanPlayer>();
-    if (entityId < players.size() && players[entityId].has_value()) {
-        broadcastPlayerState(players[entityId].value());
-    }
+    // Broadcast player state
+    broadcastPlayerState(entityId);
 
     std::cout << "[BombermanGame] Player '" << name << "' spawned at (" << (int)spawnX
               << ", " << (int)spawnY << ")" << std::endl;
@@ -333,15 +352,13 @@ size_t BombermanGame::spawnBomb(uint8_t ownerId, uint8_t gridX, uint8_t gridY) {
 
     uint16_t bombId = _context.nextBombId++;
 
-    component::Bomb bomb;
-    bomb.bombId = bombId;
-    bomb.ownerId = ownerId;
-    bomb.gridX = gridX;
-    bomb.gridY = gridY;
-    bomb.fuseTimer = network::bomberman::BOMB_FUSE_TIME;
-    bomb.exploded = false;
-
-    _registry.add_component(entityId, std::move(bomb));
+    // Lib/Ecs components
+    _registry.add_component(entityId, ecs::component::GridPosition{gridX, gridY});
+    _registry.add_component(entityId, ecs::component::NetworkId{bombId});
+    _registry.add_component(entityId, ecs::component::Owner{ownerId});
+    _registry.add_component(entityId, ecs::component::Lifetime{config::BOMB_FUSE_TIME, 0.0f});
+    _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::BOMB});
+    _registry.add_component(entityId, ecs::component::BombermanBomb{});
 
     // Broadcast bomb spawn
     system::BombSpawnRequest req;
@@ -361,17 +378,11 @@ size_t BombermanGame::spawnExplosion(uint8_t gridX, uint8_t gridY, uint8_t range
                                       uint8_t rangeDown, uint8_t rangeLeft, uint8_t rangeRight) {
     size_t entityId = _registry.spawn_entity();
 
-    component::Explosion explosion;
-    explosion.gridX = gridX;
-    explosion.gridY = gridY;
-    explosion.rangeUp = rangeUp;
-    explosion.rangeDown = rangeDown;
-    explosion.rangeLeft = rangeLeft;
-    explosion.rangeRight = rangeRight;
-    explosion.duration = 0.5f;
-    explosion.damageApplied = false;
-
-    _registry.add_component(entityId, std::move(explosion));
+    // Lib/Ecs components
+    _registry.add_component(entityId, ecs::component::GridPosition{gridX, gridY});
+    _registry.add_component(entityId, ecs::component::Lifetime{0.5f, 0.0f});
+    _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
+    _registry.add_component(entityId, ecs::component::BombermanExplosion{rangeUp, rangeDown, rangeLeft, rangeRight});
 
     return entityId;
 }
@@ -383,48 +394,59 @@ void BombermanGame::handlePlayerInput(network::ClientId clientId, network::Packe
     network::bomberman::PlayerInput input;
     packet >> input;
 
+    PlayerData *playerData = getPlayerByClientId(clientId);
+    if (!playerData)
+        return;
+
     size_t entityId = findPlayerEntityByClientId(clientId);
     if (entityId == SIZE_MAX)
         return;
 
-    auto &players = _registry.get_components<component::BombermanPlayer>();
-    if (entityId >= players.size() || !players[entityId].has_value())
+    auto &destructibles = _registry.get_components<ecs::component::Destructible>();
+    if (entityId >= destructibles.size() || !destructibles[entityId].has_value())
+        return;
+    if (!destructibles[entityId]->isAlive)
         return;
 
-    auto &player = players[entityId].value();
-    if (!player.isAlive)
-        return;
-
-    if (input.sequence <= player.lastInputSequence && player.lastInputSequence != 0) {
+    if (input.sequence <= playerData->lastInputSequence && playerData->lastInputSequence != 0) {
         return;
     }
-    player.lastInputSequence = input.sequence;
+    playerData->lastInputSequence = input.sequence;
 
-    // Store pending input for system processing
-    player.pendingDirX = input.dirX;
-    player.pendingDirY = input.dirY;
-    player.pendingPlaceBomb = input.placeBomb != 0;
+    // Validate and store pending input
+    playerData->pendingDirX = config::clampDirection(input.dirX);
+    playerData->pendingDirY = config::clampDirection(input.dirY);
+    playerData->pendingPlaceBomb = input.placeBomb != 0;
 
-    if (player.pendingPlaceBomb) {
+    if (playerData->pendingPlaceBomb) {
         processPlaceBomb(entityId);
-        player.pendingPlaceBomb = false;
+        playerData->pendingPlaceBomb = false;
     }
 }
 
 void BombermanGame::processPlaceBomb(size_t playerEntity) {
-    auto &players = _registry.get_components<component::BombermanPlayer>();
+    auto &players = _registry.get_components<ecs::component::BombermanPlayer>();
+    auto &gridPositions = _registry.get_components<ecs::component::GridPosition>();
+    auto &networkIds = _registry.get_components<ecs::component::NetworkId>();
+
     if (playerEntity >= players.size() || !players[playerEntity].has_value())
+        return;
+    if (playerEntity >= gridPositions.size() || !gridPositions[playerEntity].has_value())
+        return;
+    if (playerEntity >= networkIds.size() || !networkIds[playerEntity].has_value())
         return;
 
     auto &player = players[playerEntity].value();
+    auto &gridPos = gridPositions[playerEntity].value();
+    uint8_t playerId = static_cast<uint8_t>(networkIds[playerEntity]->id);
 
     if (player.activeBombs >= player.maxBombs)
         return;
 
-    if (hasBombAt(player.gridX, player.gridY))
+    if (hasBombAt(gridPos.x, gridPos.y))
         return;
 
-    spawnBomb(player.playerId, player.gridX, player.gridY);
+    spawnBomb(playerId, gridPos.x, gridPos.y);
     player.activeBombs++;
 }
 
@@ -462,13 +484,36 @@ size_t BombermanGame::findPlayerEntityByPlayerId(uint8_t playerId) const {
     return SIZE_MAX;
 }
 
+PlayerData *BombermanGame::getPlayerByClientId(network::ClientId clientId) {
+    auto it = _players.find(clientId);
+    if (it != _players.end()) {
+        return &it->second;
+    }
+    return nullptr;
+}
+
+PlayerData *BombermanGame::getPlayerByPlayerId(uint8_t playerId) {
+    for (auto &[clientId, data] : _players) {
+        if (data.playerId == playerId) {
+            return &data;
+        }
+    }
+    return nullptr;
+}
+
 bool BombermanGame::hasBombAt(uint8_t gridX, uint8_t gridY) {
-    auto &bombs = _registry.get_components<component::Bomb>();
+    auto &bombs = _registry.get_components<ecs::component::BombermanBomb>();
+    auto &gridPositions = _registry.get_components<ecs::component::GridPosition>();
+
     for (size_t i = 0; i < bombs.size(); ++i) {
         if (!bombs[i].has_value())
             continue;
+        if (i >= gridPositions.size() || !gridPositions[i].has_value())
+            continue;
+
         const auto &bomb = bombs[i].value();
-        if (bomb.gridX == gridX && bomb.gridY == gridY && !bomb.exploded) {
+        const auto &gridPos = gridPositions[i].value();
+        if (gridPos.x == gridX && gridPos.y == gridY && !bomb.exploded) {
             return true;
         }
     }
@@ -504,11 +549,8 @@ void BombermanGame::broadcastGameStart() {
     broadcastPacket(packet);
 
     // Broadcast all player states
-    auto &players = _registry.get_components<component::BombermanPlayer>();
-    for (size_t i = 0; i < players.size(); ++i) {
-        if (!players[i].has_value())
-            continue;
-        broadcastPlayerState(players[i].value());
+    for (const auto &[clientId, entityId] : _clientToEntity) {
+        broadcastPlayerState(entityId);
     }
 }
 
@@ -516,19 +558,39 @@ void BombermanGame::broadcastGameState() {
     network::bomberman::GameState gameState;
     gameState.remainingTimeSeconds = static_cast<uint16_t>(_context.remainingTime);
 
-    auto &players = _registry.get_components<component::BombermanPlayer>();
+    auto &players = _registry.get_components<ecs::component::BombermanPlayer>();
+    auto &gridPositions = _registry.get_components<ecs::component::GridPosition>();
+    auto &healths = _registry.get_components<ecs::component::Health>();
+    auto &networkIds = _registry.get_components<ecs::component::NetworkId>();
+    auto &destructibles = _registry.get_components<ecs::component::Destructible>();
+
     uint8_t count = 0;
     for (size_t i = 0; i < players.size() && count < 4; ++i) {
         if (!players[i].has_value())
             continue;
-        const auto &p = players[i].value();
-        gameState.players[count].playerId = p.playerId;
-        gameState.players[count].gridX = p.gridX;
-        gameState.players[count].gridY = p.gridY;
-        gameState.players[count].lives = p.lives;
-        gameState.players[count].maxBombs = p.maxBombs;
-        gameState.players[count].activeBombs = p.activeBombs;
-        gameState.players[count].isAlive = p.isAlive ? 1 : 0;
+        if (i >= gridPositions.size() || !gridPositions[i].has_value())
+            continue;
+        if (i >= networkIds.size() || !networkIds[i].has_value())
+            continue;
+
+        const auto &player = players[i].value();
+        const auto &gridPos = gridPositions[i].value();
+
+        gameState.players[count].playerId = static_cast<uint8_t>(networkIds[i]->id);
+        gameState.players[count].gridX = gridPos.x;
+        gameState.players[count].gridY = gridPos.y;
+
+        if (i < healths.size() && healths[i].has_value()) {
+            gameState.players[count].lives = healths[i]->current;
+        }
+
+        gameState.players[count].maxBombs = player.maxBombs;
+        gameState.players[count].activeBombs = player.activeBombs;
+
+        if (i < destructibles.size() && destructibles[i].has_value()) {
+            gameState.players[count].isAlive = destructibles[i]->isAlive ? 1 : 0;
+        }
+
         count++;
     }
     gameState.playerCount = count;
@@ -538,15 +600,38 @@ void BombermanGame::broadcastGameState() {
     broadcastPacket(packet);
 }
 
-void BombermanGame::broadcastPlayerState(const component::BombermanPlayer &player) {
+void BombermanGame::broadcastPlayerState(size_t entityId) {
+    auto &players = _registry.get_components<ecs::component::BombermanPlayer>();
+    auto &gridPositions = _registry.get_components<ecs::component::GridPosition>();
+    auto &healths = _registry.get_components<ecs::component::Health>();
+    auto &networkIds = _registry.get_components<ecs::component::NetworkId>();
+    auto &destructibles = _registry.get_components<ecs::component::Destructible>();
+
+    if (entityId >= players.size() || !players[entityId].has_value())
+        return;
+    if (entityId >= gridPositions.size() || !gridPositions[entityId].has_value())
+        return;
+    if (entityId >= networkIds.size() || !networkIds[entityId].has_value())
+        return;
+
+    const auto &player = players[entityId].value();
+    const auto &gridPos = gridPositions[entityId].value();
+
     network::bomberman::PlayerState state;
-    state.playerId = player.playerId;
-    state.gridX = player.gridX;
-    state.gridY = player.gridY;
-    state.lives = player.lives;
+    state.playerId = static_cast<uint8_t>(networkIds[entityId]->id);
+    state.gridX = gridPos.x;
+    state.gridY = gridPos.y;
+
+    if (entityId < healths.size() && healths[entityId].has_value()) {
+        state.lives = healths[entityId]->current;
+    }
+
     state.maxBombs = player.maxBombs;
     state.activeBombs = player.activeBombs;
-    state.isAlive = player.isAlive ? 1 : 0;
+
+    if (entityId < destructibles.size() && destructibles[entityId].has_value()) {
+        state.isAlive = destructibles[entityId]->isAlive ? 1 : 0;
+    }
 
     auto packet = createPacket(network::bomberman::PacketType::BM_PLAYER_STATE);
     packet << state;

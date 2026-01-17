@@ -8,15 +8,23 @@
 #ifndef BOMBERMAN_GAME_HPP
 #define BOMBERMAN_GAME_HPP
 
+// Lib/Ecs components
+#include "../../Lib/Ecs/Components/Comp_BombermanBomb.hpp"
+#include "../../Lib/Ecs/Components/Comp_BombermanEntityType.hpp"
+#include "../../Lib/Ecs/Components/Comp_BombermanExplosion.hpp"
+#include "../../Lib/Ecs/Components/Comp_BombermanPlayer.hpp"
+#include "../../Lib/Ecs/Components/Comp_Destructible.hpp"
+#include "../../Lib/Ecs/Components/Comp_GridPosition.hpp"
+#include "../../Lib/Ecs/Components/Comp_Health.hpp"
+#include "../../Lib/Ecs/Components/Comp_Input.hpp"
+#include "../../Lib/Ecs/Components/Comp_Lifetime.hpp"
+#include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
+#include "../../Lib/Ecs/Components/Comp_Owner.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Network/Asio/AsioServer.hpp"
 #include "../../Lib/Network/Protocol/BombermanPayloads.hpp"
 #include "../../Lib/Network/Protocol/Packet.hpp"
-
-#include "Components/Comp_Bomb.hpp"
-#include "Components/Comp_BombermanPlayer.hpp"
-#include "Components/Comp_Explosion.hpp"
-#include "Components/Comp_Powerup.hpp"
+#include "PlayerData.hpp"
 #include "Systems/ServerContext.hpp"
 #include "Systems/Sys_BombUpdate.hpp"
 #include "Systems/Sys_ExplosionProcessing.hpp"
@@ -86,7 +94,7 @@ class BombermanGame : public network::AsioServer {
     void broadcastMapInit(network::ClientId clientId);
     void broadcastGameStart();
     void broadcastGameState();
-    void broadcastPlayerState(const component::BombermanPlayer &player);
+    void broadcastPlayerState(size_t entityId);
     void broadcastBombSpawn(const system::BombSpawnRequest &req);
     void broadcastBombExplode(const system::BombExplodeRequest &req);
     void broadcastPlayerHit(const system::PlayerHitRequest &req);
@@ -102,6 +110,8 @@ class BombermanGame : public network::AsioServer {
 
     size_t findPlayerEntityByClientId(network::ClientId clientId) const;
     size_t findPlayerEntityByPlayerId(uint8_t playerId) const;
+    PlayerData *getPlayerByClientId(network::ClientId clientId);
+    PlayerData *getPlayerByPlayerId(uint8_t playerId);
     bool hasBombAt(uint8_t gridX, uint8_t gridY);
 
     // ECS
@@ -115,6 +125,9 @@ class BombermanGame : public network::AsioServer {
     std::shared_ptr<system::PowerupCollection> _powerupCollection;
     std::shared_ptr<system::GameRules> _gameRules;
 
+    // Player data (server-side, NOT in ECS)
+    std::unordered_map<network::ClientId, PlayerData> _players;
+
     // Entity mappings
     std::unordered_map<network::ClientId, size_t> _clientToEntity;
     std::unordered_map<uint8_t, size_t> _playerIdToEntity;
@@ -127,8 +140,6 @@ class BombermanGame : public network::AsioServer {
 
     GameEndCallback _gameEndCallback;
     uint32_t _serverSequence = 0;
-
-    static constexpr float GAME_STATE_UPDATE_INTERVAL = 1.0f;
 };
 
 } // namespace bomberman

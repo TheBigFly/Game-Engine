@@ -17,18 +17,18 @@ BombermanGameClient::~BombermanGameClient() {
 }
 
 void BombermanGameClient::registerEcsComponents() {
+    // Lib/Ecs components
     _registry.register_component<ecs::component::Position>();
     _registry.register_component<ecs::component::Velocity>();
     _registry.register_component<ecs::component::NetworkId>();
     _registry.register_component<ecs::component::Drawable>();
     _registry.register_component<ecs::component::TargetPosition>();
+    _registry.register_component<ecs::component::Health>();
+    _registry.register_component<ecs::component::Owner>();
+    _registry.register_component<ecs::component::Lifetime>();
+    _registry.register_component<ecs::component::Destructible>();
     _registry.register_component<ecs::component::Scrolling>();  // Required by DrawSprite system
-    _registry.register_component<component::GridPosition>();
-    _registry.register_component<component::PlayerInfo>();
-    _registry.register_component<component::BombInfo>();
-    _registry.register_component<component::ExplosionInfo>();
-    _registry.register_component<component::WallInfo>();
-    _registry.register_component<component::PowerupInfo>();
+    _registry.register_component<ecs::component::BombermanEntityType>();
 }
 
 bool BombermanGameClient::connect(const std::string &host, uint16_t port) {
@@ -250,20 +250,20 @@ void BombermanGameClient::handlePlayerState(network::Packet &packet) {
         entityId = createPlayerEntity(state.playerId, state.gridX, state.gridY);
     }
 
-    auto &gridPositions = _registry.get_components<component::GridPosition>();
-    auto &playerInfos = _registry.get_components<component::PlayerInfo>();
+    auto &healths = _registry.get_components<ecs::component::Health>();
+    auto &destructibles = _registry.get_components<ecs::component::Destructible>();
     auto &targetPositions = _registry.get_components<ecs::component::TargetPosition>();
 
-    if (entityId < gridPositions.size() && gridPositions[entityId].has_value()) {
-        gridPositions[entityId]->gridX = state.gridX;
-        gridPositions[entityId]->gridY = state.gridY;
+    if (entityId < healths.size() && healths[entityId].has_value()) {
+        healths[entityId]->current = state.lives;
     }
 
-    if (entityId < playerInfos.size() && playerInfos[entityId].has_value()) {
-        playerInfos[entityId]->lives = state.lives;
-        playerInfos[entityId]->maxBombs = state.maxBombs;
-        playerInfos[entityId]->activeBombs = state.activeBombs;
-        playerInfos[entityId]->isAlive = state.isAlive != 0;
+    // Update HUD data
+    _playerHudData[state.playerId].maxBombs = state.maxBombs;
+    _playerHudData[state.playerId].activeBombs = state.activeBombs;
+
+    if (entityId < destructibles.size() && destructibles[entityId].has_value()) {
+        destructibles[entityId]->isAlive = state.isAlive != 0;
     }
 
     float targetX = getGridOffsetX() + state.gridX * CELL_SIZE;
@@ -328,9 +328,9 @@ void BombermanGameClient::handlePlayerHit(network::Packet &packet) {
 
     size_t entityId = findPlayerEntity(hit.playerId);
     if (entityId != SIZE_MAX) {
-        auto &playerInfos = _registry.get_components<component::PlayerInfo>();
-        if (entityId < playerInfos.size() && playerInfos[entityId].has_value()) {
-            playerInfos[entityId]->lives = hit.remainingLives;
+        auto &healths = _registry.get_components<ecs::component::Health>();
+        if (entityId < healths.size() && healths[entityId].has_value()) {
+            healths[entityId]->current = hit.remainingLives;
         }
     }
 
@@ -350,9 +350,9 @@ void BombermanGameClient::handlePlayerEliminated(network::Packet &packet) {
 
     size_t entityId = findPlayerEntity(eliminated.playerId);
     if (entityId != SIZE_MAX) {
-        auto &playerInfos = _registry.get_components<component::PlayerInfo>();
-        if (entityId < playerInfos.size() && playerInfos[entityId].has_value()) {
-            playerInfos[entityId]->isAlive = false;
+        auto &destructibles = _registry.get_components<ecs::component::Destructible>();
+        if (entityId < destructibles.size() && destructibles[entityId].has_value()) {
+            destructibles[entityId]->isAlive = false;
         }
     }
 
@@ -372,7 +372,7 @@ void BombermanGameClient::handleWallDestroyed(network::Packet &packet) {
 
     if (_mapInitialized) {
         size_t index = destroyed.gridY * _map.width + destroyed.gridX;
-        if (index < sizeof(_map.cells) / sizeof(_map.cells[0])) {
+        if (destroyed.gridX < _map.width && destroyed.gridY < _map.height) {
             _map.cells[index].type = static_cast<uint8_t>(network::bomberman::CellType::EMPTY);
         }
     }
@@ -401,7 +401,7 @@ void BombermanGameClient::handlePowerupSpawn(network::Packet &packet) {
 
     if (_mapInitialized) {
         size_t index = spawn.gridY * _map.width + spawn.gridX;
-        if (index < sizeof(_map.cells) / sizeof(_map.cells[0])) {
+        if (spawn.gridX < _map.width && spawn.gridY < _map.height) {
             _map.cells[index].type = static_cast<uint8_t>(network::bomberman::CellType::POWERUP);
         }
     }
@@ -426,7 +426,7 @@ void BombermanGameClient::handlePowerupCollected(network::Packet &packet) {
     // Remove powerup from local map
     if (_mapInitialized) {
         size_t index = collected.gridY * _map.width + collected.gridX;
-        if (index < sizeof(_map.cells) / sizeof(_map.cells[0])) {
+        if (collected.gridX < _map.width && collected.gridY < _map.height) {
             _map.cells[index].type = static_cast<uint8_t>(network::bomberman::CellType::EMPTY);
         }
     }
@@ -438,13 +438,8 @@ void BombermanGameClient::handlePowerupCollected(network::Packet &packet) {
         _powerupEntities.erase({collected.gridX, collected.gridY});
     }
 
-    size_t entityId = findPlayerEntity(collected.playerId);
-    if (entityId != SIZE_MAX) {
-        auto &playerInfos = _registry.get_components<component::PlayerInfo>();
-        if (entityId < playerInfos.size() && playerInfos[entityId].has_value()) {
-            playerInfos[entityId]->maxBombs = collected.newMaxBombs;
-        }
-    }
+    // Update HUD data
+    _playerHudData[collected.playerId].maxBombs = collected.newMaxBombs;
 
     std::cout << "[BombermanClient] Player " << (int)collected.playerId
               << " collected powerup at (" << (int)collected.gridX << ", " << (int)collected.gridY
@@ -471,20 +466,20 @@ void BombermanGameClient::handleGameState(network::Packet &packet) {
             entityId = createPlayerEntity(state.playerId, state.gridX, state.gridY);
         }
 
-        auto &gridPositions = _registry.get_components<component::GridPosition>();
-        auto &playerInfos = _registry.get_components<component::PlayerInfo>();
+        auto &healths = _registry.get_components<ecs::component::Health>();
+        auto &destructibles = _registry.get_components<ecs::component::Destructible>();
         auto &targetPositions = _registry.get_components<ecs::component::TargetPosition>();
 
-        if (entityId < gridPositions.size() && gridPositions[entityId].has_value()) {
-            gridPositions[entityId]->gridX = state.gridX;
-            gridPositions[entityId]->gridY = state.gridY;
+        if (entityId < healths.size() && healths[entityId].has_value()) {
+            healths[entityId]->current = state.lives;
         }
 
-        if (entityId < playerInfos.size() && playerInfos[entityId].has_value()) {
-            playerInfos[entityId]->lives = state.lives;
-            playerInfos[entityId]->maxBombs = state.maxBombs;
-            playerInfos[entityId]->activeBombs = state.activeBombs;
-            playerInfos[entityId]->isAlive = state.isAlive != 0;
+        // Update HUD data
+        _playerHudData[state.playerId].maxBombs = state.maxBombs;
+        _playerHudData[state.playerId].activeBombs = state.activeBombs;
+
+        if (entityId < destructibles.size() && destructibles[entityId].has_value()) {
+            destructibles[entityId]->isAlive = state.isAlive != 0;
         }
 
         float targetX = getGridOffsetX() + state.gridX * CELL_SIZE;
@@ -549,20 +544,25 @@ size_t BombermanGameClient::createPlayerEntity(uint8_t playerId, uint8_t gridX, 
     float pixelX = getGridOffsetX() + gridX * CELL_SIZE;
     float pixelY = getGridOffsetY() + gridY * CELL_SIZE;
 
+    // Lib/Ecs components
     _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
     _registry.add_component(entityId, ecs::component::Velocity{0.0f, 0.0f});
     _registry.add_component(entityId, ecs::component::TargetPosition{pixelX, pixelY});
-    _registry.add_component(entityId, component::GridPosition{gridX, gridY});
-    _registry.add_component(entityId, component::PlayerInfo{playerId, 3, 1, 0, true});
+    _registry.add_component(entityId, ecs::component::NetworkId{playerId});
+    _registry.add_component(entityId, ecs::component::Health{3, 3});  // 3 lives
+    _registry.add_component(entityId, ecs::component::Destructible{true});
+    _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::PLAYER});
 
-    // Add player sprite using Generate_Drawable
-    // Uncomment when sprite files are available in Bomberman/Client/Assets/sprites/
-    // switch (playerId % 4) {
-    //     case 0: _registry.add_component(entityId, _drawableGenerator.Generate_Player1()); break;
-    //     case 1: _registry.add_component(entityId, _drawableGenerator.Generate_Player2()); break;
-    //     case 2: _registry.add_component(entityId, _drawableGenerator.Generate_Player3()); break;
-    //     case 3: _registry.add_component(entityId, _drawableGenerator.Generate_Player4()); break;
-    // }
+    // Initialize HUD data
+    _playerHudData[playerId] = PlayerHudData{1, 0};  // maxBombs=1, activeBombs=0
+
+    // Player sprite based on playerId
+    switch (playerId % 4) {
+        case 0: _registry.add_component(entityId, _drawableGenerator.Generate_Player1()); break;
+        case 1: _registry.add_component(entityId, _drawableGenerator.Generate_Player2()); break;
+        case 2: _registry.add_component(entityId, _drawableGenerator.Generate_Player3()); break;
+        case 3: _registry.add_component(entityId, _drawableGenerator.Generate_Player4()); break;
+    }
 
     _playerToEntity[playerId] = entityId;
 
@@ -579,13 +579,13 @@ size_t BombermanGameClient::createBombEntity(uint16_t bombId, uint8_t ownerId, u
     float pixelX = getGridOffsetX() + gridX * CELL_SIZE;
     float pixelY = getGridOffsetY() + gridY * CELL_SIZE;
 
+    // Lib/Ecs components
     _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
-    _registry.add_component(entityId, component::GridPosition{gridX, gridY});
-    _registry.add_component(entityId, component::BombInfo{bombId, ownerId});
-
-    // Add bomb sprite using Generate_Drawable
-    // Uncomment when sprite files are available in Bomberman/Client/Assets/sprites/
-    // _registry.add_component(entityId, _drawableGenerator.Generate_Bomb());
+    _registry.add_component(entityId, ecs::component::NetworkId{bombId});
+    _registry.add_component(entityId, ecs::component::Owner{ownerId});
+    _registry.add_component(entityId, ecs::component::Lifetime{3.0f, 0.0f});  // 3 sec fuse
+    _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::BOMB});
+    _registry.add_component(entityId, _drawableGenerator.Generate_Bomb());
 
     _bombToEntity[bombId] = entityId;
 
@@ -595,33 +595,77 @@ size_t BombermanGameClient::createBombEntity(uint16_t bombId, uint8_t ownerId, u
 size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, uint8_t rangeUp,
                                                    uint8_t rangeDown, uint8_t rangeLeft,
                                                    uint8_t rangeRight) {
-    size_t entityId = _registry.spawn_entity();
+    // Create center explosion entity
+    size_t centerId = _registry.spawn_entity();
+    float centerX = getGridOffsetX() + gridX * CELL_SIZE;
+    float centerY = getGridOffsetY() + gridY * CELL_SIZE;
 
-    float pixelX = getGridOffsetX() + gridX * CELL_SIZE;
-    float pixelY = getGridOffsetY() + gridY * CELL_SIZE;
+    _registry.add_component(centerId, ecs::component::Position{centerX, centerY});
+    _registry.add_component(centerId, ecs::component::Lifetime{0.5f, 0.0f});
+    _registry.add_component(centerId, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
+    _registry.add_component(centerId, _drawableGenerator.Generate_ExplosionCenter());
+    _explosionEntities.push_back(centerId);
 
-    _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
-    _registry.add_component(entityId, component::GridPosition{gridX, gridY});
-    _registry.add_component(entityId,
-                            component::ExplosionInfo{rangeUp, rangeDown, rangeLeft, rangeRight, 0.5f});
+    // Create explosion entities for each direction
+    // Up
+    for (uint8_t i = 1; i <= rangeUp; ++i) {
+        size_t id = _registry.spawn_entity();
+        float px = getGridOffsetX() + gridX * CELL_SIZE;
+        float py = getGridOffsetY() + (gridY - i) * CELL_SIZE;
+        _registry.add_component(id, ecs::component::Position{px, py});
+        _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
+        _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
+        _registry.add_component(id, _drawableGenerator.Generate_ExplosionVertical());
+        _explosionEntities.push_back(id);
+    }
 
-    // Add explosion sprite using Generate_Drawable
-    // Uncomment when sprite files are available in Bomberman/Client/Assets/sprites/
-    // _registry.add_component(entityId, _drawableGenerator.Generate_Explosion());
+    // Down
+    for (uint8_t i = 1; i <= rangeDown; ++i) {
+        size_t id = _registry.spawn_entity();
+        float px = getGridOffsetX() + gridX * CELL_SIZE;
+        float py = getGridOffsetY() + (gridY + i) * CELL_SIZE;
+        _registry.add_component(id, ecs::component::Position{px, py});
+        _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
+        _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
+        _registry.add_component(id, _drawableGenerator.Generate_ExplosionVertical());
+        _explosionEntities.push_back(id);
+    }
 
-    _explosionEntities.push_back(entityId);
+    // Left
+    for (uint8_t i = 1; i <= rangeLeft; ++i) {
+        size_t id = _registry.spawn_entity();
+        float px = getGridOffsetX() + (gridX - i) * CELL_SIZE;
+        float py = getGridOffsetY() + gridY * CELL_SIZE;
+        _registry.add_component(id, ecs::component::Position{px, py});
+        _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
+        _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
+        _registry.add_component(id, _drawableGenerator.Generate_ExplosionHorizontal());
+        _explosionEntities.push_back(id);
+    }
 
-    return entityId;
+    // Right
+    for (uint8_t i = 1; i <= rangeRight; ++i) {
+        size_t id = _registry.spawn_entity();
+        float px = getGridOffsetX() + (gridX + i) * CELL_SIZE;
+        float py = getGridOffsetY() + gridY * CELL_SIZE;
+        _registry.add_component(id, ecs::component::Position{px, py});
+        _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
+        _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
+        _registry.add_component(id, _drawableGenerator.Generate_ExplosionHorizontal());
+        _explosionEntities.push_back(id);
+    }
+
+    return centerId;
 }
 
 void BombermanGameClient::updateExplosions(float deltaTime) {
-    auto &explosionInfos = _registry.get_components<component::ExplosionInfo>();
+    auto &lifetimes = _registry.get_components<ecs::component::Lifetime>();
 
     for (auto it = _explosionEntities.begin(); it != _explosionEntities.end();) {
         size_t entityId = *it;
-        if (entityId < explosionInfos.size() && explosionInfos[entityId].has_value()) {
-            explosionInfos[entityId]->timer -= deltaTime;
-            if (explosionInfos[entityId]->timer <= 0) {
+        if (entityId < lifetimes.size() && lifetimes[entityId].has_value()) {
+            lifetimes[entityId]->elapsed += deltaTime;
+            if (lifetimes[entityId]->elapsed >= lifetimes[entityId]->duration) {
                 destroyEntity(entityId);
                 it = _explosionEntities.erase(it);
                 continue;
@@ -661,9 +705,15 @@ void BombermanGameClient::createMapEntities() {
     }
     _powerupEntities.clear();
 
-    // Create entities for all walls and powerups in the map
+    size_t floorCount = 0;
+
+    // Create entities for all cells in the map
     for (uint8_t y = 0; y < _map.height; ++y) {
         for (uint8_t x = 0; x < _map.width; ++x) {
+            // Create floor entity for every cell (background layer)
+            createFloorEntity(x, y);
+            floorCount++;
+
             size_t index = y * _map.width + x;
             auto cellType = static_cast<network::bomberman::CellType>(_map.cells[index].type);
 
@@ -683,8 +733,9 @@ void BombermanGameClient::createMapEntities() {
         }
     }
 
-    std::cout << "[BombermanClient] Created " << _wallEntities.size() << " wall entities and "
-              << _powerupEntities.size() << " powerup entities" << std::endl;
+    std::cout << "[BombermanClient] Created " << floorCount << " floor, "
+              << _wallEntities.size() << " wall, " << _powerupEntities.size()
+              << " powerup entities" << std::endl;
 }
 
 size_t BombermanGameClient::createWallEntity(uint8_t gridX, uint8_t gridY, bool isDestructible) {
@@ -694,8 +745,17 @@ size_t BombermanGameClient::createWallEntity(uint8_t gridX, uint8_t gridY, bool 
     float pixelY = getGridOffsetY() + gridY * CELL_SIZE;
 
     _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
-    _registry.add_component(entityId, component::GridPosition{gridX, gridY});
-    _registry.add_component(entityId, component::WallInfo{isDestructible});
+    _registry.add_component(entityId, ecs::component::Destructible{isDestructible});
+
+    auto wallType = isDestructible ? network::bomberman::EntityType::WALL_DESTRUCTIBLE
+                                   : network::bomberman::EntityType::WALL_INDESTRUCTIBLE;
+    _registry.add_component(entityId, ecs::component::BombermanEntityType{wallType});
+
+    if (isDestructible) {
+        _registry.add_component(entityId, _drawableGenerator.Generate_WallDestructible());
+    } else {
+        _registry.add_component(entityId, _drawableGenerator.Generate_WallIndestructible());
+    }
 
     _wallEntities[{gridX, gridY}] = entityId;
 
@@ -709,10 +769,23 @@ size_t BombermanGameClient::createPowerupEntity(uint8_t gridX, uint8_t gridY) {
     float pixelY = getGridOffsetY() + gridY * CELL_SIZE;
 
     _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
-    _registry.add_component(entityId, component::GridPosition{gridX, gridY});
-    _registry.add_component(entityId, component::PowerupInfo{gridX, gridY});
+    _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::POWERUP});
+    _registry.add_component(entityId, _drawableGenerator.Generate_PowerupBomb());
 
     _powerupEntities[{gridX, gridY}] = entityId;
+
+    return entityId;
+}
+
+size_t BombermanGameClient::createFloorEntity(uint8_t gridX, uint8_t gridY) {
+    size_t entityId = _registry.spawn_entity();
+
+    float pixelX = getGridOffsetX() + gridX * CELL_SIZE;
+    float pixelY = getGridOffsetY() + gridY * CELL_SIZE;
+
+    _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
+    _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::FLOOR});
+    _registry.add_component(entityId, _drawableGenerator.Generate_Floor());
 
     return entityId;
 }

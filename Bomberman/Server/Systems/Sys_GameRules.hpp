@@ -9,6 +9,7 @@
 #define SYS_GAME_RULES_HPP_
 
 #include "../../../Lib/Ecs/Systems/ISystem.hpp"
+#include "../GameConfig.hpp"
 #include "ServerContext.hpp"
 
 namespace bomberman {
@@ -24,7 +25,6 @@ class GameRules : public ISystem {
   private:
     ServerContext &_context;
     float _elapsedTime = 0.0f;
-    static constexpr float GRACE_PERIOD = 2.0f;  // 2 seconds grace period at start
 };
 
 } // namespace system

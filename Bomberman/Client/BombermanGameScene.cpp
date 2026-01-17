@@ -7,13 +7,10 @@
 
 #include "BombermanGameScene.hpp"
 #include "../../Lib/Ecs/Components/Comp_DeltaTime.hpp"
-#include "../../Lib/Ecs/Components/Comp_Position.hpp"
-#include "Components/Comp_BombInfo.hpp"
-#include "Components/Comp_ExplosionInfo.hpp"
-#include "Components/Comp_GridPosition.hpp"
-#include "Components/Comp_PlayerInfo.hpp"
-#include "Components/Comp_PowerupInfo.hpp"
-#include "Components/Comp_WallInfo.hpp"
+#include "../../Lib/Ecs/Components/Comp_Destructible.hpp"
+#include "../../Lib/Ecs/Components/Comp_Health.hpp"
+#include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
+#include "../../Lib/Ecs/Components/Comp_BombermanEntityType.hpp"
 #include "GameResultScene.hpp"
 #include "MainMenuScene.hpp"
 
@@ -183,168 +180,13 @@ void BombermanGameScene::render(Registry &registry) {
         return;
     }
 
-    // Render game elements
-    renderGrid();
-    renderPowerups();
-    renderBombs();
-    renderExplosions();
-    renderPlayers();
-
-    // Render sprites from entities with Drawable component
+    // Render all entities with Drawable component via DrawSprite system
+    // (floor, walls, powerups, bombs, explosions, players - sorted by layer)
     auto &gameRegistry = _gameClient->getRegistry();
     _drawSpriteSystem->tick_run(gameRegistry);
 
-    // Render HUD on top
+    // Render HUD on top (text-based, not sprite)
     renderHUD();
-}
-
-void BombermanGameScene::renderGrid() {
-    const auto &map = _gameClient->getMap();
-
-    // Draw floor for all cells
-    for (uint8_t y = 0; y < map.height; ++y) {
-        for (uint8_t x = 0; x < map.width; ++x) {
-            float pixelX = gridToPixelX(x);
-            float pixelY = gridToPixelY(y);
-            _graphical.drawRectangle(pixelX, pixelY, CELL_SIZE - 1, CELL_SIZE - 1, COLOR_FLOOR);
-        }
-    }
-
-    // Draw walls from entities
-    auto &clientRegistry = _gameClient->getRegistry();
-    auto &wallInfos = clientRegistry.get_components<component::WallInfo>();
-    auto &positions = clientRegistry.get_components<ecs::component::Position>();
-
-    for (size_t i = 0; i < wallInfos.size(); ++i) {
-        if (!wallInfos[i].has_value())
-            continue;
-
-        if (i >= positions.size() || !positions[i].has_value())
-            continue;
-
-        const auto &wall = wallInfos[i].value();
-        const auto &pos = positions[i].value();
-
-        uint32_t color = wall.isDestructible ? COLOR_WALL_DESTRUCTIBLE : COLOR_WALL_INDESTRUCTIBLE;
-        _graphical.drawRectangle(pos.x, pos.y, CELL_SIZE - 1, CELL_SIZE - 1, color);
-    }
-}
-
-void BombermanGameScene::renderPlayers() {
-    auto &clientRegistry = _gameClient->getRegistry();
-    auto &playerInfos = clientRegistry.get_components<component::PlayerInfo>();
-    auto &positions = clientRegistry.get_components<ecs::component::Position>();
-
-    const uint32_t playerColors[] = {COLOR_PLAYER_1, COLOR_PLAYER_2, COLOR_PLAYER_3, COLOR_PLAYER_4};
-
-    for (size_t i = 0; i < playerInfos.size(); ++i) {
-        if (!playerInfos[i].has_value())
-            continue;
-
-        const auto &playerInfo = playerInfos[i].value();
-        if (!playerInfo.isAlive)
-            continue;
-
-        if (i >= positions.size() || !positions[i].has_value())
-            continue;
-
-        const auto &pos = positions[i].value();
-
-        uint32_t color = playerColors[playerInfo.playerId % 4];
-
-        float playerSize = CELL_SIZE * 0.8f;
-        float offset = (CELL_SIZE - playerSize) / 2.0f;
-
-        _graphical.drawRectangle(pos.x + offset, pos.y + offset, playerSize, playerSize, color);
-
-        if (playerInfo.playerId == _gameClient->getMyPlayerId()) {
-            _graphical.drawRectangle(pos.x + offset + 2, pos.y + offset + 2, playerSize - 4,
-                                     playerSize - 4, 0xFFFFFF80);
-        }
-    }
-}
-
-void BombermanGameScene::renderBombs() {
-    auto &clientRegistry = _gameClient->getRegistry();
-    auto &bombInfos = clientRegistry.get_components<component::BombInfo>();
-    auto &positions = clientRegistry.get_components<ecs::component::Position>();
-
-    for (size_t i = 0; i < bombInfos.size(); ++i) {
-        if (!bombInfos[i].has_value())
-            continue;
-
-        if (i >= positions.size() || !positions[i].has_value())
-            continue;
-
-        const auto &pos = positions[i].value();
-
-        float bombSize = CELL_SIZE * 0.7f;
-        float offset = (CELL_SIZE - bombSize) / 2.0f;
-
-        _graphical.drawRectangle(pos.x + offset, pos.y + offset, bombSize, bombSize, COLOR_BOMB);
-    }
-}
-
-void BombermanGameScene::renderExplosions() {
-    auto &clientRegistry = _gameClient->getRegistry();
-    auto &explosionInfos = clientRegistry.get_components<component::ExplosionInfo>();
-    auto &gridPositions = clientRegistry.get_components<component::GridPosition>();
-
-    for (size_t i = 0; i < explosionInfos.size(); ++i) {
-        if (!explosionInfos[i].has_value())
-            continue;
-
-        if (i >= gridPositions.size() || !gridPositions[i].has_value())
-            continue;
-
-        const auto &explosion = explosionInfos[i].value();
-        const auto &gridPos = gridPositions[i].value();
-
-        _graphical.drawRectangle(gridToPixelX(gridPos.gridX), gridToPixelY(gridPos.gridY),
-                                 CELL_SIZE - 1, CELL_SIZE - 1, COLOR_EXPLOSION);
-
-        for (uint8_t j = 1; j <= explosion.rangeUp; ++j) {
-            _graphical.drawRectangle(gridToPixelX(gridPos.gridX),
-                                     gridToPixelY(gridPos.gridY - j), CELL_SIZE - 1,
-                                     CELL_SIZE - 1, COLOR_EXPLOSION);
-        }
-        for (uint8_t j = 1; j <= explosion.rangeDown; ++j) {
-            _graphical.drawRectangle(gridToPixelX(gridPos.gridX),
-                                     gridToPixelY(gridPos.gridY + j), CELL_SIZE - 1,
-                                     CELL_SIZE - 1, COLOR_EXPLOSION);
-        }
-        for (uint8_t j = 1; j <= explosion.rangeLeft; ++j) {
-            _graphical.drawRectangle(gridToPixelX(gridPos.gridX - j),
-                                     gridToPixelY(gridPos.gridY), CELL_SIZE - 1, CELL_SIZE - 1,
-                                     COLOR_EXPLOSION);
-        }
-        for (uint8_t j = 1; j <= explosion.rangeRight; ++j) {
-            _graphical.drawRectangle(gridToPixelX(gridPos.gridX + j),
-                                     gridToPixelY(gridPos.gridY), CELL_SIZE - 1, CELL_SIZE - 1,
-                                     COLOR_EXPLOSION);
-        }
-    }
-}
-
-void BombermanGameScene::renderPowerups() {
-    auto &clientRegistry = _gameClient->getRegistry();
-    auto &powerupInfos = clientRegistry.get_components<component::PowerupInfo>();
-    auto &positions = clientRegistry.get_components<ecs::component::Position>();
-
-    for (size_t i = 0; i < powerupInfos.size(); ++i) {
-        if (!powerupInfos[i].has_value())
-            continue;
-
-        if (i >= positions.size() || !positions[i].has_value())
-            continue;
-
-        const auto &pos = positions[i].value();
-
-        float powerupSize = CELL_SIZE * 0.6f;
-        float offset = (CELL_SIZE - powerupSize) / 2.0f;
-
-        _graphical.drawRectangle(pos.x + offset, pos.y + offset, powerupSize, powerupSize, COLOR_POWERUP);
-    }
 }
 
 void BombermanGameScene::renderHUD() {
@@ -358,22 +200,46 @@ void BombermanGameScene::renderHUD() {
     _graphical.drawText(timeStr.str(), 370, 8, 1.2f);
 
     auto &clientRegistry = _gameClient->getRegistry();
-    auto &playerInfos = clientRegistry.get_components<component::PlayerInfo>();
+    auto &entityTypes = clientRegistry.get_components<ecs::component::BombermanEntityType>();
+    auto &networkIds = clientRegistry.get_components<ecs::component::NetworkId>();
+    auto &healths = clientRegistry.get_components<ecs::component::Health>();
+    auto &destructibles = clientRegistry.get_components<ecs::component::Destructible>();
 
     const uint32_t playerColors[] = {COLOR_PLAYER_1, COLOR_PLAYER_2, COLOR_PLAYER_3, COLOR_PLAYER_4};
 
-    // Collect player info
-    std::vector<const component::PlayerInfo *> players(4, nullptr);
-    for (size_t i = 0; i < playerInfos.size(); ++i) {
-        if (!playerInfos[i].has_value())
+    // Struct to hold player HUD data
+    struct PlayerHUDData {
+        int lives = 0;
+        bool isAlive = false;
+        bool exists = false;
+    };
+    std::vector<PlayerHUDData> playerData(4);
+
+    // Collect player data from entities (using EntityType to find players)
+    for (size_t i = 0; i < entityTypes.size(); ++i) {
+        if (!entityTypes[i].has_value())
             continue;
-        const auto &player = playerInfos[i].value();
-        if (player.playerId < 4) {
-            players[player.playerId] = &player;
+        if (entityTypes[i]->type != network::bomberman::EntityType::PLAYER)
+            continue;
+        if (i >= networkIds.size() || !networkIds[i].has_value())
+            continue;
+
+        uint8_t playerId = static_cast<uint8_t>(networkIds[i]->id);
+        if (playerId >= 4)
+            continue;
+
+        playerData[playerId].exists = true;
+
+        if (i < healths.size() && healths[i].has_value()) {
+            playerData[playerId].lives = healths[i]->current;
+        }
+
+        if (i < destructibles.size() && destructibles[i].has_value()) {
+            playerData[playerId].isAlive = destructibles[i]->isAlive;
         }
     }
 
-    auto drawPlayerHUD = [&](const component::PlayerInfo *player, uint8_t playerId, float x) {
+    auto drawPlayerHUD = [&](const PlayerHUDData &data, uint8_t playerId, float x) {
         uint32_t color = playerColors[playerId % 4];
         uint8_t r = (color >> 24) & 0xFF;
         uint8_t g = (color >> 16) & 0xFF;
@@ -382,11 +248,11 @@ void BombermanGameScene::renderHUD() {
         std::ostringstream playerStr;
         playerStr << "P" << (int)(playerId + 1) << ": ";
 
-        if (player) {
-            for (uint8_t j = 0; j < player->lives; ++j) {
+        if (data.exists) {
+            for (int j = 0; j < data.lives; ++j) {
                 playerStr << "* ";
             }
-            if (!player->isAlive) {
+            if (!data.isAlive) {
                 playerStr << "X";
             }
         } else {
@@ -397,12 +263,12 @@ void BombermanGameScene::renderHUD() {
     };
 
     // P3 and P4 to the LEFT of time
-    drawPlayerHUD(players[2], 2, 20);   // P3
-    drawPlayerHUD(players[3], 3, 130);  // P4
+    drawPlayerHUD(playerData[2], 2, 20);   // P3
+    drawPlayerHUD(playerData[3], 3, 130);  // P4
 
     // P1 and P2 to the RIGHT of time
-    drawPlayerHUD(players[0], 0, 500);  // P1
-    drawPlayerHUD(players[1], 1, 610);  // P2
+    drawPlayerHUD(playerData[0], 0, 500);  // P1
+    drawPlayerHUD(playerData[1], 1, 610);  // P2
 }
 
 float BombermanGameScene::getGridOffsetX() const {
@@ -419,14 +285,6 @@ float BombermanGameScene::getGridOffsetY() const {
     const auto &map = _gameClient->getMap();
     float mapHeight = map.height * CELL_SIZE;
     return HUD_HEIGHT + (600.0f - HUD_HEIGHT - mapHeight) / 2.0f;
-}
-
-float BombermanGameScene::gridToPixelX(uint8_t gridX) const {
-    return getGridOffsetX() + gridX * CELL_SIZE;
-}
-
-float BombermanGameScene::gridToPixelY(uint8_t gridY) const {
-    return getGridOffsetY() + gridY * CELL_SIZE;
 }
 
 void BombermanGameScene::onMapInit(uint8_t width, uint8_t height,

@@ -235,13 +235,13 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
         }
     } // Mutex released here
 
-    // Create promise/future for synchronization
-    std::promise<bool> serverReady;
-    std::future<bool> serverReadyFuture = serverReady.get_future();
+    // Create promise/future for synchronization - use shared_ptr to avoid reference capture UB
+    auto serverReadyPtr = std::make_shared<std::promise<bool>>();
+    std::future<bool> serverReadyFuture = serverReadyPtr->get_future();
 
     // Launch game server in a new thread (same pattern as R-Type)
-    std::thread gameThread([this, gamePort, lobbyId, playerNames, &serverReady]() {
-        this->runGameServerWithSignal(gamePort, lobbyId, playerNames, std::move(serverReady));
+    std::thread gameThread([this, gamePort, lobbyId, playerNames, serverReadyPtr]() {
+        this->runGameServerWithSignal(gamePort, lobbyId, playerNames, std::move(*serverReadyPtr));
     });
     gameThread.detach();
 
@@ -334,7 +334,10 @@ void LobbyManager::onLobbyChat(network::TcpClientId clientId, network::lobby::Pa
             }
         }
 
+    } catch (const std::exception &e) {
+        std::cerr << "[LobbyManager] Error in chat: " << e.what() << std::endl;
     } catch (...) {
+        std::cerr << "[LobbyManager] Unknown error in chat" << std::endl;
     }
 }
 
