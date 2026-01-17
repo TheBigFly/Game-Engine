@@ -197,7 +197,6 @@ LevelData LevelLoader::getDefaultLevel(uint8_t levelId) {
             break;
 
         case 3:
-        default:
             level.header.name = "Stage 3 - Final Stand";
             {
                 WaveData w1;
@@ -247,6 +246,81 @@ LevelData LevelLoader::getDefaultLevel(uint8_t levelId) {
                 level.waves.push_back(boss);
             }
             break;
+
+        case 4:
+            level.header.name = "Stage 4 - Deep Space";
+            {
+                WaveData w1;
+                w1.id = 1;
+                w1.duration = 12.0f;
+                w1.spawns = {{network::payload::EntityType::ENEMY_FAST, 0.0f, -1.0f},
+                             {network::payload::EntityType::ENEMY_FAST, 0.5f, -1.0f},
+                             {network::payload::EntityType::ENEMY_FAST, 1.0f, -1.0f},
+                             {network::payload::EntityType::ENEMY_SHOOTER, 2.0f, 150.0f},
+                             {network::payload::EntityType::ENEMY_SHOOTER, 2.0f, 450.0f},
+                             {network::payload::EntityType::ENEMY_TANK, 4.0f, 300.0f}};
+                level.waves.push_back(w1);
+
+                WaveData w2;
+                w2.id = 2;
+                w2.duration = 15.0f;
+                w2.spawns = {{network::payload::EntityType::ENEMY_TANK, 0.0f, 100.0f},
+                             {network::payload::EntityType::ENEMY_TANK, 0.0f, 300.0f},
+                             {network::payload::EntityType::ENEMY_TANK, 0.0f, 500.0f},
+                             {network::payload::EntityType::ENEMY_SHOOTER, 3.0f, 200.0f},
+                             {network::payload::EntityType::ENEMY_SHOOTER, 3.0f, 400.0f}};
+                level.waves.push_back(w2);
+
+                WaveData boss;
+                boss.id = 3;
+                boss.duration = 90.0f;
+                boss.isBoss = true;
+                boss.spawns = {{network::payload::EntityType::ENEMY_BOSS, 0.0f, 250.0f},
+                               {network::payload::EntityType::ENEMY_SHOOTER, 12.0f, 100.0f},
+                               {network::payload::EntityType::ENEMY_SHOOTER, 12.0f, 500.0f}};
+                level.waves.push_back(boss);
+            }
+            break;
+
+        case 5:
+        default:
+            level.header.name = "Stage 5 - Mothership Assault";
+            {
+                WaveData w1;
+                w1.id = 1;
+                w1.duration = 14.0f;
+                w1.spawns = {{network::payload::EntityType::ENEMY_SHOOTER, 0.0f, 100.0f},
+                             {network::payload::EntityType::ENEMY_SHOOTER, 0.0f, 250.0f},
+                             {network::payload::EntityType::ENEMY_SHOOTER, 0.0f, 400.0f},
+                             {network::payload::EntityType::ENEMY_SHOOTER, 0.0f, 550.0f},
+                             {network::payload::EntityType::ENEMY_TANK, 3.0f, 175.0f},
+                             {network::payload::EntityType::ENEMY_TANK, 3.0f, 475.0f}};
+                level.waves.push_back(w1);
+
+                WaveData w2;
+                w2.id = 2;
+                w2.duration = 16.0f;
+                w2.spawns = {{network::payload::EntityType::ENEMY_TANK, 0.0f, 80.0f},
+                             {network::payload::EntityType::ENEMY_TANK, 0.0f, 200.0f},
+                             {network::payload::EntityType::ENEMY_TANK, 0.0f, 400.0f},
+                             {network::payload::EntityType::ENEMY_TANK, 0.0f, 520.0f},
+                             {network::payload::EntityType::ENEMY_FAST, 4.0f, -1.0f},
+                             {network::payload::EntityType::ENEMY_FAST, 4.5f, -1.0f},
+                             {network::payload::EntityType::ENEMY_FAST, 5.0f, -1.0f}};
+                level.waves.push_back(w2);
+
+                WaveData boss;
+                boss.id = 3;
+                boss.duration = 120.0f;
+                boss.isBoss = true;
+                boss.spawns = {{network::payload::EntityType::ENEMY_BOSS_FINAL, 0.0f, 220.0f},
+                               {network::payload::EntityType::ENEMY_SHOOTER, 15.0f, 80.0f},
+                               {network::payload::EntityType::ENEMY_SHOOTER, 15.0f, 520.0f},
+                               {network::payload::EntityType::ENEMY_TANK, 35.0f, 120.0f},
+                               {network::payload::EntityType::ENEMY_TANK, 35.0f, 480.0f}};
+                level.waves.push_back(boss);
+            }
+            break;
     }
 
     return level;
@@ -263,6 +337,8 @@ network::payload::EntityType LevelLoader::parseEnemyType(const std::string &type
         return network::payload::EntityType::ENEMY_SHOOTER;
     if (type == "BOSS")
         return network::payload::EntityType::ENEMY_BOSS;
+    if (type == "BOSS_FINAL")
+        return network::payload::EntityType::ENEMY_BOSS_FINAL;
     return network::payload::EntityType::ENEMY_BASIC;
 }
 
