@@ -18,11 +18,13 @@ namespace rtype {
 namespace behavior {
 
 using ShootCallback = std::function<void(uint32_t entityNetId, float x, float y)>;
+using ShootHeavyCallback = std::function<void(uint32_t entityNetId, float x, float y)>;
 using PlayerShootCallback = std::function<void(uint32_t ownerNetId, float x, float y)>;
 
 struct BehaviorContext {
     float deltaTime = 0.0f;
     ShootCallback shootCallback = nullptr;
+    ShootHeavyCallback shootHeavyCallback = nullptr;
     PlayerShootCallback playerShootCallback = nullptr;
 };
 
