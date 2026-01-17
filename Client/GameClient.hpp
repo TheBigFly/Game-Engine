@@ -50,12 +50,12 @@ class GameClient : public network::AsioClient {
         std::function<void(uint32_t, network::payload::EntityType, float, float)>;
     using EntityDestroyCallback = std::function<void(uint32_t)>;
     using ScoreUpdateCallback = std::function<void(uint32_t, int32_t)>;
-    using GameEndCallback = std::function<void(bool, int32_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t)>;
+    using GameEndCallback =
+        std::function<void(bool, int32_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t)>;
     using DisconnectCallback = std::function<void()>;
     using LevelTransitionCallback =
         std::function<void(uint8_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t)>;
-    using ReadyStatusCallback =
-        std::function<void(uint8_t, uint8_t, bool, bool, bool, bool)>;
+    using ReadyStatusCallback = std::function<void(uint8_t, uint8_t, bool, bool, bool, bool)>;
     using GameStartCallback = std::function<void(uint8_t)>;
 
     void onEntitySpawn(EntitySpawnCallback cb) { _onEntitySpawn = cb; }

@@ -20,8 +20,8 @@
 #include <SFML/Window/VideoMode.hpp>
 
 #include "DrawableTextures.hpp"
-#include "GraphicalLibrary.hpp"
 #include "GameSettings.hpp"
+#include "GraphicalLibrary.hpp"
 
 namespace graphical_rtype {
 
@@ -319,8 +319,8 @@ std::pair<int, int> GraphicalLibrary::getWindowSize() const {
     return {static_cast<int>(size.x), static_cast<int>(size.y)};
 }
 
-void GraphicalLibrary::drawRectangle(float x, float y, float width, float height,
-                                     int r, int g, int b, int a) {
+void GraphicalLibrary::drawRectangle(float x, float y, float width, float height, int r, int g,
+                                     int b, int a) {
     sf::RectangleShape rect(sf::Vector2f(width, height));
     rect.setPosition(sf::Vector2f(x, y));
     rect.setFillColor(sf::Color(r, g, b, a));

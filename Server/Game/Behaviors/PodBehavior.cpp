@@ -6,12 +6,12 @@
 */
 
 #include "PodBehavior.hpp"
-#include "../GameConfig.hpp"
 #include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../../Lib/Ecs/Components/Comp_PodState.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../GameConfig.hpp"
 #include <cmath>
 #include <random>
 
@@ -39,7 +39,7 @@ void PodBehavior::update(Registry &registry, size_t entity, uint32_t netId,
 }
 
 void PodBehavior::updateFreeState(Registry &registry, size_t entity, uint32_t netId,
-                                   const BehaviorContext &ctx) {
+                                  const BehaviorContext &ctx) {
     auto &velocities = registry.get_components<ecs::component::Velocity>();
 
     if (entity >= velocities.size() || !velocities[entity].has_value())
@@ -51,7 +51,7 @@ void PodBehavior::updateFreeState(Registry &registry, size_t entity, uint32_t ne
 }
 
 void PodBehavior::updateCollectedState(Registry &registry, size_t entity, uint32_t netId,
-                                        const BehaviorContext &ctx) {
+                                       const BehaviorContext &ctx) {
     auto &positions = registry.get_components<ecs::component::Position>();
     auto &velocities = registry.get_components<ecs::component::Velocity>();
     auto &podStates = registry.get_components<ecs::component::PodState>();
@@ -96,7 +96,8 @@ void PodBehavior::updateCollectedState(Registry &registry, size_t entity, uint32
     constexpr float OSCILLATION_AMPLITUDE = 15.0f;
     constexpr float OSCILLATION_SPEED = 3.0f;
 
-    float oscillationY = std::sin(_oscillationTimer[entity] * OSCILLATION_SPEED) * OSCILLATION_AMPLITUDE;
+    float oscillationY =
+        std::sin(_oscillationTimer[entity] * OSCILLATION_SPEED) * OSCILLATION_AMPLITUDE;
 
     float targetX = ownerPos.x + FOLLOW_OFFSET_X;
     float targetY = ownerPos.y + oscillationY;
@@ -121,7 +122,7 @@ void PodBehavior::updateCollectedState(Registry &registry, size_t entity, uint32
 }
 
 void PodBehavior::updateAttachedState(Registry &registry, size_t entity, uint32_t netId,
-                                       const BehaviorContext &ctx) {
+                                      const BehaviorContext &ctx) {
     auto &positions = registry.get_components<ecs::component::Position>();
     auto &velocities = registry.get_components<ecs::component::Velocity>();
     auto &podStates = registry.get_components<ecs::component::PodState>();

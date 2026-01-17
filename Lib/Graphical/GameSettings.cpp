@@ -26,9 +26,7 @@ void GameSettings::setDefaultKeys() {
     _keyMappings[GameAction::ACTION_SECONDARY] = Key::LShift;
 }
 
-void GameSettings::setKey(GameAction action, int key) {
-    _keyMappings[action] = key;
-}
+void GameSettings::setKey(GameAction action, int key) { _keyMappings[action] = key; }
 
 int GameSettings::getKey(GameAction action) const {
     auto it = _keyMappings.find(action);
@@ -40,16 +38,26 @@ int GameSettings::getKey(GameAction action) const {
 
 std::string GameSettings::getKeyName(int key) const {
     switch (key) {
-        case Key::Up: return "UP";
-        case Key::Down: return "DOWN";
-        case Key::Left: return "LEFT";
-        case Key::Right: return "RIGHT";
-        case Key::Space: return "SPACE";
-        case Key::Enter: return "ENTER";
-        case Key::Escape: return "ESC";
-        case Key::Backspace: return "BACKSPACE";
-        case Key::LShift: return "L-SHIFT";
-        case Key::RShift: return "R-SHIFT";
+        case Key::Up:
+            return "UP";
+        case Key::Down:
+            return "DOWN";
+        case Key::Left:
+            return "LEFT";
+        case Key::Right:
+            return "RIGHT";
+        case Key::Space:
+            return "SPACE";
+        case Key::Enter:
+            return "ENTER";
+        case Key::Escape:
+            return "ESC";
+        case Key::Backspace:
+            return "BACKSPACE";
+        case Key::LShift:
+            return "L-SHIFT";
+        case Key::RShift:
+            return "R-SHIFT";
         default:
             if (key >= 'A' && key <= 'Z') {
                 return std::string(1, static_cast<char>(key));
@@ -61,21 +69,22 @@ std::string GameSettings::getKeyName(int key) const {
     }
 }
 
-void GameSettings::setColorblindMode(ColorblindMode mode) {
-    _colorblindMode = mode;
-}
+void GameSettings::setColorblindMode(ColorblindMode mode) { _colorblindMode = mode; }
 
-ColorblindMode GameSettings::getColorblindMode() const {
-    return _colorblindMode;
-}
+ColorblindMode GameSettings::getColorblindMode() const { return _colorblindMode; }
 
 std::string GameSettings::getColorblindModeName() const {
     switch (_colorblindMode) {
-        case ColorblindMode::NONE: return "Normal";
-        case ColorblindMode::PROTANOPIA: return "Protanopia (Red-blind)";
-        case ColorblindMode::DEUTERANOPIA: return "Deuteranopia (Green-blind)";
-        case ColorblindMode::TRITANOPIA: return "Tritanopia (Blue-blind)";
-        default: return "Unknown";
+        case ColorblindMode::NONE:
+            return "Normal";
+        case ColorblindMode::PROTANOPIA:
+            return "Protanopia (Red-blind)";
+        case ColorblindMode::DEUTERANOPIA:
+            return "Deuteranopia (Green-blind)";
+        case ColorblindMode::TRITANOPIA:
+            return "Tritanopia (Blue-blind)";
+        default:
+            return "Unknown";
     }
 }
 
@@ -151,13 +160,20 @@ void GameSettings::load() {
         std::string key = line.substr(0, pos);
         int value = std::stoi(line.substr(pos + 1));
 
-        if (key == "move_up") _keyMappings[GameAction::MOVE_UP] = value;
-        else if (key == "move_down") _keyMappings[GameAction::MOVE_DOWN] = value;
-        else if (key == "move_left") _keyMappings[GameAction::MOVE_LEFT] = value;
-        else if (key == "move_right") _keyMappings[GameAction::MOVE_RIGHT] = value;
-        else if (key == "action_primary") _keyMappings[GameAction::ACTION_PRIMARY] = value;
-        else if (key == "action_secondary") _keyMappings[GameAction::ACTION_SECONDARY] = value;
-        else if (key == "colorblind_mode") _colorblindMode = static_cast<ColorblindMode>(value);
+        if (key == "move_up")
+            _keyMappings[GameAction::MOVE_UP] = value;
+        else if (key == "move_down")
+            _keyMappings[GameAction::MOVE_DOWN] = value;
+        else if (key == "move_left")
+            _keyMappings[GameAction::MOVE_LEFT] = value;
+        else if (key == "move_right")
+            _keyMappings[GameAction::MOVE_RIGHT] = value;
+        else if (key == "action_primary")
+            _keyMappings[GameAction::ACTION_PRIMARY] = value;
+        else if (key == "action_secondary")
+            _keyMappings[GameAction::ACTION_SECONDARY] = value;
+        else if (key == "colorblind_mode")
+            _colorblindMode = static_cast<ColorblindMode>(value);
     }
 
     file.close();

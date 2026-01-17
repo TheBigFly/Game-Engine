@@ -60,8 +60,8 @@ void RTypeServer::initializeSystems() {
     });
 
     _enemyAI->setPlayerShootCallback([this](uint32_t ownerNetId, float x, float y) {
-        spawnEntity(x, y, network::payload::EntityType::PLAYER_MISSILE, config::MISSILE_SPEED,
-                    0, 1, ownerNetId);
+        spawnEntity(x, y, network::payload::EntityType::PLAYER_MISSILE, config::MISSILE_SPEED, 0, 1,
+                    ownerNetId);
     });
 
     _context.networkToEntity = &_networkToEntity;
@@ -241,11 +241,12 @@ void RTypeServer::processPlayerDeaths() {
 
 void RTypeServer::processPowerupSpawns() {
     for (const auto &[x, y] : _context.podsToSpawn) {
-        uint32_t podNetId = spawnEntity(x, y, network::payload::EntityType::POD, 0, 0,
-                                        config::POD_MAX_HEALTH);
+        uint32_t podNetId =
+            spawnEntity(x, y, network::payload::EntityType::POD, 0, 0, config::POD_MAX_HEALTH);
         size_t podEntity = findEntityByNetworkId(podNetId);
         if (podEntity != SIZE_MAX) {
-            _registry.add_component<ecs::component::PodState>(podEntity, ecs::component::PodState());
+            _registry.add_component<ecs::component::PodState>(podEntity,
+                                                              ecs::component::PodState());
         }
     }
 }
@@ -513,8 +514,8 @@ void RTypeServer::spawnPlayer(network::ClientId clientId, const std::string &nam
     auto ack = network::PacketBuilder::connectAck(clientId, config::TICK_RATE);
     this->send(clientId, ack);
 
-    std::cout << "[RTypeServer] Player '" << name << "' spawned (netId=" << netId << ", index="
-              << (int)playerIndex << ")" << std::endl;
+    std::cout << "[RTypeServer] Player '" << name << "' spawned (netId=" << netId
+              << ", index=" << (int)playerIndex << ")" << std::endl;
 }
 
 void RTypeServer::killPlayer(uint32_t playerNetId) {
@@ -566,7 +567,8 @@ uint8_t RTypeServer::getAlivePlayerCount() const {
 void RTypeServer::broadcastEntitySpawn(uint32_t netId, network::payload::EntityType type, float x,
                                        float y, float vx, float vy, int32_t health, float width,
                                        float height, uint8_t playerIndex) {
-    auto packet = network::PacketBuilder::entitySpawn(netId, type, x, y, vx, vy, health, width, height, playerIndex);
+    auto packet = network::PacketBuilder::entitySpawn(netId, type, x, y, vx, vy, health, width,
+                                                      height, playerIndex);
     packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 }
@@ -617,9 +619,9 @@ void RTypeServer::broadcastGameEnd(bool victory) {
     uint32_t scores[4];
     uint8_t playerCount = collectPlayerScores(scores);
 
-    auto packet = network::PacketBuilder::gameEnd(
-        victory, getTotalScore(), static_cast<uint32_t>(_gameTime),
-        playerCount, scores[0], scores[1], scores[2], scores[3]);
+    auto packet =
+        network::PacketBuilder::gameEnd(victory, getTotalScore(), static_cast<uint32_t>(_gameTime),
+                                        playerCount, scores[0], scores[1], scores[2], scores[3]);
     this->broadcast(packet);
 
     std::cout << "[RTypeServer] Game ended! Victory: " << (victory ? "YES" : "NO") << std::endl;
@@ -632,8 +634,8 @@ void RTypeServer::broadcastLevelTransition(uint8_t completedLevel, uint8_t nextL
     uint32_t scores[4];
     collectPlayerScores(scores);
 
-    auto packet = network::PacketBuilder::levelTransition(
-        completedLevel, nextLevel, scores[0], scores[1], scores[2], scores[3]);
+    auto packet = network::PacketBuilder::levelTransition(completedLevel, nextLevel, scores[0],
+                                                          scores[1], scores[2], scores[3]);
     packet.setSequence(++_serverSequence);
     this->broadcast(packet);
 
@@ -731,7 +733,8 @@ void RTypeServer::loadNextLevel() {
                 if (podState.isCollected) {
                     for (const auto &[clientId, player] : _players) {
                         if (player.networkId == podState.ownerNetId) {
-                            podsToRestore.push_back({clientId, podState.isCollected, podState.isAttached});
+                            podsToRestore.push_back(
+                                {clientId, podState.isCollected, podState.isAttached});
                             break;
                         }
                     }
@@ -752,7 +755,8 @@ void RTypeServer::loadNextLevel() {
     }
 
     for (auto &[clientId, player] : _players) {
-        float spawnY = config::PLAYER_SPAWN_Y_START + player.playerIndex * config::PLAYER_SPAWN_Y_OFFSET;
+        float spawnY =
+            config::PLAYER_SPAWN_Y_START + player.playerIndex * config::PLAYER_SPAWN_Y_OFFSET;
         size_t entity = findEntityByNetworkId(player.networkId);
 
         if (entity != SIZE_MAX) {
@@ -773,22 +777,25 @@ void RTypeServer::loadNextLevel() {
             }
 
             broadcastEntityPosition(player.networkId, config::PLAYER_SPAWN_X, spawnY, 0, 0);
-            broadcastEntityHealth(player.networkId, config::PLAYER_MAX_HEALTH, config::PLAYER_MAX_HEALTH);
+            broadcastEntityHealth(player.networkId, config::PLAYER_MAX_HEALTH,
+                                  config::PLAYER_MAX_HEALTH);
         } else {
             size_t newEntity = _registry.spawn_entity();
             uint32_t newNetId = _nextNetworkId++;
 
-            _registry.add_component(newEntity, ecs::component::Position{config::PLAYER_SPAWN_X, spawnY});
+            _registry.add_component(newEntity,
+                                    ecs::component::Position{config::PLAYER_SPAWN_X, spawnY});
             _registry.add_component(newEntity, ecs::component::Velocity{0, 0});
-            _registry.add_component(newEntity,
-                ecs::component::Health{config::PLAYER_MAX_HEALTH, config::PLAYER_MAX_HEALTH});
+            _registry.add_component(newEntity, ecs::component::Health{config::PLAYER_MAX_HEALTH,
+                                                                      config::PLAYER_MAX_HEALTH});
             _registry.add_component(newEntity, ecs::component::NetworkId{newNetId});
-            _registry.add_component(newEntity,
-                ecs::component::EntityTypeComp{network::payload::EntityType::PLAYER});
-            _registry.add_component(newEntity,
-                ecs::component::Collision{config::PLAYER_WIDTH, config::PLAYER_HEIGHT});
+            _registry.add_component(
+                newEntity, ecs::component::EntityTypeComp{network::payload::EntityType::PLAYER});
+            _registry.add_component(
+                newEntity, ecs::component::Collision{config::PLAYER_WIDTH, config::PLAYER_HEIGHT});
             _registry.add_component(newEntity, ecs::component::Input{});
-            _registry.add_component(newEntity, ecs::component::FireCooldown{config::PLAYER_FIRE_COOLDOWN});
+            _registry.add_component(newEntity,
+                                    ecs::component::FireCooldown{config::PLAYER_FIRE_COOLDOWN});
 
             _networkToEntity[newNetId] = newEntity;
             _entityTypes[newNetId] = network::payload::EntityType::PLAYER;
@@ -797,10 +804,12 @@ void RTypeServer::loadNextLevel() {
             player.connected = true;
 
             broadcastEntitySpawn(newNetId, network::payload::EntityType::PLAYER,
-                config::PLAYER_SPAWN_X, spawnY, 0, 0, config::PLAYER_MAX_HEALTH, 0.0f, 0.0f, player.playerIndex);
+                                 config::PLAYER_SPAWN_X, spawnY, 0, 0, config::PLAYER_MAX_HEALTH,
+                                 0.0f, 0.0f, player.playerIndex);
 
-            std::cout << "[RTypeServer] Player '" << player.name << "' respawned (netId=" << newNetId
-                      << ", index=" << (int)player.playerIndex << ")" << std::endl;
+            std::cout << "[RTypeServer] Player '" << player.name
+                      << "' respawned (netId=" << newNetId << ", index=" << (int)player.playerIndex
+                      << ")" << std::endl;
         }
     }
 
@@ -832,7 +841,8 @@ void RTypeServer::loadNextLevel() {
             size_t podEntity = findEntityByNetworkId(podNetId);
             if (podEntity != SIZE_MAX) {
                 _registry.add_component<ecs::component::PodState>(
-                    podEntity, ecs::component::PodState(player.networkId, podInfo.isCollected, podInfo.isAttached));
+                    podEntity, ecs::component::PodState(player.networkId, podInfo.isCollected,
+                                                        podInfo.isAttached));
             }
         }
     }

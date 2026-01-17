@@ -44,13 +44,12 @@ class GameScene : public IScene {
     void onEntitySpawn(uint32_t entityId, network::payload::EntityType type, float x, float y);
     void onEntityDestroy(uint32_t entityId);
     void onScoreUpdate(uint32_t playerId, int32_t score);
-    void onGameEnd(bool victory, int32_t finalScore, uint8_t playerCount,
-                   uint32_t score1, uint32_t score2, uint32_t score3, uint32_t score4);
+    void onGameEnd(bool victory, int32_t finalScore, uint8_t playerCount, uint32_t score1,
+                   uint32_t score2, uint32_t score3, uint32_t score4);
     void onDisconnect();
-    void onLevelTransition(uint8_t completedLevel, uint8_t nextLevel,
-                           uint32_t score1, uint32_t score2, uint32_t score3, uint32_t score4);
-    void onReadyStatus(uint8_t playerCount, uint8_t readyCount,
-                       bool p1, bool p2, bool p3, bool p4);
+    void onLevelTransition(uint8_t completedLevel, uint8_t nextLevel, uint32_t score1,
+                           uint32_t score2, uint32_t score3, uint32_t score4);
+    void onReadyStatus(uint8_t playerCount, uint8_t readyCount, bool p1, bool p2, bool p3, bool p4);
     void handleTransitionInput();
 
     graphical_rtype::GraphicalLibrary &_graphical;

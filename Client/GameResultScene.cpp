@@ -91,7 +91,8 @@ void GameResultScene::onEnter(Registry &registry) {
             break;
     }
 
-    bool showRanking = (_resultType == GameResultType::Victory && _currentLevel >= MAX_LEVEL && _playerCount > 1);
+    bool showRanking =
+        (_resultType == GameResultType::Victory && _currentLevel >= MAX_LEVEL && _playerCount > 1);
 
     if (showRanking) {
         _titleEntity = EntityFactory::createText(registry, title, centerX(title, 2.0f), 40, 2.0f,
@@ -144,14 +145,14 @@ void GameResultScene::onEnter(Registry &registry) {
             std::string playerInfo = "Player " + std::to_string(ranks[i].index + 1);
             std::string scoreInfo = std::to_string(ranks[i].score) + " pts";
 
-            EntityFactory::createText(registry, rankLabel, centerX(rankLabel, rankScale) - 100, yOffset, rankScale,
-                                      SceneType::GameResult);
+            EntityFactory::createText(registry, rankLabel, centerX(rankLabel, rankScale) - 100,
+                                      yOffset, rankScale, SceneType::GameResult);
 
-            EntityFactory::createText(registry, playerInfo, centerX(playerInfo, 1.0f) + 100, yOffset, 1.0f,
-                                      SceneType::GameResult);
+            EntityFactory::createText(registry, playerInfo, centerX(playerInfo, 1.0f) + 100,
+                                      yOffset, 1.0f, SceneType::GameResult);
 
-            EntityFactory::createText(registry, scoreInfo, centerX(scoreInfo, 1.0f) + 280, yOffset, 1.0f,
-                                      SceneType::GameResult);
+            EntityFactory::createText(registry, scoreInfo, centerX(scoreInfo, 1.0f) + 280, yOffset,
+                                      1.0f, SceneType::GameResult);
 
             yOffset += rankSpacing;
         }
@@ -161,56 +162,53 @@ void GameResultScene::onEnter(Registry &registry) {
 
         std::string totalLabel = "TEAM TOTAL";
         std::string totalValue = std::to_string(_finalScore) + " pts";
-        EntityFactory::createText(registry, totalLabel, centerX(totalLabel, 1.2f) - 80, yOffset + 45, 1.2f,
-                                  SceneType::GameResult);
-        EntityFactory::createText(registry, totalValue, centerX(totalValue, 1.2f) + 150, yOffset + 45, 1.2f,
-                                  SceneType::GameResult);
+        EntityFactory::createText(registry, totalLabel, centerX(totalLabel, 1.2f) - 80,
+                                  yOffset + 45, 1.2f, SceneType::GameResult);
+        EntityFactory::createText(registry, totalValue, centerX(totalValue, 1.2f) + 150,
+                                  yOffset + 45, 1.2f, SceneType::GameResult);
         int btnY = yOffset + 100;
         _backButtonEntity =
             EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, btnY,
                                         BTN_BACK_TO_MENU, buttonWidth, 50, SceneType::GameResult);
-        EntityFactory::createButtonSprite(registry,
-            "Client/Assets/sprites/Menu_buttons.png",
-            (winW - buttonWidth) / 2, btnY - 10, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
-            SceneType::GameResult);
+        EntityFactory::createButtonSprite(
+            registry, "Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, btnY - 10,
+            61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::GameResult);
 
     } else {
         _titleEntity = EntityFactory::createText(registry, title, centerX(title, 2.5f), 120, 2.5f,
                                                  SceneType::GameResult);
 
         std::string scoreText = "Final Score: " + std::to_string(_finalScore);
-        _scoreEntity = EntityFactory::createText(registry, scoreText, centerX(scoreText, 1.5f) + 40.0f,
-                                                 220, 1.5f, SceneType::GameResult);
+        _scoreEntity =
+            EntityFactory::createText(registry, scoreText, centerX(scoreText, 1.5f) + 40.0f, 220,
+                                      1.5f, SceneType::GameResult);
 
-        _messageEntity = EntityFactory::createText(registry, message, centerX(message, 1.0f) + 60.0f,
-                                                   290, 1.0f, SceneType::GameResult);
+        _messageEntity = EntityFactory::createText(
+            registry, message, centerX(message, 1.0f) + 60.0f, 290, 1.0f, SceneType::GameResult);
 
         if (_resultType == GameResultType::Victory && _currentLevel < MAX_LEVEL) {
             std::string nextLevelText = "Next Level (" + std::to_string(_currentLevel + 1) + ")";
             _nextLevelButtonEntity =
-                EntityFactory::createButton(registry, nextLevelText, buttonCenterX, 370, BTN_NEXT_LEVEL,
-                                            buttonWidth, 50, SceneType::GameResult);
-            EntityFactory::createButtonSprite(registry,
-                "Client/Assets/sprites/Menu_buttons.png",
-                (winW - buttonWidth) / 2, 360, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
-                SceneType::GameResult);
+                EntityFactory::createButton(registry, nextLevelText, buttonCenterX, 370,
+                                            BTN_NEXT_LEVEL, buttonWidth, 50, SceneType::GameResult);
+            EntityFactory::createButtonSprite(
+                registry, "Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 360,
+                61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::GameResult);
 
-            _backButtonEntity =
-                EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, 440,
-                                            BTN_BACK_TO_MENU, buttonWidth, 50, SceneType::GameResult);
-            EntityFactory::createButtonSprite(registry,
-                "Client/Assets/sprites/Menu_buttons.png",
-                (winW - buttonWidth) / 2, 430, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
-                SceneType::GameResult);
+            _backButtonEntity = EntityFactory::createButton(registry, "Back to Menu", buttonCenterX,
+                                                            440, BTN_BACK_TO_MENU, buttonWidth, 50,
+                                                            SceneType::GameResult);
+            EntityFactory::createButtonSprite(
+                registry, "Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 430,
+                61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::GameResult);
 
         } else {
-            _backButtonEntity =
-                EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, 400,
-                                            BTN_BACK_TO_MENU, buttonWidth, 50, SceneType::GameResult);
-            EntityFactory::createButtonSprite(registry,
-                "Client/Assets/sprites/Menu_buttons.png",
-                (winW - buttonWidth) / 2, 390, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
-                SceneType::GameResult);
+            _backButtonEntity = EntityFactory::createButton(registry, "Back to Menu", buttonCenterX,
+                                                            400, BTN_BACK_TO_MENU, buttonWidth, 50,
+                                                            SceneType::GameResult);
+            EntityFactory::createButtonSprite(
+                registry, "Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 390,
+                61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::GameResult);
         }
     }
 }

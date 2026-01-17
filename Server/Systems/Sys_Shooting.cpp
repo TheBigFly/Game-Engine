@@ -46,10 +46,8 @@ void Shooting::tick_run(Registry &registry) {
                 float podY = 0.0f;
 
                 for (size_t j = 0; j < podStates.size(); ++j) {
-                    if (podStates[j].has_value() &&
-                        podStates[j]->ownerNetId == playerNetId &&
-                        podStates[j]->isCollected &&
-                        podStates[j]->isAttached) {
+                    if (podStates[j].has_value() && podStates[j]->ownerNetId == playerNetId &&
+                        podStates[j]->isCollected && podStates[j]->isAttached) {
                         hasPodAttached = true;
                         if (j < positions.size() && positions[j].has_value()) {
                             podX = positions[j]->x;
@@ -59,9 +57,9 @@ void Shooting::tick_run(Registry &registry) {
                     }
                 }
 
-                network::payload::EntityType missileType = hasPodAttached
-                    ? network::payload::EntityType::PLAYER_LASER
-                    : network::payload::EntityType::PLAYER_MISSILE;
+                network::payload::EntityType missileType =
+                    hasPodAttached ? network::payload::EntityType::PLAYER_LASER
+                                   : network::payload::EntityType::PLAYER_MISSILE;
 
                 const auto &configRegistry = EntityConfigRegistry::getInstance();
                 const auto &missileConfig = configRegistry.getConfig(missileType);
@@ -75,7 +73,8 @@ void Shooting::tick_run(Registry &registry) {
                     missileY = podY + (config::POD_HEIGHT / 2.0f) - (missileHeight / 2.0f);
                 } else {
                     missileX = positions[i]->x + config::PLAYER_WIDTH;
-                    missileY = positions[i]->y + (config::PLAYER_HEIGHT / 2.0f) - (missileHeight / 2.0f);
+                    missileY =
+                        positions[i]->y + (config::PLAYER_HEIGHT / 2.0f) - (missileHeight / 2.0f);
                 }
 
                 _missileRequests.push_back({playerNetId, missileX, missileY, missileType});

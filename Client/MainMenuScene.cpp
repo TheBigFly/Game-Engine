@@ -90,8 +90,8 @@ void MainMenuScene::onEnter(Registry &registry) {
     }
 
     // Settings button in top right corner (always visible)
-    EntityFactory::createButton(registry, "Settings", winW - 120, 10,
-                                BTN_SETTINGS, 100, 35, SceneType::MainMenu);
+    EntityFactory::createButton(registry, "Settings", winW - 120, 10, BTN_SETTINGS, 100, 35,
+                                SceneType::MainMenu);
 
     if (!_lobby.isConnected()) {
         _instructionEntity = EntityFactory::createText(registry, "Connecting to server...",

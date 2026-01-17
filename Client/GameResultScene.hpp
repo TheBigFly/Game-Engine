@@ -27,8 +27,8 @@ class GameResultScene : public IScene {
     GameResultScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
                     InputManager &inputManager, network::INetworkFactory &factory,
                     const std::string &host, GameResultType resultType, int32_t finalScore,
-                    uint8_t currentLevel = 1, uint8_t playerCount = 1,
-                    uint32_t score1 = 0, uint32_t score2 = 0, uint32_t score3 = 0, uint32_t score4 = 0);
+                    uint8_t currentLevel = 1, uint8_t playerCount = 1, uint32_t score1 = 0,
+                    uint32_t score2 = 0, uint32_t score3 = 0, uint32_t score4 = 0);
     ~GameResultScene() override = default;
 
     void tick_run(Registry &registry) override;

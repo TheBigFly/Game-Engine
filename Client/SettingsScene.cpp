@@ -6,10 +6,10 @@
 */
 
 #include "SettingsScene.hpp"
-#include "EntityFactory.hpp"
-#include "MainMenuScene.hpp"
 #include "../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../Lib/Ecs/Components/Comp_Text.hpp"
+#include "EntityFactory.hpp"
+#include "MainMenuScene.hpp"
 
 #include <iostream>
 
@@ -58,8 +58,8 @@ void SettingsScene::onEnter(Registry &registry) {
     auto &settings = GameSettings::getInstance();
 
     std::string bgPath = (_gameType == SettingsGameType::BOMBERMAN)
-        ? "Bomberman/Client/Assets/sprites/background.png"
-        : "Client/Assets/sprites/background.png";
+                             ? "Bomberman/Client/Assets/sprites/background.png"
+                             : "Client/Assets/sprites/background.png";
 
     EntityFactory::createBackground(registry, bgPath, 0, 0, 800, 600, -50.0f, -800.0f, 1600.0f,
                                     SceneType::Settings);
@@ -73,7 +73,7 @@ void SettingsScene::onEnter(Registry &registry) {
     };
 
     _titleEntity = EntityFactory::createText(registry, "SETTINGS", centerX("SETTINGS", 1.8f), 20,
-                                              1.8f, SceneType::Settings);
+                                             1.8f, SceneType::Settings);
 
     // Key mapping section
     float labelX = 80.0f;
@@ -88,58 +88,63 @@ void SettingsScene::onEnter(Registry &registry) {
     // Move Up
     EntityFactory::createText(registry, "Move Up:", labelX, startY + 8, 0.8f, SceneType::Settings);
     std::string upKey = settings.getKeyName(settings.getKey(GameAction::MOVE_UP));
-    _moveUpButtonEntity = EntityFactory::createButton(registry, upKey, buttonX, startY,
-                                                       BTN_MOVE_UP, buttonWidth, 32, SceneType::Settings);
+    _moveUpButtonEntity = EntityFactory::createButton(registry, upKey, buttonX, startY, BTN_MOVE_UP,
+                                                      buttonWidth, 32, SceneType::Settings);
     startY += spacing;
 
     // Move Down
-    EntityFactory::createText(registry, "Move Down:", labelX, startY + 8, 0.8f, SceneType::Settings);
+    EntityFactory::createText(registry, "Move Down:", labelX, startY + 8, 0.8f,
+                              SceneType::Settings);
     std::string downKey = settings.getKeyName(settings.getKey(GameAction::MOVE_DOWN));
-    _moveDownButtonEntity = EntityFactory::createButton(registry, downKey, buttonX, startY,
-                                                         BTN_MOVE_DOWN, buttonWidth, 32, SceneType::Settings);
+    _moveDownButtonEntity = EntityFactory::createButton(
+        registry, downKey, buttonX, startY, BTN_MOVE_DOWN, buttonWidth, 32, SceneType::Settings);
     startY += spacing;
 
     // Move Left
-    EntityFactory::createText(registry, "Move Left:", labelX, startY + 8, 0.8f, SceneType::Settings);
+    EntityFactory::createText(registry, "Move Left:", labelX, startY + 8, 0.8f,
+                              SceneType::Settings);
     std::string leftKey = settings.getKeyName(settings.getKey(GameAction::MOVE_LEFT));
-    _moveLeftButtonEntity = EntityFactory::createButton(registry, leftKey, buttonX, startY,
-                                                         BTN_MOVE_LEFT, buttonWidth, 32, SceneType::Settings);
+    _moveLeftButtonEntity = EntityFactory::createButton(
+        registry, leftKey, buttonX, startY, BTN_MOVE_LEFT, buttonWidth, 32, SceneType::Settings);
     startY += spacing;
 
     // Move Right
-    EntityFactory::createText(registry, "Move Right:", labelX, startY + 8, 0.8f, SceneType::Settings);
+    EntityFactory::createText(registry, "Move Right:", labelX, startY + 8, 0.8f,
+                              SceneType::Settings);
     std::string rightKey = settings.getKeyName(settings.getKey(GameAction::MOVE_RIGHT));
-    _moveRightButtonEntity = EntityFactory::createButton(registry, rightKey, buttonX, startY,
-                                                          BTN_MOVE_RIGHT, buttonWidth, 32, SceneType::Settings);
+    _moveRightButtonEntity = EntityFactory::createButton(
+        registry, rightKey, buttonX, startY, BTN_MOVE_RIGHT, buttonWidth, 32, SceneType::Settings);
     startY += spacing;
 
     // Action (Shoot/Bomb)
     std::string actionLabel = (_gameType == SettingsGameType::BOMBERMAN) ? "Place Bomb:" : "Shoot:";
     EntityFactory::createText(registry, actionLabel, labelX, startY + 8, 0.8f, SceneType::Settings);
     std::string actionKey = settings.getKeyName(settings.getKey(GameAction::ACTION_PRIMARY));
-    _actionButtonEntity = EntityFactory::createButton(registry, actionKey, buttonX, startY,
-                                                       BTN_ACTION, buttonWidth, 32, SceneType::Settings);
+    _actionButtonEntity = EntityFactory::createButton(
+        registry, actionKey, buttonX, startY, BTN_ACTION, buttonWidth, 32, SceneType::Settings);
     startY += spacing + 15;
 
     // Accessibility section
     EntityFactory::createText(registry, "ACCESSIBILITY", labelX, startY, 0.9f, SceneType::Settings);
     startY += spacing;
 
-    EntityFactory::createText(registry, "Colorblind:", labelX, startY + 8, 0.8f, SceneType::Settings);
+    EntityFactory::createText(registry, "Colorblind:", labelX, startY + 8, 0.8f,
+                              SceneType::Settings);
     std::string colorblindName = settings.getColorblindModeName();
-    _colorblindButtonEntity = EntityFactory::createButton(registry, colorblindName, buttonX, startY,
-                                                           BTN_COLORBLIND, buttonWidth, 32, SceneType::Settings);
+    _colorblindButtonEntity =
+        EntityFactory::createButton(registry, colorblindName, buttonX, startY, BTN_COLORBLIND,
+                                    buttonWidth, 32, SceneType::Settings);
 
     // Reset and Save buttons
     float bottomButtonY = 480.0f;
     _resetButtonEntity = EntityFactory::createButton(registry, "Reset", 150, bottomButtonY,
-                                                      BTN_RESET, 140, 38, SceneType::Settings);
+                                                     BTN_RESET, 140, 38, SceneType::Settings);
     _saveButtonEntity = EntityFactory::createButton(registry, "Save & Back", 450, bottomButtonY,
-                                                     BTN_SAVE, 160, 38, SceneType::Settings);
+                                                    BTN_SAVE, 160, 38, SceneType::Settings);
 
     _backInstructionEntity = EntityFactory::createText(registry, "Press ESC to cancel",
-                                                        centerX("Press ESC to cancel", 0.7f), 530,
-                                                        0.7f, SceneType::Settings);
+                                                       centerX("Press ESC to cancel", 0.7f), 530,
+                                                       0.7f, SceneType::Settings);
 }
 
 void SettingsScene::onExit(Registry &registry) {
@@ -221,7 +226,8 @@ void SettingsScene::handleButtonClicks(Registry &registry) {
                 int nextMode = (static_cast<int>(currentMode) + 1) % 4;
                 settings.setColorblindMode(static_cast<ColorblindMode>(nextMode));
                 updateColorblindDisplay(registry);
-                std::cout << "[Settings] Colorblind mode: " << settings.getColorblindModeName() << std::endl;
+                std::cout << "[Settings] Colorblind mode: " << settings.getColorblindModeName()
+                          << std::endl;
                 break;
             }
 
@@ -234,8 +240,8 @@ void SettingsScene::handleButtonClicks(Registry &registry) {
 
             case BTN_SAVE:
                 settings.save();
-                _sceneManager->switchScene(
-                    std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+                _sceneManager->switchScene(std::make_unique<MainMenuScene>(
+                    _graphical, _lobby, _inputManager, _factory, _host));
                 return;
 
             default:
@@ -274,11 +280,8 @@ void SettingsScene::showPressAKey(Registry &registry) {
 
 int SettingsScene::captureAnyKey() {
     // Check all trackable keys
-    std::vector<int> keysToCheck = {
-        Key::Up, Key::Down, Key::Left, Key::Right,
-        Key::Space, Key::Enter, Key::Escape,
-        Key::LShift, Key::RShift
-    };
+    std::vector<int> keysToCheck = {Key::Up,    Key::Down,   Key::Left,   Key::Right, Key::Space,
+                                    Key::Enter, Key::Escape, Key::LShift, Key::RShift};
 
     // Add A-Z
     for (int key = 'A'; key <= 'Z'; ++key) {

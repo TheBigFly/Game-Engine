@@ -258,8 +258,8 @@ void GameClient::handleGameEnd(network::Packet packet) {
               << ", P3: " << data.player3Score << ", P4: " << data.player4Score << std::endl;
 
     if (_onGameEnd) {
-        _onGameEnd(data.victory, data.finalScore, data.playerCount,
-                   data.player1Score, data.player2Score, data.player3Score, data.player4Score);
+        _onGameEnd(data.victory, data.finalScore, data.playerCount, data.player1Score,
+                   data.player2Score, data.player3Score, data.player4Score);
     }
 }
 
@@ -309,8 +309,8 @@ void GameClient::handleLevelTransition(network::Packet packet) {
     network::payload::LevelTransition data;
     packet >> data;
 
-    std::cout << "[Client] Level " << (int)data.completedLevel << " complete! Next level: "
-              << (int)data.nextLevel << std::endl;
+    std::cout << "[Client] Level " << (int)data.completedLevel
+              << " complete! Next level: " << (int)data.nextLevel << std::endl;
     std::cout << "[Client] Scores - P1: " << data.player1Score << ", P2: " << data.player2Score
               << ", P3: " << data.player3Score << ", P4: " << data.player4Score << std::endl;
 
@@ -468,9 +468,9 @@ std::string GameClient::getSpriteForType(network::payload::EntityType type) cons
         case network::payload::EntityType::POWERUP_WEAPON:
             return "powerup_weapon.png";
         case network::payload::EntityType::POWERUP_SHIELD:
-            return "powerup_health.png";  // Placeholder
+            return "powerup_health.png"; // Placeholder
         case network::payload::EntityType::POWERUP_SPEED:
-            return "powerup_health.png";  // Placeholder
+            return "powerup_health.png"; // Placeholder
         case network::payload::EntityType::POD:
             return "pod.png";
         case network::payload::EntityType::PLAYER_LASER:
@@ -497,8 +497,7 @@ void GameClient::handleReadyStatus(network::Packet packet) {
               << " players ready" << std::endl;
 
     if (_onReadyStatus) {
-        _onReadyStatus(data.playerCount, data.readyCount,
-                       data.player1Ready, data.player2Ready,
+        _onReadyStatus(data.playerCount, data.readyCount, data.player1Ready, data.player2Ready,
                        data.player3Ready, data.player4Ready);
     }
 }

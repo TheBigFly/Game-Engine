@@ -18,7 +18,7 @@ enum class GameAction {
     MOVE_DOWN,
     MOVE_LEFT,
     MOVE_RIGHT,
-    ACTION_PRIMARY,  // Shoot (R-Type) or Place Bomb (Bomberman)
+    ACTION_PRIMARY, // Shoot (R-Type) or Place Bomb (Bomberman)
     ACTION_SECONDARY
 };
 

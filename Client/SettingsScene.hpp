@@ -9,9 +9,9 @@
 #define SETTINGSSCENE_HPP
 
 #include "../Lib/Ecs/Systems/IScene.hpp"
+#include "../Lib/Graphical/GameSettings.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../Lib/Network/Interface/INetworkFactory.hpp"
-#include "../Lib/Graphical/GameSettings.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "SceneManager.hpp"
@@ -21,10 +21,7 @@
 namespace ecs {
 namespace scene {
 
-enum class SettingsGameType {
-    RTYPE,
-    BOMBERMAN
-};
+enum class SettingsGameType { RTYPE, BOMBERMAN };
 
 class SettingsScene : public IScene {
   public:

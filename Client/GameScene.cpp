@@ -9,11 +9,11 @@
 
 #include "../Lib/Ecs/Components/Comp_DeltaTime.hpp"
 #include "../Lib/Ecs/Systems/Sys_Sound.hpp"
+#include "../Lib/Graphical/GameSettings.hpp"
 #include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "EntityFactory.hpp"
 #include "GameResultScene.hpp"
 #include "GameScene.hpp"
-#include "../Lib/Graphical/GameSettings.hpp"
 #include "MainMenuScene.hpp"
 
 namespace ecs {
@@ -72,19 +72,19 @@ void GameScene::onEnter(Registry &registry) {
     _gameClient->onScoreUpdate(
         [this](uint32_t playerId, int32_t score) { onScoreUpdate(playerId, score); });
 
-    _gameClient->onGameEnd(
-        [this](bool victory, int32_t finalScore, uint8_t playerCount,
-               uint32_t score1, uint32_t score2, uint32_t score3, uint32_t score4) {
-            onGameEnd(victory, finalScore, playerCount, score1, score2, score3, score4);
-        });
+    _gameClient->onGameEnd([this](bool victory, int32_t finalScore, uint8_t playerCount,
+                                  uint32_t score1, uint32_t score2, uint32_t score3,
+                                  uint32_t score4) {
+        onGameEnd(victory, finalScore, playerCount, score1, score2, score3, score4);
+    });
 
     _gameClient->onDisconnect([this]() { onDisconnect(); });
 
-    _gameClient->onLevelTransition(
-        [this](uint8_t completedLevel, uint8_t nextLevel, uint32_t score1, uint32_t score2,
-               uint32_t score3, uint32_t score4) {
-            onLevelTransition(completedLevel, nextLevel, score1, score2, score3, score4);
-        });
+    _gameClient->onLevelTransition([this](uint8_t completedLevel, uint8_t nextLevel,
+                                          uint32_t score1, uint32_t score2, uint32_t score3,
+                                          uint32_t score4) {
+        onLevelTransition(completedLevel, nextLevel, score1, score2, score3, score4);
+    });
 
     _gameClient->onReadyStatus(
         [this](uint8_t playerCount, uint8_t readyCount, bool p1, bool p2, bool p3, bool p4) {
@@ -215,8 +215,7 @@ void GameScene::render(Registry &registry) {
         }
         std::string continueText = "CONTINUE";
         _graphical.drawText(continueText, BTN_X + 40, CONTINUE_Y + 5, 1.2f,
-                            continueSelected ? 255 : 150,
-                            continueSelected ? 255 : 150,
+                            continueSelected ? 255 : 150, continueSelected ? 255 : 150,
                             continueSelected ? 0 : 150);
         bool leaveSelected = (_selectedOption == 1);
         if (leaveSelected) {
@@ -225,15 +224,11 @@ void GameScene::render(Registry &registry) {
             _graphical.drawRectangle(BTN_X, LEAVE_Y, BTN_WIDTH, BTN_HEIGHT, 40, 40, 40, 150);
         }
         std::string leaveText = "LEAVE";
-        _graphical.drawText(leaveText, BTN_X + 65, LEAVE_Y + 5, 1.2f,
-                            leaveSelected ? 255 : 150,
-                            leaveSelected ? 100 : 150,
-                            leaveSelected ? 100 : 150);
+        _graphical.drawText(leaveText, BTN_X + 65, LEAVE_Y + 5, 1.2f, leaveSelected ? 255 : 150,
+                            leaveSelected ? 100 : 150, leaveSelected ? 100 : 150);
         _graphical.drawText("Click or use UP/DOWN + ENTER", 280, 520, 0.7f, 180, 180, 180);
         std::string yourStatus = _isReady ? "You are READY!" : "Press ENTER to confirm";
-        _graphical.drawText(yourStatus, 300, 480, 0.9f,
-                            _isReady ? 0 : 255,
-                            _isReady ? 255 : 255,
+        _graphical.drawText(yourStatus, 300, 480, 0.9f, _isReady ? 0 : 255, _isReady ? 255 : 255,
                             _isReady ? 0 : 0);
     }
 }
@@ -249,8 +244,8 @@ void GameScene::onScoreUpdate(uint32_t playerId, int32_t score) {
     }
 }
 
-void GameScene::onGameEnd(bool victory, int32_t finalScore, uint8_t playerCount,
-                          uint32_t score1, uint32_t score2, uint32_t score3, uint32_t score4) {
+void GameScene::onGameEnd(bool victory, int32_t finalScore, uint8_t playerCount, uint32_t score1,
+                          uint32_t score2, uint32_t score3, uint32_t score4) {
     _gameEnded = true;
     _victory = victory;
     _currentScore = finalScore;
@@ -263,9 +258,8 @@ void GameScene::onGameEnd(bool victory, int32_t finalScore, uint8_t playerCount,
 
 void GameScene::onDisconnect() { _disconnected = true; }
 
-void GameScene::onLevelTransition(uint8_t completedLevel, uint8_t nextLevel,
-                                   uint32_t score1, uint32_t score2,
-                                   uint32_t score3, uint32_t score4) {
+void GameScene::onLevelTransition(uint8_t completedLevel, uint8_t nextLevel, uint32_t score1,
+                                  uint32_t score2, uint32_t score3, uint32_t score4) {
     _showLevelTransition = true;
     _completedLevel = completedLevel;
     _nextLevel = nextLevel;
@@ -282,8 +276,8 @@ void GameScene::onLevelTransition(uint8_t completedLevel, uint8_t nextLevel,
     _readyPlayerCount = 0;
 }
 
-void GameScene::onReadyStatus(uint8_t playerCount, uint8_t readyCount,
-                               bool p1, bool p2, bool p3, bool p4) {
+void GameScene::onReadyStatus(uint8_t playerCount, uint8_t readyCount, bool p1, bool p2, bool p3,
+                              bool p4) {
     _totalPlayerCount = playerCount;
     _readyPlayerCount = readyCount;
     _playerReadyStates[0] = p1;
@@ -303,10 +297,10 @@ void GameScene::handleTransitionInput() {
     int mouseX = mousePos.first;
     int mouseY = mousePos.second;
 
-    bool hoverContinue = (mouseX >= BTN_X && mouseX <= BTN_X + BTN_WIDTH &&
-                          mouseY >= CONTINUE_Y && mouseY <= CONTINUE_Y + BTN_HEIGHT);
-    bool hoverLeave = (mouseX >= BTN_X && mouseX <= BTN_X + BTN_WIDTH &&
-                       mouseY >= LEAVE_Y && mouseY <= LEAVE_Y + BTN_HEIGHT);
+    bool hoverContinue = (mouseX >= BTN_X && mouseX <= BTN_X + BTN_WIDTH && mouseY >= CONTINUE_Y &&
+                          mouseY <= CONTINUE_Y + BTN_HEIGHT);
+    bool hoverLeave = (mouseX >= BTN_X && mouseX <= BTN_X + BTN_WIDTH && mouseY >= LEAVE_Y &&
+                       mouseY <= LEAVE_Y + BTN_HEIGHT);
 
     if (!_isReady) {
         if (hoverContinue && _selectedOption != 0) {
@@ -346,8 +340,8 @@ void GameScene::handleTransitionInput() {
             if (lobby) {
                 _lobby.leaveLobby(lobby->id);
             }
-            _sceneManager->switchScene(
-                std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+            _sceneManager->switchScene(std::make_unique<MainMenuScene>(
+                _graphical, _lobby, _inputManager, _factory, _host));
         }
     }
 
@@ -366,8 +360,8 @@ void GameScene::handleTransitionInput() {
             if (lobby) {
                 _lobby.leaveLobby(lobby->id);
             }
-            _sceneManager->switchScene(
-                std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+            _sceneManager->switchScene(std::make_unique<MainMenuScene>(
+                _graphical, _lobby, _inputManager, _factory, _host));
         }
     }
 

@@ -123,8 +123,7 @@ void ServerCollision::tick_run(Registry &registry) {
                 event.destroyB = true;
             } else if (isObstacle(typeB) && isEnemyProjectile(typeA)) {
                 event.destroyA = true;
-            }
-            else if (isPod(typeA) && isPlayer(typeB)) {
+            } else if (isPod(typeA) && isPlayer(typeB)) {
             } else if (isPod(typeB) && isPlayer(typeA)) {
             } else if (isPod(typeA) && isEnemy(typeB)) {
                 event.damageToA = 9999;
