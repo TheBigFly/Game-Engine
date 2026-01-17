@@ -24,6 +24,10 @@ class Generate_Drawable {
     Drawable Generate_BasicEnnemy();
     Drawable Generate_ShootEnnemy();
     Drawable Generate_BossEnnemy();
+    Drawable Generate_FinalBossEnnemy();
+    Drawable Generate_FinalBossEnnemyLowHP();
+    Drawable Generate_EnemyMissileHeavy();
+    Drawable Generate_EnemyMissileStandard();
     Drawable Generate_PowerUp();
     Drawable Generate_Lazer();
     Drawable Generate_Missile1();

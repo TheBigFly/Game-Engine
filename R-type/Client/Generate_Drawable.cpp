@@ -181,6 +181,72 @@ Drawable Generate_Drawable::Generate_BossEnnemy() {
     return draw;
 }
 
+Drawable Generate_Drawable::Generate_FinalBossEnnemy() {
+    std::string texture_path = "R-type/Client/Assets/sprites/Mothership.gif";
+    int layer = 5;
+    int width = 594;
+    int height = 182;
+    int rect_height = 182;
+    int rect_width = 594;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
+    float scale = 0.30f;
+    int nb_sprites = 1;
+    Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale, nb_sprites);
+
+    return draw;
+}
+
+Drawable Generate_Drawable::Generate_FinalBossEnnemyLowHP() {
+    std::string texture_path = "R-type/Client/Assets/sprites/Mothership.gif";
+    int layer = 5;
+    int width = 592;
+    int height = 183;
+    int rect_height = 183;
+    int rect_width = 592;
+    int left_corner_width = 2;
+    int left_corner_height = 1243;
+    float scale = 0.30f;
+    int nb_sprites = 1;
+    Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale, nb_sprites);
+
+    return draw;
+}
+
+Drawable Generate_Drawable::Generate_EnemyMissileHeavy() {
+    std::string texture_path = "R-type/Client/Assets/sprites/Mothership.gif";
+    int layer = 5;
+    int width = 35;
+    int height = 19;
+    int rect_height = 19;
+    int rect_width = 35;
+    int left_corner_width = 151;
+    int left_corner_height = 955;
+    float scale = 0.05f;
+    Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
+Drawable Generate_Drawable::Generate_EnemyMissileStandard() {
+    std::string texture_path = "R-type/Client/Assets/sprites/Mothership.gif";
+    int layer = 5;
+    int width = 37;
+    int height = 12;
+    int rect_height = 12;
+    int rect_width = 37;
+    int left_corner_width = 152;
+    int left_corner_height = 993;
+    float scale = 0.05f;
+    Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
+                  left_corner_height, scale);
+
+    return draw;
+}
+
 Drawable Generate_Drawable::Generate_Missile1() {
     std::string texture_path = "R-type/Client/Assets/sprites/Player_missile.gif";
     int layer = 5;
