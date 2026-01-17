@@ -129,9 +129,15 @@ void BombermanGameClient::onUdpConnect() {
 void BombermanGameClient::onUdpDisconnect() {
     std::cout << "[BombermanClient] Disconnected! (playerId was " << (int)_myPlayerId
               << ", mapInitialized was " << _mapInitialized << ")" << std::endl;
+
+    // Clear all entity tracking maps to prevent memory leaks
     _playerToEntity.clear();
     _bombToEntity.clear();
     _explosionEntities.clear();
+    _wallEntities.clear();
+    _powerupEntities.clear();
+    _playerHudData.clear();
+
     _myPlayerId = 0;
     _mapInitialized = false;
     network::AsioClient::onUdpDisconnect();
@@ -708,7 +714,7 @@ float BombermanGameClient::getGridOffsetY() const {
 }
 
 void BombermanGameClient::createMapEntities() {
-    // Clear any existing wall/powerup entities
+    // Clear any existing entities to prevent memory leaks on map reinit
     for (auto &[pos, entityId] : _wallEntities) {
         destroyEntity(entityId);
     }
@@ -718,6 +724,11 @@ void BombermanGameClient::createMapEntities() {
         destroyEntity(entityId);
     }
     _powerupEntities.clear();
+
+    for (size_t entityId : _explosionEntities) {
+        destroyEntity(entityId);
+    }
+    _explosionEntities.clear();
 
     size_t floorCount = 0;
 
