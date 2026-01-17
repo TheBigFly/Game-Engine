@@ -24,17 +24,19 @@ namespace {
 constexpr int BTN_BACK_TO_MENU = 1;
 constexpr int BTN_NEXT_LEVEL = 2;
 constexpr int BTN_BACK_TO_LOBBY = 3;
-constexpr uint8_t MAX_LEVEL = 3;
+constexpr uint8_t MAX_LEVEL = 5;
 } // namespace
 
 GameResultScene::GameResultScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
                                  InputManager &inputManager, network::INetworkFactory &factory,
                                  const std::string &host, GameResultType resultType,
                                  int32_t finalScore, uint8_t currentLevel, uint8_t playerCount,
-                                 uint32_t score1, uint32_t score2, uint32_t score3, uint32_t score4)
+                                 uint32_t score1, uint32_t score2, uint32_t score3, uint32_t score4,
+                                 bool isEndlessMode, uint32_t waveReached, float survivalTime)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
       _host(host), _resultType(resultType), _finalScore(finalScore), _currentLevel(currentLevel),
-      _playerCount(playerCount) {
+      _playerCount(playerCount), _isEndlessMode(isEndlessMode), _waveReached(waveReached),
+      _survivalTime(survivalTime) {
     _playerScores[0] = score1;
     _playerScores[1] = score2;
     _playerScores[2] = score3;
@@ -73,34 +75,54 @@ void GameResultScene::onEnter(Registry &registry) {
     std::string title;
     std::string message;
 
-    switch (_resultType) {
-        case GameResultType::Victory:
-            title = "VICTORY!";
-            if (_currentLevel < MAX_LEVEL) {
-                message = "Level " + std::to_string(_currentLevel) + " completed!";
-            } else {
-                message = "Congratulations! You beat the game!";
-            }
-            break;
-        case GameResultType::Defeat:
-            title = "DEFEAT";
-            message = "Game Over. Better luck next time!";
-            break;
-        case GameResultType::Disconnected:
-            title = "DISCONNECTED";
-            message = "Connection to server lost.";
-            break;
+    // Special handling for endless mode game over
+    if (_isEndlessMode) {
+        title = "GAME OVER";
+        int minutes = static_cast<int>(_survivalTime) / 60;
+        int seconds = static_cast<int>(_survivalTime) % 60;
+        message = "Endless Mode - Wave " + std::to_string(_waveReached);
+    } else {
+        switch (_resultType) {
+            case GameResultType::Victory:
+                title = "VICTORY!";
+                if (_currentLevel < MAX_LEVEL) {
+                    message = "Level " + std::to_string(_currentLevel) + " completed!";
+                } else {
+                    message = "Congratulations! You beat the game!";
+                }
+                break;
+            case GameResultType::Defeat:
+                title = "DEFEAT";
+                message = "Game Over. Better luck next time!";
+                break;
+            case GameResultType::Disconnected:
+                title = "DISCONNECTED";
+                message = "Connection to server lost.";
+                break;
+        }
     }
 
-    bool showRanking =
+    bool showRanking = _isEndlessMode ||
         (_resultType == GameResultType::Victory && _currentLevel >= MAX_LEVEL && _playerCount > 1);
 
     if (showRanking) {
-        _titleEntity = EntityFactory::createText(registry, title, centerX(title, 2.0f), 40, 2.0f,
+        _titleEntity = EntityFactory::createText(registry, title, centerX(title, 2.0f), 30, 2.0f,
                                                  SceneType::GameResult);
 
-        EntityFactory::createText(registry, message, centerX(message, 0.8f) + 30.0f, 95, 0.8f,
+        EntityFactory::createText(registry, message, centerX(message, 0.8f) + 30.0f, 75, 0.8f,
                                   SceneType::GameResult);
+
+        // For endless mode, show survival time below the message
+        int statsY = 100;
+        if (_isEndlessMode) {
+            int minutes = static_cast<int>(_survivalTime) / 60;
+            int seconds = static_cast<int>(_survivalTime) % 60;
+            std::string survivalStr = "Survival Time: " + std::to_string(minutes) + "m " +
+                                      std::to_string(seconds) + "s";
+            EntityFactory::createText(registry, survivalStr, centerX(survivalStr, 1.0f) + 20.0f,
+                                      statsY, 1.0f, SceneType::GameResult);
+            statsY += 30;
+        }
 
         struct PlayerRank {
             int index;
@@ -121,13 +143,13 @@ void GameResultScene::onEnter(Registry &registry) {
             }
         }
         std::string rankHeader = "FINAL RANKING";
-        EntityFactory::createText(registry, rankHeader, centerX(rankHeader, 1.5f), 140, 1.5f,
+        EntityFactory::createText(registry, rankHeader, centerX(rankHeader, 1.5f), statsY + 20, 1.5f,
                                   SceneType::GameResult);
         std::string separator = "------------------------";
-        EntityFactory::createText(registry, separator, centerX(separator, 0.8f), 180, 0.8f,
+        EntityFactory::createText(registry, separator, centerX(separator, 0.8f), statsY + 55, 0.8f,
                                   SceneType::GameResult);
-        int yOffset = 210;
-        int rankSpacing = 50;
+        int yOffset = statsY + 85;
+        int rankSpacing = 45;
 
         for (int i = 0; i < _playerCount; ++i) {
             std::string rankLabel;
@@ -312,6 +334,15 @@ void GameResultScene::handleButtonClicks(Registry &registry) {
 
             case BTN_BACK_TO_LOBBY: {
                 std::cout << "Back to Lobby clicked!" << std::endl;
+                const auto *lobby = _lobby.getCurrentLobby();
+                if (lobby) {
+                    std::cout << "[GameResult] Current lobby ID: " << (int)lobby->id << std::endl;
+                } else {
+                    std::cout << "[GameResult] No current lobby, going to main menu instead" << std::endl;
+                    _sceneManager->switchScene(std::make_unique<MainMenuScene>(
+                        _graphical, _lobby, _inputManager, _factory, _host));
+                    return;
+                }
                 _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(
                     _graphical, _lobby, _inputManager, _factory, _host, _lobby.getPlayerName()));
                 return;

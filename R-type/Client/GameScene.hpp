@@ -45,12 +45,18 @@ class GameScene : public IScene {
     void onEntityDestroy(uint32_t entityId);
     void onScoreUpdate(uint32_t playerId, int32_t score);
     void onGameEnd(bool victory, int32_t finalScore, uint8_t playerCount, uint32_t score1,
-                   uint32_t score2, uint32_t score3, uint32_t score4);
+                   uint32_t score2, uint32_t score3, uint32_t score4,
+                   bool isEndlessMode, uint32_t waveReached, float survivalTime);
     void onDisconnect();
     void onLevelTransition(uint8_t completedLevel, uint8_t nextLevel, uint32_t score1,
                            uint32_t score2, uint32_t score3, uint32_t score4);
     void onReadyStatus(uint8_t playerCount, uint8_t readyCount, bool p1, bool p2, bool p3, bool p4);
+    void onRespawnCountdown(float timeRemaining, float totalTime);
+    void onEndlessInfo(uint32_t waveNumber, float survivalTime, float difficultyMultiplier, bool bossActive);
     void handleTransitionInput();
+    void renderRespawnOverlay();
+    void handlePauseMenu();
+    void renderPauseMenu();
 
     graphical_rtype::GraphicalLibrary &_graphical;
     LobbyClient &_lobby;
@@ -89,6 +95,26 @@ class GameScene : public IScene {
     uint8_t _totalPlayerCount = 0;
     bool _playerReadyStates[4] = {false, false, false, false};
     int _selectedOption = 0; // 0 = Continue, 1 = Leave
+
+    // Respawn countdown (endless mode)
+    bool _isDead = false;
+    float _respawnTimeRemaining = 0.0f;
+    float _respawnTotalTime = 0.0f;
+
+    // Endless mode info
+    uint32_t _endlessWaveNumber = 0;
+    float _endlessSurvivalTime = 0.0f;
+    float _endlessDifficulty = 1.0f;
+    bool _endlessBossActive = false;
+
+    // Game end data for endless mode
+    bool _isEndlessMode = false;
+    uint32_t _finalWaveReached = 0;
+    float _finalSurvivalTime = 0.0f;
+
+    // Pause menu
+    bool _showPauseMenu = false;
+    int _pauseMenuSelection = 0; // 0 = Resume, 1 = Quit
 };
 } // namespace scene
 } // namespace ecs
