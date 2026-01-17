@@ -51,12 +51,15 @@ class GameClient : public network::AsioClient {
     using EntityDestroyCallback = std::function<void(uint32_t)>;
     using ScoreUpdateCallback = std::function<void(uint32_t, int32_t)>;
     using GameEndCallback =
-        std::function<void(bool, int32_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t)>;
+        std::function<void(bool, int32_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t,
+                           bool, uint32_t, float)>; // Added: isEndless, waveReached, survivalTime
     using DisconnectCallback = std::function<void()>;
     using LevelTransitionCallback =
         std::function<void(uint8_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t)>;
     using ReadyStatusCallback = std::function<void(uint8_t, uint8_t, bool, bool, bool, bool)>;
     using GameStartCallback = std::function<void(uint8_t)>;
+    using RespawnCountdownCallback = std::function<void(float, float)>;
+    using EndlessInfoCallback = std::function<void(uint32_t, float, float, bool)>;
 
     void onEntitySpawn(EntitySpawnCallback cb) { _onEntitySpawn = cb; }
     void onEntityDestroy(EntityDestroyCallback cb) { _onEntityDestroy = cb; }
@@ -66,6 +69,8 @@ class GameClient : public network::AsioClient {
     void onLevelTransition(LevelTransitionCallback cb) { _onLevelTransition = cb; }
     void onReadyStatus(ReadyStatusCallback cb) { _onReadyStatus = cb; }
     void onGameStart(GameStartCallback cb) { _onGameStart = cb; }
+    void onRespawnCountdown(RespawnCountdownCallback cb) { _onRespawnCountdown = cb; }
+    void onEndlessInfo(EndlessInfoCallback cb) { _onEndlessInfo = cb; }
 
     void sendReady(bool ready);
     void sendLeave();
@@ -91,6 +96,8 @@ class GameClient : public network::AsioClient {
     void handleLevelTransition(network::Packet packet);
     void handleReadyStatus(network::Packet packet);
     void handleGameStart(network::Packet packet);
+    void handleRespawnCountdown(network::Packet packet);
+    void handleEndlessInfo(network::Packet packet);
 
     void sendInput();
 
@@ -107,6 +114,7 @@ class GameClient : public network::AsioClient {
     std::shared_ptr<ecs::system::Extrapolation> _extrapolation;
 
     std::unordered_map<uint32_t, size_t> _networkToEntity;
+    std::unordered_map<uint32_t, network::payload::EntityType> _networkToType;
 
     uint32_t _myNetworkId = 0;
 
@@ -130,6 +138,8 @@ class GameClient : public network::AsioClient {
     LevelTransitionCallback _onLevelTransition;
     ReadyStatusCallback _onReadyStatus;
     GameStartCallback _onGameStart;
+    RespawnCountdownCallback _onRespawnCountdown;
+    EndlessInfoCallback _onEndlessInfo;
 };
 
 #endif

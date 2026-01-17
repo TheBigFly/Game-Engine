@@ -123,6 +123,12 @@ void GameClient::onUdpReceive(const network::Packet &packet) {
         case network::PacketType::GAME_START:
             handleGameStart(pkt);
             break;
+        case network::PacketType::RESPAWN_COUNTDOWN:
+            handleRespawnCountdown(pkt);
+            break;
+        case network::PacketType::ENDLESS_INFO:
+            handleEndlessInfo(pkt);
+            break;
         default:
             break;
     }
@@ -180,6 +186,7 @@ void GameClient::handleEntityDestroy(network::Packet packet) {
                   << std::endl;
         _registry.kill_entity(entity);
         _networkToEntity.erase(data.entityId);
+        _networkToType.erase(data.entityId);
     }
 
     if (_onEntityDestroy) {
@@ -233,8 +240,26 @@ void GameClient::handleEntityHealth(network::Packet packet) {
     auto &healths = _registry.get_components<ecs::component::Health>();
 
     if (entity < healths.size() && healths[entity].has_value()) {
+        int32_t oldHealth = healths[entity]->current;
         healths[entity]->current = data.currentHealth;
         healths[entity]->max = data.maxHealth;
+
+        // Check if this is the final boss and switch to low HP sprite
+        auto typeIt = _networkToType.find(data.entityId);
+        if (typeIt != _networkToType.end() &&
+            typeIt->second == network::payload::EntityType::ENEMY_BOSS_FINAL) {
+            float healthPercent = static_cast<float>(data.currentHealth) / static_cast<float>(data.maxHealth);
+            float oldHealthPercent = static_cast<float>(oldHealth) / static_cast<float>(data.maxHealth);
+
+            // Switch to low HP sprite when health drops below 30%
+            if (healthPercent <= 0.30f && oldHealthPercent > 0.30f) {
+                auto &drawables = _registry.get_components<ecs::component::Drawable>();
+                if (entity < drawables.size() && drawables[entity].has_value()) {
+                    drawables[entity] = _generator.Generate_FinalBossEnnemyLowHP();
+                    std::cout << "[GameClient] Boss switched to low HP sprite!" << std::endl;
+                }
+            }
+        }
     }
 }
 
@@ -256,10 +281,15 @@ void GameClient::handleGameEnd(network::Packet packet) {
     std::cout << "[Client] Game ended! Victory: " << (data.victory ? "YES" : "NO") << std::endl;
     std::cout << "[Client] Scores - P1: " << data.player1Score << ", P2: " << data.player2Score
               << ", P3: " << data.player3Score << ", P4: " << data.player4Score << std::endl;
+    if (data.isEndlessMode) {
+        std::cout << "[Client] Endless Mode - Wave: " << data.waveReached
+                  << ", Survival Time: " << data.survivalTime << "s" << std::endl;
+    }
 
     if (_onGameEnd) {
         _onGameEnd(data.victory, data.finalScore, data.playerCount, data.player1Score,
-                   data.player2Score, data.player3Score, data.player4Score);
+                   data.player2Score, data.player3Score, data.player4Score,
+                   data.isEndlessMode, data.waveReached, data.survivalTime);
     }
 }
 
@@ -343,7 +373,8 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
     bool needsInterpolation = (data.type != network::payload::EntityType::PLAYER_MISSILE &&
                                data.type != network::payload::EntityType::PLAYER_LASER &&
                                data.type != network::payload::EntityType::ENEMY_LASER &&
-                               data.type != network::payload::EntityType::ENEMY_MISSILE);
+                               data.type != network::payload::EntityType::ENEMY_MISSILE &&
+                               data.type != network::payload::EntityType::ENEMY_MISSILE_HEAVY);
     if (needsInterpolation) {
         _registry.add_component(entity, ecs::component::TargetPosition{data.x, data.y});
     }
@@ -389,12 +420,21 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
             _registry.add_component(
                 entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
             break;
+        case network::payload::EntityType::ENEMY_MISSILE_HEAVY:
+            _registry.add_component(entity, _generator.Generate_EnemyMissileHeavy());
+            _registry.add_component(
+                entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
+            break;
         case network::payload::EntityType::ENEMY_BASIC:
             _registry.add_component(entity, _generator.Generate_BasicEnnemy());
             _registry.add_component(entity, ecs::component::Sound{});
             break;
         case network::payload::EntityType::ENEMY_BOSS:
             _registry.add_component(entity, _generator.Generate_BossEnnemy());
+            _registry.add_component(entity, ecs::component::Sound{});
+            break;
+        case network::payload::EntityType::ENEMY_BOSS_FINAL:
+            _registry.add_component(entity, _generator.Generate_FinalBossEnnemy());
             _registry.add_component(entity, ecs::component::Sound{});
             break;
         case network::payload::EntityType::ENEMY_TANK:
@@ -439,6 +479,7 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
               << data.y << ") with sprite: " << sprite << std::endl;
 
     _networkToEntity[data.entityId] = entity;
+    _networkToType[data.entityId] = data.type;
 
     return entity;
 }
@@ -453,6 +494,8 @@ std::string GameClient::getSpriteForType(network::payload::EntityType type) cons
             return "enemy.png";
         case network::payload::EntityType::ENEMY_BOSS:
             return "boss.png";
+        case network::payload::EntityType::ENEMY_BOSS_FINAL:
+            return "mothership.png";
         case network::payload::EntityType::ENEMY_FAST:
             return "fast_enemy.png";
         case network::payload::EntityType::ENEMY_TANK:
@@ -524,5 +567,23 @@ void GameClient::handleGameStart(network::Packet packet) {
 
     if (_onGameStart) {
         _onGameStart(data.levelId);
+    }
+}
+
+void GameClient::handleRespawnCountdown(network::Packet packet) {
+    network::payload::RespawnCountdown data;
+    packet >> data;
+
+    if (_onRespawnCountdown) {
+        _onRespawnCountdown(data.timeRemaining, data.totalTime);
+    }
+}
+
+void GameClient::handleEndlessInfo(network::Packet packet) {
+    network::payload::EndlessInfo data;
+    packet >> data;
+
+    if (_onEndlessInfo) {
+        _onEndlessInfo(data.waveNumber, data.survivalTime, data.difficultyMultiplier, data.bossActive);
     }
 }
