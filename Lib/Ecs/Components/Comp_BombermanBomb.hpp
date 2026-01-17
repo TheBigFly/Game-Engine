@@ -8,13 +8,16 @@
 #ifndef COMP_BOMBERMAN_BOMB_HPP
 #define COMP_BOMBERMAN_BOMB_HPP
 
+#include <cstdint>
+
 namespace ecs {
 namespace component {
 
 struct BombermanBomb {
     bool exploded;
+    uint8_t range;  // Explosion range (set from player's bombRange at spawn)
 
-    BombermanBomb() : exploded(false) {}
+    BombermanBomb(uint8_t r = 1) : exploded(false), range(r) {}
 };
 
 } // namespace component
