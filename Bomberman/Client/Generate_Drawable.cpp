@@ -87,12 +87,13 @@ ecs::component::Drawable Generate_Drawable::Generate_Bomb(int cellsize) {
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
-    int rect_width = 16;
-    int left_corner_width = 306;
+    int rect_width = 17;
+    int left_corner_width = 272;
     int left_corner_height = 102;
     float scale = -1.0f;
+    int nb_sprites = 3;
     ecs::component::Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
-                  left_corner_height, scale);
+                  left_corner_height, scale, nb_sprites);
 
     return draw;
 }
@@ -200,14 +201,14 @@ ecs::component::Drawable Generate_Drawable::Generate_Floor(int cellsize) {
 
 // Powerups - render above walls, below bombs (layer 3)
 ecs::component::Drawable Generate_Drawable::Generate_PowerupBomb(int cellsize) {
-    std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
+    std::string texture_path = "Bomberman/Client/Assets/sprites/POW.png";
     int layer = 3;
     int width = cellsize;
     int height = cellsize;
-    int rect_height = 16;
-    int rect_width = 16;
-    int left_corner_width = 272;
-    int left_corner_height = 102;
+    int rect_height = 862;
+    int rect_width = 862;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
     float scale = -1.0f;
     ecs::component::Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale);
@@ -232,14 +233,14 @@ ecs::component::Drawable Generate_Drawable::Generate_PowerupFlame(int cellsize) 
 }
 
 ecs::component::Drawable Generate_Drawable::Generate_PowerupSpeed(int cellsize) {
-    std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
+    std::string texture_path = "Bomberman/Client/Assets/sprites/powerup_dash.png";
     int layer = 3;
     int width = cellsize;
     int height = cellsize;
-    int rect_height = 16;
-    int rect_width = 16;
-    int left_corner_width = 391;
-    int left_corner_height = 170;
+    int rect_height = 159;
+    int rect_width = 159;
+    int left_corner_width = 0;
+    int left_corner_height = 0;
     float scale = -1.0f;
     ecs::component::Drawable draw(texture_path, layer, width, height, rect_height, rect_width, left_corner_width,
                   left_corner_height, scale);

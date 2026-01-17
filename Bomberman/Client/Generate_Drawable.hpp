@@ -39,6 +39,8 @@ class Generate_Drawable {
     ecs::component::Drawable Generate_PowerupBomb(int cellsize);
     ecs::component::Drawable Generate_PowerupFlame(int cellsize);
     ecs::component::Drawable Generate_PowerupSpeed(int cellsize);
+
+    ecs::component::Drawable Generate_hud_heart(int hud_size);
 };
 
 } // namespace bomberman
