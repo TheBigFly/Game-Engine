@@ -40,6 +40,16 @@ enum class PowerupType : uint8_t {
     EXTRA_BOMB = 0,
 };
 
+enum class EntityType : uint8_t {
+    PLAYER = 0,
+    BOMB = 1,
+    EXPLOSION = 2,
+    WALL_INDESTRUCTIBLE = 3,
+    WALL_DESTRUCTIBLE = 4,
+    POWERUP = 5,
+    FLOOR = 6,
+};
+
 #pragma pack(push, 1)
 
 struct Connect {
