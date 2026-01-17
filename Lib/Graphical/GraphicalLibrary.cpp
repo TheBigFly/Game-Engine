@@ -116,9 +116,17 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
                                   int height, int rect_height, int rect_width,
                                   int left_corner_widht, int left_corner_height, float scale,
                                   int nb_sprites, int current_sprite, float text_scale) {
-    DrawableTextures texture(sprite);
+    auto &cache = this->impl->textureCache;
+    if (cache.find(sprite) == cache.end()) {
+        sf::Texture tex;
+        if (!tex.loadFromFile(sprite)) {
+            std::cerr << "Failed to load texture: " << sprite << std::endl;
+            return;
+        }
+        cache[sprite] = std::move(tex);
+    }
 
-    sf::Sprite sprite_from_texture(texture.get_texture());
+    sf::Sprite sprite_from_texture(cache[sprite]);
 
     sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
     sprite_from_texture.setTextureRect(sf::IntRect(
@@ -149,14 +157,6 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
         float scaleY = height / rect_height;
         sprite_from_texture.setScale(sf::Vector2f(scaleX, scaleY));
         this->impl->display_window.draw(sprite_from_texture);
-        sf::RectangleShape hitbox;
-        hitbox.setPosition(sf::Vector2f(pos_x, pos_y));
-        hitbox.setSize(sf::Vector2f(rect_width, rect_height));
-        hitbox.setScale(sf::Vector2f(scaleX, scaleY));
-        hitbox.setFillColor(sf::Color::Transparent);
-        hitbox.setOutlineThickness(1.f);
-        hitbox.setOutlineColor(sf::Color::Red);
-        this->impl->display_window.draw(hitbox);
         return;
     }
     float targetW = 800.0 * scale;
@@ -166,14 +166,6 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
     float the_scale = scaleX;
     sprite_from_texture.setScale(sf::Vector2f(the_scale, the_scale));
     this->impl->display_window.draw(sprite_from_texture);
-    sf::RectangleShape hitbox;
-    hitbox.setPosition(sf::Vector2f(pos_x, pos_y));
-    hitbox.setSize(sf::Vector2f(rect_width, rect_height));
-    hitbox.setScale(sf::Vector2f(the_scale, the_scale));
-    hitbox.setFillColor(sf::Color::Transparent);
-    hitbox.setOutlineThickness(1.f);
-    hitbox.setOutlineColor(sf::Color::Red);
-    this->impl->display_window.draw(hitbox);
 }
 
 void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, float scale, int r,

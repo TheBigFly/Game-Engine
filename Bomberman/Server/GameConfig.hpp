@@ -25,7 +25,7 @@ constexpr uint32_t TICK_RATE = 60;
 constexpr float TICK_INTERVAL = 1.0f / TICK_RATE;
 constexpr uint16_t GAME_DURATION_SECONDS = 180;     // 3 minutes
 constexpr float GRACE_PERIOD = 2.0f;                // No win check at start
-constexpr float GAME_STATE_UPDATE_INTERVAL = 1.0f;  // Broadcast game state every 1s
+constexpr float GAME_STATE_UPDATE_INTERVAL = 0.05f;  // Broadcast game state every 1s
 
 // Player Configuration
 constexpr uint8_t MAX_PLAYERS = 4;
