@@ -39,6 +39,8 @@ BombermanGameScene::BombermanGameScene(graphical_rtype::GraphicalLibrary &graphi
     _inputManager.trackKey(Key::Left);
     _inputManager.trackKey(Key::Down);
     _inputManager.trackKey(Key::Right);
+    _inputManager.trackKey(Key::LShift);
+    _inputManager.trackKey(Key::RShift);
 
     _gameClient = std::make_unique<BombermanGameClient>();
     _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
@@ -173,6 +175,9 @@ void BombermanGameScene::handleInput() {
 
     // Bomb press - client accumulates this until it's sent
     _currentInput.placeBomb = _inputManager.isKeyJustPressed(Key::Space);
+
+    // Dash - hold Shift while moving to dash
+    _currentInput.dash = _inputManager.isKeyHeld(Key::LShift) || _inputManager.isKeyHeld(Key::RShift);
 }
 
 void BombermanGameScene::render(Registry &registry) {
