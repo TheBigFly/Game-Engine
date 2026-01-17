@@ -18,27 +18,27 @@ class Generate_Drawable {
     ~Generate_Drawable() = default;
 
     // Players
-    ecs::component::Drawable Generate_Player1();
-    ecs::component::Drawable Generate_Player2();
-    ecs::component::Drawable Generate_Player3();
-    ecs::component::Drawable Generate_Player4();
+    ecs::component::Drawable Generate_Player1(int cellsize);
+    ecs::component::Drawable Generate_Player2(int cellsize);
+    ecs::component::Drawable Generate_Player3(int cellsize);
+    ecs::component::Drawable Generate_Player4(int cellsize);
 
     // Game elements
-    ecs::component::Drawable Generate_Bomb();
-    ecs::component::Drawable Generate_Explosion();
-    ecs::component::Drawable Generate_ExplosionCenter();
-    ecs::component::Drawable Generate_ExplosionHorizontal();
-    ecs::component::Drawable Generate_ExplosionVertical();
+    ecs::component::Drawable Generate_Bomb(int cellsize);
+    ecs::component::Drawable Generate_Explosion(int cellsize);
+    ecs::component::Drawable Generate_ExplosionCenter(int cellsize);
+    ecs::component::Drawable Generate_ExplosionHorizontal(int cellsize);
+    ecs::component::Drawable Generate_ExplosionVertical(int cellsize);
 
     // Walls
-    ecs::component::Drawable Generate_WallIndestructible();
-    ecs::component::Drawable Generate_WallDestructible();
-    ecs::component::Drawable Generate_Floor();
+    ecs::component::Drawable Generate_WallIndestructible(int cellsize);
+    ecs::component::Drawable Generate_WallDestructible(int cellsize);
+    ecs::component::Drawable Generate_Floor(int cellsize);
 
     // Powerups
-    ecs::component::Drawable Generate_PowerupBomb();
-    ecs::component::Drawable Generate_PowerupFlame();
-    ecs::component::Drawable Generate_PowerupSpeed();
+    ecs::component::Drawable Generate_PowerupBomb(int cellsize);
+    ecs::component::Drawable Generate_PowerupFlame(int cellsize);
+    ecs::component::Drawable Generate_PowerupSpeed(int cellsize);
 };
 
 } // namespace bomberman
