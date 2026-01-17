@@ -1,8 +1,8 @@
 #include "../../Lib/Ecs/Components/Comp_Lifetime.hpp"
 #include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Server/Systems/ServerContext.hpp"
-#include "../../Server/Systems/Sys_ServerLifetime.hpp"
+#include "../../R-type/Server/Systems/ServerContext.hpp"
+#include "../../R-type/Server/Systems/Sys_ServerLifetime.hpp"
 #include <gtest/gtest.h>
 
 class ServerLifetimeTest : public ::testing::Test {

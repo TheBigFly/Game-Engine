@@ -2,8 +2,8 @@
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Server/Systems/ServerContext.hpp"
-#include "../../Server/Systems/Sys_NetworkSync.hpp"
+#include "../../R-type/Server/Systems/ServerContext.hpp"
+#include "../../R-type/Server/Systems/Sys_NetworkSync.hpp"
 #include <gtest/gtest.h>
 #include <vector>
 

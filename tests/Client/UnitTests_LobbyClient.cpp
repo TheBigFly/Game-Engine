@@ -1,6 +1,6 @@
-#include "../../Client/LobbyClient.hpp"
 #include "../../Lib/Network/Interface/INetworkFactory.hpp"
 #include "../../Lib/Network/Protocol/LobbyTypes.hpp"
+#include "../../R-type/Client/LobbyClient.hpp"
 #include <gtest/gtest.h>
 
 class MockNetworkFactory : public network::INetworkFactory {

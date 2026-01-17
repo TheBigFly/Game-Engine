@@ -1,6 +1,3 @@
-#include "../../Client/InputManager.hpp"
-#include "../../Client/MainMenuScene.hpp"
-#include "../../Client/SceneManager.hpp"
 #include "../../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
@@ -8,6 +5,9 @@
 #include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
 #include "../../Lib/Ecs/Components/Comp_Text.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../../R-type/Client/InputManager.hpp"
+#include "../../R-type/Client/MainMenuScene.hpp"
+#include "../../R-type/Client/SceneManager.hpp"
 #include <gtest/gtest.h>
 
 using namespace ecs;

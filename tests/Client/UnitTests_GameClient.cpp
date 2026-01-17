@@ -7,9 +7,9 @@ class io_context {};
 } // namespace asio
 } // namespace boost
 
-#include "../../Client/GameClient.hpp"
 #include "../../Lib/Network/Interface/INetworkFactory.hpp"
 #include "../../Lib/Network/Protocol/PacketBuilder.hpp"
+#include "../../R-type/Client/GameClient.hpp"
 
 class MockNetworkFactoryGC : public network::INetworkFactory {
   public:
@@ -80,7 +80,7 @@ TEST_F(GameClientTest, ScoreAndGameEnd) {
     auto scorePkt = network::PacketBuilder::scoreUpdate(1, 500);
     client.simulateReceive(scorePkt);
 
-    auto endPkt = network::PacketBuilder::gameEnd(true, 1000);
+    auto endPkt = network::PacketBuilder::gameEnd(true, 1000, 0, 1, 1000, 0, 0, 0);
     client.simulateReceive(endPkt);
 
     SUCCEED();

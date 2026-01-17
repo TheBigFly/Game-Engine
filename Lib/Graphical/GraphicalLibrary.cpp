@@ -20,6 +20,7 @@
 #include <SFML/Window/VideoMode.hpp>
 
 #include "DrawableTextures.hpp"
+#include "GameSettings.hpp"
 #include "GraphicalLibrary.hpp"
 
 namespace graphical_rtype {
@@ -80,10 +81,10 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title) {
     }
 
     this->impl->display_window.create(sf::VideoMode(sf::Vector2u(width, height)), title);
-    if (!this->impl->Shootbuffer.loadFromFile("Client/Assets/sounds/shoot.wav")) {
+    if (!this->impl->Shootbuffer.loadFromFile("R-type/Client/Assets/sounds/shoot.wav")) {
         std::cerr << "Erreur : impossible de charger shoot.wav\n";
     }
-    if (!this->impl->keypress.loadFromFile("Client/Assets/sounds/Button_sound.wav")) {
+    if (!this->impl->keypress.loadFromFile("R-type/Client/Assets/sounds/Button_sound.wav")) {
         std::cerr << "Erreur : impossible de charger Button_sound.wav\n";
     }
     this->impl->view.setSize(sf::Vector2f(800.f, 600.f));
@@ -100,6 +101,14 @@ void GraphicalLibrary::drawSprite(DrawableTextures texture, float pos_x, float p
 
     sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
 
+    // Apply colorblind filter
+    auto mode = GameSettings::getInstance().getColorblindMode();
+    if (mode != ColorblindMode::NONE) {
+        int r = 255, g = 255, b = 255;
+        GameSettings::getInstance().adjustColor(r, g, b);
+        sprite_from_texture.setColor(sf::Color(r, g, b));
+    }
+
     this->impl->display_window.draw(sprite_from_texture);
 }
 
@@ -107,14 +116,30 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
                                   int height, int rect_height, int rect_width,
                                   int left_corner_widht, int left_corner_height, float scale,
                                   int nb_sprites, int current_sprite, float text_scale) {
-    DrawableTextures texture(sprite);
+    auto &cache = this->impl->textureCache;
+    if (cache.find(sprite) == cache.end()) {
+        sf::Texture tex;
+        if (!tex.loadFromFile(sprite)) {
+            std::cerr << "Failed to load texture: " << sprite << std::endl;
+            return;
+        }
+        cache[sprite] = std::move(tex);
+    }
 
-    sf::Sprite sprite_from_texture(texture.get_texture());
+    sf::Sprite sprite_from_texture(cache[sprite]);
 
     sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
     sprite_from_texture.setTextureRect(sf::IntRect(
         sf::Vector2i(left_corner_widht + (rect_width * (current_sprite - 1)), left_corner_height),
         sf::Vector2i(rect_width, rect_height)));
+
+    // Apply colorblind filter
+    auto mode = GameSettings::getInstance().getColorblindMode();
+    if (mode != ColorblindMode::NONE) {
+        int r = 255, g = 255, b = 255;
+        GameSettings::getInstance().adjustColor(r, g, b);
+        sprite_from_texture.setColor(sf::Color(r, g, b));
+    }
 
     sf::Vector2u win = this->impl->display_window.getSize();
 
@@ -165,6 +190,9 @@ void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, floa
         return;
     }
 
+    // Apply colorblind adjustment
+    GameSettings::getInstance().adjustColor(r, g, b);
+
     sf::Text drawtext(this->impl->font, text);
 
     drawtext.setCharacterSize(static_cast<unsigned int>(24 * scale));
@@ -177,11 +205,12 @@ void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, floa
 }
 
 std::pair<int, int> GraphicalLibrary::getMousePosition() {
-    sf::Vector2i mouse_position = sf::Mouse::getPosition(this->impl->display_window);
-    std::pair<int, int> position;
-    position.first = mouse_position.x;
-    position.second = mouse_position.y;
-    return position;
+    sf::Vector2i pixelPos = sf::Mouse::getPosition(this->impl->display_window);
+    if (!this->impl->display_window.isOpen()) {
+        return {pixelPos.x, pixelPos.y};
+    }
+    sf::Vector2f worldPos = this->impl->display_window.mapPixelToCoords(pixelPos);
+    return {static_cast<int>(worldPos.x), static_cast<int>(worldPos.y)};
 }
 
 bool GraphicalLibrary::isBeingPressed(int key) {
@@ -276,6 +305,14 @@ void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_
     sf::Sprite sprite(tex);
     sprite.setPosition(sf::Vector2f(pos_x, pos_y));
 
+    // Apply colorblind filter
+    auto mode = GameSettings::getInstance().getColorblindMode();
+    if (mode != ColorblindMode::NONE) {
+        int r = 255, g = 255, b = 255;
+        GameSettings::getInstance().adjustColor(r, g, b);
+        sprite.setColor(sf::Color(r, g, b));
+    }
+
     sf::Vector2u winSize = this->impl->display_window.getSize();
     sf::Vector2u texSize = tex.getSize();
 
@@ -289,6 +326,14 @@ void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_
 std::pair<int, int> GraphicalLibrary::getWindowSize() const {
     sf::Vector2u size = this->impl->display_window.getSize();
     return {static_cast<int>(size.x), static_cast<int>(size.y)};
+}
+
+void GraphicalLibrary::drawRectangle(float x, float y, float width, float height, int r, int g,
+                                     int b, int a) {
+    sf::RectangleShape rect(sf::Vector2f(width, height));
+    rect.setPosition(sf::Vector2f(x, y));
+    rect.setFillColor(sf::Color(r, g, b, a));
+    this->impl->display_window.draw(rect);
 }
 
 } // namespace graphical_rtype

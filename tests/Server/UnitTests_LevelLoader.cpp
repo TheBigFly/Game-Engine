@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
-#include "../../Server/Game/LevelLoader.hpp"
-#include "../../Server/Game/LevelData.hpp"
+#include "../../R-type/Server/Game/LevelLoader.hpp"
+#include "../../R-type/Server/Game/LevelData.hpp"
 
 class LevelLoaderTest : public ::testing::Test {
 protected:

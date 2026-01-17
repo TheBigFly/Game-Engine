@@ -26,32 +26,9 @@ endif()
 find_package(asio CONFIG REQUIRED)
 find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System Audio Network)
 
-add_subdirectory(Server)
-add_subdirectory(Client)
 add_subdirectory(Lib)
 
-set(SOURCES Client/Main.cpp)
-add_executable(${PROJECT_NAME} ${SOURCES})
-
-target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    RTypeECS SFML::Graphics SFML::Window SFML::System SFML::Audio SFML::Network
-    InterfaceLib ProtocolLib RTypeNetworkLib ClientLib asio::asio RTypeLib
-)
-
-if(WIN32)
-    set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/bin")
-    set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/bin")
-    file(GLOB DLLS_REL "${DIR_RELEASE}/*.dll")
-    file(GLOB DLLS_DBG "${DIR_DEBUG}/*.dll")
-    foreach(DLL ${DLLS_REL} ${DLLS_DBG})
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:${PROJECT_NAME}>
-            COMMENT "Copie DLL Main: ${DLL}"
-        )
-    endforeach()
-endif()
+add_subdirectory(R-type)
 
 if(UNIX)
     set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/lib")
@@ -59,10 +36,6 @@ if(UNIX)
     file(GLOB LIBS_REL "${DIR_RELEASE}/*.so*" "${DIR_RELEASE}/*.dylib")
     file(GLOB LIBS_DBG "${DIR_DEBUG}/*.so*"   "${DIR_DEBUG}/*.dylib")
     foreach(LIB ${LIBS_REL} ${LIBS_DBG})
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIB}" $<TARGET_FILE_DIR:${PROJECT_NAME}>
-            COMMENT "Copie Lib Unix Main: ${LIB}"
-        )
     endforeach()
 endif()
 
@@ -86,16 +59,14 @@ if(ENABLE_COVERAGE)
         COMMENT "Installation de gcovr..."
     )
 
-add_custom_target(coverage
+    add_custom_target(coverage
         COMMAND ${Python3_EXECUTABLE} -m gcovr 
             -r ${CMAKE_SOURCE_DIR} 
             --html-details -o coverage.html 
-            
             -e "tests/"
             -e "build/"
             -e "build_tests/"
             -e ".git/"
-            
             -e ".*vcpkg.*"
             -e ".*_deps.*"
             -e ".*CompilerId.*"

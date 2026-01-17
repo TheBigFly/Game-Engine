@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "../../Server/LobbyManager.hpp"
+#include "../../R-type/Server/LobbyManager.hpp"
 
 TEST(LobbyManagerTest, Instantiation) {
     server::LobbyManager lobbyManager;

@@ -1,10 +1,10 @@
 #include <gtest/gtest.h>
 #include <cmath>
 #include <vector>
-#include "../../Server/Game/Behaviors/ZigzagBehavior.hpp"
-#include "../../Server/Game/Behaviors/ShooterBehavior.hpp"
-#include "../../Server/Game/Behaviors/BossBehavior.hpp"
-#include "../../Server/Game/Behaviors/LinearBehavior.hpp"
+#include "../../R-type/Server/Game/Behaviors/ZigzagBehavior.hpp"
+#include "../../R-type/Server/Game/Behaviors/ShooterBehavior.hpp"
+#include "../../R-type/Server/Game/Behaviors/BossBehavior.hpp"
+#include "../../R-type/Server/Game/Behaviors/LinearBehavior.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"

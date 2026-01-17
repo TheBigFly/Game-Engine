@@ -1,6 +1,6 @@
 #include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Server/Systems/ServerContext.hpp"
-#include "../../Server/Systems/Sys_GameRules.hpp"
+#include "../../R-type/Server/Systems/ServerContext.hpp"
+#include "../../R-type/Server/Systems/Sys_GameRules.hpp"
 #include <gtest/gtest.h>
 #include <unordered_map>
 

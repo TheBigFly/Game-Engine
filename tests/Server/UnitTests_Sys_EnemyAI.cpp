@@ -3,10 +3,10 @@
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Server/Game/Behaviors/BehaviorRegistry.hpp"
-#include "../../Server/Game/EnemyConfig.hpp"
-#include "../../Server/Systems/ServerContext.hpp"
-#include "../../Server/Systems/Sys_EnemyAI.hpp"
+#include "../../R-type/Server/Game/Behaviors/BehaviorRegistry.hpp"
+#include "../../R-type/Server/Game/EnemyConfig.hpp"
+#include "../../R-type/Server/Systems/ServerContext.hpp"
+#include "../../R-type/Server/Systems/Sys_EnemyAI.hpp"
 #include <gtest/gtest.h>
 
 class EnemyAITest : public ::testing::Test {
