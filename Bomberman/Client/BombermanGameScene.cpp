@@ -164,6 +164,14 @@ void BombermanGameScene::handleInput() {
     _currentInput.down = _inputManager.isKeyHeld('S') || _inputManager.isKeyHeld(Key::Down);
     _currentInput.left = _inputManager.isKeyHeld('A') || _inputManager.isKeyHeld(Key::Left);
     _currentInput.right = _inputManager.isKeyHeld('D') || _inputManager.isKeyHeld(Key::Right);
+
+    // Prioritize vertical over horizontal to prevent diagonal movement
+    if (_currentInput.up || _currentInput.down) {
+        _currentInput.left = false;
+        _currentInput.right = false;
+    }
+
+    // Bomb press - client accumulates this until it's sent
     _currentInput.placeBomb = _inputManager.isKeyJustPressed(Key::Space);
 }
 

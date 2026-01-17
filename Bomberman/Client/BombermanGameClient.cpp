@@ -60,7 +60,12 @@ void BombermanGameClient::update(float deltaTime) {
 }
 
 void BombermanGameClient::setInput(const BombermanInputState &input) {
+    // Accumulate bomb press - don't overwrite if already true (prevents losing presses between sends)
+    bool bombWasRequested = _input.placeBomb;
     _input = input;
+    if (bombWasRequested && !_input.placeBomb) {
+        _input.placeBomb = true;  // Keep the bomb request until it's sent
+    }
 }
 
 void BombermanGameClient::sendInput() {
@@ -92,6 +97,8 @@ void BombermanGameClient::sendInput() {
     this->send(packet);
 
     _lastSentInput = _input;
+    // Reset bomb after sending to prevent duplicate sends
+    _input.placeBomb = false;
     _lastSentInput.placeBomb = false;
 }
 

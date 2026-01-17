@@ -80,10 +80,10 @@ ecs::component::Drawable Generate_Drawable::Generate_Player4(int cellsize) {
     return draw;
 }
 
-// Game elements
+// Game elements - Bombs render above walls (layer 4)
 ecs::component::Drawable Generate_Drawable::Generate_Bomb(int cellsize) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
-    int layer = 8;
+    int layer = 4;
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
@@ -103,7 +103,7 @@ ecs::component::Drawable Generate_Drawable::Generate_Explosion(int cellsize) {
 
 ecs::component::Drawable Generate_Drawable::Generate_ExplosionCenter(int cellsize) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
-    int layer = 8;
+    int layer = 5;
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
@@ -119,7 +119,7 @@ ecs::component::Drawable Generate_Drawable::Generate_ExplosionCenter(int cellsiz
 
 ecs::component::Drawable Generate_Drawable::Generate_ExplosionHorizontal(int cellsize) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
-    int layer = 8;
+    int layer = 5;
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
@@ -135,7 +135,7 @@ ecs::component::Drawable Generate_Drawable::Generate_ExplosionHorizontal(int cel
 
 ecs::component::Drawable Generate_Drawable::Generate_ExplosionVertical(int cellsize) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
-    int layer = 8;
+    int layer = 5;
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
@@ -149,10 +149,10 @@ ecs::component::Drawable Generate_Drawable::Generate_ExplosionVertical(int cells
     return draw;
 }
 
-// Walls
+// Walls - render below bombs (layer 2)
 ecs::component::Drawable Generate_Drawable::Generate_WallIndestructible(int cellsize) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
-    int layer = 8;
+    int layer = 2;
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
@@ -168,7 +168,7 @@ ecs::component::Drawable Generate_Drawable::Generate_WallIndestructible(int cell
 
 ecs::component::Drawable Generate_Drawable::Generate_WallDestructible(int cellsize) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
-    int layer = 8;
+    int layer = 2;
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
@@ -184,7 +184,7 @@ ecs::component::Drawable Generate_Drawable::Generate_WallDestructible(int cellsi
 
 ecs::component::Drawable Generate_Drawable::Generate_Floor(int cellsize) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
-    int layer = 8;
+    int layer = 1;  // Background layer
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
@@ -198,10 +198,10 @@ ecs::component::Drawable Generate_Drawable::Generate_Floor(int cellsize) {
     return draw;
 }
 
-// Powerups
+// Powerups - render above walls, below bombs (layer 3)
 ecs::component::Drawable Generate_Drawable::Generate_PowerupBomb(int cellsize) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
-    int layer = 8;
+    int layer = 3;
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
@@ -217,7 +217,7 @@ ecs::component::Drawable Generate_Drawable::Generate_PowerupBomb(int cellsize) {
 
 ecs::component::Drawable Generate_Drawable::Generate_PowerupFlame(int cellsize) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
-    int layer = 8;
+    int layer = 3;
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
@@ -233,7 +233,7 @@ ecs::component::Drawable Generate_Drawable::Generate_PowerupFlame(int cellsize) 
 
 ecs::component::Drawable Generate_Drawable::Generate_PowerupSpeed(int cellsize) {
     std::string texture_path = "Bomberman/Client/Assets/sprites/tiles.png";
-    int layer = 8;
+    int layer = 3;
     int width = cellsize;
     int height = cellsize;
     int rect_height = 16;
