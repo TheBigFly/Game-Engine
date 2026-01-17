@@ -81,10 +81,10 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title) {
     }
 
     this->impl->display_window.create(sf::VideoMode(sf::Vector2u(width, height)), title);
-    if (!this->impl->Shootbuffer.loadFromFile("Client/Assets/sounds/shoot.wav")) {
+    if (!this->impl->Shootbuffer.loadFromFile("R-type/Client/Assets/sounds/shoot.wav")) {
         std::cerr << "Erreur : impossible de charger shoot.wav\n";
     }
-    if (!this->impl->keypress.loadFromFile("Client/Assets/sounds/Button_sound.wav")) {
+    if (!this->impl->keypress.loadFromFile("R-type/Client/Assets/sounds/Button_sound.wav")) {
         std::cerr << "Erreur : impossible de charger Button_sound.wav\n";
     }
     this->impl->view.setSize(sf::Vector2f(800.f, 600.f));
