@@ -30,29 +30,12 @@ add_subdirectory(Lib)
 
 add_subdirectory(R-type)
 
-if(WIN32)
-    set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/bin")
-    set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/bin")
-    file(GLOB DLLS_REL "${DIR_RELEASE}/*.dll")
-    file(GLOB DLLS_DBG "${DIR_DEBUG}/*.dll")
-    foreach(DLL ${DLLS_REL} ${DLLS_DBG})
-        add_custom_command(TARGET R-Type POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" ${CMAKE_BINARY_DIR}/R-type/
-            COMMENT "Copie DLL Main: ${DLL}"
-        )
-    endforeach()
-endif()
-
 if(UNIX)
     set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/lib")
     set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/lib")
     file(GLOB LIBS_REL "${DIR_RELEASE}/*.so*" "${DIR_RELEASE}/*.dylib")
     file(GLOB LIBS_DBG "${DIR_DEBUG}/*.so*"   "${DIR_DEBUG}/*.dylib")
     foreach(LIB ${LIBS_REL} ${LIBS_DBG})
-        add_custom_command(TARGET R-Type POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIB}" $<TARGET_FILE_DIR:R-Type>
-            COMMENT "Copie Lib Unix Main: ${LIB}"
-        )
     endforeach()
 endif()
 

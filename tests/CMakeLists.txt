@@ -94,6 +94,8 @@ target_include_directories(r-type_tests PRIVATE
     ${CMAKE_SOURCE_DIR}/Lib
 )
 
+include(GoogleTest)
+
 if(WIN32)
     set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/bin")
     set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/bin")
@@ -103,23 +105,34 @@ if(WIN32)
     foreach(DLL ${DLLS_REL} ${DLLS_DBG})
         add_custom_command(TARGET r-type_tests POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:r-type_tests>
-            COMMENT "Copie DLL Tests: ${DLL}"
+            COMMENT "Copying VCPKG DLL: ${DLL}"
         )
     endforeach()
-endif()
 
-if(UNIX)
-    set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/lib")
-    set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/lib")
-    file(GLOB LIBS_REL "${DIR_RELEASE}/*.so*" "${DIR_RELEASE}/*.dylib")
-    file(GLOB LIBS_DBG "${DIR_DEBUG}/*.so*"   "${DIR_DEBUG}/*.dylib")
-    foreach(LIB ${LIBS_REL} ${LIBS_DBG})
-        add_custom_command(TARGET r-type_tests POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIB}" $<TARGET_FILE_DIR:r-type_tests>
-            COMMENT "Copie Lib Unix Tests: ${LIB}"
-        )
+    set(PROJECT_LIBS RTypeNetworkLib RTypeECS ProtocolLib)
+    foreach(LIB_NAME ${PROJECT_LIBS})
+        if(TARGET ${LIB_NAME}) 
+            add_custom_command(TARGET r-type_tests POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:${LIB_NAME}> $<TARGET_FILE_DIR:r-type_tests>
+                COMMENT "Copying Project Lib ${LIB_NAME} to Tests"
+            )
+        endif()
     endforeach()
-endif()
 
-include(GoogleTest)
-gtest_discover_tests(r-type_tests)
+    gtest_discover_tests(r-type_tests DISCOVERY_MODE PRE_TEST)
+else()
+    if(UNIX)
+        set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/lib")
+        set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/lib")
+        file(GLOB LIBS_REL "${DIR_RELEASE}/*.so*" "${DIR_RELEASE}/*.dylib")
+        file(GLOB LIBS_DBG "${DIR_DEBUG}/*.so*"   "${DIR_DEBUG}/*.dylib")
+        foreach(LIB ${LIBS_REL} ${LIBS_DBG})
+            add_custom_command(TARGET r-type_tests POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIB}" $<TARGET_FILE_DIR:r-type_tests>
+                COMMENT "Copying Lib Unix Tests: ${LIB}"
+            )
+        endforeach()
+    endif()
+    
+    gtest_discover_tests(r-type_tests)
+endif()

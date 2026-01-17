@@ -40,3 +40,21 @@ else()
         COMMENT "Copying R-Type Client to Root (Unix)"
     )
 endif()
+
+if(WIN32)
+    set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/bin")
+    set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/bin")
+    file(GLOB DLLS_REL "${DIR_RELEASE}/*.dll")
+    file(GLOB DLLS_DBG "${DIR_DEBUG}/*.dll")
+    
+    foreach(DLL ${DLLS_REL} ${DLLS_DBG})
+        add_custom_command(TARGET R-Type POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:R-Type>
+            COMMENT "Copie DLL Main to Build Dir: ${DLL}"
+        )
+        add_custom_command(TARGET R-Type POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" ${CMAKE_SOURCE_DIR}
+            COMMENT "Copie DLL Main to Root: ${DLL}"
+        )
+    endforeach()
+endif()
