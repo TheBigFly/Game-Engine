@@ -8,9 +8,6 @@ class io_context {};
 } // namespace asio
 } // namespace boost
 
-#include "../../Client/InputManager.hpp"
-#include "../../Client/SceneManager.hpp"
-#include "../../Client/WaitingRoomScene.hpp"
 #include "../../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
@@ -19,6 +16,9 @@ class io_context {};
 #include "../../Lib/Ecs/Components/Comp_Text.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Network/Protocol/LobbyTypes.hpp"
+#include "../../R-type/Client/InputManager.hpp"
+#include "../../R-type/Client/SceneManager.hpp"
+#include "../../R-type/Client/WaitingRoomScene.hpp"
 
 using namespace ecs;
 

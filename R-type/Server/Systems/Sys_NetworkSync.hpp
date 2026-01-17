@@ -1,7 +1,7 @@
 #ifndef SYS_NETWORK_SYNC_HPP
 #define SYS_NETWORK_SYNC_HPP
 
-#include "../Lib/Ecs/Systems/ISystem.hpp"
+#include "Ecs/Systems/ISystem.hpp"
 #include "ServerContext.hpp"
 #include <functional>
 

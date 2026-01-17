@@ -7,9 +7,9 @@ class io_context {};
 } // namespace asio
 } // namespace boost
 
-#include "../../Client/GameClient.hpp"
 #include "../../Lib/Network/Interface/INetworkFactory.hpp"
 #include "../../Lib/Network/Protocol/PacketBuilder.hpp"
+#include "../../R-type/Client/GameClient.hpp"
 
 class MockNetworkFactoryGC : public network::INetworkFactory {
   public:

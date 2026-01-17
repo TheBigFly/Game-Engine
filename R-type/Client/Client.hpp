@@ -11,12 +11,12 @@
 #include <memory>
 #include <string>
 
-#include "../Lib/Ecs/Registry/Registry.hpp"
-#include "../Lib/Ecs/Systems/Sys_Scrolling.hpp"
-#include "../Lib/Graphical/GraphicalLibrary.hpp"
-#include "../Lib/Network/Asio/AsioNetworkFactory.hpp"
+#include "Ecs/Registry/Registry.hpp"
+#include "Ecs/Systems/Sys_Scrolling.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
+#include "Network/Asio/AsioNetworkFactory.hpp"
 #include "SceneManager.hpp"
 
 class Client {

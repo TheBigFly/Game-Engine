@@ -1,8 +1,8 @@
 #ifndef LOBBY_CLIENT_HPP
 #define LOBBY_CLIENT_HPP
 
-#include "../Lib/Network/Asio/AsioTcpClient.hpp"
-#include "../Lib/Network/Protocol/LobbyTypes.hpp"
+#include "Network/Asio/AsioTcpClient.hpp"
+#include "Network/Protocol/LobbyTypes.hpp"
 #include <functional>
 #include <map>
 #include <memory>

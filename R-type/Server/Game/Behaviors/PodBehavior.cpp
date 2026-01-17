@@ -6,12 +6,12 @@
 */
 
 #include "PodBehavior.hpp"
-#include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
-#include "../../Lib/Ecs/Components/Comp_PodState.hpp"
-#include "../../Lib/Ecs/Components/Comp_Position.hpp"
-#include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
-#include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../GameConfig.hpp"
+#include "Ecs/Components/Comp_NetworkId.hpp"
+#include "Ecs/Components/Comp_PodState.hpp"
+#include "Ecs/Components/Comp_Position.hpp"
+#include "Ecs/Components/Comp_Velocity.hpp"
+#include "Ecs/Registry/Registry.hpp"
 #include <cmath>
 #include <random>
 

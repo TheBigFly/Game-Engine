@@ -1,5 +1,5 @@
-#include "../../Client/Generate_Drawable.hpp"
 #include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../../R-type/Client/Generate_Drawable.hpp"
 #include <gtest/gtest.h>
 
 using namespace ecs::component;

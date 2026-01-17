@@ -1,7 +1,7 @@
 #ifndef SYS_BOUNDS_HPP
 #define SYS_BOUNDS_HPP
 
-#include "../Lib/Ecs/Systems/ISystem.hpp"
+#include "Ecs/Systems/ISystem.hpp"
 #include <cstdint>
 #include <functional>
 #include <vector>

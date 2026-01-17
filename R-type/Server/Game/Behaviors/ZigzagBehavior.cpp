@@ -6,8 +6,8 @@
 */
 
 #include "ZigzagBehavior.hpp"
-#include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
-#include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "Ecs/Components/Comp_Velocity.hpp"
+#include "Ecs/Registry/Registry.hpp"
 #include <cmath>
 
 namespace rtype {

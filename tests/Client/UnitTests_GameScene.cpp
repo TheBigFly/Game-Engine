@@ -7,9 +7,6 @@ class io_context {};
 } // namespace asio
 } // namespace boost
 
-#include "../../Client/GameScene.hpp"
-#include "../../Client/InputManager.hpp"
-#include "../../Client/SceneManager.hpp"
 #include "../../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../../Lib/Ecs/Components/Comp_DeltaTime.hpp"
 #include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
@@ -18,6 +15,9 @@ class io_context {};
 #include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
 #include "../../Lib/Ecs/Components/Comp_Text.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../../R-type/Client/GameScene.hpp"
+#include "../../R-type/Client/InputManager.hpp"
+#include "../../R-type/Client/SceneManager.hpp"
 
 using namespace ecs;
 

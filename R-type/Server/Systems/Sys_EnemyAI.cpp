@@ -8,11 +8,11 @@
 #include "Sys_EnemyAI.hpp"
 #include "../Game/Behaviors/BehaviorRegistry.hpp"
 #include "../Game/EnemyConfig.hpp"
-#include "../Lib/Ecs/Components/Comp_EntityType.hpp"
-#include "../Lib/Ecs/Components/Comp_NetworkId.hpp"
-#include "../Lib/Ecs/Components/Comp_Position.hpp"
-#include "../Lib/Ecs/Components/Comp_Velocity.hpp"
-#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "Ecs/Components/Comp_EntityType.hpp"
+#include "Ecs/Components/Comp_NetworkId.hpp"
+#include "Ecs/Components/Comp_Position.hpp"
+#include "Ecs/Components/Comp_Velocity.hpp"
+#include "Ecs/Registry/Registry.hpp"
 
 namespace rtype {
 namespace system {

@@ -1,5 +1,5 @@
 #include "Sys_CleanupProcessing.hpp"
-#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "Ecs/Registry/Registry.hpp"
 
 namespace rtype {
 namespace system {

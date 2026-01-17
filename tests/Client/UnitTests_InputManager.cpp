@@ -1,5 +1,5 @@
-#include "../../Client/InputManager.hpp"
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
+#include "../../R-type/Client/InputManager.hpp"
 #include <gtest/gtest.h>
 #include <unordered_map>
 

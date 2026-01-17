@@ -1,10 +1,10 @@
 #include "Sys_InputProcessing.hpp"
-#include "../Lib/Ecs/Components/Comp_EntityType.hpp"
-#include "../Lib/Ecs/Components/Comp_Input.hpp"
-#include "../Lib/Ecs/Components/Comp_NetworkId.hpp"
-#include "../Lib/Ecs/Components/Comp_PodState.hpp"
-#include "../Lib/Ecs/Components/Comp_Velocity.hpp"
-#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "Ecs/Components/Comp_EntityType.hpp"
+#include "Ecs/Components/Comp_Input.hpp"
+#include "Ecs/Components/Comp_NetworkId.hpp"
+#include "Ecs/Components/Comp_PodState.hpp"
+#include "Ecs/Components/Comp_Velocity.hpp"
+#include "Ecs/Registry/Registry.hpp"
 #include <algorithm>
 
 namespace rtype {

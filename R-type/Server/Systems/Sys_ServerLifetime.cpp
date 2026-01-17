@@ -1,7 +1,7 @@
 #include "Sys_ServerLifetime.hpp"
-#include "../Lib/Ecs/Components/Comp_Lifetime.hpp"
-#include "../Lib/Ecs/Components/Comp_NetworkId.hpp"
-#include "../Lib/Ecs/Registry/Registry.hpp"
+#include "Ecs/Components/Comp_Lifetime.hpp"
+#include "Ecs/Components/Comp_NetworkId.hpp"
+#include "Ecs/Registry/Registry.hpp"
 
 namespace rtype {
 namespace system {

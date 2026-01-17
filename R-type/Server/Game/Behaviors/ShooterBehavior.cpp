@@ -6,10 +6,10 @@
 */
 
 #include "ShooterBehavior.hpp"
-#include "../../Lib/Ecs/Components/Comp_Position.hpp"
-#include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
-#include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../GameConfig.hpp"
+#include "Ecs/Components/Comp_Position.hpp"
+#include "Ecs/Components/Comp_Velocity.hpp"
+#include "Ecs/Registry/Registry.hpp"
 
 namespace rtype {
 namespace behavior {

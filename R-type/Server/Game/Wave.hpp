@@ -1,7 +1,7 @@
 #ifndef WAVE_HPP
 #define WAVE_HPP
 
-#include "../../Network/Protocol/PayloadTypes.hpp"
+#include "Network/Protocol/PayloadTypes.hpp"
 #include <cstdint>
 #include <string>
 #include <vector>

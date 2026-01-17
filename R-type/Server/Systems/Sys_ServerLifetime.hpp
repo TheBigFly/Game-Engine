@@ -1,7 +1,7 @@
 #ifndef SYS_SERVER_LIFETIME_HPP
 #define SYS_SERVER_LIFETIME_HPP
 
-#include "../Lib/Ecs/Systems/ISystem.hpp"
+#include "Ecs/Systems/ISystem.hpp"
 #include "ServerContext.hpp"
 #include <cstdint>
 #include <functional>

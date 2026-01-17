@@ -1,11 +1,11 @@
 #include "WaitingRoomScene.hpp"
-#include "../Lib/Graphical/GraphicalLibrary.hpp"
 #include "EntityFactory.hpp"
 #include "GameScene.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 
-#include "../Lib/Ecs/Components/Comp_SceneEntity.hpp"
-#include "../Lib/Ecs/Components/Comp_Text.hpp"
+#include "Ecs/Components/Comp_SceneEntity.hpp"
+#include "Ecs/Components/Comp_Text.hpp"
 
 #include <iostream>
 #include <sstream>

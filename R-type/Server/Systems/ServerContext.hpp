@@ -1,7 +1,7 @@
 #ifndef SERVER_CONTEXT_HPP
 #define SERVER_CONTEXT_HPP
 
-#include "../../Lib/Network/Protocol/PayloadTypes.hpp"
+#include "Network/Protocol/PayloadTypes.hpp"
 #include <cstdint>
 #include <functional>
 #include <unordered_map>

@@ -8,12 +8,12 @@
 #ifndef SETTINGSSCENE_HPP
 #define SETTINGSSCENE_HPP
 
-#include "../Lib/Ecs/Systems/IScene.hpp"
-#include "../Lib/Graphical/GameSettings.hpp"
-#include "../Lib/Graphical/GraphicalLibrary.hpp"
-#include "../Lib/Network/Interface/INetworkFactory.hpp"
+#include "Ecs/Systems/IScene.hpp"
+#include "Graphical/GameSettings.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
+#include "Network/Interface/INetworkFactory.hpp"
 #include "SceneManager.hpp"
 #include <functional>
 #include <string>

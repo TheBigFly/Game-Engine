@@ -1,9 +1,9 @@
 #include "../../Lib/Ecs/Components/Comp_Health.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Server/Systems/ServerContext.hpp"
-#include "../../Server/Systems/Sys_DamageProcessing.hpp"
-#include "../../Server/Systems/Sys_ServerCollision.hpp"
+#include "../../R-type/Server/Systems/ServerContext.hpp"
+#include "../../R-type/Server/Systems/Sys_DamageProcessing.hpp"
+#include "../../R-type/Server/Systems/Sys_ServerCollision.hpp"
 #include <gtest/gtest.h>
 #include <unordered_map>
 

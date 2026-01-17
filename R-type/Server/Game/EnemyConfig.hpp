@@ -8,7 +8,7 @@
 #ifndef ENEMY_CONFIG_HPP
 #define ENEMY_CONFIG_HPP
 
-#include "../../Lib/Network/Protocol/PayloadTypes.hpp"
+#include "Network/Protocol/PayloadTypes.hpp"
 #include <string>
 #include <unordered_map>
 

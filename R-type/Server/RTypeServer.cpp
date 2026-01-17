@@ -1,5 +1,5 @@
 #include "RTypeServer.hpp"
-#include "Lib/Ecs/Systems/Sys_Movement.hpp"
+#include "Ecs/Systems/Sys_Movement.hpp"
 
 namespace rtype {
 

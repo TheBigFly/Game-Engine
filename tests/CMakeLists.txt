@@ -1,14 +1,17 @@
 cmake_minimum_required(VERSION 3.18)
 
 add_executable(r-type_tests
+    # --- Test Suite Entry Point ---
     UnitTests.cpp
 
+    # --- ECS Tests ---
     Ecs/UnitTests_Registry.cpp 
     Ecs/UnitTests_SparseArray.cpp
     Ecs/UnitTests_GameLogic.cpp
     Ecs/UnitTests_SystemManager.cpp
     Ecs/UnitTests_Input.cpp
 
+    # --- Client Tests ---
     Client/UnitTests_EntityFactory.cpp
     Client/UnitTests_SceneManager.cpp
     Client/UnitTests_InputManager.cpp
@@ -23,6 +26,7 @@ add_executable(r-type_tests
     Client/UnitTests_GameClient.cpp
     Client/UnitTests_GameScene.cpp
 
+    # --- Server Tests ---
     Server/UnitTests_Sys_Bounds.cpp
     Server/UnitTests_Sys_CleanupProcessing.cpp
     Server/UnitTests_Sys_DamageProcessing.cpp
@@ -31,6 +35,11 @@ add_executable(r-type_tests
     Server/UnitTests_Sys_ServerCollision.cpp
     Server/UnitTests_Sys_Shooting.cpp
 
+    # =========================================
+    # SOURCE DEPENDENCIES
+    # =========================================
+
+    # --- Lib/ECS Implementations ---
     ../Lib/Ecs/Systems/Sys_Movement.cpp
     ../Lib/Ecs/Systems/Sys_Collision.cpp
     ../Lib/Ecs/Systems/Sys_Death.cpp
@@ -38,6 +47,7 @@ add_executable(r-type_tests
     ../Lib/Ecs/Systems/Manager/System_Manager.cpp
     ../Lib/Ecs/Systems/Sys_Input.cpp
 
+    # --- Client Implementations ---
     ../R-type/Client/EntityFactory.cpp
     ../R-type/Client/SceneManager.cpp
     ../R-type/Client/Generate_Drawable.cpp
@@ -52,6 +62,30 @@ add_executable(r-type_tests
     ../R-type/Client/GameClient.cpp
     ../R-type/Client/GameScene.cpp
     ../R-type/Client/SettingsScene.cpp
+
+    # --- Server Implementations (ADDED) ---
+    ../R-type/Server/Systems/Sys_Bounds.cpp
+    ../R-type/Server/Systems/Sys_CleanupProcessing.cpp
+    ../R-type/Server/Systems/Sys_DamageProcessing.cpp
+    ../R-type/Server/Systems/Sys_GameRules.cpp
+    ../R-type/Server/Systems/Sys_InputProcessing.cpp
+    ../R-type/Server/Systems/Sys_ServerCollision.cpp
+    ../R-type/Server/Systems/Sys_Shooting.cpp
+    ../R-type/Server/Systems/Sys_ServerLifetime.cpp
+    ../R-type/Server/Systems/Sys_WaveSpawner.cpp
+    ../R-type/Server/Systems/Sys_EnemyAI.cpp
+    ../R-type/Server/Systems/Sys_NetworkSync.cpp
+
+    # --- Server Game Logic Dependencies (ADDED) ---
+    # These are needed because Sys_WaveSpawner and Sys_EnemyAI depend on them
+    ../R-type/Server/Game/WaveManager.cpp
+    ../R-type/Server/Game/LevelLoader.cpp
+    ../R-type/Server/Game/Behaviors/BehaviorRegistry.cpp
+    ../R-type/Server/Game/Behaviors/LinearBehavior.cpp
+    ../R-type/Server/Game/Behaviors/ZigzagBehavior.cpp
+    ../R-type/Server/Game/Behaviors/ShooterBehavior.cpp
+    ../R-type/Server/Game/Behaviors/BossBehavior.cpp
+    ../R-type/Server/Game/Behaviors/PodBehavior.cpp
 )
 
 target_link_libraries(r-type_tests PRIVATE
@@ -69,6 +103,7 @@ target_link_libraries(r-type_tests PRIVATE
 target_include_directories(r-type_tests PRIVATE
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}/R-type/Client
+    ${CMAKE_SOURCE_DIR}/R-type/Server
     ${CMAKE_SOURCE_DIR}/Lib
 )
 

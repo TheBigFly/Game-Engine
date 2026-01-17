@@ -8,14 +8,14 @@
 #ifndef GAMESCENE_HPP_
 #define GAMESCENE_HPP_
 
-#include "../Lib/Ecs/Systems/IScene.hpp"
-#include "../Lib/Ecs/Systems/Sys_DrawSprite.hpp"
-#include "../Lib/Ecs/Systems/Sys_Sound.hpp"
-#include "../Lib/Graphical/GraphicalLibrary.hpp"
-#include "../Network/Interface/INetworkFactory.hpp"
+#include "Ecs/Systems/IScene.hpp"
+#include "Ecs/Systems/Sys_DrawSprite.hpp"
+#include "Ecs/Systems/Sys_Sound.hpp"
 #include "GameClient.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
+#include "Network/Interface/INetworkFactory.hpp"
 #include "SceneManager.hpp"
 #include <memory>
 #include <string>

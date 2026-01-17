@@ -1,7 +1,7 @@
 #ifndef LEVEL_DATA_HPP
 #define LEVEL_DATA_HPP
 
-#include "../../Lib/Network/Protocol/PayloadTypes.hpp"
+#include "Network/Protocol/PayloadTypes.hpp"
 #include <cstdint>
 #include <string>
 #include <vector>

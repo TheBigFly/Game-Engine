@@ -6,8 +6,8 @@
 */
 
 #include "SettingsScene.hpp"
-#include "../Lib/Ecs/Components/Comp_Button.hpp"
-#include "../Lib/Ecs/Components/Comp_Text.hpp"
+#include "Ecs/Components/Comp_Button.hpp"
+#include "Ecs/Components/Comp_Text.hpp"
 #include "EntityFactory.hpp"
 #include "MainMenuScene.hpp"
 

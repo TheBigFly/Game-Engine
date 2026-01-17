@@ -1,7 +1,7 @@
 #ifndef SYS_GAME_RULES_HPP
 #define SYS_GAME_RULES_HPP
 
-#include "../Lib/Ecs/Systems/ISystem.hpp"
+#include "Ecs/Systems/ISystem.hpp"
 #include "ServerContext.hpp"
 
 namespace rtype {
