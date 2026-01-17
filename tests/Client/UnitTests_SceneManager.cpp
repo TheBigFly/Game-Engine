@@ -1,7 +1,7 @@
-#include "../../Client/SceneManager.hpp"
 #include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Systems/IScene.hpp"
+#include "../../R-type/Client/SceneManager.hpp"
 #include <gtest/gtest.h>
 
 using namespace ecs;

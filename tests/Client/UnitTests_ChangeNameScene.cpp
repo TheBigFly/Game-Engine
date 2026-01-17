@@ -7,9 +7,6 @@ class io_context {};
 } // namespace asio
 } // namespace boost
 
-#include "../../Client/ChangeNameScene.hpp"
-#include "../../Client/InputManager.hpp"
-#include "../../Client/SceneManager.hpp"
 #include "../../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
@@ -17,6 +14,9 @@ class io_context {};
 #include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
 #include "../../Lib/Ecs/Components/Comp_Text.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
+#include "../../R-type/Client/ChangeNameScene.hpp"
+#include "../../R-type/Client/InputManager.hpp"
+#include "../../R-type/Client/SceneManager.hpp"
 
 using namespace ecs;
 
@@ -51,7 +51,8 @@ class MockLobbyClientCN : public LobbyClient {
     explicit MockLobbyClientCN(network::INetworkFactory &f) : LobbyClient(f) {}
     bool isConnected() const override { return true; }
 
-    void setPlayerName(const std::string &name) { /* Mock */ }
+    void setPlayerName(const std::string &name) { /* Mock */
+    }
 };
 
 class ChangeNameSceneTest : public ::testing::Test {

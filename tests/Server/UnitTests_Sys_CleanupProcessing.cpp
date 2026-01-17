@@ -2,10 +2,10 @@
 #include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Server/Systems/ServerContext.hpp"
-#include "../../Server/Systems/Sys_Bounds.hpp"
-#include "../../Server/Systems/Sys_CleanupProcessing.hpp"
-#include "../../Server/Systems/Sys_ServerLifetime.hpp"
+#include "../../R-type/Server/Systems/ServerContext.hpp"
+#include "../../R-type/Server/Systems/Sys_Bounds.hpp"
+#include "../../R-type/Server/Systems/Sys_CleanupProcessing.hpp"
+#include "../../R-type/Server/Systems/Sys_ServerLifetime.hpp"
 #include <gtest/gtest.h>
 #include <vector>
 

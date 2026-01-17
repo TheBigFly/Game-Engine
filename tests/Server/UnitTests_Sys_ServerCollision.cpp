@@ -5,7 +5,7 @@
 #include "../../Lib/Ecs/Components/Comp_Owner.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Server/Systems/Sys_ServerCollision.hpp"
+#include "../../R-type/Server/Systems/Sys_ServerCollision.hpp"
 #include <gtest/gtest.h>
 
 namespace rtype {

@@ -102,7 +102,7 @@ struct EntitySpawn {
     int32_t health = 100;
     float width = 0.0f;
     float height = 0.0f;
-    uint8_t playerIndex = 0;  // Used to identify player sprite (0-3)
+    uint8_t playerIndex = 0; // Used to identify player sprite (0-3)
 };
 
 struct EntityDestroy {

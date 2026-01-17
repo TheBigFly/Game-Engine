@@ -2,7 +2,7 @@
 #include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Server/Systems/Sys_Bounds.hpp"
+#include "../../R-type/Server/Systems/Sys_Bounds.hpp"
 #include <gtest/gtest.h>
 
 namespace rtype {

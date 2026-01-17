@@ -76,17 +76,17 @@ config:
 build:
 	@echo "Compilation du JEU..."
 	cmake --build $(BUILD_DIR) --parallel
-	cmake -E copy_if_different $(BUILD_DIR)/$(NAME) .
+	cmake -E copy_if_different $(BUILD_DIR)/R-type/$(NAME) .
+	cmake -E copy_if_different $(BUILD_DIR)/R-type/Server/$(SNAME) .
 ifeq ($(OS),Windows_NT)
-	cmake -E copy_if_different $(BUILD_DIR)/Server/$(SNAME) .
-	cmd /c "copy /Y build\*.dll ."
+	cmd /c "copy /Y build\R-type\*.dll . >nul 2>&1 || echo DLLs already present"
 endif
 
 run:
-	./$(BUILD_DIR)/$(NAME)
+	./$(BUILD_DIR)/R-type/$(NAME)
 
 serv:
-	./$(BUILD_DIR)/Server/$(SNAME)
+	./$(BUILD_DIR)/R-type/Server/$(SNAME)
 
 config_tests:
 	@echo "Configuration TESTS..."
