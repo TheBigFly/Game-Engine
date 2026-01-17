@@ -12,7 +12,6 @@
 namespace bomberman {
 
 BombermanGame::BombermanGame() {
-    // Initialize map arrays properly (avoid memset on enum array)
     for (uint8_t x = 0; x < network::bomberman::MAP_WIDTH; ++x) {
         for (uint8_t y = 0; y < network::bomberman::MAP_HEIGHT; ++y) {
             _context.map[x][y] = network::bomberman::CellType::EMPTY;
@@ -25,7 +24,6 @@ BombermanGame::BombermanGame() {
 }
 
 void BombermanGame::registerComponents() {
-    // Lib/Ecs components
     _registry.register_component<ecs::component::GridPosition>();
     _registry.register_component<ecs::component::NetworkId>();
     _registry.register_component<ecs::component::Health>();
@@ -300,7 +298,6 @@ size_t BombermanGame::spawnPlayer(network::ClientId clientId, const std::string 
     uint8_t spawnX = config::PLAYER_SPAWNS[playerId].x;
     uint8_t spawnY = config::PLAYER_SPAWNS[playerId].y;
 
-    // Lib/Ecs components
     _registry.add_component(entityId, ecs::component::GridPosition{spawnX, spawnY});
     _registry.add_component(entityId, ecs::component::NetworkId{playerId});
     _registry.add_component(entityId, ecs::component::Health{config::INITIAL_LIVES, config::INITIAL_LIVES});
@@ -308,7 +305,6 @@ size_t BombermanGame::spawnPlayer(network::ClientId clientId, const std::string 
     _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::PLAYER});
     _registry.add_component(entityId, ecs::component::BombermanPlayer{config::INITIAL_MAX_BOMBS, 0});
 
-    // Server-side player data
     PlayerData playerData;
     playerData.clientId = clientId;
     playerData.playerId = playerId;
@@ -322,15 +318,12 @@ size_t BombermanGame::spawnPlayer(network::ClientId clientId, const std::string 
     _playerIdToEntity[playerId] = entityId;
     _nextPlayerId++;
 
-    // Send standard CONNECT_ACK first
     network::Packet connectAckPacket(network::PacketType::CONNECT_ACK);
     connectAckPacket.setClientId(clientId);
     sendPacket(clientId, connectAckPacket);
 
-    // Send map init
     broadcastMapInit(clientId);
 
-    // Send Bomberman-specific connect ack
     network::bomberman::ConnectAck ack;
     ack.playerId = playerId;
     ack.success = 1;
@@ -338,7 +331,6 @@ size_t BombermanGame::spawnPlayer(network::ClientId clientId, const std::string 
     packet << ack;
     sendPacket(clientId, packet);
 
-    // Broadcast player state
     broadcastPlayerState(entityId);
 
     std::cout << "[BombermanGame] Player '" << name << "' spawned at (" << (int)spawnX
@@ -352,7 +344,6 @@ size_t BombermanGame::spawnBomb(uint8_t ownerId, uint8_t gridX, uint8_t gridY, u
 
     uint16_t bombId = _context.nextBombId++;
 
-    // Lib/Ecs components
     _registry.add_component(entityId, ecs::component::GridPosition{gridX, gridY});
     _registry.add_component(entityId, ecs::component::NetworkId{bombId});
     _registry.add_component(entityId, ecs::component::Owner{ownerId});
@@ -360,7 +351,6 @@ size_t BombermanGame::spawnBomb(uint8_t ownerId, uint8_t gridX, uint8_t gridY, u
     _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::BOMB});
     _registry.add_component(entityId, ecs::component::BombermanBomb{range});
 
-    // Broadcast bomb spawn
     system::BombSpawnRequest req;
     req.bombId = bombId;
     req.ownerId = ownerId;
@@ -378,7 +368,6 @@ size_t BombermanGame::spawnExplosion(uint8_t gridX, uint8_t gridY, uint8_t range
                                       uint8_t rangeDown, uint8_t rangeLeft, uint8_t rangeRight) {
     size_t entityId = _registry.spawn_entity();
 
-    // Lib/Ecs components
     _registry.add_component(entityId, ecs::component::GridPosition{gridX, gridY});
     _registry.add_component(entityId, ecs::component::Lifetime{0.5f, 0.0f});
     _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
@@ -413,7 +402,6 @@ void BombermanGame::handlePlayerInput(network::ClientId clientId, network::Packe
     }
     playerData->lastInputSequence = input.sequence;
 
-    // Validate and store pending input
     playerData->pendingDirX = config::clampDirection(input.dirX);
     playerData->pendingDirY = config::clampDirection(input.dirY);
     playerData->pendingPlaceBomb = input.placeBomb != 0;
@@ -441,14 +429,21 @@ void BombermanGame::processPlaceBomb(size_t playerEntity) {
     auto &gridPos = gridPositions[playerEntity].value();
     uint8_t playerId = static_cast<uint8_t>(networkIds[playerEntity]->id);
 
-    if (player.activeBombs >= player.maxBombs)
+    if (player.activeBombs >= player.maxBombs) {
         return;
+    }
 
     if (hasBombAt(gridPos.x, gridPos.y))
         return;
 
-    spawnBomb(playerId, gridPos.x, gridPos.y, player.bombRange);
-    player.activeBombs++;
+    uint8_t bombRange = player.bombRange;
+    spawnBomb(playerId, gridPos.x, gridPos.y, bombRange);
+
+    // Re-fetch the reference after spawnBomb, as it may have reallocated the vector
+    auto &playersAfter = _registry.get_components<ecs::component::BombermanPlayer>();
+    if (playerEntity < playersAfter.size() && playersAfter[playerEntity].has_value()) {
+        playersAfter[playerEntity]->activeBombs++;
+    }
 }
 
 void BombermanGame::handlePing(network::ClientId clientId, network::Packet &packet) {
@@ -521,7 +516,6 @@ bool BombermanGame::hasBombAt(uint8_t gridX, uint8_t gridY) {
     return false;
 }
 
-// Network broadcast implementations
 void BombermanGame::broadcastMapInit(network::ClientId clientId) {
     network::bomberman::MapInit mapInit;
     mapInit.width = network::bomberman::MAP_WIDTH;
@@ -549,7 +543,6 @@ void BombermanGame::broadcastGameStart() {
     packet << gameStart;
     broadcastPacket(packet);
 
-    // Broadcast all player states
     for (const auto &[clientId, entityId] : _clientToEntity) {
         broadcastPlayerState(entityId);
     }
@@ -713,7 +706,10 @@ void BombermanGame::broadcastPowerupCollected(const system::PowerupCollectedRequ
     collected.playerId = req.playerId;
     collected.gridX = req.gridX;
     collected.gridY = req.gridY;
+    collected.powerupType = req.powerupType;
     collected.newMaxBombs = req.newMaxBombs;
+    collected.newBombRange = req.newBombRange;
+    collected.newDashRange = req.newDashRange;
 
     auto packet = createPacket(network::bomberman::PacketType::BM_POWERUP_COLLECTED);
     packet << collected;
