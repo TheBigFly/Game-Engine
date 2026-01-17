@@ -62,6 +62,7 @@ class SettingsScene : public IScene {
     size_t _moveLeftButtonEntity = 0;
     size_t _moveRightButtonEntity = 0;
     size_t _actionButtonEntity = 0;
+    size_t _podControlButtonEntity = 0;
 
     // Colorblind entities
     size_t _colorblindButtonEntity = 0;
