@@ -22,7 +22,7 @@ class BombUpdate : public ISystem {
     void tick_run(Registry &registry) override;
 
   private:
-    uint8_t calculateRange(uint8_t startX, uint8_t startY, int8_t dirX, int8_t dirY);
+    uint8_t calculateRange(uint8_t startX, uint8_t startY, int8_t dirX, int8_t dirY, uint8_t maxRange);
 
     ServerContext &_context;
 };

@@ -36,6 +36,7 @@ struct BombermanInputState {
     bool up = false;
     bool down = false;
     bool placeBomb = false;
+    bool dash = false;
 };
 
 // Client-side player data for HUD display (NOT an ECS component)
@@ -125,7 +126,7 @@ class BombermanGameClient : public network::AsioClient {
     size_t createExplosionEntity(uint8_t gridX, uint8_t gridY, uint8_t rangeUp, uint8_t rangeDown,
                                   uint8_t rangeLeft, uint8_t rangeRight);
     size_t createWallEntity(uint8_t gridX, uint8_t gridY, bool isDestructible);
-    size_t createPowerupEntity(uint8_t gridX, uint8_t gridY);
+    size_t createPowerupEntity(uint8_t gridX, uint8_t gridY, uint8_t powerupType = 0);
     size_t createFloorEntity(uint8_t gridX, uint8_t gridY);
     void createMapEntities();
     void updateExplosions(float deltaTime);

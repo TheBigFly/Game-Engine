@@ -347,7 +347,7 @@ size_t BombermanGame::spawnPlayer(network::ClientId clientId, const std::string 
     return entityId;
 }
 
-size_t BombermanGame::spawnBomb(uint8_t ownerId, uint8_t gridX, uint8_t gridY) {
+size_t BombermanGame::spawnBomb(uint8_t ownerId, uint8_t gridX, uint8_t gridY, uint8_t range) {
     size_t entityId = _registry.spawn_entity();
 
     uint16_t bombId = _context.nextBombId++;
@@ -358,7 +358,7 @@ size_t BombermanGame::spawnBomb(uint8_t ownerId, uint8_t gridX, uint8_t gridY) {
     _registry.add_component(entityId, ecs::component::Owner{ownerId});
     _registry.add_component(entityId, ecs::component::Lifetime{config::BOMB_FUSE_TIME, 0.0f});
     _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::BOMB});
-    _registry.add_component(entityId, ecs::component::BombermanBomb{});
+    _registry.add_component(entityId, ecs::component::BombermanBomb{range});
 
     // Broadcast bomb spawn
     system::BombSpawnRequest req;
@@ -417,6 +417,7 @@ void BombermanGame::handlePlayerInput(network::ClientId clientId, network::Packe
     playerData->pendingDirX = config::clampDirection(input.dirX);
     playerData->pendingDirY = config::clampDirection(input.dirY);
     playerData->pendingPlaceBomb = input.placeBomb != 0;
+    playerData->pendingDash = input.dash != 0;
 
     if (playerData->pendingPlaceBomb) {
         processPlaceBomb(entityId);
@@ -446,7 +447,7 @@ void BombermanGame::processPlaceBomb(size_t playerEntity) {
     if (hasBombAt(gridPos.x, gridPos.y))
         return;
 
-    spawnBomb(playerId, gridPos.x, gridPos.y);
+    spawnBomb(playerId, gridPos.x, gridPos.y, player.bombRange);
     player.activeBombs++;
 }
 
@@ -700,6 +701,7 @@ void BombermanGame::broadcastPowerupSpawn(const system::PowerupSpawnRequest &req
     network::bomberman::PowerupSpawn spawn;
     spawn.gridX = req.gridX;
     spawn.gridY = req.gridY;
+    spawn.powerupType = req.powerupType;
 
     auto packet = createPacket(network::bomberman::PacketType::BM_POWERUP_SPAWN);
     packet << spawn;

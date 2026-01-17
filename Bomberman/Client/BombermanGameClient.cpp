@@ -79,7 +79,8 @@ void BombermanGameClient::sendInput() {
                          _input.right != _lastSentInput.right ||
                          _input.up != _lastSentInput.up ||
                          _input.down != _lastSentInput.down ||
-                         _input.placeBomb != _lastSentInput.placeBomb);
+                         _input.placeBomb != _lastSentInput.placeBomb ||
+                         _input.dash != _lastSentInput.dash);
 
     if (!inputChanged && dirX == 0 && dirY == 0 && !_input.placeBomb) {
         return;
@@ -90,6 +91,7 @@ void BombermanGameClient::sendInput() {
     inputData.dirX = dirX;
     inputData.dirY = dirY;
     inputData.placeBomb = _input.placeBomb ? 1 : 0;
+    inputData.dash = _input.dash ? 1 : 0;
     inputData.sequence = ++_inputSequence;
 
     auto packet = createPacket(network::bomberman::PacketType::BM_PLAYER_INPUT);
@@ -413,11 +415,12 @@ void BombermanGameClient::handlePowerupSpawn(network::Packet &packet) {
         }
     }
 
-    // Create powerup entity
-    createPowerupEntity(spawn.gridX, spawn.gridY);
+    // Create powerup entity with the correct type sprite
+    createPowerupEntity(spawn.gridX, spawn.gridY, spawn.powerupType);
 
+    const char* typeNames[] = {"BOMB", "RANGE", "DASH"};
     std::cout << "[BombermanClient] Powerup spawned at (" << (int)spawn.gridX << ", "
-              << (int)spawn.gridY << ")" << std::endl;
+              << (int)spawn.gridY << ") type: " << typeNames[spawn.powerupType % 3] << std::endl;
 
     if (_onPowerupSpawn) {
         _onPowerupSpawn(spawn.gridX, spawn.gridY);
@@ -448,9 +451,13 @@ void BombermanGameClient::handlePowerupCollected(network::Packet &packet) {
     // Update HUD data
     _playerHudData[collected.playerId].maxBombs = collected.newMaxBombs;
 
+    const char* typeNames[] = {"BOMB", "RANGE", "DASH"};
     std::cout << "[BombermanClient] Player " << (int)collected.playerId
-              << " collected powerup at (" << (int)collected.gridX << ", " << (int)collected.gridY
-              << ")! Max bombs: " << (int)collected.newMaxBombs << std::endl;
+              << " collected " << typeNames[collected.powerupType % 3]
+              << " at (" << (int)collected.gridX << ", " << (int)collected.gridY
+              << ")! Bombs:" << (int)collected.newMaxBombs
+              << " Range:" << (int)collected.newBombRange
+              << " Dash:" << (int)collected.newDashRange << std::endl;
 
     if (_onPowerupCollected) {
         _onPowerupCollected(collected.playerId, collected.newMaxBombs);
@@ -769,7 +776,7 @@ size_t BombermanGameClient::createWallEntity(uint8_t gridX, uint8_t gridY, bool 
     return entityId;
 }
 
-size_t BombermanGameClient::createPowerupEntity(uint8_t gridX, uint8_t gridY) {
+size_t BombermanGameClient::createPowerupEntity(uint8_t gridX, uint8_t gridY, uint8_t powerupType) {
     size_t entityId = _registry.spawn_entity();
 
     float pixelX = getGridOffsetX() + gridX * CELL_SIZE;
@@ -777,7 +784,22 @@ size_t BombermanGameClient::createPowerupEntity(uint8_t gridX, uint8_t gridY) {
 
     _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
     _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::POWERUP});
-    _registry.add_component(entityId, _drawableGenerator.Generate_PowerupBomb(CELL_SIZE));
+
+    // Use different sprites based on powerup type
+    switch (static_cast<network::bomberman::PowerupType>(powerupType)) {
+        case network::bomberman::PowerupType::EXTRA_BOMB:
+            _registry.add_component(entityId, _drawableGenerator.Generate_PowerupBomb(CELL_SIZE));
+            break;
+        case network::bomberman::PowerupType::EXTRA_RANGE:
+            _registry.add_component(entityId, _drawableGenerator.Generate_PowerupFlame(CELL_SIZE));
+            break;
+        case network::bomberman::PowerupType::DASH:
+            _registry.add_component(entityId, _drawableGenerator.Generate_PowerupSpeed(CELL_SIZE));
+            break;
+        default:
+            _registry.add_component(entityId, _drawableGenerator.Generate_PowerupBomb(CELL_SIZE));
+            break;
+    }
 
     _powerupEntities[{gridX, gridY}] = entityId;
 

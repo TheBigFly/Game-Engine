@@ -29,6 +29,7 @@ struct PlayerData {
     int8_t pendingDirX = 0;
     int8_t pendingDirY = 0;
     bool pendingPlaceBomb = false;
+    bool pendingDash = false;
 
     // Timers
     float moveCooldown = 0.0f;
