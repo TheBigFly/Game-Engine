@@ -44,7 +44,16 @@ class Generate_Drawable {
     ecs::component::Drawable Generate_PowerupFlame(int cellsize);
     ecs::component::Drawable Generate_PowerupSpeed(int cellsize);
 
+    // HUD elements
     ecs::component::Drawable Generate_heart(int hud_size);
+    ecs::component::Drawable Generate_HudBackground(int width, int height);
+    ecs::component::Drawable Generate_HudPowerupBomb(int hud_size);
+    ecs::component::Drawable Generate_HudPowerupFlame(int hud_size);
+    ecs::component::Drawable Generate_HudPowerupSpeed(int hud_size);
+
+    // Screen flash overlays
+    ecs::component::Drawable Generate_FlashOrange(int width, int height);
+    ecs::component::Drawable Generate_FlashRed(int width, int height);
 };
 
 } // namespace bomberman
