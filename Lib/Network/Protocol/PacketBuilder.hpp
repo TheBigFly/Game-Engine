@@ -131,10 +131,12 @@ class PacketBuilder {
 
     static Packet gameEnd(bool victory, uint32_t finalScore, uint32_t timePlayed,
                           uint8_t playerCount, uint32_t score1, uint32_t score2, uint32_t score3,
-                          uint32_t score4) {
+                          uint32_t score4, bool isEndlessMode = false, uint32_t waveReached = 0,
+                          float survivalTime = 0.0f) {
         Packet packet(PacketType::GAME_END);
-        packet << payload::GameEnd{victory, finalScore, timePlayed, playerCount,
-                                   score1,  score2,     score3,     score4};
+        packet << payload::GameEnd{victory,     finalScore,   timePlayed,   playerCount,
+                                   score1,      score2,       score3,       score4,
+                                   isEndlessMode, waveReached, survivalTime};
         return packet;
     }
 
@@ -160,6 +162,19 @@ class PacketBuilder {
                               bool p4) {
         Packet packet(PacketType::READY_STATUS);
         packet << payload::ReadyStatus{playerCount, readyCount, p1, p2, p3, p4};
+        return packet;
+    }
+
+    static Packet respawnCountdown(float timeRemaining, float totalTime) {
+        Packet packet(PacketType::RESPAWN_COUNTDOWN);
+        packet << payload::RespawnCountdown{timeRemaining, totalTime};
+        return packet;
+    }
+
+    static Packet endlessInfo(uint32_t waveNumber, float survivalTime, float difficultyMultiplier,
+                              bool bossActive) {
+        Packet packet(PacketType::ENDLESS_INFO);
+        packet << payload::EndlessInfo{waveNumber, survivalTime, difficultyMultiplier, bossActive};
         return packet;
     }
 };

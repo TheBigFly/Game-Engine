@@ -22,7 +22,8 @@ enum class CommandType : uint8_t {
     LAUNCH_GAME = 0x07,
     LEAVE_LOBBY = 0x08,
     DELETE_LOBBY = 0x09,
-    LOBBY_CHAT = 0x0A
+    LOBBY_CHAT = 0x0A,
+    CHANGE_MODE = 0x0B
 };
 
 enum class ResponseStatus : uint8_t { KO = 0x00, OK = 0x01 };
@@ -31,19 +32,34 @@ enum class ServerStatus : uint8_t { WAITING = 0, RUNNING = 1 };
 
 enum class GameResult : uint8_t { DEFEAT = 0x00, VICTORY = 0x01 };
 
+enum class GameMode : uint8_t { NORMAL = 0x00, ENDLESS = 0x01 };
+
 struct LobbyData {
     uint8_t id = 0;
     uint8_t status = 0;
+    uint8_t gameMode = 0;  // 0 = NORMAL, 1 = ENDLESS
+    char name[32] = {0};   // Lobby name
     char playerNames[4][32] = {{0}};
 
     LobbyData() = default;
 
-    void setPlayerName(int index, const std::string &name) {
+    void setName(const std::string &lobbyName) {
+        std::memset(name, 0, 32);
+        std::strncpy(name, lobbyName.c_str(), 31);
+    }
+
+    std::string getName() const { return std::string(name); }
+
+    void setPlayerName(int index, const std::string &playerName) {
         if (index >= 0 && index < 4) {
             std::memset(playerNames[index], 0, 32);
-            std::strncpy(playerNames[index], name.c_str(), 31);
+            std::strncpy(playerNames[index], playerName.c_str(), 31);
         }
     }
+
+    void setGameMode(GameMode mode) { gameMode = static_cast<uint8_t>(mode); }
+
+    GameMode getGameMode() const { return static_cast<GameMode>(gameMode); }
 };
 
 class Payload {
@@ -145,7 +161,12 @@ class ProtocolBuilder {
     }
 
     // 3. Create Lobby (Request)
-    static Payload createLobby() { return Payload(CommandType::CREATE_LOBBY); }
+    static Payload createLobby(GameMode mode = GameMode::NORMAL, const std::string &lobbyName = "") {
+        Payload p(CommandType::CREATE_LOBBY);
+        p.writeU8(static_cast<uint8_t>(mode));
+        p.writeString(lobbyName);
+        return p;
+    }
     // 3. Create Lobby (Response)
     static Payload createLobbyResponse(bool ok, const LobbyData &lobby = {}) {
         Payload p(CommandType::CREATE_LOBBY);
@@ -237,6 +258,22 @@ class ProtocolBuilder {
         p.writeString(message);
         return p;
     }
+
+    // 11. Change Mode (Request)
+    static Payload changeMode(uint8_t lobbyId, GameMode mode) {
+        Payload p(CommandType::CHANGE_MODE);
+        p.writeU8(lobbyId);
+        p.writeU8(static_cast<uint8_t>(mode));
+        return p;
+    }
+
+    // 11. Change Mode (Response)
+    static Payload changeModeResponse(bool ok) {
+        Payload p(CommandType::CHANGE_MODE);
+        p.writeU8(ok ? static_cast<uint8_t>(ResponseStatus::OK)
+                     : static_cast<uint8_t>(ResponseStatus::KO));
+        return p;
+    }
 };
 
 class ProtocolReader {
@@ -314,6 +351,24 @@ class ProtocolReader {
 
     // 10. Read Chat Request (Server side)
     static std::string readChatRequest(Payload &p) { return p.readString(); }
+
+    // 11. Read Change Mode Request (Server side)
+    struct ChangeModeData {
+        uint8_t lobbyId;
+        GameMode mode;
+    };
+    static ChangeModeData readChangeModeRequest(Payload &p) {
+        ChangeModeData data;
+        data.lobbyId = p.readU8();
+        data.mode = static_cast<GameMode>(p.readU8());
+        return data;
+    }
+
+    // 11. Read Change Mode Response (Client side)
+    static bool readChangeModeResponse(Payload &p) {
+        uint8_t status = p.readU8();
+        return status == static_cast<uint8_t>(ResponseStatus::OK);
+    }
 };
 
 } // namespace lobby

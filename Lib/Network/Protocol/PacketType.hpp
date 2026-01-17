@@ -41,6 +41,8 @@ enum class PacketType : uint8_t {
     LEVEL_CHANGE = 0x34,
     LEVEL_TRANSITION = 0x35,
     READY_STATUS = 0x36,
+    RESPAWN_COUNTDOWN = 0x37,
+    ENDLESS_INFO = 0x38,
 
     PKT_ERROR_INVALID = 0xF0,
     PKT_ERROR_FULL = 0xF1,
