@@ -49,28 +49,36 @@ void ExplosionProcessing::tick_run(Registry &registry) {
             checkPlayerDamage(gridPos.x, gridPos.y, registry);
             checkWallDestruction(gridPos.x, gridPos.y);
 
-            // Check up
-            for (uint8_t j = 1; j <= explosion.rangeUp; ++j) {
-                checkPlayerDamage(gridPos.x, gridPos.y - j, registry);
-                if (checkWallDestruction(gridPos.x, gridPos.y - j))
+            // Check up (use int to prevent underflow)
+            for (int j = 1; j <= explosion.rangeUp; ++j) {
+                int y = static_cast<int>(gridPos.y) - j;
+                if (y < 0) break;
+                checkPlayerDamage(gridPos.x, static_cast<uint8_t>(y), registry);
+                if (checkWallDestruction(gridPos.x, static_cast<uint8_t>(y)))
                     break;
             }
             // Check down
-            for (uint8_t j = 1; j <= explosion.rangeDown; ++j) {
-                checkPlayerDamage(gridPos.x, gridPos.y + j, registry);
-                if (checkWallDestruction(gridPos.x, gridPos.y + j))
+            for (int j = 1; j <= explosion.rangeDown; ++j) {
+                int y = static_cast<int>(gridPos.y) + j;
+                if (y >= config::MAP_HEIGHT) break;
+                checkPlayerDamage(gridPos.x, static_cast<uint8_t>(y), registry);
+                if (checkWallDestruction(gridPos.x, static_cast<uint8_t>(y)))
                     break;
             }
-            // Check left
-            for (uint8_t j = 1; j <= explosion.rangeLeft; ++j) {
-                checkPlayerDamage(gridPos.x - j, gridPos.y, registry);
-                if (checkWallDestruction(gridPos.x - j, gridPos.y))
+            // Check left (use int to prevent underflow)
+            for (int j = 1; j <= explosion.rangeLeft; ++j) {
+                int x = static_cast<int>(gridPos.x) - j;
+                if (x < 0) break;
+                checkPlayerDamage(static_cast<uint8_t>(x), gridPos.y, registry);
+                if (checkWallDestruction(static_cast<uint8_t>(x), gridPos.y))
                     break;
             }
             // Check right
-            for (uint8_t j = 1; j <= explosion.rangeRight; ++j) {
-                checkPlayerDamage(gridPos.x + j, gridPos.y, registry);
-                if (checkWallDestruction(gridPos.x + j, gridPos.y))
+            for (int j = 1; j <= explosion.rangeRight; ++j) {
+                int x = static_cast<int>(gridPos.x) + j;
+                if (x >= config::MAP_WIDTH) break;
+                checkPlayerDamage(static_cast<uint8_t>(x), gridPos.y, registry);
+                if (checkWallDestruction(static_cast<uint8_t>(x), gridPos.y))
                     break;
             }
         }
