@@ -558,10 +558,10 @@ size_t BombermanGameClient::createPlayerEntity(uint8_t playerId, uint8_t gridX, 
 
     // Player sprite based on playerId
     switch (playerId % 4) {
-        case 0: _registry.add_component(entityId, _drawableGenerator.Generate_Player1()); break;
-        case 1: _registry.add_component(entityId, _drawableGenerator.Generate_Player2()); break;
-        case 2: _registry.add_component(entityId, _drawableGenerator.Generate_Player3()); break;
-        case 3: _registry.add_component(entityId, _drawableGenerator.Generate_Player4()); break;
+        case 0: _registry.add_component(entityId, _drawableGenerator.Generate_Player1(CELL_SIZE)); break;
+        case 1: _registry.add_component(entityId, _drawableGenerator.Generate_Player2(CELL_SIZE)); break;
+        case 2: _registry.add_component(entityId, _drawableGenerator.Generate_Player3(CELL_SIZE)); break;
+        case 3: _registry.add_component(entityId, _drawableGenerator.Generate_Player4(CELL_SIZE)); break;
     }
 
     _playerToEntity[playerId] = entityId;
@@ -585,7 +585,7 @@ size_t BombermanGameClient::createBombEntity(uint16_t bombId, uint8_t ownerId, u
     _registry.add_component(entityId, ecs::component::Owner{ownerId});
     _registry.add_component(entityId, ecs::component::Lifetime{3.0f, 0.0f});  // 3 sec fuse
     _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::BOMB});
-    _registry.add_component(entityId, _drawableGenerator.Generate_Bomb());
+    _registry.add_component(entityId, _drawableGenerator.Generate_Bomb(CELL_SIZE));
 
     _bombToEntity[bombId] = entityId;
 
@@ -603,7 +603,7 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
     _registry.add_component(centerId, ecs::component::Position{centerX, centerY});
     _registry.add_component(centerId, ecs::component::Lifetime{0.5f, 0.0f});
     _registry.add_component(centerId, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
-    _registry.add_component(centerId, _drawableGenerator.Generate_ExplosionCenter());
+    _registry.add_component(centerId, _drawableGenerator.Generate_ExplosionCenter(CELL_SIZE));
     _explosionEntities.push_back(centerId);
 
     // Create explosion entities for each direction
@@ -615,7 +615,7 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
         _registry.add_component(id, ecs::component::Position{px, py});
         _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
         _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
-        _registry.add_component(id, _drawableGenerator.Generate_ExplosionVertical());
+        _registry.add_component(id, _drawableGenerator.Generate_ExplosionVertical(CELL_SIZE));
         _explosionEntities.push_back(id);
     }
 
@@ -627,7 +627,7 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
         _registry.add_component(id, ecs::component::Position{px, py});
         _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
         _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
-        _registry.add_component(id, _drawableGenerator.Generate_ExplosionVertical());
+        _registry.add_component(id, _drawableGenerator.Generate_ExplosionVertical(CELL_SIZE));
         _explosionEntities.push_back(id);
     }
 
@@ -639,7 +639,7 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
         _registry.add_component(id, ecs::component::Position{px, py});
         _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
         _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
-        _registry.add_component(id, _drawableGenerator.Generate_ExplosionHorizontal());
+        _registry.add_component(id, _drawableGenerator.Generate_ExplosionHorizontal(CELL_SIZE));
         _explosionEntities.push_back(id);
     }
 
@@ -651,7 +651,7 @@ size_t BombermanGameClient::createExplosionEntity(uint8_t gridX, uint8_t gridY, 
         _registry.add_component(id, ecs::component::Position{px, py});
         _registry.add_component(id, ecs::component::Lifetime{0.5f, 0.0f});
         _registry.add_component(id, ecs::component::BombermanEntityType{network::bomberman::EntityType::EXPLOSION});
-        _registry.add_component(id, _drawableGenerator.Generate_ExplosionHorizontal());
+        _registry.add_component(id, _drawableGenerator.Generate_ExplosionHorizontal(CELL_SIZE));
         _explosionEntities.push_back(id);
     }
 
@@ -752,9 +752,9 @@ size_t BombermanGameClient::createWallEntity(uint8_t gridX, uint8_t gridY, bool 
     _registry.add_component(entityId, ecs::component::BombermanEntityType{wallType});
 
     if (isDestructible) {
-        _registry.add_component(entityId, _drawableGenerator.Generate_WallDestructible());
+        _registry.add_component(entityId, _drawableGenerator.Generate_WallDestructible(CELL_SIZE));
     } else {
-        _registry.add_component(entityId, _drawableGenerator.Generate_WallIndestructible());
+        _registry.add_component(entityId, _drawableGenerator.Generate_WallIndestructible(CELL_SIZE));
     }
 
     _wallEntities[{gridX, gridY}] = entityId;
@@ -770,7 +770,7 @@ size_t BombermanGameClient::createPowerupEntity(uint8_t gridX, uint8_t gridY) {
 
     _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
     _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::POWERUP});
-    _registry.add_component(entityId, _drawableGenerator.Generate_PowerupBomb());
+    _registry.add_component(entityId, _drawableGenerator.Generate_PowerupBomb(CELL_SIZE));
 
     _powerupEntities[{gridX, gridY}] = entityId;
 
@@ -785,7 +785,7 @@ size_t BombermanGameClient::createFloorEntity(uint8_t gridX, uint8_t gridY) {
 
     _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
     _registry.add_component(entityId, ecs::component::BombermanEntityType{network::bomberman::EntityType::FLOOR});
-    _registry.add_component(entityId, _drawableGenerator.Generate_Floor());
+    _registry.add_component(entityId, _drawableGenerator.Generate_Floor(CELL_SIZE));
 
     return entityId;
 }

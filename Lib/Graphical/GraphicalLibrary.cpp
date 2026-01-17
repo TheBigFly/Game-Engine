@@ -21,6 +21,7 @@
 
 #include "DrawableTextures.hpp"
 #include "GraphicalLibrary.hpp"
+#include "GameSettings.hpp"
 
 namespace graphical_rtype {
 
@@ -100,13 +101,21 @@ void GraphicalLibrary::drawSprite(DrawableTextures texture, float pos_x, float p
 
     sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
 
+    // Apply colorblind filter
+    auto mode = GameSettings::getInstance().getColorblindMode();
+    if (mode != ColorblindMode::NONE) {
+        int r = 255, g = 255, b = 255;
+        GameSettings::getInstance().adjustColor(r, g, b);
+        sprite_from_texture.setColor(sf::Color(r, g, b));
+    }
+
     this->impl->display_window.draw(sprite_from_texture);
 }
 
 void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, int width,
                                   int height, int rect_height, int rect_width,
                                   int left_corner_widht, int left_corner_height, float scale,
-                                  int nb_sprites, int current_sprite) {
+                                  int nb_sprites, int current_sprite, float text_scale) {
     DrawableTextures texture(sprite);
 
     sf::Sprite sprite_from_texture(texture.get_texture());
@@ -116,9 +125,42 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
         sf::Vector2i(left_corner_widht + (rect_width * (current_sprite - 1)), left_corner_height),
         sf::Vector2i(rect_width, rect_height)));
 
+    // Apply colorblind filter
+    auto mode = GameSettings::getInstance().getColorblindMode();
+    if (mode != ColorblindMode::NONE) {
+        int r = 255, g = 255, b = 255;
+        GameSettings::getInstance().adjustColor(r, g, b);
+        sprite_from_texture.setColor(sf::Color(r, g, b));
+    }
+
     sf::Vector2u win = this->impl->display_window.getSize();
+
+    if (nb_sprites == 0) {
+        float targetW = 800.0 * scale;
+        float targetH = 600.0 * scale;
+        float scaleX = targetW / rect_width;
+        float scaleY = targetH / rect_height;
+        sprite_from_texture.setScale(sf::Vector2f(scaleX, text_scale));
+        this->impl->display_window.draw(sprite_from_texture);
+        return;
+    }
+    if (scale == -1) {
+        float scaleX = width / rect_width;
+        float scaleY = height / rect_height;
+        sprite_from_texture.setScale(sf::Vector2f(scaleX, scaleY));
+        this->impl->display_window.draw(sprite_from_texture);
+        sf::RectangleShape hitbox;
+        hitbox.setPosition(sf::Vector2f(pos_x, pos_y));
+        hitbox.setSize(sf::Vector2f(rect_width, rect_height));
+        hitbox.setScale(sf::Vector2f(scaleX, scaleY));
+        hitbox.setFillColor(sf::Color::Transparent);
+        hitbox.setOutlineThickness(1.f);
+        hitbox.setOutlineColor(sf::Color::Red);
+        this->impl->display_window.draw(hitbox);
+        return;
+    }
     float targetW = 800.0 * scale;
-    float targetH = win.y * scale;
+    float targetH = 600.0 * scale;
 
     float scaleX = targetW / rect_width;
     float the_scale = scaleX;
@@ -131,7 +173,6 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
     hitbox.setFillColor(sf::Color::Transparent);
     hitbox.setOutlineThickness(1.f);
     hitbox.setOutlineColor(sf::Color::Red);
-
     this->impl->display_window.draw(hitbox);
 }
 
@@ -140,6 +181,9 @@ void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, floa
     if (!this->impl->font.hasGlyph('A')) {
         return;
     }
+
+    // Apply colorblind adjustment
+    GameSettings::getInstance().adjustColor(r, g, b);
 
     sf::Text drawtext(this->impl->font, text);
 
@@ -252,6 +296,14 @@ void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_
     sf::Sprite sprite(tex);
     sprite.setPosition(sf::Vector2f(pos_x, pos_y));
 
+    // Apply colorblind filter
+    auto mode = GameSettings::getInstance().getColorblindMode();
+    if (mode != ColorblindMode::NONE) {
+        int r = 255, g = 255, b = 255;
+        GameSettings::getInstance().adjustColor(r, g, b);
+        sprite.setColor(sf::Color(r, g, b));
+    }
+
     sf::Vector2u winSize = this->impl->display_window.getSize();
     sf::Vector2u texSize = tex.getSize();
 
@@ -265,20 +317,6 @@ void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_
 std::pair<int, int> GraphicalLibrary::getWindowSize() const {
     sf::Vector2u size = this->impl->display_window.getSize();
     return {static_cast<int>(size.x), static_cast<int>(size.y)};
-}
-
-void GraphicalLibrary::drawRectangle(float x, float y, float width, float height, uint32_t color) {
-    sf::RectangleShape rect;
-    rect.setPosition(sf::Vector2f(x, y));
-    rect.setSize(sf::Vector2f(width, height));
-
-    uint8_t r = (color >> 24) & 0xFF;
-    uint8_t g = (color >> 16) & 0xFF;
-    uint8_t b = (color >> 8) & 0xFF;
-    uint8_t a = color & 0xFF;
-    rect.setFillColor(sf::Color(r, g, b, a));
-
-    this->impl->display_window.draw(rect);
 }
 
 } // namespace graphical_rtype
