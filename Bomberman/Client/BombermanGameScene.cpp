@@ -12,6 +12,8 @@
 #include "Components/Comp_ExplosionInfo.hpp"
 #include "Components/Comp_GridPosition.hpp"
 #include "Components/Comp_PlayerInfo.hpp"
+#include "Components/Comp_PowerupInfo.hpp"
+#include "Components/Comp_WallInfo.hpp"
 #include "GameResultScene.hpp"
 #include "MainMenuScene.hpp"
 
@@ -199,32 +201,32 @@ void BombermanGameScene::render(Registry &registry) {
 void BombermanGameScene::renderGrid() {
     const auto &map = _gameClient->getMap();
 
+    // Draw floor for all cells
     for (uint8_t y = 0; y < map.height; ++y) {
         for (uint8_t x = 0; x < map.width; ++x) {
             float pixelX = gridToPixelX(x);
             float pixelY = gridToPixelY(y);
-
             _graphical.drawRectangle(pixelX, pixelY, CELL_SIZE - 1, CELL_SIZE - 1, COLOR_FLOOR);
-
-            auto cellType = static_cast<network::bomberman::CellType>(
-                map.cells[y * map.width + x].type);
-
-            uint32_t color = COLOR_FLOOR;
-            switch (cellType) {
-                case network::bomberman::CellType::WALL_INDESTRUCTIBLE:
-                    color = COLOR_WALL_INDESTRUCTIBLE;
-                    break;
-                case network::bomberman::CellType::WALL_DESTRUCTIBLE:
-                    color = COLOR_WALL_DESTRUCTIBLE;
-                    break;
-                case network::bomberman::CellType::POWERUP:
-                    continue;
-                default:
-                    continue;
-            }
-
-            _graphical.drawRectangle(pixelX, pixelY, CELL_SIZE - 1, CELL_SIZE - 1, color);
         }
+    }
+
+    // Draw walls from entities
+    auto &clientRegistry = _gameClient->getRegistry();
+    auto &wallInfos = clientRegistry.get_components<component::WallInfo>();
+    auto &positions = clientRegistry.get_components<ecs::component::Position>();
+
+    for (size_t i = 0; i < wallInfos.size(); ++i) {
+        if (!wallInfos[i].has_value())
+            continue;
+
+        if (i >= positions.size() || !positions[i].has_value())
+            continue;
+
+        const auto &wall = wallInfos[i].value();
+        const auto &pos = positions[i].value();
+
+        uint32_t color = wall.isDestructible ? COLOR_WALL_DESTRUCTIBLE : COLOR_WALL_INDESTRUCTIBLE;
+        _graphical.drawRectangle(pos.x, pos.y, CELL_SIZE - 1, CELL_SIZE - 1, color);
     }
 }
 
@@ -325,24 +327,23 @@ void BombermanGameScene::renderExplosions() {
 }
 
 void BombermanGameScene::renderPowerups() {
-    const auto &map = _gameClient->getMap();
+    auto &clientRegistry = _gameClient->getRegistry();
+    auto &powerupInfos = clientRegistry.get_components<component::PowerupInfo>();
+    auto &positions = clientRegistry.get_components<ecs::component::Position>();
 
-    for (uint8_t y = 0; y < map.height; ++y) {
-        for (uint8_t x = 0; x < map.width; ++x) {
-            auto cellType = static_cast<network::bomberman::CellType>(
-                map.cells[y * map.width + x].type);
+    for (size_t i = 0; i < powerupInfos.size(); ++i) {
+        if (!powerupInfos[i].has_value())
+            continue;
 
-            if (cellType == network::bomberman::CellType::POWERUP) {
-                float pixelX = gridToPixelX(x);
-                float pixelY = gridToPixelY(y);
+        if (i >= positions.size() || !positions[i].has_value())
+            continue;
 
-                float powerupSize = CELL_SIZE * 0.6f;
-                float offset = (CELL_SIZE - powerupSize) / 2.0f;
+        const auto &pos = positions[i].value();
 
-                _graphical.drawRectangle(pixelX + offset, pixelY + offset, powerupSize,
-                                         powerupSize, COLOR_POWERUP);
-            }
-        }
+        float powerupSize = CELL_SIZE * 0.6f;
+        float offset = (CELL_SIZE - powerupSize) / 2.0f;
+
+        _graphical.drawRectangle(pos.x + offset, pos.y + offset, powerupSize, powerupSize, COLOR_POWERUP);
     }
 }
 

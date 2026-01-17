@@ -27,6 +27,8 @@ void BombermanGameClient::registerEcsComponents() {
     _registry.register_component<component::PlayerInfo>();
     _registry.register_component<component::BombInfo>();
     _registry.register_component<component::ExplosionInfo>();
+    _registry.register_component<component::WallInfo>();
+    _registry.register_component<component::PowerupInfo>();
 }
 
 bool BombermanGameClient::connect(const std::string &host, uint16_t port) {
@@ -220,6 +222,8 @@ void BombermanGameClient::handleMapInit(network::Packet &packet) {
     std::cout << "[BombermanClient] Map initialized (" << (int)_map.width << "x"
               << (int)_map.height << ")" << std::endl;
 
+    createMapEntities();
+
     if (_onMapInit) {
         _onMapInit(_map.width, _map.height, _map);
     }
@@ -373,6 +377,13 @@ void BombermanGameClient::handleWallDestroyed(network::Packet &packet) {
         }
     }
 
+    // Destroy wall entity
+    size_t wallEntityId = findWallEntity(destroyed.gridX, destroyed.gridY);
+    if (wallEntityId != SIZE_MAX) {
+        destroyEntity(wallEntityId);
+        _wallEntities.erase({destroyed.gridX, destroyed.gridY});
+    }
+
     std::cout << "[BombermanClient] Wall destroyed at (" << (int)destroyed.gridX << ", "
               << (int)destroyed.gridY << ") powerup: " << (destroyed.hasPowerup ? "yes" : "no")
               << std::endl;
@@ -395,6 +406,9 @@ void BombermanGameClient::handlePowerupSpawn(network::Packet &packet) {
         }
     }
 
+    // Create powerup entity
+    createPowerupEntity(spawn.gridX, spawn.gridY);
+
     std::cout << "[BombermanClient] Powerup spawned at (" << (int)spawn.gridX << ", "
               << (int)spawn.gridY << ")" << std::endl;
 
@@ -415,6 +429,13 @@ void BombermanGameClient::handlePowerupCollected(network::Packet &packet) {
         if (index < sizeof(_map.cells) / sizeof(_map.cells[0])) {
             _map.cells[index].type = static_cast<uint8_t>(network::bomberman::CellType::EMPTY);
         }
+    }
+
+    // Destroy powerup entity
+    size_t powerupEntityId = findPowerupEntity(collected.gridX, collected.gridY);
+    if (powerupEntityId != SIZE_MAX) {
+        destroyEntity(powerupEntityId);
+        _powerupEntities.erase({collected.gridX, collected.gridY});
     }
 
     size_t entityId = findPlayerEntity(collected.playerId);
@@ -626,6 +647,90 @@ float BombermanGameClient::getGridOffsetY() const {
         return HUD_HEIGHT;
     float mapHeight = _map.height * CELL_SIZE;
     return HUD_HEIGHT + (SCREEN_HEIGHT - HUD_HEIGHT - mapHeight) / 2.0f;
+}
+
+void BombermanGameClient::createMapEntities() {
+    // Clear any existing wall/powerup entities
+    for (auto &[pos, entityId] : _wallEntities) {
+        destroyEntity(entityId);
+    }
+    _wallEntities.clear();
+
+    for (auto &[pos, entityId] : _powerupEntities) {
+        destroyEntity(entityId);
+    }
+    _powerupEntities.clear();
+
+    // Create entities for all walls and powerups in the map
+    for (uint8_t y = 0; y < _map.height; ++y) {
+        for (uint8_t x = 0; x < _map.width; ++x) {
+            size_t index = y * _map.width + x;
+            auto cellType = static_cast<network::bomberman::CellType>(_map.cells[index].type);
+
+            switch (cellType) {
+                case network::bomberman::CellType::WALL_INDESTRUCTIBLE:
+                    createWallEntity(x, y, false);
+                    break;
+                case network::bomberman::CellType::WALL_DESTRUCTIBLE:
+                    createWallEntity(x, y, true);
+                    break;
+                case network::bomberman::CellType::POWERUP:
+                    createPowerupEntity(x, y);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    std::cout << "[BombermanClient] Created " << _wallEntities.size() << " wall entities and "
+              << _powerupEntities.size() << " powerup entities" << std::endl;
+}
+
+size_t BombermanGameClient::createWallEntity(uint8_t gridX, uint8_t gridY, bool isDestructible) {
+    size_t entityId = _registry.spawn_entity();
+
+    float pixelX = getGridOffsetX() + gridX * CELL_SIZE;
+    float pixelY = getGridOffsetY() + gridY * CELL_SIZE;
+
+    _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
+    _registry.add_component(entityId, component::GridPosition{gridX, gridY});
+    _registry.add_component(entityId, component::WallInfo{isDestructible});
+
+    _wallEntities[{gridX, gridY}] = entityId;
+
+    return entityId;
+}
+
+size_t BombermanGameClient::createPowerupEntity(uint8_t gridX, uint8_t gridY) {
+    size_t entityId = _registry.spawn_entity();
+
+    float pixelX = getGridOffsetX() + gridX * CELL_SIZE;
+    float pixelY = getGridOffsetY() + gridY * CELL_SIZE;
+
+    _registry.add_component(entityId, ecs::component::Position{pixelX, pixelY});
+    _registry.add_component(entityId, component::GridPosition{gridX, gridY});
+    _registry.add_component(entityId, component::PowerupInfo{gridX, gridY});
+
+    _powerupEntities[{gridX, gridY}] = entityId;
+
+    return entityId;
+}
+
+size_t BombermanGameClient::findWallEntity(uint8_t gridX, uint8_t gridY) const {
+    auto it = _wallEntities.find({gridX, gridY});
+    if (it != _wallEntities.end()) {
+        return it->second;
+    }
+    return SIZE_MAX;
+}
+
+size_t BombermanGameClient::findPowerupEntity(uint8_t gridX, uint8_t gridY) const {
+    auto it = _powerupEntities.find({gridX, gridY});
+    if (it != _powerupEntities.end()) {
+        return it->second;
+    }
+    return SIZE_MAX;
 }
 
 } // namespace bomberman

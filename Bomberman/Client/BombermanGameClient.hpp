@@ -16,10 +16,13 @@
 #include "Components/Comp_ExplosionInfo.hpp"
 #include "Components/Comp_GridPosition.hpp"
 #include "Components/Comp_PlayerInfo.hpp"
+#include "Components/Comp_PowerupInfo.hpp"
+#include "Components/Comp_WallInfo.hpp"
 #include "Generate_Drawable.hpp"
 
 #include <functional>
 #include <iostream>
+#include <map>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -115,8 +118,13 @@ class BombermanGameClient : public network::AsioClient {
     size_t createBombEntity(uint16_t bombId, uint8_t ownerId, uint8_t gridX, uint8_t gridY);
     size_t createExplosionEntity(uint8_t gridX, uint8_t gridY, uint8_t rangeUp, uint8_t rangeDown,
                                   uint8_t rangeLeft, uint8_t rangeRight);
+    size_t createWallEntity(uint8_t gridX, uint8_t gridY, bool isDestructible);
+    size_t createPowerupEntity(uint8_t gridX, uint8_t gridY);
+    void createMapEntities();
     void updateExplosions(float deltaTime);
     void destroyEntity(size_t entityId);
+    size_t findWallEntity(uint8_t gridX, uint8_t gridY) const;
+    size_t findPowerupEntity(uint8_t gridX, uint8_t gridY) const;
 
     float getGridOffsetX() const;
     float getGridOffsetY() const;
@@ -136,6 +144,8 @@ class BombermanGameClient : public network::AsioClient {
     std::unordered_map<uint8_t, size_t> _playerToEntity;
     std::unordered_map<uint16_t, size_t> _bombToEntity;
     std::vector<size_t> _explosionEntities;
+    std::map<std::pair<uint8_t, uint8_t>, size_t> _wallEntities;
+    std::map<std::pair<uint8_t, uint8_t>, size_t> _powerupEntities;
 
     uint8_t _myPlayerId = 0;
     uint16_t _remainingTime = 180;
