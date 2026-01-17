@@ -72,6 +72,7 @@ add_executable(r-type_tests
     ../R-type/Server/Game/Behaviors/ZigzagBehavior.cpp
     ../R-type/Server/Game/Behaviors/ShooterBehavior.cpp
     ../R-type/Server/Game/Behaviors/BossBehavior.cpp
+    ../R-type/Server/Game/Behaviors/FinalBossBehavior.cpp
     ../R-type/Server/Game/Behaviors/PodBehavior.cpp
 )
 
