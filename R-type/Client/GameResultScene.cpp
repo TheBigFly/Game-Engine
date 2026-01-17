@@ -55,10 +55,10 @@ void GameResultScene::onEnter(Registry &registry) {
 
     using namespace ecs::component;
 
-    EntityFactory::createBackground(registry, "R-type/Client/Assets/sprites/background.png", 0, 0, 800,
-                                    600, -50.0f, -800.0f, 1600.0f, SceneType::GameResult);
-    EntityFactory::createBackground(registry, "R-type/Client/Assets/sprites/background.png", 800, 0, 800,
-                                    600, -50.0f, -800.0f, 1600.0f, SceneType::GameResult);
+    EntityFactory::createBackground(registry, "R-type/Client/Assets/sprites/background.png", 0, 0,
+                                    800, 600, -50.0f, -800.0f, 1600.0f, SceneType::GameResult);
+    EntityFactory::createBackground(registry, "R-type/Client/Assets/sprites/background.png", 800, 0,
+                                    800, 600, -50.0f, -800.0f, 1600.0f, SceneType::GameResult);
 
     auto winSize = _graphical.getWindowSize();
     int winW = WINDOW_WIDTH;
@@ -170,9 +170,10 @@ void GameResultScene::onEnter(Registry &registry) {
         _backButtonEntity =
             EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, btnY,
                                         BTN_BACK_TO_MENU, buttonWidth, 50, SceneType::GameResult);
-        EntityFactory::createButtonSprite(
-            registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, btnY - 10,
-            61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::GameResult);
+        EntityFactory::createButtonSprite(registry, "R-type/Client/Assets/sprites/Menu_buttons.png",
+                                          (winW - buttonWidth) / 2, btnY - 10, 61, 26, 61, 26, 448,
+                                          269, 5, buttonWidth / WINDOW_WIDTH,
+                                          SceneType::GameResult);
 
     } else {
         _titleEntity = EntityFactory::createText(registry, title, centerX(title, 2.5f), 120, 2.5f,
@@ -192,23 +193,26 @@ void GameResultScene::onEnter(Registry &registry) {
                 EntityFactory::createButton(registry, nextLevelText, buttonCenterX, 370,
                                             BTN_NEXT_LEVEL, buttonWidth, 50, SceneType::GameResult);
             EntityFactory::createButtonSprite(
-                registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 360,
-                61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::GameResult);
+                registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
+                360, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+                SceneType::GameResult);
 
             _backButtonEntity = EntityFactory::createButton(registry, "Back to Menu", buttonCenterX,
                                                             440, BTN_BACK_TO_MENU, buttonWidth, 50,
                                                             SceneType::GameResult);
             EntityFactory::createButtonSprite(
-                registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 430,
-                61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::GameResult);
+                registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
+                430, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+                SceneType::GameResult);
 
         } else {
             _backButtonEntity = EntityFactory::createButton(registry, "Back to Menu", buttonCenterX,
                                                             400, BTN_BACK_TO_MENU, buttonWidth, 50,
                                                             SceneType::GameResult);
             EntityFactory::createButtonSprite(
-                registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 390,
-                61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::GameResult);
+                registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
+                390, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
+                SceneType::GameResult);
         }
     }
 }

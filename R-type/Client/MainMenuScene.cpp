@@ -52,10 +52,10 @@ void MainMenuScene::onEnter(Registry &registry) {
     int buttonWidth = 300;
     float buttonCenterX = (winW - buttonWidth) / 2.0f + 50.0f;
 
-    EntityFactory::createBackground(registry, "R-type/Client/Assets/sprites/background.png", 0, 0, 800,
-                                    600, -50.0f, -800.0f, 1600.0f, SceneType::MainMenu);
-    EntityFactory::createBackground(registry, "R-type/Client/Assets/sprites/background.png", 800, 0, 800,
-                                    600, -50.0f, -800.0f, 1600.0f, SceneType::MainMenu);
+    EntityFactory::createBackground(registry, "R-type/Client/Assets/sprites/background.png", 0, 0,
+                                    800, 600, -50.0f, -800.0f, 1600.0f, SceneType::MainMenu);
+    EntityFactory::createBackground(registry, "R-type/Client/Assets/sprites/background.png", 800, 0,
+                                    800, 600, -50.0f, -800.0f, 1600.0f, SceneType::MainMenu);
 
     _titleEntity =
         EntityFactory::createText(registry, "R-TYPE LOBBY", centerTextX("R-TYPE LOBBY", 2.0f), 100,
@@ -66,23 +66,23 @@ void MainMenuScene::onEnter(Registry &registry) {
             EntityFactory::createButton(registry, "Create Lobby", buttonCenterX, 250,
                                         BTN_CREATE_LOBBY, buttonWidth, 26, SceneType::MainMenu);
         _createButtonEntity = EntityFactory::createButtonSprite(
-            registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 240, 61,
-            26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::MainMenu);
+            registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
+            240, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::MainMenu);
 
         _joinButtonEntity =
             EntityFactory::createButton(registry, "Join Lobby", buttonCenterX, 320, BTN_JOIN_LOBBY,
                                         buttonWidth, 26, SceneType::MainMenu);
         _joinButtonEntity = EntityFactory::createButtonSprite(
-            registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 310, 61,
-            26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::MainMenu);
+            registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
+            310, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::MainMenu);
 
         _changeNameButtonEntity =
             EntityFactory::createButton(registry, "Change Name", buttonCenterX, 390,
                                         BTN_CHANGE_NAME, buttonWidth, 26, SceneType::MainMenu);
 
         _changeNameButtonEntity = EntityFactory::createButtonSprite(
-            registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2, 380, 61,
-            26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::MainMenu);
+            registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
+            380, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH, SceneType::MainMenu);
 
         _instructionEntity = EntityFactory::createText(registry, "Press ESC to quit",
                                                        centerTextX("Press ESC to quit", 0.8f), 500,
