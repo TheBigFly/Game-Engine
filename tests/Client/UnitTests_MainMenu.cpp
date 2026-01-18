@@ -14,7 +14,7 @@ using namespace ecs;
 
 class MockGraphical : public graphical_rtype::GraphicalLibrary {
   public:
-    std::pair<unsigned int, unsigned int> getWindowSize() { return {800, 600}; }
+    std::pair<int, int> getWindowSize() override { return {800, 600}; }
     void closeWindow() {}
     void clear() {}
     void display() {}

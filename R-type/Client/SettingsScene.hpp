@@ -10,7 +10,8 @@
 
 #include "Ecs/Systems/IScene.hpp"
 #include "Graphical/GameSettings.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
@@ -25,7 +26,7 @@ enum class SettingsGameType { RTYPE, BOMBERMAN };
 
 class SettingsScene : public IScene {
   public:
-    SettingsScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+    SettingsScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                   InputManager &inputManager, network::INetworkFactory &factory,
                   const std::string &host, SettingsGameType gameType);
     ~SettingsScene() override = default;
@@ -44,7 +45,7 @@ class SettingsScene : public IScene {
     void showPressAKey(Registry &registry);
     int captureAnyKey();
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
     InputManager &_inputManager;
     network::INetworkFactory &_factory;

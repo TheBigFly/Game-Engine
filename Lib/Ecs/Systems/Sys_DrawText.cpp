@@ -10,7 +10,7 @@
 namespace ecs {
 namespace system {
 
-TextRenderer::TextRenderer(graphical_rtype::GraphicalLibrary &graphLib) : _graphicalLib(graphLib) {}
+TextRenderer::TextRenderer(graphical_rtype::IGraphicalLIbrary &graphLib) : _graphicalLib(graphLib) {}
 
 void TextRenderer::tick_run(Registry &registry) {
     auto &positions = registry.get_components<component::Position>();

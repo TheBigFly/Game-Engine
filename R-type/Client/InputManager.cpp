@@ -9,7 +9,7 @@
 
 namespace Key = graphical_rtype::Key;
 
-InputManager::InputManager(graphical_rtype::GraphicalLibrary &graphical) : _graphical(graphical) {
+InputManager::InputManager(graphical_rtype::IGraphicalLIbrary &graphical) : _graphical(graphical) {
     trackKey(Key::Escape);
     trackKey(Key::Space);
     trackKey(Key::Enter);

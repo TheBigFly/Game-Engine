@@ -45,6 +45,7 @@ class IGraphicalLIbrary {
     virtual void playKey() = 0;
     virtual void drawRectangle(float x, float y, float width, float height, int r, int g, int b,
                                int a = 255) = 0;
+    virtual std::pair<int, int> getWindowSize() = 0;
 
   protected:
   private:

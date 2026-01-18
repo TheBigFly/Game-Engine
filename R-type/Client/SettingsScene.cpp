@@ -30,7 +30,7 @@ constexpr int BTN_RESET = 8;
 constexpr int BTN_SAVE = 9;
 } // namespace
 
-SettingsScene::SettingsScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+SettingsScene::SettingsScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                              InputManager &inputManager, network::INetworkFactory &factory,
                              const std::string &host, SettingsGameType gameType)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),

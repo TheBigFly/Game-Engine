@@ -9,7 +9,8 @@
 #define CHANGENAMECSENE_HPP
 
 #include "Ecs/Systems/IScene.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
@@ -21,7 +22,7 @@ namespace scene {
 
 class ChangeNameScene : public IScene {
   public:
-    ChangeNameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+    ChangeNameScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                     InputManager &inputManager, network::INetworkFactory &factory,
                     const std::string &host, const std::string &currentName = "");
     ~ChangeNameScene() override = default;
@@ -38,7 +39,7 @@ class ChangeNameScene : public IScene {
     void handleTextInput(Registry &registry);
     void updateInputDisplay(Registry &registry);
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
     InputManager &_inputManager;
     network::INetworkFactory &_factory;

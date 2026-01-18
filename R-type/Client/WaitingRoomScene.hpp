@@ -2,7 +2,8 @@
 #define WAITINGROOMSCENE_HPP
 
 #include "Ecs/Systems/IScene.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
@@ -15,7 +16,7 @@ namespace scene {
 
 class WaitingRoomScene : public IScene {
   public:
-    WaitingRoomScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+    WaitingRoomScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                      InputManager &inputManager, network::INetworkFactory &factory,
                      const std::string &host, const std::string &playerName);
     ~WaitingRoomScene() override = default;
@@ -33,7 +34,7 @@ class WaitingRoomScene : public IScene {
     void handleChatInput(Registry &registry);
     void updateInputDisplay(Registry &registry);
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
     InputManager &_inputManager;
     network::INetworkFactory &_factory;

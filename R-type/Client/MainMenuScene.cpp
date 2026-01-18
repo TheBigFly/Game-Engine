@@ -31,7 +31,7 @@ constexpr int BTN_CHANGE_NAME = 3;
 constexpr int BTN_SETTINGS = 4;
 } // namespace
 
-MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+MainMenuScene::MainMenuScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                              InputManager &inputManager, network::INetworkFactory &factory,
                              const std::string &host)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),

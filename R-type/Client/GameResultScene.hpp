@@ -11,7 +11,8 @@
 #include <string>
 
 #include "Ecs/Systems/IScene.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
@@ -25,7 +26,7 @@ enum class GameResultType { Victory, Defeat, Disconnected };
 
 class GameResultScene : public IScene {
   public:
-    GameResultScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+    GameResultScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                     InputManager &inputManager, network::INetworkFactory &factory,
                     const std::string &host, GameResultType resultType, int32_t finalScore,
                     uint8_t currentLevel = 1, uint8_t playerCount = 1, uint32_t score1 = 0,
@@ -44,7 +45,7 @@ class GameResultScene : public IScene {
     void handleButtonClicks(Registry &registry);
     void startNextLevel();
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
     InputManager &_inputManager;
     network::INetworkFactory &_factory;

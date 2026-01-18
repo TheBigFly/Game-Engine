@@ -340,7 +340,7 @@ void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_
     this->impl->display_window.draw(sprite);
 }
 
-std::pair<int, int> GraphicalLibrary::getWindowSize() const {
+std::pair<int, int> GraphicalLibrary::getWindowSize() {
     sf::Vector2u size = this->impl->display_window.getSize();
     return {static_cast<int>(size.x), static_cast<int>(size.y)};
 }
