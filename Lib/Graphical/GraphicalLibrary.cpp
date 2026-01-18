@@ -46,7 +46,7 @@ GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) 
 void GraphicalLibrary::play_music(std::string path) {
     if (!this->impl->music.openFromFile(path)) {
         this->impl->music_ok = false;
-        std::cout << "\n\n\n\n\n\n\n\n" << std::endl;
+        std::cout << "Failed to load: " << path << std::endl;
         return;
     }
     this->impl->music.setLooping(true);
@@ -65,13 +65,13 @@ void GraphicalLibrary::stop_music() {
 
 void GraphicalLibrary::playShoot() {
     impl->sounds.emplace_back(impl->Shootbuffer);
-    impl->sounds.back().setVolume(4.0f);
+    impl->sounds.back().setVolume(30.0f);
     impl->sounds.back().play();
 }
 
 void GraphicalLibrary::playBomb() {
     impl->sounds.emplace_back(impl->Bombbuffer);
-    impl->sounds.back().setVolume(100.0f);
+    impl->sounds.back().setVolume(30.0f);
     impl->sounds.back().play();
 }
 

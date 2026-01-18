@@ -91,8 +91,8 @@ void BombermanGameScene::onEnter(Registry &registry) {
 
 void BombermanGameScene::onExit(Registry &registry) {
     if (_gameClient) {
-        _gameClient->disconnect();
         _graphical.stop_music();
+        _gameClient->disconnect();
     }
 }
 
