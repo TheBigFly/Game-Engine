@@ -171,9 +171,9 @@ bool ExplosionProcessing::checkWallDestruction(uint8_t x, uint8_t y) {
             std::uniform_int_distribution<int> typeDist(0, 99);
             int roll = typeDist(_context.rng);
             uint8_t powerupType;
-            if (roll < 20) {
+            if (roll < 40) {
                 powerupType = 0; // EXTRA_BOMB (20%)
-            } else if (roll < 70) {
+            } else if (roll < 30) {
                 powerupType = 1; // EXTRA_RANGE (50%)
             } else {
                 powerupType = 2; // DASH (30%)
