@@ -269,6 +269,8 @@ bool GraphicalLibrary::isBeingPressed(int key) {
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift);
         case Key::RShift:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RShift);
+        case Key::Tab:
+            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Tab);
         default:
             return false;
     }
