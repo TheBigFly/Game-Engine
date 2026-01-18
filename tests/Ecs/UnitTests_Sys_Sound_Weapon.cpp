@@ -6,6 +6,7 @@
 #include "../../Lib/Graphical/DrawableTextures.hpp"
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include <gtest/gtest.h>
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -57,7 +58,7 @@ TEST_F(SoundWeaponTest, PlaysShootSound_OnlyOnce) {
     auto e = registry.spawn_entity();
 
     ecs::component::Sound snd;
-    snd.entity = ecs::component::EntityType::PLAYER_LASER;
+    snd.entity = ecs::component::Sound_type::SHOOT;
     snd.played = false;
 
     registry.add_component(e, std::move(snd));
@@ -73,7 +74,7 @@ TEST_F(SoundWeaponTest, PlaysShootSound_OnlyOnce) {
 TEST_F(SoundWeaponTest, IgnoredIfWrongEntityType) {
     auto e = registry.spawn_entity();
     ecs::component::Sound snd;
-    snd.entity = static_cast<ecs::component::EntityType>(999);
+    snd.entity = static_cast<ecs::component::Sound_type>(999);
     snd.played = false;
 
     registry.add_component(e, std::move(snd));
