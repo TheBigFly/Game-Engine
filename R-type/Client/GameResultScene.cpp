@@ -206,9 +206,9 @@ void GameResultScene::onEnter(Registry &registry) {
                 330, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
                 SceneType::GameResult);
 
-            _lobbyButtonEntity = EntityFactory::createButton(registry, "Back to Lobby", buttonCenterX,
-                                                            410, BTN_BACK_TO_LOBBY, buttonWidth, 50,
-                                                            SceneType::GameResult);
+            _lobbyButtonEntity = EntityFactory::createButton(
+                registry, "Back to Lobby", buttonCenterX, 410, BTN_BACK_TO_LOBBY, buttonWidth, 50,
+                SceneType::GameResult);
             EntityFactory::createButtonSprite(
                 registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
                 400, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,
@@ -223,9 +223,9 @@ void GameResultScene::onEnter(Registry &registry) {
                 SceneType::GameResult);
 
         } else {
-            _lobbyButtonEntity = EntityFactory::createButton(registry, "Back to Lobby", buttonCenterX,
-                                                            380, BTN_BACK_TO_LOBBY, buttonWidth, 50,
-                                                            SceneType::GameResult);
+            _lobbyButtonEntity = EntityFactory::createButton(
+                registry, "Back to Lobby", buttonCenterX, 380, BTN_BACK_TO_LOBBY, buttonWidth, 50,
+                SceneType::GameResult);
             EntityFactory::createButtonSprite(
                 registry, "R-type/Client/Assets/sprites/Menu_buttons.png", (winW - buttonWidth) / 2,
                 370, 61, 26, 61, 26, 448, 269, 5, buttonWidth / WINDOW_WIDTH,

@@ -1,16 +1,14 @@
-#include <gtest/gtest.h>
-#include <SFML/Graphics.hpp>
-#include <memory>
-#include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../../Lib/Graphical/DrawableTextures.hpp"
+#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+#include <SFML/Graphics.hpp>
+#include <gtest/gtest.h>
+#include <memory>
 
 class GraphicalLibraryTest : public ::testing::Test {
-protected:
+  protected:
     std::unique_ptr<graphical_rtype::GraphicalLibrary> lib;
 
-    void SetUp() override {
-        lib = std::make_unique<graphical_rtype::GraphicalLibrary>();
-    }
+    void SetUp() override { lib = std::make_unique<graphical_rtype::GraphicalLibrary>(); }
 
     void TearDown() override {
         if (lib && lib->isOpen()) {
@@ -32,7 +30,8 @@ TEST_F(GraphicalLibraryTest, WindowLifecycle) {
 
 TEST_F(GraphicalLibraryTest, MissingResourcesDoNotCrash) {
     lib->createWindow(100, 100, "Safety Test");
-    EXPECT_NO_THROW(lib->drawSprite("fichier_inexistant.png", 0, 0, 10, 10, 10, 10, 0, 0, 1.0f, 1, 1, 1.0f));
+    EXPECT_NO_THROW(
+        lib->drawSprite("fichier_inexistant.png", 0, 0, 10, 10, 10, 10, 0, 0, 1.0f, 1, 1, 1.0f));
     EXPECT_NO_THROW(lib->drawBackground("bg_missing.png", 0, 0, 800, 600));
     EXPECT_NO_THROW(lib->playShoot());
     EXPECT_NO_THROW(lib->playKey());
@@ -44,7 +43,7 @@ TEST_F(GraphicalLibraryTest, InputMethodsAreSafe) {
     EXPECT_FALSE(lib->isBeingPressed(graphical_rtype::Key::Space));
     lib->createWindow(100, 100, "Input Test");
     auto pos = lib->getMousePosition();
-    EXPECT_GE(pos.first, -10000); 
+    EXPECT_GE(pos.first, -10000);
 }
 
 TEST_F(GraphicalLibraryTest, DrawPrimitives) {

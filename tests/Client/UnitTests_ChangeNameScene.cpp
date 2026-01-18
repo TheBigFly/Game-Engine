@@ -51,8 +51,7 @@ class MockLobbyClientCN : public LobbyClient {
     explicit MockLobbyClientCN(network::INetworkFactory &f) : LobbyClient(f) {}
     bool isConnected() const override { return true; }
 
-    void setPlayerName(const std::string &name) { /* Mock */
-    }
+    void setPlayerName(const std::string &name) { /* Mock */ }
 };
 
 class ChangeNameSceneTest : public ::testing::Test {

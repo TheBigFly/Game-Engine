@@ -1,6 +1,6 @@
-#include <gtest/gtest.h>
-#include <cstring>
 #include "../../Lib/Network/Protocol/LobbyTypes.hpp"
+#include <cstring>
+#include <gtest/gtest.h>
 
 using namespace network::lobby;
 
@@ -10,7 +10,7 @@ TEST(LobbyProtocolTest, ConnectSerialization) {
 
     Payload res = ProtocolBuilder::connectResponse(true);
     // On consomme la commande pour avancer le curseur
-    res.getCommand(); 
+    res.getCommand();
     EXPECT_TRUE(ProtocolReader::readConnectResponse(res));
 
     Payload resKO = ProtocolBuilder::connectResponse(false);
@@ -20,8 +20,12 @@ TEST(LobbyProtocolTest, ConnectSerialization) {
 
 TEST(LobbyProtocolTest, LobbyListSerialization) {
     std::vector<LobbyData> lobbies;
-    LobbyData l1; l1.id = 1; l1.setPlayerName(0, "Alice");
-    LobbyData l2; l2.id = 5; l2.setPlayerName(0, "Bob");
+    LobbyData l1;
+    l1.id = 1;
+    l1.setPlayerName(0, "Alice");
+    LobbyData l2;
+    l2.id = 5;
+    l2.setPlayerName(0, "Bob");
     lobbies.push_back(l1);
     lobbies.push_back(l2);
 
@@ -54,7 +58,7 @@ TEST(LobbyProtocolTest, CreateLobbyResponse) {
 
 TEST(LobbyProtocolTest, JoinLobby) {
     Payload req = ProtocolBuilder::joinLobby(3, "Player2");
-    req.readPos = 1; 
+    req.readPos = 1;
     EXPECT_EQ(req.readU8(), 3);
     EXPECT_EQ(req.readString(), "Player2");
 
@@ -67,7 +71,7 @@ TEST(LobbyProtocolTest, GameStart) {
     Payload p = ProtocolBuilder::gameStart(1234, 5);
     p.getCommand(); // Avance curseur
     auto data = ProtocolReader::readGameStart(p);
-    
+
     EXPECT_EQ(data.udpPort, 1234);
     EXPECT_EQ(data.levelId, 5);
 }
@@ -85,8 +89,8 @@ TEST(LobbyProtocolTest, ChatProtocol) {
 }
 
 TEST(LobbyProtocolTest, PayloadUnderflowChecks) {
-    Payload p; 
-    p.data.push_back(0x01); 
+    Payload p;
+    p.data.push_back(0x01);
     p.readPos = 1;
     EXPECT_THROW(p.readU16(), std::runtime_error);
     EXPECT_THROW(p.readString(), std::runtime_error);

@@ -1,27 +1,27 @@
 #include <gtest/gtest.h>
 #include <map>
-#include <string>
 #include <memory>
+#include <string>
 #include <vector>
 #define private public
 #define protected public
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Systems/Sys_PlayerEvents.hpp"
-#include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../../Lib/Graphical/DrawableTextures.hpp"
+#include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #undef private
 #undef protected
 
 namespace graphical_rtype {
-    struct Event { int type; };
-}
+struct Event {
+    int type;
+};
+} // namespace graphical_rtype
 
 class MockInputRenderer : public graphical_rtype::GraphicalLibrary {
-public:
+  public:
     std::map<int, bool> keyStates;
-    void setKeyPressed(int key, bool pressed) {
-        keyStates[key] = pressed;
-    }
+    void setKeyPressed(int key, bool pressed) { keyStates[key] = pressed; }
     bool isBeingPressed(int key) override {
         if (keyStates.find(key) == keyStates.end()) {
             return false;
@@ -31,10 +31,11 @@ public:
     void createWindow(int, int, std::string) override {}
     void display_game_window() override {}
     void clearWindow() override {}
-    void drawSprite(std::string, float, float, int, int, int, int, int, int, float, int, int, float) override {}
-    void drawSprite(DrawableTextures, float, float) override {} 
+    void drawSprite(std::string, float, float, int, int, int, int, int, int, float, int, int,
+                    float) override {}
+    void drawSprite(DrawableTextures, float, float) override {}
     void drawText(std::string, float, float, float, int, int, int) override {}
-    std::pair<int, int> getMousePosition() override { return {0,0}; }
+    std::pair<int, int> getMousePosition() override { return {0, 0}; }
     bool isMouseButtonPressed(int) override { return false; }
     bool isOpen() const override { return true; }
     void pollEvents() override {}
@@ -48,7 +49,7 @@ public:
 };
 
 class PlayerEventsTest : public ::testing::Test {
-protected:
+  protected:
     Registry registry;
     MockInputRenderer mockGfx;
     std::unique_ptr<ecs::system::Sys_PlayerEvents> eventSystem;
@@ -65,16 +66,16 @@ TEST_F(PlayerEventsTest, InitialState_AllKeysUp) {
 }
 
 TEST_F(PlayerEventsTest, KeyLifecycle_Z_MoveUp) {
-    int keyZ = 'Z'; 
+    int keyZ = 'Z';
     auto actionIndex = ecs::system::MOVE_UP;
 
     mockGfx.setKeyPressed(keyZ, true);
     eventSystem->tick_run(registry);
-    
-    EXPECT_EQ(eventSystem->player.actions[actionIndex], ecs::system::KEY_PRESSED) 
+
+    EXPECT_EQ(eventSystem->player.actions[actionIndex], ecs::system::KEY_PRESSED)
         << "L'état devrait être PRESSED lors du premier tick d'appui";
     eventSystem->tick_run(registry);
-    
+
     EXPECT_EQ(eventSystem->player.actions[actionIndex], ecs::system::KEY_DOWN)
         << "L'état devrait passer à DOWN si la touche reste appuyée";
 

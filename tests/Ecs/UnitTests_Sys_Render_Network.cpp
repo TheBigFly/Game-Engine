@@ -1,13 +1,12 @@
-#include <gtest/gtest.h>
 #include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Lib/Ecs/Systems/Sys_Render.hpp"
 #include "../../Lib/Ecs/Systems/Sys_Network.hpp"
+#include "../../Lib/Ecs/Systems/Sys_Render.hpp"
+#include <gtest/gtest.h>
 
 class RenderNetworkSystemTest : public ::testing::Test {
-protected:
+  protected:
     Registry registry;
-    void SetUp() override {
-    }
+    void SetUp() override {}
 };
 
 TEST_F(RenderNetworkSystemTest, RenderSystem_InstantiationAndRun) {

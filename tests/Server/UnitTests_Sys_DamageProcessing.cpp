@@ -82,8 +82,8 @@ TEST_F(DamageProcessingTest, EntityDiesAtZero) {
     injectCollision(&collisionSystem, evt);
     damageSystem.tick_run(registry);
 
-    auto& health = registry.get_components<ecs::component::Health>()[e];
-    
+    auto &health = registry.get_components<ecs::component::Health>()[e];
+
     EXPECT_LE(health->current, 0);
 }
 
@@ -100,6 +100,6 @@ TEST_F(DamageProcessingTest, NoNegativeHealth) {
     injectCollision(&collisionSystem, evt);
     damageSystem.tick_run(registry);
 
-    auto& health = registry.get_components<ecs::component::Health>()[e];
-    EXPECT_LE(health->current, 0); 
+    auto &health = registry.get_components<ecs::component::Health>()[e];
+    EXPECT_LE(health->current, 0);
 }

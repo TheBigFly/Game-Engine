@@ -26,11 +26,8 @@ Sys_PlayerEvents::Sys_PlayerEvents(graphical_rtype::GraphicalLibrary &graphicalL
     }
 }
 
-Sys_PlayerEvents::~Sys_PlayerEvents() {
-}
-void Sys_PlayerEvents::tick_run(Registry &registry) {
-    get_player_events(registry);
-}
+Sys_PlayerEvents::~Sys_PlayerEvents() {}
+void Sys_PlayerEvents::tick_run(Registry &registry) { get_player_events(registry); }
 void Sys_PlayerEvents::get_player_events(Registry &registry) {
     bool key_state;
 

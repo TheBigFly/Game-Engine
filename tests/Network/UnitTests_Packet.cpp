@@ -1,20 +1,19 @@
-#include <gtest/gtest.h>
-#include <vector>
-#include <string>
 #include "../../Lib/Network/Protocol/Packet.hpp"
+#include <gtest/gtest.h>
+#include <string>
+#include <vector>
 
 using namespace network;
 
 class PacketTest : public ::testing::Test {
-protected:
-    void SetUp() override {
-    }
+  protected:
+    void SetUp() override {}
 };
 
 TEST_F(PacketTest, ConstructorSetsCorrectDefaults) {
     Packet packet(PacketType::CONNECT);
-    
-    const auto& header = packet.getHeader();
+
+    const auto &header = packet.getHeader();
     EXPECT_EQ(header.magic, PACKET_MAGIC);
     EXPECT_EQ(header.type, PacketType::CONNECT);
     EXPECT_EQ(header.payloadSize, 0);
@@ -23,7 +22,7 @@ TEST_F(PacketTest, ConstructorSetsCorrectDefaults) {
 
 TEST_F(PacketTest, InsertionAndExtraction_BasicTypes) {
     Packet packet(PacketType::PLAYER_INPUT);
-    
+
     int32_t valInt = 42;
     float valFloat = 3.14f;
     bool valBool = true;
@@ -68,7 +67,7 @@ TEST_F(PacketTest, DeserializeThrowsOnBadMagic) {
     Packet p(PacketType::PING);
     auto buffer = p.serialize();
 
-    buffer[0] = 0x00; 
+    buffer[0] = 0x00;
 
     EXPECT_THROW(Packet::deserialize(buffer), std::runtime_error);
 }
@@ -82,7 +81,7 @@ TEST_F(PacketTest, DeserializeThrowsOnTruncatedBuffer) {
     EXPECT_THROW(Packet::deserialize(buffer), std::runtime_error);
 
     buffer = p.serialize();
-    buffer.pop_back(); 
+    buffer.pop_back();
     EXPECT_THROW(Packet::deserialize(buffer), std::runtime_error);
 }
 
@@ -107,7 +106,7 @@ TEST_F(PacketTest, ResetReadPosition) {
 
     p.resetRead();
     EXPECT_EQ(p.bytesRemaining(), sizeof(int));
-    
+
     p >> out;
     EXPECT_EQ(out, 123);
 }

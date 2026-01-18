@@ -1,5 +1,5 @@
-#include <gtest/gtest.h>
 #include "../../R-type/Client/Generate_Drawable.hpp"
+#include <gtest/gtest.h>
 
 TEST(GenerateDrawableTest, GenerateAssets) {
     ecs::component::Generate_Drawable generator;

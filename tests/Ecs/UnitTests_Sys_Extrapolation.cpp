@@ -1,13 +1,13 @@
-#include <gtest/gtest.h>
-#include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
+#include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Systems/Sys_Extrapolation.hpp"
+#include <gtest/gtest.h>
 
 using namespace ecs::system;
 
 class ExtrapolationTest : public ::testing::Test {
-protected:
+  protected:
     Registry registry;
     Extrapolation extrapolationSystem;
 
@@ -22,7 +22,7 @@ TEST_F(ExtrapolationTest, PredictPosition_WithDeltaTime) {
     registry.add_component(e, ecs::component::Position{10.0f, 10.0f});
     registry.add_component(e, ecs::component::Velocity{100.0f, 0.0f});
 
-    float dt = 0.5f; 
+    float dt = 0.5f;
     extrapolationSystem.setDeltaTime(dt);
     extrapolationSystem.tick_run(registry);
 

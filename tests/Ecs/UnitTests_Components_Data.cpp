@@ -1,7 +1,7 @@
-#include <gtest/gtest.h>
 #include "../../Lib/Ecs/Components/Comp_Damage.hpp"
 #include "../../Lib/Ecs/Components/Comp_DeltaTime.hpp"
 #include "../../Lib/Ecs/Components/Comp_Owner.hpp"
+#include <gtest/gtest.h>
 
 TEST(ComponentTest, Damage_DefaultConstructor) {
     ecs::component::Damage dmg;
@@ -11,7 +11,7 @@ TEST(ComponentTest, Damage_DefaultConstructor) {
 TEST(ComponentTest, Damage_ParameterizedConstructor) {
     ecs::component::Damage dmg(50);
     EXPECT_EQ(dmg.amount, 50);
-    
+
     ecs::component::Damage heal(-20);
     EXPECT_EQ(heal.amount, -20);
 }

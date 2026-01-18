@@ -1,38 +1,40 @@
-#include <gtest/gtest.h>
-#include <utility>
-#include <string>
-#include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_Button.hpp"
+#include "../../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Systems/Sys_ButtonInteraction.hpp"
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
+#include <gtest/gtest.h>
+#include <string>
+#include <utility>
 
 using namespace ecs::system;
 
 namespace graphical_rtype {
-    struct Event { int type; };
-}
+struct Event {
+    int type;
+};
+} // namespace graphical_rtype
 
 class MockGraphical : public graphical_rtype::GraphicalLibrary {
-public:
+  public:
     int mockMouseX = 0;
     int mockMouseY = 0;
     bool mockMousePressed = false;
 
     std::pair<int, int> getMousePosition() override { return {mockMouseX, mockMouseY}; }
     bool isMouseButtonPressed(int button) override { return mockMousePressed; }
-    
+
     std::pair<unsigned int, unsigned int> getWindowSize() const { return {800, 600}; }
 
     void playKey() override {}
     bool isOpen() const { return true; }
     void close() {}
-    void clear() {} 
-    void clear(int, int, int) {} 
+    void clear() {}
+    void clear(int, int, int) {}
     void display() {}
     bool pollEvent(graphical_rtype::Event &e) { return false; }
-    void draw(const std::string&, float, float, float, float, float, float, float, float, int) {}
-    void drawText(const std::string&, float, float, float, float, float, float, float) {}
+    void draw(const std::string &, float, float, float, float, float, float, float, float, int) {}
+    void drawText(const std::string &, float, float, float, float, float, float, float) {}
     bool isBeingPressed(int) { return false; }
     void playShoot() {}
     void playExplosion() {}
@@ -44,7 +46,7 @@ public:
 };
 
 class ButtonInteractionTest : public ::testing::Test {
-protected:
+  protected:
     Registry registry;
     MockGraphical mockGfx;
     ButtonInteraction buttonSystem{mockGfx};
@@ -77,23 +79,23 @@ TEST_F(ButtonInteractionTest, ClickDetection) {
     mockGfx.mockMouseY = 10;
     mockGfx.mockMousePressed = false;
     buttonSystem.tick_run(registry);
-    
+
     auto& btn = registry.get_components<ecs::component::Button>()[e];
     EXPECT_TRUE(btn->isHovered);
     EXPECT_FALSE(btn->wasClicked);
 
     mockGfx.mockMousePressed = true;
     buttonSystem.tick_run(registry);
-    
+
     EXPECT_TRUE(btn->wasClicked);
 }
 
 TEST_F(ButtonInteractionTest, DisabledButtonIgnoresInteraction) {
     auto e = registry.spawn_entity();
     registry.add_component(e, ecs::component::Position{0.0f, 0.0f});
-    
+
     ecs::component::Button btn{100.0f, 100.0f, 3};
-    btn.isEnabled = false; 
+    btn.isEnabled = false;
     registry.add_component(e, std::move(btn));
 
     mockGfx.mockMouseX = 10;
