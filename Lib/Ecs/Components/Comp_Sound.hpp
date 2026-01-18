@@ -9,6 +9,7 @@ enum class Sound_type : uint8_t {
     NONE = 0,
     SHOOT = 10,
     BOMB = 11,
+    KEY = 12,
 };
 
 struct Sound {

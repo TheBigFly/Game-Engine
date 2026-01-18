@@ -27,6 +27,10 @@ void Sound::tick_run(Registry &registry) {
             _graphicalLib.playBomb();
             sounds_opt->played = true;
         }
+        if (sounds_opt->entity == component::Sound_type::KEY && sounds_opt->played == false) {
+            _graphicalLib.playKey();
+            sounds_opt->played = true;
+        }
     }
 }
 
