@@ -15,7 +15,8 @@ The engine currently powers two distinct networked games:
 
 The ECS ensures clear and efficient management of game logic, network synchronization via a binary protocol, and physics processing.
 
-
+![Rtype screen](/Documentation/rtype.png)
+![Bomber screen](/Documentation/bomber.png)
 
 ## 2.  Dependencies
 
@@ -138,7 +139,7 @@ To ensure the game is enjoyable for everyone, the engine implements specific acc
 * **Visual Disabilities:**
 * **Color Blindness:** Visual assets and UI elements are designed with distinct shapes and high contrast to ensure readability independent of color perception.
 
-
+![Dalto screen](/Documentation/dalto.png)
 
 
 ## 7. Useful Links
