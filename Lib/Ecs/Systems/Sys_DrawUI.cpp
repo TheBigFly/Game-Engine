@@ -84,7 +84,8 @@ void DrawUI::renderLevelTransition(Registry &registry, size_t entityIdx) {
     _graphicalLib.drawText("SCORES", 100, 120, 1.2f, 255, 255, 255);
 
     int yOffset = 160;
-    for (int i = 0; i < static_cast<int>(overlay.totalPlayerCount); ++i) {
+    int playerCount = (overlay.totalPlayerCount > 4) ? 4 : static_cast<int>(overlay.totalPlayerCount);
+    for (int i = 0; i < playerCount; ++i) {
         std::string readyIndicator = overlay.playerReadyStates[i] ? "[READY]" : "[...]";
         std::string playerScore = "Player " + std::to_string(i + 1) + ": " +
                                   std::to_string(overlay.playerScores[i]) + " " + readyIndicator;

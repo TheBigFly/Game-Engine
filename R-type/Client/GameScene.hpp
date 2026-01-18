@@ -19,6 +19,7 @@
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
 #include "SceneManager.hpp"
+#include <array>
 #include <memory>
 #include <string>
 
@@ -89,37 +90,31 @@ class GameScene : public IScene {
     bool _victory = false;
     bool _disconnected = false;
 
-    // Final scores for ranking
     uint8_t _finalPlayerCount = 0;
-    uint32_t _finalScores[4] = {0, 0, 0, 0};
+    std::array<uint32_t, 4> _finalScores = {0, 0, 0, 0};
 
     uint8_t _levelId = 1;
 
-    // Level transition display
     bool _showLevelTransition = false;
     uint8_t _completedLevel = 0;
     uint8_t _nextLevel = 0;
-    uint32_t _transitionScores[4] = {0, 0, 0, 0};
+    std::array<uint32_t, 4> _transitionScores = {0, 0, 0, 0};
 
-    // Ready system
     bool _isReady = false;
     uint8_t _readyPlayerCount = 0;
     uint8_t _totalPlayerCount = 0;
-    bool _playerReadyStates[4] = {false, false, false, false};
-    int _selectedOption = 0; // 0 = Continue, 1 = Leave
+    std::array<bool, 4> _playerReadyStates = {false, false, false, false};
+    int _selectedOption = 0;
 
-    // Respawn countdown (endless mode)
     bool _isDead = false;
     float _respawnTimeRemaining = 0.0f;
     float _respawnTotalTime = 0.0f;
 
-    // Endless mode info
     uint32_t _endlessWaveNumber = 0;
     float _endlessSurvivalTime = 0.0f;
     float _endlessDifficulty = 1.0f;
     bool _endlessBossActive = false;
 
-    // Game end data for endless mode
     bool _isEndlessMode = false;
     uint32_t _finalWaveReached = 0;
     float _finalSurvivalTime = 0.0f;
