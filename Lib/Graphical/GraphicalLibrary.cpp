@@ -32,17 +32,45 @@ struct GraphicalLibrary::Graphical_Impl {
     std::unordered_map<std::string, sf::Texture> textureCache;
     sf::SoundBuffer Shootbuffer;
     sf::SoundBuffer keypress;
+    sf::SoundBuffer Bombbuffer;
     std::list<sf::Sound> sounds;
+    sf::Music music;
     sf::View view;
-
+    bool music_ok;
     Graphical_Impl() = default;
 };
 
 GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) {}
 
+void GraphicalLibrary::play_music(std::string path) {
+    if (!this->impl->music.openFromFile(path)) {
+        this->impl->music_ok = false;
+        std::cout << "\n\n\n\n\n\n\n\n" << std::endl;
+        return;
+    }
+    this->impl->music.setLooping(true);
+    this->impl->music.play();
+    this->impl->music_ok = true;
+    return;
+}
+
+void GraphicalLibrary::stop_music() {
+    if (this->impl->music_ok == true) {
+        this->impl->music.stop();
+    }
+    this->impl->music_ok = false;
+    return;
+}
+
 void GraphicalLibrary::playShoot() {
     impl->sounds.emplace_back(impl->Shootbuffer);
-    impl->sounds.back().setVolume(4.f);
+    impl->sounds.back().setVolume(4.0f);
+    impl->sounds.back().play();
+}
+
+void GraphicalLibrary::playBomb() {
+    impl->sounds.emplace_back(impl->Bombbuffer);
+    impl->sounds.back().setVolume(100.0f);
     impl->sounds.back().play();
 }
 
@@ -81,11 +109,14 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title) {
     }
 
     this->impl->display_window.create(sf::VideoMode(sf::Vector2u(width, height)), title);
-    if (!this->impl->Shootbuffer.loadFromFile("R-type/Client/Assets/sounds/shoot.wav")) {
+    if (!this->impl->Shootbuffer.loadFromFile("Client/Assets/sounds/shoot.wav")) {
         std::cerr << "Erreur : impossible de charger shoot.wav\n";
     }
-    if (!this->impl->keypress.loadFromFile("R-type/Client/Assets/sounds/Button_sound.wav")) {
+    if (!this->impl->keypress.loadFromFile("Client/Assets/sounds/Button_sound.wav")) {
         std::cerr << "Erreur : impossible de charger Button_sound.wav\n";
+    }
+    if (!this->impl->Bombbuffer.loadFromFile("Bomberman/Client/Assets/sounds/Boom.wav")) {
+        std::cerr << "Erreur : impossible de charger Boom.wav\n";
     }
     this->impl->view.setSize(sf::Vector2f(800.f, 600.f));
     this->impl->view.setCenter(sf::Vector2f(400.f, 300.f));
@@ -153,18 +184,10 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
         return;
     }
     if (scale == -1) {
-        float scaleX = width / rect_width;
-        float scaleY = height / rect_height;
+        float scaleX = static_cast<float>(width) / static_cast<float>(rect_width);
+        float scaleY = static_cast<float>(height) / static_cast<float>(rect_height);
         sprite_from_texture.setScale(sf::Vector2f(scaleX, scaleY));
         this->impl->display_window.draw(sprite_from_texture);
-        sf::RectangleShape hitbox;
-        hitbox.setPosition(sf::Vector2f(pos_x, pos_y));
-        hitbox.setSize(sf::Vector2f(rect_width, rect_height));
-        hitbox.setScale(sf::Vector2f(scaleX, scaleY));
-        hitbox.setFillColor(sf::Color::Transparent);
-        hitbox.setOutlineThickness(1.f);
-        hitbox.setOutlineColor(sf::Color::Red);
-        this->impl->display_window.draw(hitbox);
         return;
     }
     float targetW = 800.0 * scale;
@@ -174,14 +197,6 @@ void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, 
     float the_scale = scaleX;
     sprite_from_texture.setScale(sf::Vector2f(the_scale, the_scale));
     this->impl->display_window.draw(sprite_from_texture);
-    sf::RectangleShape hitbox;
-    hitbox.setPosition(sf::Vector2f(pos_x, pos_y));
-    hitbox.setSize(sf::Vector2f(rect_width, rect_height));
-    hitbox.setScale(sf::Vector2f(the_scale, the_scale));
-    hitbox.setFillColor(sf::Color::Transparent);
-    hitbox.setOutlineThickness(1.f);
-    hitbox.setOutlineColor(sf::Color::Red);
-    this->impl->display_window.draw(hitbox);
 }
 
 void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, float scale, int r,
@@ -205,12 +220,11 @@ void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, floa
 }
 
 std::pair<int, int> GraphicalLibrary::getMousePosition() {
-    sf::Vector2i pixelPos = sf::Mouse::getPosition(this->impl->display_window);
-    if (!this->impl->display_window.isOpen()) {
-        return {pixelPos.x, pixelPos.y};
-    }
-    sf::Vector2f worldPos = this->impl->display_window.mapPixelToCoords(pixelPos);
-    return {static_cast<int>(worldPos.x), static_cast<int>(worldPos.y)};
+    sf::Vector2i mouse_position = sf::Mouse::getPosition(this->impl->display_window);
+    std::pair<int, int> position;
+    position.first = mouse_position.x;
+    position.second = mouse_position.y;
+    return position;
 }
 
 bool GraphicalLibrary::isBeingPressed(int key) {
@@ -255,8 +269,6 @@ bool GraphicalLibrary::isBeingPressed(int key) {
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift);
         case Key::RShift:
             return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RShift);
-        case Key::Tab:
-            return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Tab);
         default:
             return false;
     }
@@ -328,14 +340,6 @@ void GraphicalLibrary::drawBackground(const std::string &texturePath, float pos_
 std::pair<int, int> GraphicalLibrary::getWindowSize() const {
     sf::Vector2u size = this->impl->display_window.getSize();
     return {static_cast<int>(size.x), static_cast<int>(size.y)};
-}
-
-void GraphicalLibrary::drawRectangle(float x, float y, float width, float height, int r, int g,
-                                     int b, int a) {
-    sf::RectangleShape rect(sf::Vector2f(width, height));
-    rect.setPosition(sf::Vector2f(x, y));
-    rect.setFillColor(sf::Color(r, g, b, a));
-    this->impl->display_window.draw(rect);
 }
 
 } // namespace graphical_rtype
