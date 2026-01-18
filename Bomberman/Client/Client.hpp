@@ -11,13 +11,13 @@
 #include <memory>
 #include <string>
 
+#include "Ecs/Registry/Registry.hpp"
+#include "Ecs/Systems/Sys_Scrolling.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "SceneManager.hpp"
-#include "Ecs/Registry/Registry.hpp"
-#include "Ecs/Systems/Sys_Scrolling.hpp"
-//#include "Graphical/GraphicalLibrary.hpp"
-//#include "Graphical/IGraphicalLIbrary.hpp"
+// #include "Graphical/GraphicalLibrary.hpp"
+// #include "Graphical/IGraphicalLIbrary.hpp"
 #include "Network/Asio/AsioNetworkFactory.hpp"
 
 namespace bomberman {

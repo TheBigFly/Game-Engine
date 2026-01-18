@@ -6,11 +6,11 @@
 */
 
 #include "Sys_UIInput.hpp"
+#include "../../Graphical/GraphicalLibrary.hpp"
 #include "../Components/Comp_Sound.hpp"
 #include "../Components/Comp_UIInput.hpp"
 #include "../Components/Comp_UIOverlay.hpp"
 #include "../Registry/Registry.hpp"
-#include "../../Graphical/GraphicalLibrary.hpp"
 
 namespace ecs {
 namespace system {

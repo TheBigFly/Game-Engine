@@ -86,7 +86,7 @@ void MainMenuScene::onEnter(Registry &registry) {
 
     // Settings button in top right corner (always visible)
     ecs::EntityFactory::createButton(registry, "Settings", winW - 120, 10, BTN_SETTINGS, 100, 35,
-                                SceneType::MainMenu);
+                                     SceneType::MainMenu);
 
     _lobby.onLobbyJoined([this](const auto &lobbyInfo) {
         std::cout << "Lobby created and joined!" << std::endl;

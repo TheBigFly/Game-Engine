@@ -1,9 +1,9 @@
 #ifndef LOBBY_MANAGER_HPP
 #define LOBBY_MANAGER_HPP
 
+#include "BombermanGame.hpp"
 #include "Network/Asio/AsioTcpServer.hpp"
 #include "Network/Protocol/LobbyTypes.hpp"
-#include "BombermanGame.hpp"
 #include <atomic>
 #include <future>
 #include <iostream>

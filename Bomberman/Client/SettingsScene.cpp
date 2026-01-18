@@ -61,9 +61,9 @@ void SettingsScene::onEnter(Registry &registry) {
     std::string bgPath = "Bomberman/Client/Assets/sprites/background.png";
 
     ecs::EntityFactory::createBackground(registry, bgPath, 0, 0, 800, 600, -50.0f, -800.0f, 1600.0f,
-                                    SceneType::Settings);
-    ecs::EntityFactory::createBackground(registry, bgPath, 800, 0, 800, 600, -50.0f, -800.0f, 1600.0f,
-                                    SceneType::Settings);
+                                         SceneType::Settings);
+    ecs::EntityFactory::createBackground(registry, bgPath, 800, 0, 800, 600, -50.0f, -800.0f,
+                                         1600.0f, SceneType::Settings);
 
     float winW = WINDOW_WIDTH;
     auto centerX = [winW](const std::string &text, float scale) {
@@ -71,8 +71,8 @@ void SettingsScene::onEnter(Registry &registry) {
         return (winW - textWidth) / 2.0f;
     };
 
-    _titleEntity = ecs::EntityFactory::createText(registry, "SETTINGS", centerX("SETTINGS", 1.8f), 20,
-                                             1.8f, SceneType::Settings);
+    _titleEntity = ecs::EntityFactory::createText(registry, "SETTINGS", centerX("SETTINGS", 1.8f),
+                                                  20, 1.8f, SceneType::Settings);
 
     // Key mapping section
     float labelX = 80.0f;
@@ -81,19 +81,21 @@ void SettingsScene::onEnter(Registry &registry) {
     float startY = 70.0f;
     float spacing = 42.0f;
 
-    ecs::EntityFactory::createText(registry, "KEY MAPPING", labelX, startY, 0.9f, SceneType::Settings);
+    ecs::EntityFactory::createText(registry, "KEY MAPPING", labelX, startY, 0.9f,
+                                   SceneType::Settings);
     startY += spacing;
 
     // Move Up
-    ecs::EntityFactory::createText(registry, "Move Up:", labelX, startY + 8, 0.8f, SceneType::Settings);
+    ecs::EntityFactory::createText(registry, "Move Up:", labelX, startY + 8, 0.8f,
+                                   SceneType::Settings);
     std::string upKey = settings.getKeyName(settings.getKey(GameAction::MOVE_UP));
-    _moveUpButtonEntity = ecs::EntityFactory::createButton(registry, upKey, buttonX, startY, BTN_MOVE_UP,
-                                                      buttonWidth, 32, SceneType::Settings);
+    _moveUpButtonEntity = ecs::EntityFactory::createButton(
+        registry, upKey, buttonX, startY, BTN_MOVE_UP, buttonWidth, 32, SceneType::Settings);
     startY += spacing;
 
     // Move Down
     ecs::EntityFactory::createText(registry, "Move Down:", labelX, startY + 8, 0.8f,
-                              SceneType::Settings);
+                                   SceneType::Settings);
     std::string downKey = settings.getKeyName(settings.getKey(GameAction::MOVE_DOWN));
     _moveDownButtonEntity = ecs::EntityFactory::createButton(
         registry, downKey, buttonX, startY, BTN_MOVE_DOWN, buttonWidth, 32, SceneType::Settings);
@@ -101,7 +103,7 @@ void SettingsScene::onEnter(Registry &registry) {
 
     // Move Left
     ecs::EntityFactory::createText(registry, "Move Left:", labelX, startY + 8, 0.8f,
-                              SceneType::Settings);
+                                   SceneType::Settings);
     std::string leftKey = settings.getKeyName(settings.getKey(GameAction::MOVE_LEFT));
     _moveLeftButtonEntity = ecs::EntityFactory::createButton(
         registry, leftKey, buttonX, startY, BTN_MOVE_LEFT, buttonWidth, 32, SceneType::Settings);
@@ -109,49 +111,53 @@ void SettingsScene::onEnter(Registry &registry) {
 
     // Move Right
     ecs::EntityFactory::createText(registry, "Move Right:", labelX, startY + 8, 0.8f,
-                              SceneType::Settings);
+                                   SceneType::Settings);
     std::string rightKey = settings.getKeyName(settings.getKey(GameAction::MOVE_RIGHT));
     _moveRightButtonEntity = ecs::EntityFactory::createButton(
         registry, rightKey, buttonX, startY, BTN_MOVE_RIGHT, buttonWidth, 32, SceneType::Settings);
     startY += spacing;
 
     // Action (Place Bomb)
-    ecs::EntityFactory::createText(registry, "Place Bomb:", labelX, startY + 8, 0.8f, SceneType::Settings);
+    ecs::EntityFactory::createText(registry, "Place Bomb:", labelX, startY + 8, 0.8f,
+                                   SceneType::Settings);
     std::string actionKey = settings.getKeyName(settings.getKey(GameAction::ACTION_PRIMARY));
     _actionButtonEntity = ecs::EntityFactory::createButton(
         registry, actionKey, buttonX, startY, BTN_ACTION, buttonWidth, 32, SceneType::Settings);
     startY += spacing;
 
     // Special Action (Shift)
-    ecs::EntityFactory::createText(registry, "Special:", labelX, startY + 8, 0.8f, SceneType::Settings);
+    ecs::EntityFactory::createText(registry, "Special:", labelX, startY + 8, 0.8f,
+                                   SceneType::Settings);
     std::string specialKey = settings.getKeyName(settings.getKey(GameAction::ACTION_SECONDARY));
-    _specialActionButtonEntity = ecs::EntityFactory::createButton(
-        registry, specialKey, buttonX, startY, BTN_SPECIAL_ACTION, buttonWidth, 32, SceneType::Settings);
+    _specialActionButtonEntity =
+        ecs::EntityFactory::createButton(registry, specialKey, buttonX, startY, BTN_SPECIAL_ACTION,
+                                         buttonWidth, 32, SceneType::Settings);
     startY += spacing;
 
     startY += 15;
 
     // Accessibility section
-    ecs::EntityFactory::createText(registry, "ACCESSIBILITY", labelX, startY, 0.9f, SceneType::Settings);
+    ecs::EntityFactory::createText(registry, "ACCESSIBILITY", labelX, startY, 0.9f,
+                                   SceneType::Settings);
     startY += spacing;
 
     ecs::EntityFactory::createText(registry, "Colorblind:", labelX, startY + 8, 0.8f,
-                              SceneType::Settings);
+                                   SceneType::Settings);
     std::string colorblindName = settings.getColorblindModeName();
     _colorblindButtonEntity =
         ecs::EntityFactory::createButton(registry, colorblindName, buttonX, startY, BTN_COLORBLIND,
-                                    buttonWidth, 32, SceneType::Settings);
+                                         buttonWidth, 32, SceneType::Settings);
 
     // Reset and Save buttons
     float bottomButtonY = 480.0f;
     _resetButtonEntity = ecs::EntityFactory::createButton(registry, "Reset", 150, bottomButtonY,
-                                                     BTN_RESET, 140, 38, SceneType::Settings);
-    _saveButtonEntity = ecs::EntityFactory::createButton(registry, "Save & Back", 450, bottomButtonY,
-                                                    BTN_SAVE, 160, 38, SceneType::Settings);
+                                                          BTN_RESET, 140, 38, SceneType::Settings);
+    _saveButtonEntity = ecs::EntityFactory::createButton(
+        registry, "Save & Back", 450, bottomButtonY, BTN_SAVE, 160, 38, SceneType::Settings);
 
     _backInstructionEntity = ecs::EntityFactory::createText(registry, "Press ESC to cancel",
-                                                       centerX("Press ESC to cancel", 0.7f), 530,
-                                                       0.7f, SceneType::Settings);
+                                                            centerX("Press ESC to cancel", 0.7f),
+                                                            530, 0.7f, SceneType::Settings);
 }
 
 void SettingsScene::onExit(Registry &registry) {

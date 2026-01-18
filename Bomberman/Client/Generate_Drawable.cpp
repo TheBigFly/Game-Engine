@@ -6,8 +6,8 @@
 */
 
 #include "Generate_Drawable.hpp"
-#include "Ecs/Components/Comp_Drawable.hpp"
 #include "BombermanGameClient.hpp"
+#include "Ecs/Components/Comp_Drawable.hpp"
 
 namespace bomberman {
 

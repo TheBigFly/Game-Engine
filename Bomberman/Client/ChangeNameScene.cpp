@@ -86,8 +86,8 @@ void ChangeNameScene::tick_run(Registry &registry) {
 void ChangeNameScene::handleTextInput(Registry &registry) {
     if (_inputManager.isKeyJustPressed(Key::Escape)) {
         std::cout << "Name change cancelled" << std::endl;
-        _sceneManager->switchScene(
-            std::make_unique<bomberman::scene::MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+        _sceneManager->switchScene(std::make_unique<bomberman::scene::MainMenuScene>(
+            _graphical, _lobby, _inputManager, _factory, _host));
         return;
     }
 

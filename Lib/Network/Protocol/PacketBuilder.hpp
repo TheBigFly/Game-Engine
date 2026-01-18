@@ -134,8 +134,8 @@ class PacketBuilder {
                           uint32_t score4, bool isEndlessMode = false, uint32_t waveReached = 0,
                           float survivalTime = 0.0f) {
         Packet packet(PacketType::GAME_END);
-        packet << payload::GameEnd{victory,     finalScore,   timePlayed,   playerCount,
-                                   score1,      score2,       score3,       score4,
+        packet << payload::GameEnd{victory,       finalScore,  timePlayed,  playerCount,
+                                   score1,        score2,      score3,      score4,
                                    isEndlessMode, waveReached, survivalTime};
         return packet;
     }

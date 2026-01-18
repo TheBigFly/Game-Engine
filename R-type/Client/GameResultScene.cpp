@@ -264,7 +264,8 @@ void GameResultScene::onEnter(Registry &registry) {
         }
     }
 
-    _loadingTextEntity = EntityFactory::createText(registry, "", 280, 500, 1.2f, SceneType::GameResult);
+    _loadingTextEntity =
+        EntityFactory::createText(registry, "", 280, 500, 1.2f, SceneType::GameResult);
 }
 
 void GameResultScene::onExit(Registry &registry) {
@@ -285,7 +286,8 @@ void GameResultScene::tick_run(Registry &registry) {
 
     if (_waitingForNextLevel) {
         auto &textComponents = registry.get_components<component::Text>();
-        if (_loadingTextEntity < textComponents.size() && textComponents[_loadingTextEntity].has_value()) {
+        if (_loadingTextEntity < textComponents.size() &&
+            textComponents[_loadingTextEntity].has_value()) {
             textComponents[_loadingTextEntity]->content = "Starting next level...";
         }
     }

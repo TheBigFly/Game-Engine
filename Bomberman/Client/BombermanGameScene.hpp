@@ -8,17 +8,17 @@
 #ifndef BOMBERMAN_GAMESCENE_HPP_
 #define BOMBERMAN_GAMESCENE_HPP_
 
-#include "InputManager.hpp"
-#include "LobbyClient.hpp"
-#include "SceneManager.hpp"
+#include "BombermanGameClient.hpp"
 #include "Ecs/Systems/IScene.hpp"
 #include "Ecs/Systems/Sys_DrawSprite.hpp"
 #include "Ecs/Systems/Sys_Sound.hpp"
+#include "Generate_Drawable.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
+#include "InputManager.hpp"
+#include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
 #include "Network/Protocol/BombermanPayloads.hpp"
-#include "BombermanGameClient.hpp"
-#include "Generate_Drawable.hpp"
+#include "SceneManager.hpp"
 
 #include <memory>
 #include <string>

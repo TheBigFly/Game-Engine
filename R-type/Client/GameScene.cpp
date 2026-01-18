@@ -301,7 +301,8 @@ void GameScene::handleTransitionInput(Registry &registry) {
     updateOverlayVisibility(registry, _transitionOverlayEntity, true);
 
     auto &overlays = registry.get_components<component::UIOverlay>();
-    if (_transitionOverlayEntity >= overlays.size() || !overlays[_transitionOverlayEntity].has_value())
+    if (_transitionOverlayEntity >= overlays.size() ||
+        !overlays[_transitionOverlayEntity].has_value())
         return;
 
     auto &overlay = *overlays[_transitionOverlayEntity];
@@ -313,8 +314,8 @@ void GameScene::handleTransitionInput(Registry &registry) {
 
     for (size_t i = 0; i < overlay.buttons.size(); ++i) {
         auto &btn = overlay.buttons[i];
-        bool hover = (mouseX >= btn.x && mouseX <= btn.x + btn.width &&
-                      mouseY >= btn.y && mouseY <= btn.y + btn.height);
+        bool hover = (mouseX >= btn.x && mouseX <= btn.x + btn.width && mouseY >= btn.y &&
+                      mouseY <= btn.y + btn.height);
         if (hover && !_isReady) {
             overlay.selectedButtonIndex = static_cast<int>(i);
         }
@@ -411,8 +412,8 @@ void GameScene::handlePauseMenu(Registry &registry) {
 
     for (size_t i = 0; i < overlay.buttons.size(); ++i) {
         auto &btn = overlay.buttons[i];
-        bool hover = (mouseX >= btn.x && mouseX <= btn.x + btn.width &&
-                      mouseY >= btn.y && mouseY <= btn.y + btn.height);
+        bool hover = (mouseX >= btn.x && mouseX <= btn.x + btn.width && mouseY >= btn.y &&
+                      mouseY <= btn.y + btn.height);
         if (hover) {
             overlay.selectedButtonIndex = static_cast<int>(i);
         }

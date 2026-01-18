@@ -8,12 +8,12 @@
 #ifndef BOMBERMAN_GAMERESULTSCENE_HPP_
 #define BOMBERMAN_GAMERESULTSCENE_HPP_
 
-#include "InputManager.hpp"
-#include "LobbyClient.hpp"
-#include "SceneManager.hpp"
 #include "Ecs/Systems/IScene.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
+#include "InputManager.hpp"
+#include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
+#include "SceneManager.hpp"
 
 #include <string>
 

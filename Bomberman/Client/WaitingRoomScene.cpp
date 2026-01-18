@@ -6,10 +6,10 @@
 */
 
 #include "WaitingRoomScene.hpp"
-#include "EntityFactory.hpp"
+#include "BombermanGameScene.hpp"
 #include "Ecs/Components/Comp_SceneEntity.hpp"
 #include "Ecs/Components/Comp_Text.hpp"
-#include "BombermanGameScene.hpp"
+#include "EntityFactory.hpp"
 #include "MainMenuScene.hpp"
 
 #include <iostream>
@@ -20,9 +20,10 @@ namespace scene {
 
 namespace Key = graphical_rtype::Key;
 
-WaitingRoomScene::WaitingRoomScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
-                                   InputManager &inputManager, network::INetworkFactory &factory,
-                                   const std::string &host, const std::string &playerName)
+WaitingRoomScene::WaitingRoomScene(graphical_rtype::IGraphicalLIbrary &graphical,
+                                   LobbyClient &lobby, InputManager &inputManager,
+                                   network::INetworkFactory &factory, const std::string &host,
+                                   const std::string &playerName)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
       _host(host), _playerName(playerName) {
     _inputManager.trackKey(Key::Escape);

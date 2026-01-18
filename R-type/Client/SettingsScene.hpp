@@ -10,8 +10,8 @@
 
 #include "Ecs/Systems/IScene.hpp"
 #include "Graphical/GameSettings.hpp"
-//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
-//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
+// #include "../../Lib/Graphical/GraphicalLibrary.hpp"
+// #include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"

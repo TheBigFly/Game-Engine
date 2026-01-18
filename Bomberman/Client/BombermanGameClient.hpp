@@ -16,10 +16,10 @@
 #include "Ecs/Components/Comp_Velocity.hpp"
 #include "Ecs/Registry/Registry.hpp"
 #include "Ecs/Systems/Sys_Interpolation.hpp"
+#include "Generate_Drawable.hpp"
 #include "Network/Asio/AsioClient.hpp"
 #include "Network/Protocol/BombermanPayloads.hpp"
 #include "Network/Protocol/Packet.hpp"
-#include "Generate_Drawable.hpp"
 
 #include <functional>
 #include <iostream>
