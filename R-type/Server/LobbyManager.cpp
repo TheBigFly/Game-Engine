@@ -276,10 +276,11 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
         }
     }
 
-    std::thread gameThread([this, gamePort, lobbyId, levelId, gameMode, playerNames, &serverReady]() {
-        this->runGameServerWithSignal(gamePort, lobbyId, levelId, gameMode, playerNames,
-                                      std::move(serverReady));
-    });
+    std::thread gameThread(
+        [this, gamePort, lobbyId, levelId, gameMode, playerNames, &serverReady]() {
+            this->runGameServerWithSignal(gamePort, lobbyId, levelId, gameMode, playerNames,
+                                          std::move(serverReady));
+        });
     gameThread.detach();
 
     // Wait for server to signal it's ready with timeout
@@ -310,8 +311,8 @@ void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId, uint8
         rtype::RTypeServer gameServer;
 
         std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Setting up game with "
-                  << playerNames.size() << " players on level " << (int)levelId
-                  << " mode " << (gameMode == 1 ? "ENDLESS" : "NORMAL") << std::endl;
+                  << playerNames.size() << " players on level " << (int)levelId << " mode "
+                  << (gameMode == 1 ? "ENDLESS" : "NORMAL") << std::endl;
         gameServer.setExpectedPlayers(playerNames);
         gameServer.setLevel(levelId);
         gameServer.setGameMode(gameMode);

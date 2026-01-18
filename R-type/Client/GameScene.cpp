@@ -79,8 +79,8 @@ void GameScene::onEnter(Registry &registry) {
                                   uint32_t score1, uint32_t score2, uint32_t score3,
                                   uint32_t score4, bool isEndlessMode, uint32_t waveReached,
                                   float survivalTime) {
-        onGameEnd(victory, finalScore, playerCount, score1, score2, score3, score4,
-                  isEndlessMode, waveReached, survivalTime);
+        onGameEnd(victory, finalScore, playerCount, score1, score2, score3, score4, isEndlessMode,
+                  waveReached, survivalTime);
     });
 
     _gameClient->onDisconnect([this]() { onDisconnect(); });
@@ -106,7 +106,7 @@ void GameScene::onEnter(Registry &registry) {
     });
 
     _gameClient->onEndlessInfo([this](uint32_t waveNumber, float survivalTime,
-                                       float difficultyMultiplier, bool bossActive) {
+                                      float difficultyMultiplier, bool bossActive) {
         onEndlessInfo(waveNumber, survivalTime, difficultyMultiplier, bossActive);
     });
 
@@ -286,8 +286,8 @@ void GameScene::onScoreUpdate(uint32_t playerId, int32_t score) {
 }
 
 void GameScene::onGameEnd(bool victory, int32_t finalScore, uint8_t playerCount, uint32_t score1,
-                          uint32_t score2, uint32_t score3, uint32_t score4,
-                          bool isEndlessMode, uint32_t waveReached, float survivalTime) {
+                          uint32_t score2, uint32_t score3, uint32_t score4, bool isEndlessMode,
+                          uint32_t waveReached, float survivalTime) {
     _gameEnded = true;
     _victory = victory;
     _currentScore = finalScore;
@@ -430,8 +430,8 @@ void GameScene::onRespawnCountdown(float timeRemaining, float totalTime) {
     }
 }
 
-void GameScene::onEndlessInfo(uint32_t waveNumber, float survivalTime,
-                               float difficultyMultiplier, bool bossActive) {
+void GameScene::onEndlessInfo(uint32_t waveNumber, float survivalTime, float difficultyMultiplier,
+                              bool bossActive) {
     _endlessWaveNumber = waveNumber;
     _endlessSurvivalTime = survivalTime;
     _endlessDifficulty = difficultyMultiplier;
@@ -496,10 +496,10 @@ void GameScene::handlePauseMenu() {
     int mouseX = mousePos.first;
     int mouseY = mousePos.second;
 
-    bool hoverResume = (mouseX >= BTN_X && mouseX <= BTN_X + BTN_WIDTH &&
-                        mouseY >= RESUME_Y && mouseY <= RESUME_Y + BTN_HEIGHT);
-    bool hoverQuit = (mouseX >= BTN_X && mouseX <= BTN_X + BTN_WIDTH &&
-                      mouseY >= QUIT_Y && mouseY <= QUIT_Y + BTN_HEIGHT);
+    bool hoverResume = (mouseX >= BTN_X && mouseX <= BTN_X + BTN_WIDTH && mouseY >= RESUME_Y &&
+                        mouseY <= RESUME_Y + BTN_HEIGHT);
+    bool hoverQuit = (mouseX >= BTN_X && mouseX <= BTN_X + BTN_WIDTH && mouseY >= QUIT_Y &&
+                      mouseY <= QUIT_Y + BTN_HEIGHT);
 
     if (hoverResume && _pauseMenuSelection != 0) {
         _pauseMenuSelection = 0;
@@ -513,19 +513,21 @@ void GameScene::handlePauseMenu() {
                   _inputManager.isMouseButtonJustPressed(0);
 
     if (select) {
-        if (_pauseMenuSelection == 0 || (hoverResume && _inputManager.isMouseButtonJustPressed(0))) {
+        if (_pauseMenuSelection == 0 ||
+            (hoverResume && _inputManager.isMouseButtonJustPressed(0))) {
             // Resume
             _showPauseMenu = false;
             _graphical.playKey();
-        } else if (_pauseMenuSelection == 1 || (hoverQuit && _inputManager.isMouseButtonJustPressed(0))) {
+        } else if (_pauseMenuSelection == 1 ||
+                   (hoverQuit && _inputManager.isMouseButtonJustPressed(0))) {
             // Quit
             _graphical.playKey();
             const auto *lobby = _lobby.getCurrentLobby();
             if (lobby) {
                 _lobby.leaveLobby(lobby->id);
             }
-            _sceneManager->switchScene(
-                std::make_unique<MainMenuScene>(_graphical, _lobby, _inputManager, _factory, _host));
+            _sceneManager->switchScene(std::make_unique<MainMenuScene>(
+                _graphical, _lobby, _inputManager, _factory, _host));
         }
     }
 }
@@ -551,8 +553,8 @@ void GameScene::renderPauseMenu() {
     } else {
         _graphical.drawRectangle(BTN_X, RESUME_Y, BTN_WIDTH, BTN_HEIGHT, 50, 50, 50, 180);
     }
-    _graphical.drawText("RESUME", BTN_X + 45, RESUME_Y + 10, 1.5f,
-                        resumeSelected ? 0 : 180, resumeSelected ? 255 : 180, resumeSelected ? 0 : 180);
+    _graphical.drawText("RESUME", BTN_X + 45, RESUME_Y + 10, 1.5f, resumeSelected ? 0 : 180,
+                        resumeSelected ? 255 : 180, resumeSelected ? 0 : 180);
 
     // Quit button
     bool quitSelected = (_pauseMenuSelection == 1);
@@ -561,8 +563,8 @@ void GameScene::renderPauseMenu() {
     } else {
         _graphical.drawRectangle(BTN_X, QUIT_Y, BTN_WIDTH, BTN_HEIGHT, 50, 50, 50, 180);
     }
-    _graphical.drawText("QUIT", BTN_X + 65, QUIT_Y + 10, 1.5f,
-                        quitSelected ? 255 : 180, quitSelected ? 100 : 180, quitSelected ? 100 : 180);
+    _graphical.drawText("QUIT", BTN_X + 65, QUIT_Y + 10, 1.5f, quitSelected ? 255 : 180,
+                        quitSelected ? 100 : 180, quitSelected ? 100 : 180);
 
     // Instructions
     _graphical.drawText("Press ESC to resume", 290, 420, 0.8f, 150, 150, 150);

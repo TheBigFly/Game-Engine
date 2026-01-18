@@ -84,9 +84,9 @@ void WaitingRoomScene::onEnter(Registry &registry) {
 
     _instructionEntity = EntityFactory::createText(registry, "Waiting for other players...", 200,
                                                    350, 1.0f, SceneType::WaitingRoom);
-    _backInstructionEntity =
-        EntityFactory::createText(registry, "ESC: Leave | BKSP: Delete | TAB: Mode | L: Launch | C: Chat", 80,
-                                  550, 0.7f, SceneType::WaitingRoom);
+    _backInstructionEntity = EntityFactory::createText(
+        registry, "ESC: Leave | BKSP: Delete | TAB: Mode | L: Launch | C: Chat", 80, 550, 0.7f,
+        SceneType::WaitingRoom);
 
     // Chat history
     _chatTextEntity =

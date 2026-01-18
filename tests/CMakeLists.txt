@@ -1,8 +1,6 @@
 cmake_minimum_required(VERSION 3.18)
 
 add_executable(r-type_tests
-    UnitTests.cpp
-
     Ecs/UnitTests_Registry.cpp 
     Ecs/UnitTests_SparseArray.cpp
     Ecs/UnitTests_GameLogic.cpp
@@ -20,6 +18,11 @@ add_executable(r-type_tests
     Network/UnitTests_Packet.cpp
     Network/UnitTests_PacketBuilder.cpp
     Network/UnitTests_LobbyTypes.cpp
+    Network/UnitTests_AsioClient.cpp
+    Network/UnitTests_AsioNetworkFactory.cpp
+    Network/UnitTests_AsioServer.cpp
+    Network/UnitTests_AsioTcpClient.cpp
+    Network/UnitTests_AsioTcpServer.cpp
 
     Client/UnitTests_EntityFactory.cpp
     Client/UnitTests_SceneManager.cpp
@@ -73,6 +76,12 @@ add_executable(r-type_tests
     ../Lib/Ecs/Systems/Sys_PlayerEvents.cpp
 
     ../Lib/Network/Protocol/Packet.cpp
+    ../Lib/Network/Asio/AsioClient.cpp
+    ../Lib/Network/Asio/AsioNetworkFactory.cpp
+    ../Lib/Network/Asio/AsioClient.cpp
+    ../Lib/Network/Asio/AsioServer.cpp
+    ../Lib/Network/Asio/AsioTcpClient.cpp
+    ../Lib/Network/Asio/AsioTcpServer.cpp
 
     ../Lib/Graphical/DrawableTextures.cpp
     ../Lib/Graphical/GraphicalLibrary.cpp

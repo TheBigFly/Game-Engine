@@ -5,6 +5,7 @@ add_subdirectory(Server)
 
 set(CLIENT_EXE_SOURCES
     Client/Main.cpp
+    ../Lib/Network/Asio/AsioNetworkFactory.cpp
 )
 
 add_executable(R-Type ${CLIENT_EXE_SOURCES})

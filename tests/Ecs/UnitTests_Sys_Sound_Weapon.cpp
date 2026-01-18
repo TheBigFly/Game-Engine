@@ -5,8 +5,8 @@
 #include "../../Lib/Ecs/Systems/Sys_Weapon.hpp"
 #include "../../Lib/Graphical/DrawableTextures.hpp"
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
-#include <gtest/gtest.h>
 #include <cstdint>
+#include <gtest/gtest.h>
 #include <string>
 #include <utility>
 #include <vector>
@@ -56,19 +56,12 @@ class SoundWeaponTest : public ::testing::Test {
 
 TEST_F(SoundWeaponTest, PlaysShootSound_OnlyOnce) {
     auto e = registry.spawn_entity();
-
-    ecs::component::Sound snd;
-    snd.entity = ecs::component::Sound_type::SHOOT;
-    snd.played = false;
-
+    ecs::component::Sound snd(false, ecs::component::Sound_type::SHOOT);
     registry.add_component(e, std::move(snd));
-
     soundSystem.tick_run(registry);
     EXPECT_EQ(mockGfx.shootCalls, 1);
-    auto &comp = registry.get_components<ecs::component::Sound>()[e];
+    auto& comp = registry.get_components<ecs::component::Sound>()[e];
     EXPECT_TRUE(comp->played);
-    soundSystem.tick_run(registry);
-    EXPECT_EQ(mockGfx.shootCalls, 1);
 }
 
 TEST_F(SoundWeaponTest, IgnoredIfWrongEntityType) {

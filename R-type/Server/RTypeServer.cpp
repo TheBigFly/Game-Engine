@@ -60,8 +60,7 @@ void RTypeServer::initializeSystems() {
     });
 
     _enemyAI->setShootHeavyCallback([this](uint32_t enemyNetId, float x, float y) {
-        spawnEntity(x, y, network::payload::EntityType::ENEMY_MISSILE_HEAVY, -250.0f,
-                    0, 1, 0);
+        spawnEntity(x, y, network::payload::EntityType::ENEMY_MISSILE_HEAVY, -250.0f, 0, 1, 0);
     });
 
     _enemyAI->setPlayerShootCallback([this](uint32_t ownerNetId, float x, float y) {
@@ -113,7 +112,8 @@ void RTypeServer::setLevel(uint8_t levelId) { _levelId = levelId; }
 
 void RTypeServer::setGameMode(uint8_t mode) {
     _gameMode = mode;
-    std::cout << "[RTypeServer] Game mode set to " << (mode == 1 ? "ENDLESS" : "NORMAL") << std::endl;
+    std::cout << "[RTypeServer] Game mode set to " << (mode == 1 ? "ENDLESS" : "NORMAL")
+              << std::endl;
 }
 
 void RTypeServer::setSeed(uint32_t seed) {
@@ -319,8 +319,8 @@ void RTypeServer::checkGameState() {
                 resetPlayersReady();
                 broadcastLevelTransition(_levelId, _levelId + 1);
                 broadcastReadyStatus();
-                std::cout << "[RTypeServer] Level " << (int)_levelId << " complete! Showing scores..."
-                          << std::endl;
+                std::cout << "[RTypeServer] Level " << (int)_levelId
+                          << " complete! Showing scores..." << std::endl;
             } else {
                 _context.gameState = GameState::VICTORY;
                 broadcastGameEnd(true);
@@ -560,8 +560,8 @@ void RTypeServer::killPlayer(uint32_t playerNetId) {
     if (isEndlessMode() && getAlivePlayerCount() > 0) {
         float respawnDelay = calculateRespawnDelay();
         _deadPlayers.push_back({player->clientId, player->name, respawnDelay, respawnDelay});
-        std::cout << "[RTypeServer] Player '" << player->name
-                  << "' queued for respawn in " << respawnDelay << "s" << std::endl;
+        std::cout << "[RTypeServer] Player '" << player->name << "' queued for respawn in "
+                  << respawnDelay << "s" << std::endl;
         broadcastRespawnCountdown(player->clientId, respawnDelay, respawnDelay);
     }
     player->connected = false;
@@ -670,10 +670,9 @@ void RTypeServer::broadcastGameEnd(bool victory) {
     uint32_t waveReached = endlessMode ? _waveManager.getEndlessWaveNumber() : 0;
     float survivalTime = endlessMode ? _gameTime : 0.0f;
 
-    auto packet =
-        network::PacketBuilder::gameEnd(victory, getTotalScore(), static_cast<uint32_t>(_gameTime),
-                                        playerCount, scores[0], scores[1], scores[2], scores[3],
-                                        endlessMode, waveReached, survivalTime);
+    auto packet = network::PacketBuilder::gameEnd(
+        victory, getTotalScore(), static_cast<uint32_t>(_gameTime), playerCount, scores[0],
+        scores[1], scores[2], scores[3], endlessMode, waveReached, survivalTime);
     this->broadcast(packet);
 
     std::cout << "[RTypeServer] Game ended! Victory: " << (victory ? "YES" : "NO") << std::endl;
@@ -999,7 +998,8 @@ void RTypeServer::updateDeadPlayerRespawns(float deltaTime) {
     }
 }
 
-void RTypeServer::broadcastRespawnCountdown(network::ClientId clientId, float timeRemaining, float totalTime) {
+void RTypeServer::broadcastRespawnCountdown(network::ClientId clientId, float timeRemaining,
+                                            float totalTime) {
     auto packet = network::PacketBuilder::respawnCountdown(timeRemaining, totalTime);
     packet.setSequence(++_serverSequence);
     this->send(clientId, packet);
@@ -1011,7 +1011,8 @@ void RTypeServer::respawnPlayer(network::ClientId clientId, const std::string &n
         return;
 
     auto &player = it->second;
-    float spawnY = config::PLAYER_SPAWN_Y_START + player.playerIndex * config::PLAYER_SPAWN_Y_OFFSET;
+    float spawnY =
+        config::PLAYER_SPAWN_Y_START + player.playerIndex * config::PLAYER_SPAWN_Y_OFFSET;
 
     size_t entity = _registry.spawn_entity();
     uint32_t netId = _nextNetworkId++;

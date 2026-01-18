@@ -2,22 +2,18 @@
 #define ASIO_NETWORK_FACTORY_HPP
 
 #include "../Interface/INetworkFactory.hpp"
-#include "AsioClient.hpp"
-#include "AsioServer.hpp"
-#include "AsioTcpClient.hpp"
-#include "AsioTcpServer.hpp"
 
 namespace network {
 
 class AsioNetworkFactory : public INetworkFactory {
   public:
-    IClientPtr createClient() override { return std::make_unique<AsioClient>(); }
+    AsioNetworkFactory() = default;
+    virtual ~AsioNetworkFactory() = default; 
 
-    IServerPtr createServer() override { return std::make_unique<AsioServer>(); }
-
-    ITcpClientPtr createTcpClient() override { return std::make_unique<AsioTcpClient>(); }
-
-    ITcpServerPtr createTcpServer() override { return std::make_unique<AsioTcpServer>(); }
+    IClientPtr createClient() override;
+    IServerPtr createServer() override;
+    ITcpClientPtr createTcpClient() override;
+    ITcpServerPtr createTcpServer() override;
 };
 
 } // namespace network

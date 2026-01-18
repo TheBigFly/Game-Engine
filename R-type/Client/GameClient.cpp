@@ -248,8 +248,10 @@ void GameClient::handleEntityHealth(network::Packet packet) {
         auto typeIt = _networkToType.find(data.entityId);
         if (typeIt != _networkToType.end() &&
             typeIt->second == network::payload::EntityType::ENEMY_BOSS_FINAL) {
-            float healthPercent = static_cast<float>(data.currentHealth) / static_cast<float>(data.maxHealth);
-            float oldHealthPercent = static_cast<float>(oldHealth) / static_cast<float>(data.maxHealth);
+            float healthPercent =
+                static_cast<float>(data.currentHealth) / static_cast<float>(data.maxHealth);
+            float oldHealthPercent =
+                static_cast<float>(oldHealth) / static_cast<float>(data.maxHealth);
 
             // Switch to low HP sprite when health drops below 30%
             if (healthPercent <= 0.30f && oldHealthPercent > 0.30f) {
@@ -288,8 +290,8 @@ void GameClient::handleGameEnd(network::Packet packet) {
 
     if (_onGameEnd) {
         _onGameEnd(data.victory, data.finalScore, data.playerCount, data.player1Score,
-                   data.player2Score, data.player3Score, data.player4Score,
-                   data.isEndlessMode, data.waveReached, data.survivalTime);
+                   data.player2Score, data.player3Score, data.player4Score, data.isEndlessMode,
+                   data.waveReached, data.survivalTime);
     }
 }
 
@@ -584,6 +586,7 @@ void GameClient::handleEndlessInfo(network::Packet packet) {
     packet >> data;
 
     if (_onEndlessInfo) {
-        _onEndlessInfo(data.waveNumber, data.survivalTime, data.difficultyMultiplier, data.bossActive);
+        _onEndlessInfo(data.waveNumber, data.survivalTime, data.difficultyMultiplier,
+                       data.bossActive);
     }
 }

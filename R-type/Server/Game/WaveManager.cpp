@@ -324,18 +324,22 @@ void WaveManager::processEndlessSpawns(float deltaTime, SpawnCallback onSpawn) {
         std::cout << "[WaveManager] Endless wave " << _endlessWaveNumber
                   << " (difficulty: " << _difficultyMultiplier << "x)" << std::endl;
 
-        if (_endlessWaveNumber % FINAL_BOSS_WAVE_INTERVAL == 0 && _endlessWaveNumber > _lastFinalBossWave) {
+        if (_endlessWaveNumber % FINAL_BOSS_WAVE_INTERVAL == 0 &&
+            _endlessWaveNumber > _lastFinalBossWave) {
             _endlessFinalBossActive = true;
             _lastFinalBossWave = _endlessWaveNumber;
             float bossY = config::SCREEN_HEIGHT / 2.0f - 25.0f;
             onSpawn(network::payload::EntityType::ENEMY_BOSS_FINAL, config::ENEMY_SPAWN_X, bossY);
-            std::cout << "[WaveManager] FINAL BOSS WAVE! Spawning final boss at wave " << _endlessWaveNumber << std::endl;
-        } else if (_endlessWaveNumber % BOSS_WAVE_INTERVAL == 0 && _endlessWaveNumber > _lastBossWave) {
+            std::cout << "[WaveManager] FINAL BOSS WAVE! Spawning final boss at wave "
+                      << _endlessWaveNumber << std::endl;
+        } else if (_endlessWaveNumber % BOSS_WAVE_INTERVAL == 0 &&
+                   _endlessWaveNumber > _lastBossWave) {
             _endlessBossActive = true;
             _lastBossWave = _endlessWaveNumber;
             float bossY = config::SCREEN_HEIGHT / 2.0f;
             onSpawn(network::payload::EntityType::ENEMY_BOSS, config::ENEMY_SPAWN_X, bossY);
-            std::cout << "[WaveManager] BOSS WAVE! Spawning boss at wave " << _endlessWaveNumber << std::endl;
+            std::cout << "[WaveManager] BOSS WAVE! Spawning boss at wave " << _endlessWaveNumber
+                      << std::endl;
         }
     }
 
@@ -381,8 +385,7 @@ void WaveManager::processEndlessSpawns(float deltaTime, SpawnCallback onSpawn) {
         onSpawn(enemyType, config::ENEMY_SPAWN_X, yPos);
 
         _difficultyMultiplier += DIFFICULTY_INCREASE_RATE;
-        _endlessSpawnInterval = std::max(MIN_SPAWN_INTERVAL,
-                                         2.0f / _difficultyMultiplier);
+        _endlessSpawnInterval = std::max(MIN_SPAWN_INTERVAL, 2.0f / _difficultyMultiplier);
     }
 }
 

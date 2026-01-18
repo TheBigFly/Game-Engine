@@ -37,8 +37,8 @@ enum class GameMode : uint8_t { NORMAL = 0x00, ENDLESS = 0x01 };
 struct LobbyData {
     uint8_t id = 0;
     uint8_t status = 0;
-    uint8_t gameMode = 0;  // 0 = NORMAL, 1 = ENDLESS
-    char name[32] = {0};   // Lobby name
+    uint8_t gameMode = 0; // 0 = NORMAL, 1 = ENDLESS
+    char name[32] = {0};  // Lobby name
     char playerNames[4][32] = {{0}};
 
     LobbyData() = default;
@@ -161,7 +161,8 @@ class ProtocolBuilder {
     }
 
     // 3. Create Lobby (Request)
-    static Payload createLobby(GameMode mode = GameMode::NORMAL, const std::string &lobbyName = "") {
+    static Payload createLobby(GameMode mode = GameMode::NORMAL,
+                               const std::string &lobbyName = "") {
         Payload p(CommandType::CREATE_LOBBY);
         p.writeU8(static_cast<uint8_t>(mode));
         p.writeString(lobbyName);

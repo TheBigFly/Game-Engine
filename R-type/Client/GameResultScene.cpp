@@ -102,8 +102,8 @@ void GameResultScene::onEnter(Registry &registry) {
         }
     }
 
-    bool showRanking = _isEndlessMode ||
-        (_resultType == GameResultType::Victory && _currentLevel >= MAX_LEVEL && _playerCount > 1);
+    bool showRanking = _isEndlessMode || (_resultType == GameResultType::Victory &&
+                                          _currentLevel >= MAX_LEVEL && _playerCount > 1);
 
     if (showRanking) {
         _titleEntity = EntityFactory::createText(registry, title, centerX(title, 2.0f), 30, 2.0f,
@@ -117,8 +117,8 @@ void GameResultScene::onEnter(Registry &registry) {
         if (_isEndlessMode) {
             int minutes = static_cast<int>(_survivalTime) / 60;
             int seconds = static_cast<int>(_survivalTime) % 60;
-            std::string survivalStr = "Survival Time: " + std::to_string(minutes) + "m " +
-                                      std::to_string(seconds) + "s";
+            std::string survivalStr =
+                "Survival Time: " + std::to_string(minutes) + "m " + std::to_string(seconds) + "s";
             EntityFactory::createText(registry, survivalStr, centerX(survivalStr, 1.0f) + 20.0f,
                                       statsY, 1.0f, SceneType::GameResult);
             statsY += 30;
@@ -143,8 +143,8 @@ void GameResultScene::onEnter(Registry &registry) {
             }
         }
         std::string rankHeader = "FINAL RANKING";
-        EntityFactory::createText(registry, rankHeader, centerX(rankHeader, 1.5f), statsY + 20, 1.5f,
-                                  SceneType::GameResult);
+        EntityFactory::createText(registry, rankHeader, centerX(rankHeader, 1.5f), statsY + 20,
+                                  1.5f, SceneType::GameResult);
         std::string separator = "------------------------";
         EntityFactory::createText(registry, separator, centerX(separator, 0.8f), statsY + 55, 0.8f,
                                   SceneType::GameResult);
@@ -338,7 +338,8 @@ void GameResultScene::handleButtonClicks(Registry &registry) {
                 if (lobby) {
                     std::cout << "[GameResult] Current lobby ID: " << (int)lobby->id << std::endl;
                 } else {
-                    std::cout << "[GameResult] No current lobby, going to main menu instead" << std::endl;
+                    std::cout << "[GameResult] No current lobby, going to main menu instead"
+                              << std::endl;
                     _sceneManager->switchScene(std::make_unique<MainMenuScene>(
                         _graphical, _lobby, _inputManager, _factory, _host));
                     return;
