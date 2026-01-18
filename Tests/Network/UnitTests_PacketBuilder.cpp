@@ -1,6 +1,6 @@
-#include <gtest/gtest.h>
 #include "../../Lib/Network/Protocol/PacketBuilder.hpp"
 #include "../../Lib/Network/Protocol/PayloadTypes.hpp"
+#include <gtest/gtest.h>
 
 using namespace network;
 
@@ -12,8 +12,8 @@ TEST(PacketBuilderTest, ConnectPacket) {
 
     payload::Connect data;
     p >> data;
-    
-    EXPECT_STREQ(data.playerName, "PlayerOne"); 
+
+    EXPECT_STREQ(data.playerName, "PlayerOne");
 }
 
 TEST(PacketBuilderTest, PlayerInputPacket) {

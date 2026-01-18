@@ -16,12 +16,7 @@
 namespace ecs {
 namespace component {
 
-enum class OverlayType : uint8_t {
-    NONE = 0,
-    PAUSE_MENU,
-    RESPAWN,
-    LEVEL_TRANSITION
-};
+enum class OverlayType : uint8_t { NONE = 0, PAUSE_MENU, RESPAWN, LEVEL_TRANSITION };
 
 struct UIOverlayButton {
     std::string label;

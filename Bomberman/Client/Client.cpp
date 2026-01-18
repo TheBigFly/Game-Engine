@@ -9,6 +9,7 @@
 #include <iostream>
 #include <thread>
 
+#include "Client.hpp"
 #include "Ecs/Components/Comp_Button.hpp"
 #include "Ecs/Components/Comp_DeltaTime.hpp"
 #include "Ecs/Components/Comp_Drawable.hpp"
@@ -26,7 +27,6 @@
 #include "Ecs/Systems/Sys_DrawText.hpp"
 #include "Ecs/Systems/Sys_Scrolling.hpp"
 #include "Ecs/Systems/Sys_Sound.hpp"
-#include "Client.hpp"
 #include "MainMenuScene.hpp"
 
 namespace bomberman {

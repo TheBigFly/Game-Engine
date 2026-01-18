@@ -21,9 +21,9 @@ namespace scene {
 
 namespace Key = graphical_rtype::Key;
 
-CreateLobbyScene::CreateLobbyScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
-                                   InputManager &inputManager, network::INetworkFactory &factory,
-                                   const std::string &host)
+CreateLobbyScene::CreateLobbyScene(graphical_rtype::IGraphicalLIbrary &graphical,
+                                   LobbyClient &lobby, InputManager &inputManager,
+                                   network::INetworkFactory &factory, const std::string &host)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
       _host(host) {
     _inputManager.trackKey(Key::Escape);

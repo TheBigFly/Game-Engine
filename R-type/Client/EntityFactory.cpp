@@ -106,7 +106,8 @@ size_t EntityFactory::createSoundEntity(Registry &registry, component::SceneType
     return entity;
 }
 
-void EntityFactory::requestSound(Registry &registry, size_t entityId, component::Sound_type soundType) {
+void EntityFactory::requestSound(Registry &registry, size_t entityId,
+                                 component::Sound_type soundType) {
     auto &sounds = registry.get_components<component::Sound>();
     if (entityId < sounds.size() && sounds[entityId].has_value()) {
         sounds[entityId]->entity = soundType;

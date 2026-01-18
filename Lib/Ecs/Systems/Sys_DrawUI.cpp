@@ -6,9 +6,9 @@
 */
 
 #include "Sys_DrawUI.hpp"
+#include "../../Graphical/GraphicalLibrary.hpp"
 #include "../Components/Comp_UIOverlay.hpp"
 #include "../Registry/Registry.hpp"
-#include "../../Graphical/GraphicalLibrary.hpp"
 
 namespace ecs {
 namespace system {
@@ -32,17 +32,17 @@ void DrawUI::tick_run(Registry &registry) {
                                     overlay.bgB, overlay.bgA);
 
         switch (overlay.type) {
-        case component::OverlayType::PAUSE_MENU:
-            renderPauseMenu(registry, i);
-            break;
-        case component::OverlayType::RESPAWN:
-            renderRespawnOverlay(registry, i);
-            break;
-        case component::OverlayType::LEVEL_TRANSITION:
-            renderLevelTransition(registry, i);
-            break;
-        default:
-            break;
+            case component::OverlayType::PAUSE_MENU:
+                renderPauseMenu(registry, i);
+                break;
+            case component::OverlayType::RESPAWN:
+                renderRespawnOverlay(registry, i);
+                break;
+            case component::OverlayType::LEVEL_TRANSITION:
+                renderLevelTransition(registry, i);
+                break;
+            default:
+                break;
         }
     }
 }
@@ -56,8 +56,7 @@ void DrawUI::renderPauseMenu(Registry &registry, size_t entityIdx) {
     }
 
     for (size_t i = 0; i < overlay.buttons.size(); ++i) {
-        renderOverlayButton(overlay.buttons[i],
-                            static_cast<int>(i) == overlay.selectedButtonIndex);
+        renderOverlayButton(overlay.buttons[i], static_cast<int>(i) == overlay.selectedButtonIndex);
     }
 }
 
@@ -84,7 +83,8 @@ void DrawUI::renderLevelTransition(Registry &registry, size_t entityIdx) {
     _graphicalLib.drawText("SCORES", 100, 120, 1.2f, 255, 255, 255);
 
     int yOffset = 160;
-    int playerCount = (overlay.totalPlayerCount > 4) ? 4 : static_cast<int>(overlay.totalPlayerCount);
+    int playerCount =
+        (overlay.totalPlayerCount > 4) ? 4 : static_cast<int>(overlay.totalPlayerCount);
     for (int i = 0; i < playerCount; ++i) {
         std::string readyIndicator = overlay.playerReadyStates[i] ? "[READY]" : "[...]";
         std::string playerScore = "Player " + std::to_string(i + 1) + ": " +
@@ -102,8 +102,7 @@ void DrawUI::renderLevelTransition(Registry &registry, size_t entityIdx) {
     _graphicalLib.drawText("Choose an option:", 450, 180, 1.0f, 255, 255, 255);
 
     for (size_t i = 0; i < overlay.buttons.size(); ++i) {
-        renderOverlayButton(overlay.buttons[i],
-                            static_cast<int>(i) == overlay.selectedButtonIndex);
+        renderOverlayButton(overlay.buttons[i], static_cast<int>(i) == overlay.selectedButtonIndex);
     }
 
     _graphicalLib.drawText("Click or use UP/DOWN + ENTER", 280, 520, 0.7f, 180, 180, 180);

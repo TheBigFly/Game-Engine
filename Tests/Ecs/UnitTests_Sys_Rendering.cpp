@@ -40,7 +40,7 @@ class MockGraphicalRenderer : public graphical_rtype::GraphicalLibrary {
         spriteDrawCalls++;
         spriteDrawOrder.push_back(sprite);
     }
-    //void drawSprite(DrawableTextures texture, float pos_x, float pos_y) override {}
+    // void drawSprite(DrawableTextures texture, float pos_x, float pos_y) override {}
     void drawText(std::string text, float pos_x, float pos_y, float scale, int r, int g,
                   int b) override {
         textDrawCalls++;

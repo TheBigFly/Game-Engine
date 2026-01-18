@@ -9,8 +9,8 @@
 #define CHANGENAMECSENE_HPP
 
 #include "Ecs/Systems/IScene.hpp"
-//#include "Graphical/GraphicalLibrary.hpp"
-//#include "Graphical/IGraphicalLIbrary.hpp"
+// #include "Graphical/GraphicalLibrary.hpp"
+// #include "Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"

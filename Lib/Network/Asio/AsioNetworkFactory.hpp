@@ -8,7 +8,7 @@ namespace network {
 class AsioNetworkFactory : public INetworkFactory {
   public:
     AsioNetworkFactory() = default;
-    virtual ~AsioNetworkFactory() = default; 
+    virtual ~AsioNetworkFactory() = default;
 
     IClientPtr createClient() override;
     IServerPtr createServer() override;

@@ -8,8 +8,8 @@
 #ifndef BOMBERMAN_PLAYER_DATA_HPP_
 #define BOMBERMAN_PLAYER_DATA_HPP_
 
-#include "Network/Asio/AsioServer.hpp"
 #include "GameConfig.hpp"
+#include "Network/Asio/AsioServer.hpp"
 #include <chrono>
 #include <cstdint>
 #include <string>
