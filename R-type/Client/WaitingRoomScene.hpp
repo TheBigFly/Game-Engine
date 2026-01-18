@@ -65,6 +65,7 @@ class WaitingRoomScene : public IScene {
     std::string _chatInput;
     size_t _chatInputEntity = 0;
     int _frameCount = 0;
+    size_t _soundEntity = 0;
 };
 } // namespace scene
 } // namespace ecs

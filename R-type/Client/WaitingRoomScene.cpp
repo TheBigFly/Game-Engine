@@ -96,6 +96,8 @@ void WaitingRoomScene::onEnter(Registry &registry) {
     _chatInputEntity =
         EntityFactory::createText(registry, "", 50, 520, 0.8f, SceneType::WaitingRoom);
 
+    _soundEntity = EntityFactory::createSoundEntity(registry, SceneType::WaitingRoom);
+
     _lobby.onGameStart([this](uint16_t udpPort, uint8_t levelId) {
         std::cout << "[WaitingRoomScene] Game starting on UDP port " << udpPort << " level "
                   << (int)levelId << "!" << std::endl;
@@ -203,7 +205,7 @@ void WaitingRoomScene::tick_run(Registry &registry) {
                                ? network::lobby::GameMode::ENDLESS
                                : network::lobby::GameMode::NORMAL;
             _lobby.changeMode(currentLobby->id, newMode);
-            _graphical.playKey();
+            EntityFactory::requestSound(registry, _soundEntity, component::Sound_type::KEY);
             std::cout << "[WaitingRoom] Requesting mode change to: "
                       << (newMode == network::lobby::GameMode::ENDLESS ? "ENDLESS" : "NORMAL")
                       << std::endl;

@@ -8,12 +8,13 @@
 #ifndef GAMESCENE_HPP_
 #define GAMESCENE_HPP_
 
+#include "Ecs/Components/Comp_Sound.hpp"
 #include "Ecs/Systems/IScene.hpp"
 #include "Ecs/Systems/Sys_DrawSprite.hpp"
+#include "Ecs/Systems/Sys_DrawUI.hpp"
 #include "Ecs/Systems/Sys_Sound.hpp"
+#include "Ecs/Systems/Sys_UIInput.hpp"
 #include "GameClient.hpp"
-//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
-//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
@@ -52,13 +53,15 @@ class GameScene : public IScene {
     void onLevelTransition(uint8_t completedLevel, uint8_t nextLevel, uint32_t score1,
                            uint32_t score2, uint32_t score3, uint32_t score4);
     void onReadyStatus(uint8_t playerCount, uint8_t readyCount, bool p1, bool p2, bool p3, bool p4);
-    void onRespawnCountdown(float timeRemaining, float totalTime);
+    void onRespawnCountdown(Registry &registry, float timeRemaining, float totalTime);
     void onEndlessInfo(uint32_t waveNumber, float survivalTime, float difficultyMultiplier,
                        bool bossActive);
-    void handleTransitionInput();
-    void renderRespawnOverlay();
-    void handlePauseMenu();
-    void renderPauseMenu();
+    void handleTransitionInput(Registry &registry);
+    void handlePauseMenu(Registry &registry);
+
+    // ECS helper methods
+    void updateOverlayVisibility(Registry &registry, size_t entityId, bool visible);
+    void requestSound(Registry &registry, component::Sound_type soundType);
 
     graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
@@ -72,6 +75,13 @@ class GameScene : public IScene {
     std::unique_ptr<GameClient> _gameClient;
     std::unique_ptr<ecs::system::DrawSprite> _drawSpriteSystem;
     std::unique_ptr<ecs::system::Sound> _sound_System;
+    std::unique_ptr<ecs::system::DrawUI> _drawUISystem;
+    std::unique_ptr<ecs::system::UIInput> _uiInputSystem;
+
+    // ECS entity IDs for overlays
+    size_t _pauseOverlayEntity = 0;
+    size_t _respawnOverlayEntity = 0;
+    size_t _transitionOverlayEntity = 0;
 
     InputState _currentInput;
     int32_t _currentScore = 0;
@@ -114,9 +124,9 @@ class GameScene : public IScene {
     uint32_t _finalWaveReached = 0;
     float _finalSurvivalTime = 0.0f;
 
-    // Pause menu
     bool _showPauseMenu = false;
-    int _pauseMenuSelection = 0; // 0 = Resume, 1 = Quit
+    int _pauseMenuSelection = 0;
+    size_t _soundEntity = 0;
 };
 } // namespace scene
 } // namespace ecs

@@ -70,10 +70,10 @@ class GameResultScene : public IScene {
     uint16_t _nextGamePort = 0;
     uint8_t _nextLevelId = 1;
 
-    // Endless mode data
     bool _isEndlessMode = false;
     uint32_t _waveReached = 0;
     float _survivalTime = 0.0f;
+    size_t _loadingTextEntity = 0;
 };
 } // namespace scene
 } // namespace ecs

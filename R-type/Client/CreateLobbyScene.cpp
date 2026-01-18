@@ -81,6 +81,8 @@ void CreateLobbyScene::onEnter(Registry &registry) {
                                                        centerX("Press ESC to go back", 0.8f), 500,
                                                        0.8f, SceneType::CreateLobby);
 
+    _soundEntity = EntityFactory::createSoundEntity(registry, SceneType::CreateLobby);
+
     _lobby.onLobbyJoined([this](const auto &lobbyInfo) {
         std::cout << "Lobby created! Switching to waiting room..." << std::endl;
         _lobbyJoined = true;
@@ -135,12 +137,11 @@ void CreateLobbyScene::handleTextInput(Registry &registry) {
         }
     }
 
-    // Toggle game mode with Tab key
     if (_inputManager.isKeyJustPressed(Key::Tab)) {
         _selectedMode = (_selectedMode == network::lobby::GameMode::NORMAL)
                             ? network::lobby::GameMode::ENDLESS
                             : network::lobby::GameMode::NORMAL;
-        _graphical.playKey();
+        EntityFactory::requestSound(registry, _soundEntity, component::Sound_type::KEY);
         std::cout << "[CreateLobby] Mode changed to: "
                   << (_selectedMode == network::lobby::GameMode::ENDLESS ? "ENDLESS" : "NORMAL")
                   << std::endl;
