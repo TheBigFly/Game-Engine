@@ -221,9 +221,10 @@ void GraphicalLibrary::drawText(std::string text, float pos_x, float pos_y, floa
 
 std::pair<int, int> GraphicalLibrary::getMousePosition() {
     sf::Vector2i mouse_position = sf::Mouse::getPosition(this->impl->display_window);
+    sf::Vector2f worldPos = this->impl->display_window.mapPixelToCoords(mouse_position);
     std::pair<int, int> position;
-    position.first = mouse_position.x;
-    position.second = mouse_position.y;
+    position.first = static_cast<int>(worldPos.x);
+    position.second = static_cast<int>(worldPos.y);
     return position;
 }
 
