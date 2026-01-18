@@ -12,6 +12,7 @@
 
 #include "Ecs/Components/Comp_Button.hpp"
 #include "Ecs/Components/Comp_SceneEntity.hpp"
+#include "Ecs/Components/Comp_Text.hpp"
 
 #include <iostream>
 
@@ -262,6 +263,8 @@ void GameResultScene::onEnter(Registry &registry) {
                 SceneType::GameResult);
         }
     }
+
+    _loadingTextEntity = EntityFactory::createText(registry, "", 280, 500, 1.2f, SceneType::GameResult);
 }
 
 void GameResultScene::onExit(Registry &registry) {
@@ -281,7 +284,10 @@ void GameResultScene::tick_run(Registry &registry) {
     }
 
     if (_waitingForNextLevel) {
-        _graphical.drawText("Starting next level...", 280, 500, 1.2f, 255, 255, 0);
+        auto &textComponents = registry.get_components<component::Text>();
+        if (_loadingTextEntity < textComponents.size() && textComponents[_loadingTextEntity].has_value()) {
+            textComponents[_loadingTextEntity]->content = "Starting next level...";
+        }
     }
 
     if (_inputManager.isKeyJustPressed(Key::Escape)) {

@@ -58,6 +58,7 @@ class CreateLobbyScene : public IScene {
     size_t _backInstructionEntity = 0;
     size_t _modeEntity = 0;
     size_t _modeValueEntity = 0;
+    size_t _soundEntity = 0;
 };
 
 } // namespace scene

@@ -96,4 +96,21 @@ size_t EntityFactory::createBackground(Registry &registry, const std::string &te
 
     return entity;
 }
+
+size_t EntityFactory::createSoundEntity(Registry &registry, component::SceneType scene) {
+    size_t entity = registry.spawn_entity();
+
+    registry.add_component<component::Sound>(entity, component::Sound());
+    registry.add_component<component::SceneEntity>(entity, component::SceneEntity(scene));
+
+    return entity;
+}
+
+void EntityFactory::requestSound(Registry &registry, size_t entityId, component::Sound_type soundType) {
+    auto &sounds = registry.get_components<component::Sound>();
+    if (entityId < sounds.size() && sounds[entityId].has_value()) {
+        sounds[entityId]->entity = soundType;
+        sounds[entityId]->played = false;
+    }
+}
 } // namespace ecs

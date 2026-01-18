@@ -8,24 +8,25 @@
 #ifndef INPUTMANAGER_HPP
 #define INPUTMANAGER_HPP
 
+#include "Ecs/Systems/IInputProvider.hpp"
 #include "Graphical/GraphicalLibrary.hpp"
 #include <unordered_map>
 #include <unordered_set>
 
-class InputManager {
+class InputManager : public ecs::system::IInputProvider {
   public:
     explicit InputManager(graphical_rtype::IGraphicalLIbrary &graphical);
-    ~InputManager() = default;
+    ~InputManager() override = default;
 
     void update();
 
-    bool isKeyJustPressed(int key) const;
-    bool isKeyHeld(int key) const;
-    bool isKeyJustReleased(int key) const;
+    bool isKeyJustPressed(int key) const override;
+    bool isKeyHeld(int key) const override;
+    bool isKeyJustReleased(int key) const override;
 
-    bool isMouseButtonJustPressed(int button) const;
-    bool isMouseButtonHeld(int button) const;
-    bool isMouseButtonJustReleased(int button) const;
+    bool isMouseButtonJustPressed(int button) const override;
+    bool isMouseButtonHeld(int button) const override;
+    bool isMouseButtonJustReleased(int button) const override;
 
     void trackKey(int key);
     void trackMouseButton(int button);
