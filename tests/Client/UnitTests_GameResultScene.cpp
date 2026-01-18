@@ -22,7 +22,7 @@ using namespace ecs;
 
 class MockGraphicalGR : public graphical_rtype::GraphicalLibrary {
   public:
-    std::pair<int, int> getWindowSize() override { return {800, 600}; }
+    std::pair<unsigned int, unsigned int> getWindowSize() { return {800, 600}; }
     void closeWindow() override {}
     void clear() {}
     void display() {}
