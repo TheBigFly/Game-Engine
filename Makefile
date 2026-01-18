@@ -15,12 +15,14 @@ DEPS_DNF    = gcc-c++ make cmake git curl zip unzip tar pkgconf-pkg-config \
 ifeq ($(OS),Windows_NT)
     NAME         = $(NAME_RAW).exe
     SNAME        = $(NAME_RAW)_Server.exe
-    B_SNAME      = Bomberman_server.exe
     GEN          = "MinGW Makefiles"
     TRIPLET      = x64-mingw-dynamic
     HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-mingw-dynamic
     DEPS_CMD     = echo "On Windows, please ensure MinGW and CMake are installed manually."
     CHECK_CMD    = echo "Style check skipped on Windows"
+    CLANG_BIN    = clang-format
+    STYLE_CMD    = powershell -Command "Get-ChildItem -Recurse -Include *.cpp,*.hpp,*.h,*.c | Where-Object { $$_.FullName -notmatch 'build' -and $$_.FullName -notmatch 'vcpkg' -and $$_.FullName -notmatch '.git' } | ForEach-Object { clang-format -i -style=file $$_.FullName }"
+    CHECK_CMD    = powershell -Command "Get-ChildItem -Recurse -Include *.cpp,*.hpp,*.h,*.c | Where-Object { $$_.FullName -notmatch 'build' -and $$_.FullName -notmatch 'vcpkg' -and $$_.FullName -notmatch '.git' } | ForEach-Object { clang-format --dry-run --Werror -style=file $$_.FullName }"
 else
     CLANG_BIN = clang-format
     UNAME_S := $(shell uname -s)
@@ -30,7 +32,6 @@ else
     CHECK_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) --dry-run --Werror -style=file
     NAME         = $(NAME_RAW)
     SNAME        = $(NAME_RAW)_Server
-    B_SNAME      = Bomberman_server
     GEN          = "Unix Makefiles"
 
     ifeq ($(UNAME_S),Darwin)
@@ -45,6 +46,7 @@ else
         endif
         DEPS_CMD = brew install cmake pkg-config
     else
+        # Linux support
         TRIPLET      = x64-linux
         HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-linux
         HAS_DNF := $(shell command -v dnf 2> /dev/null)
@@ -74,21 +76,17 @@ config:
 build:
 	@echo "Compilation du JEU..."
 	cmake --build $(BUILD_DIR) --parallel
-	cmake -E copy_if_different $(BUILD_DIR)/$(NAME) .
-	cmake -E copy_if_different $(BUILD_DIR)/Server/$(SNAME) .
-	cmake -E copy_if_different $(BUILD_DIR)/Bomberman/$(B_SNAME) .
+	cmake -E copy_if_different $(BUILD_DIR)/R-type/$(NAME) .
+	cmake -E copy_if_different $(BUILD_DIR)/R-type/Server/$(SNAME) .
 ifeq ($(OS),Windows_NT)
-	cmd /c "copy /Y build\*.dll ."
+	cmd /c "copy /Y build\R-type\*.dll . >nul 2>&1 || echo DLLs already present"
 endif
 
 run:
-	./$(BUILD_DIR)/$(NAME)
+	./$(BUILD_DIR)/R-type/$(NAME)
 
 serv:
-	./$(BUILD_DIR)/Server/$(SNAME)
-
-bomb_serv:
-	./$(B_SNAME)
+	./$(BUILD_DIR)/R-type/Server/$(SNAME)
 
 config_tests:
 	@echo "Configuration TESTS..."
@@ -130,7 +128,6 @@ fclean: clean
 	cmake -E remove -f $(NAME)
 	cmake -E remove -f $(NAME_RAW)_Server.exe
 	cmake -E remove -f $(NAME_RAW)_Server
-	cmake -E remove -f $(B_SNAME)
 	cmake -E remove -f coverage.html
 ifeq ($(OS),Windows_NT)
 	-cmd /c "del /Q *.dll *.a 2>nul"
@@ -138,4 +135,4 @@ endif
 
 re: fclean config build
 
-.PHONY: all deps config build run serv bomb_serv config_tests build_tests tests_run coverage install_gcovr style check-style clean fclean re
+.PHONY: all deps config build run serv config_tests build_tests tests_run coverage install_gcovr style check-style clean fclean re
