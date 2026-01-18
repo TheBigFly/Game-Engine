@@ -173,7 +173,7 @@ bool ExplosionProcessing::checkWallDestruction(uint8_t x, uint8_t y) {
             uint8_t powerupType;
             if (roll < 40) {
                 powerupType = 0; // EXTRA_BOMB (20%)
-            } else if (roll < 30) {
+            } else if (roll >= 70) {
                 powerupType = 1; // EXTRA_RANGE (50%)
             } else {
                 powerupType = 2; // DASH (30%)
