@@ -11,6 +11,7 @@
 
 namespace ecs {
 namespace system {
+
 Sys_PlayerEvents::Sys_PlayerEvents(graphical_rtype::GraphicalLibrary &graphicalLib)
     : _glib(graphicalLib) {
     this->bindings = std::make_unique<KeyBinding[]>(ACTION_COUNT);
@@ -23,6 +24,12 @@ Sys_PlayerEvents::Sys_PlayerEvents(graphical_rtype::GraphicalLibrary &graphicalL
     for (int i = 0; i < ACTION_COUNT; ++i) {
         this->player.actions[i] = KEY_UP;
     }
+}
+
+Sys_PlayerEvents::~Sys_PlayerEvents() {
+}
+void Sys_PlayerEvents::tick_run(Registry &registry) {
+    get_player_events(registry);
 }
 void Sys_PlayerEvents::get_player_events(Registry &registry) {
     bool key_state;

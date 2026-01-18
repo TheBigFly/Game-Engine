@@ -23,6 +23,8 @@ constexpr float ENEMY_BOSS_WIDTH = 200.0f;
 constexpr float ENEMY_BOSS_HEIGHT = 200.0f;
 constexpr float POWERUP_WIDTH = 20.0f;
 constexpr float POWERUP_HEIGHT = 20.0f;
+constexpr float WALL_WIDTH = 50.0f;
+constexpr float WALL_HEIGHT = 200.0f;
 
 constexpr int32_t MISSILE_DAMAGE = 10;
 constexpr int32_t ENEMY_MISSILE_DAMAGE = 10;
@@ -86,6 +88,15 @@ TEST_F(ServerCollisionTest, NoCollision_EnemyVsEnemy) {
 TEST_F(ServerCollisionTest, Collision_PlayerHitByEnemy) {
     spawnEntity(100, 100, network::payload::EntityType::PLAYER, 1);
     spawnEntity(100, 100, network::payload::EntityType::ENEMY_BASIC, 10);
+
+    collisionSystem.tick_run(registry);
+
+    EXPECT_EQ(collisionSystem.getCollisions().size(), 1);
+}
+
+TEST_F(ServerCollisionTest, Collision_PlayerVsWall) {
+    spawnEntity(100, 100, network::payload::EntityType::PLAYER, 1);
+    spawnEntity(100, 100, network::payload::EntityType::WALL, 99);
 
     collisionSystem.tick_run(registry);
 

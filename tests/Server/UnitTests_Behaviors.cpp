@@ -5,10 +5,12 @@
 #include "../../R-type/Server/Game/Behaviors/ShooterBehavior.hpp"
 #include "../../R-type/Server/Game/Behaviors/BossBehavior.hpp"
 #include "../../R-type/Server/Game/Behaviors/LinearBehavior.hpp"
+#include "../../R-type/Server/Game/Behaviors/PodBehavior.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
-
+#include "../../Lib/Ecs/Components/Comp_PodState.hpp"
+#include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 
 namespace rtype {
     size_t createEntity(Registry& reg, float x, float y) {
@@ -27,6 +29,9 @@ protected:
     void SetUp() override {
         registry.register_component<ecs::component::Position>();
         registry.register_component<ecs::component::Velocity>();
+        // AJOUT : Composants nécessaires pour le Pod
+        registry.register_component<ecs::component::PodState>();
+        registry.register_component<ecs::component::NetworkId>();
         
         ctx.deltaTime = 0.1f;
         ctx.shootCallback = [](uint32_t, float, float){};
@@ -115,4 +120,31 @@ TEST_F(BehaviorTest, BossClamping) {
 
     EXPECT_GE(pos->y, 100.0f); 
     EXPECT_GT(vel->y, 0.0f);
+}
+
+TEST_F(BehaviorTest, PodFollowsOwner) {
+    auto player = registry.spawn_entity();
+    registry.add_component(player, ecs::component::Position{200.0f, 300.0f});
+    registry.add_component(player, ecs::component::NetworkId{10});
+
+    auto pod = rtype::createEntity(registry, 0.0f, 0.0f); 
+    registry.add_component(pod, ecs::component::PodState{10, true, true}); 
+
+    rtype::behavior::PodBehavior podBehavior(200.0f, 50.0f, 0.0f); 
+    podBehavior.update(registry, pod, 2, ctx); 
+
+    auto& vel = registry.get_components<ecs::component::Velocity>()[pod];
+    
+    EXPECT_GT(vel->x, 0.0f);
+    EXPECT_GT(vel->y, 0.0f);
+}
+
+TEST_F(BehaviorTest, PodMovesIndependently) {
+    auto pod = rtype::createEntity(registry, 100.0f, 100.0f);
+    registry.add_component(pod, ecs::component::PodState{10, true, false}); 
+
+    rtype::behavior::PodBehavior podBehavior(200.0f, 50.0f, 0.0f);
+
+    podBehavior.update(registry, pod, 2, ctx);
+    SUCCEED();
 }
