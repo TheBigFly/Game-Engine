@@ -11,9 +11,9 @@
 #include <memory>
 #include <string>
 
-#include "../../Client/InputManager.hpp"
-#include "../../Client/LobbyClient.hpp"
-#include "../../Client/SceneManager.hpp"
+#include "InputManager.hpp"
+#include "LobbyClient.hpp"
+#include "SceneManager.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Systems/Sys_Scrolling.hpp"
 //#include "../../Lib/Graphical/GraphicalLibrary.hpp"

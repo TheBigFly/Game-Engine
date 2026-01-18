@@ -25,7 +25,7 @@ namespace scene {
 
 namespace Key = graphical_rtype::Key;
 
-BombermanGameScene::BombermanGameScene(graphical_rtype::GraphicalLibrary &graphical,
+BombermanGameScene::BombermanGameScene(graphical_rtype::IGraphicalLIbrary &graphical,
                                        LobbyClient &lobby, InputManager &inputManager,
                                        network::INetworkFactory &factory, const std::string &host,
                                        uint16_t port, const std::string &playerName)

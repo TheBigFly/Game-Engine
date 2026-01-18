@@ -8,14 +8,14 @@ set(CLIENT_EXE_SOURCES
     ../Lib/Network/Asio/AsioNetworkFactory.cpp
 )
 
-add_executable(R-Type ${CLIENT_EXE_SOURCES})
+add_executable(r-type_client ${CLIENT_EXE_SOURCES})
 
-target_include_directories(R-Type PRIVATE
+target_include_directories(r-type_client PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Client
     ${CMAKE_SOURCE_DIR}
 )
 
-target_link_libraries(R-Type PRIVATE
+target_link_libraries(r-type_client PRIVATE
     ClientLib
     RTypeECS
     RTypeNetworkLib
@@ -27,18 +27,18 @@ target_link_libraries(R-Type PRIVATE
 )
 
 if(WIN32)
-    add_custom_command(TARGET R-Type POST_BUILD
+    add_custom_command(TARGET r-type_client POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:R-Type>
-        ${CMAKE_SOURCE_DIR}/R-Type.exe
-        COMMENT "Copying R-Type Client to Root (Windows)"
+        $<TARGET_FILE:r-type_client>
+        ${CMAKE_SOURCE_DIR}/r-type_client.exe
+        COMMENT "Copying r-type_client Client to Root (Windows)"
     )
 else()
-    add_custom_command(TARGET R-Type POST_BUILD
+    add_custom_command(TARGET r-type_client POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:R-Type>
-        ${CMAKE_SOURCE_DIR}/R-Type
-        COMMENT "Copying R-Type Client to Root (Unix)"
+        $<TARGET_FILE:r-type_client>
+        ${CMAKE_SOURCE_DIR}/r-type_client
+        COMMENT "Copying r-type_client Client to Root (Unix)"
     )
 endif()
 
@@ -49,11 +49,11 @@ if(WIN32)
     file(GLOB DLLS_DBG "${DIR_DEBUG}/*.dll")
     
     foreach(DLL ${DLLS_REL} ${DLLS_DBG})
-        add_custom_command(TARGET R-Type POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:R-Type>
+        add_custom_command(TARGET r-type_client POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:r-type_client>
             COMMENT "Copie DLL Main to Build Dir: ${DLL}"
         )
-        add_custom_command(TARGET R-Type POST_BUILD
+        add_custom_command(TARGET r-type_client POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" ${CMAKE_SOURCE_DIR}
             COMMENT "Copie DLL Main to Root: ${DLL}"
         )

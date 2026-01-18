@@ -8,9 +8,9 @@
 #ifndef BOMBERMAN_GAMESCENE_HPP_
 #define BOMBERMAN_GAMESCENE_HPP_
 
-#include "../../Client/InputManager.hpp"
-#include "../../Client/LobbyClient.hpp"
-#include "../../Client/SceneManager.hpp"
+#include "InputManager.hpp"
+#include "LobbyClient.hpp"
+#include "SceneManager.hpp"
 #include "../../Lib/Ecs/Systems/IScene.hpp"
 #include "../../Lib/Ecs/Systems/Sys_DrawSprite.hpp"
 #include "../../Lib/Ecs/Systems/Sys_Sound.hpp"
@@ -30,7 +30,7 @@ namespace scene {
 
 class BombermanGameScene : public ecs::scene::IScene {
   public:
-    BombermanGameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+    BombermanGameScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                        InputManager &inputManager, network::INetworkFactory &factory,
                        const std::string &host, uint16_t port, const std::string &playerName);
     ~BombermanGameScene() override = default;
@@ -62,7 +62,7 @@ class BombermanGameScene : public ecs::scene::IScene {
     void createHudEntities();
     void updateHudEntities();
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
     InputManager &_inputManager;
     network::INetworkFactory &_factory;

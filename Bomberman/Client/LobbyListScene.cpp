@@ -6,7 +6,7 @@
 */
 
 #include "LobbyListScene.hpp"
-#include "../../Client/EntityFactory.hpp"
+#include "EntityFactory.hpp"
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
@@ -26,7 +26,7 @@ namespace {
 constexpr int LOBBY_BUTTON_BASE_ID = 1000;
 } // namespace
 
-LobbyListScene::LobbyListScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+LobbyListScene::LobbyListScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                                InputManager &inputManager, network::INetworkFactory &factory,
                                const std::string &host)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),

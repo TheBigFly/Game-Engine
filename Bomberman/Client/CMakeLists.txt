@@ -6,6 +6,11 @@ set(BOMBERMAN_CLIENT_SOURCES
     MainMenuScene.cpp
     WaitingRoomScene.cpp
     LobbyListScene.cpp
+    InputManager.cpp
+    LobbyClient.cpp
+    SceneManager.cpp
+    EntityFactory.cpp
+    ChangeNameScene.cpp
     BombermanGameClient.cpp
     BombermanGameScene.cpp
     GameResultScene.cpp

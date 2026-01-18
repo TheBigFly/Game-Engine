@@ -8,9 +8,9 @@
 #ifndef BOMBERMAN_GAMERESULTSCENE_HPP_
 #define BOMBERMAN_GAMERESULTSCENE_HPP_
 
-#include "../../Client/InputManager.hpp"
-#include "../../Client/LobbyClient.hpp"
-#include "../../Client/SceneManager.hpp"
+#include "InputManager.hpp"
+#include "LobbyClient.hpp"
+#include "SceneManager.hpp"
 #include "../../Lib/Ecs/Systems/IScene.hpp"
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../../Lib/Network/Interface/INetworkFactory.hpp"
@@ -24,7 +24,7 @@ enum class GameResultType { Victory, Defeat, Draw, Disconnected };
 
 class GameResultScene : public ecs::scene::IScene {
   public:
-    GameResultScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+    GameResultScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                     InputManager &inputManager, network::INetworkFactory &factory,
                     const std::string &host, GameResultType resultType, uint8_t winnerId = 0);
     ~GameResultScene() override = default;
@@ -39,7 +39,7 @@ class GameResultScene : public ecs::scene::IScene {
   private:
     void handleButtonClicks(Registry &registry);
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
     InputManager &_inputManager;
     network::INetworkFactory &_factory;
