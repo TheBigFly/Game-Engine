@@ -566,6 +566,7 @@ Before requesting a review:
 
 | Document | Content |
 |----------|---------|
-| [RFC_001_PROTOCOL.md](RFC_001_PROTOCOL.md) | Complete network protocol specification |
+| [RFC_001_PROTOCOL.md](RFC_001_PROTOCOL.md) | Network protocol specification (Markdown) |
+| [RFC_001_PROTOCOL.txt](RFC_001_PROTOCOL.txt) | Network protocol specification (Text) |
 | [TECHNICAL_AND_COMPARATIVE_STUDY.md](TECHNICAL_AND_COMPARATIVE_STUDY.md) | Why we chose these technologies |
 | UML PDFs | Class diagrams for each library |

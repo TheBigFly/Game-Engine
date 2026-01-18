@@ -6,17 +6,17 @@ This document details the technical rationale behind the architectural and techn
 
 ---
 
-## 2. Programming Language: C++ (C++20 Standard)
+## 2. Programming Language: C++ (C++17 Standard)
 
-### Choice: C++20
+### Choice: C++17
 
-We selected C++20 as the core language for both Client and Server applications.
+We selected C++17 as the core language for both Client and Server applications.
 
 ### Comparative Analysis
 
 * **Vs. Java / C#:** Managed languages like Java or C# often abstract memory layout, placing objects arbitrarily in the heap. C++ provides **Direct Memory Layout Control** and value semantics. This allows us to enforce **Data Locality** (keeping data contiguous in memory), which is critical for maximizing CPU cache hits in our ECS architecture. In a high-performance game loop, this prevents the cache-miss bottlenecks common in languages that rely heavily on indirect references and pointers.
 * **Vs. C:** While C provides low-level control, it lacks the zero-cost abstractions required for a complex architecture like ECS. C++ Templates (used heavily in our `Registry` and `SparseArray` classes) allow us to write generic, reusable code without the runtime overhead of `void*` casting or virtual table lookups found in other paradigms.
-* **Vs. Rust:** While Rust offers memory safety guarantees, the C++ ecosystem (specifically libraries like Asio and SFML) is more mature and aligned with standard game industry practices. C++20 specifically introduces features like `std::optional` and `std::any`, which we utilized to modernize our codebase and reduce null-pointer exceptions.
+* **Vs. Rust:** While Rust offers memory safety guarantees, the C++ ecosystem (specifically libraries like Asio and SFML) is more mature and aligned with standard game industry practices. C++17 specifically introduces features like `std::optional` and `std::any`, which we utilized to modernize our codebase and reduce null-pointer exceptions.
 
 **Conclusion:** C++ provides the necessary balance of raw hardware access and high-level abstraction mechanisms required for a performant ECS and networking engine.
 
