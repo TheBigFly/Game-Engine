@@ -12,6 +12,7 @@
 #include <unordered_map>
 
 #include <SFML/Audio.hpp>
+#include <SFML/Graphics.hpp>
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
@@ -19,7 +20,7 @@
 #include <SFML/Window/Keyboard.hpp>
 #include <SFML/Window/VideoMode.hpp>
 
-#include "DrawableTextures.hpp"
+//#include "DrawableTextures.hpp"
 #include "GameSettings.hpp"
 #include "GraphicalLibrary.hpp"
 
@@ -127,21 +128,21 @@ void GraphicalLibrary::display_game_window() { this->impl->display_window.displa
 
 void GraphicalLibrary::clearWindow() { this->impl->display_window.clear(sf::Color::Black); }
 
-void GraphicalLibrary::drawSprite(DrawableTextures texture, float pos_x, float pos_y) {
-    sf::Sprite sprite_from_texture(texture.get_texture());
-
-    sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
-
-    // Apply colorblind filter
-    auto mode = GameSettings::getInstance().getColorblindMode();
-    if (mode != ColorblindMode::NONE) {
-        int r = 255, g = 255, b = 255;
-        GameSettings::getInstance().adjustColor(r, g, b);
-        sprite_from_texture.setColor(sf::Color(r, g, b));
-    }
-
-    this->impl->display_window.draw(sprite_from_texture);
-}
+//void GraphicalLibrary::drawSprite(DrawableTextures texture, float pos_x, float pos_y) {
+//    sf::Sprite sprite_from_texture(texture.get_texture());
+//
+//    sprite_from_texture.setPosition(sf::Vector2f(pos_x, pos_y));
+//
+//    // Apply colorblind filter
+//    auto mode = GameSettings::getInstance().getColorblindMode();
+//    if (mode != ColorblindMode::NONE) {
+//        int r = 255, g = 255, b = 255;
+//        GameSettings::getInstance().adjustColor(r, g, b);
+//        sprite_from_texture.setColor(sf::Color(r, g, b));
+//    }
+//
+//    this->impl->display_window.draw(sprite_from_texture);
+//}
 
 void GraphicalLibrary::drawSprite(std::string sprite, float pos_x, float pos_y, int width,
                                   int height, int rect_height, int rect_width,
