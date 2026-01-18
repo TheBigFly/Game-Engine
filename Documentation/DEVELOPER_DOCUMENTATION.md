@@ -1,420 +1,572 @@
 # R-Type Developer Documentation
 
-## 1\. Architectural Overview
+## Table of Contents
 
-The R-Type project is built upon a modular architecture designed to separate game logic (ECS), network communication (Network Lib), and rendering (Graphical Lib). This separation ensures that the Server runs purely on logic and networking, while the Client handles rendering and input interpolation.
+1. [Introduction](#1-introduction)
+2. [Project Structure](#2-project-structure)
+3. [Architecture Overview](#3-architecture-overview)
+4. [Core Concepts](#4-core-concepts)
+5. [Main Systems](#5-main-systems)
+6. [How To Add Features](#6-how-to-add-features)
+7. [Contribution Guidelines](#7-contribution-guidelines)
 
-The codebase is organized into three primary independent libraries:
+---
 
-1.  **ECS (Entity Component System):** The core game engine.
-2.  **Network:** An encapsulation of Asio for TCP/UDP communication.
-3.  **Graphical:** An abstraction layer over SFML 3.0.
+## 1. Introduction
 
------
+### What is R-Type?
 
-## 2\. Core Systems & Libraries
+R-Type is a **networked multiplayer arcade shoot'em up game**. Players control spaceships, shoot enemies, and progress through levels together.
 
-### 2.1. ECS (Entity Component System)
+### Project Philosophy
 
-**Location:** `Ecs/` | **UML:** [See UML\_ECS.pdf](UML_ECS.pdf)
+The codebase is split into **three independent libraries**:
 
-The ECS is the backbone of the game logic. It moves away from Object-Oriented inheritance in favor of data-oriented design (Composition).
+| Library | Purpose | Used By |
+|---------|---------|---------|
+| **ECS** | Game logic engine | Server + Client |
+| **Network** | TCP/UDP communication | Server + Client |
+| **Graphical** | Rendering (SFML wrapper) | Client only |
 
-  * **Registry (`Registry.hpp`):** The manager class. It creates entities, holds component arrays (Sparse Arrays), and runs systems. It is the "God object" of the ECS.
-  * **Entity (`Entity_Manager.hpp`):** A simple ID (`size_t`). It has no data or logic itself; it is merely an index used to map components together.
-  * **Component (`Ecs/Components/`):** Pure data structures (structs). They contain **no logic**.
-      * *Examples:* `Position`, `Velocity`, `Health`, `NetworkId`.
-  * **System (`Ecs/Systems/`):** The logic. Systems inherit from `ISystem`. They iterate over the Registry, select entities possessing specific Components, and modify the data.
-      * *Examples:* `Sys_Movement` updates position based on velocity; `Sys_Collision` checks AABB overlaps.
+**Why this separation?**
+- The **Server** runs pure game logic (no graphics needed)
+- The **Client** handles rendering and user input
+- Libraries can be reused for other games (e.g., Bomberman)
 
-#### How to add a new feature (e.g., Gravity):
+### Technologies
 
-1.  **Create Component:** Create `Comp_Gravity.hpp` containing `float force;`.
-2.  **Register:** In `GameClient::registerEcsComponents` and `RTypeServer::registerComponents`, add `_registry.register_component<Gravity>();`.
-3.  **Create System:** Create `Sys_Gravity.cpp` that iterates over entities with `Position` and `Gravity`, modifying the Y position.
-4.  **Add System:** Add the system to the manager in the Server/Client initialization.
+| Technology | Purpose |
+|------------|---------|
+| C++17 | Programming language |
+| CMake | Build system |
+| Asio | Networking |
+| SFML 3.0 | Graphics & Audio |
+| vcpkg | Package manager |
 
------
+---
 
-### 2.2. Network Library
+## 2. Project Structure
 
-**Location:** `Network/` | **UML:** [See UML\_Network\_Lib.pdf](UML_Network_Lib.pdf) | **Protocol:** [See RFC\_001\_PROTOCOL.md](RFC_001_PROTOCOL.md) [See RFC\_001\_PROTOCOL.txt](RFC_001_PROTOCOL.txt)
-
-The Network library encapsulates **Asio** to provide a unified interface for server/client communication.
-
-  * **Transport Layer:**
-      * **TCP (`ITcpClient`/`ITcpServer`):** Used for the **Lobby Phase** (Reliable). Handles creating rooms, chatting, and player slots.
-      * **UDP (`IClient`/`IServer`):** Used for the **Game Phase** (Fast/Unreliable). Handles real-time position updates and inputs.
-  * **Serialization:**
-      * We use a binary serialization approach via the `Packet` class (`Network/Protocol/Packet.hpp`).
-      * **PacketBuilder:** Helper functions to construct standardized packets (Connect, Input, Spawn).
-      * **PacketReader:** Helper functions to safely extract data from packets.
-
-> **Note:** The protocol is strictly defined in **RFC-001**. Always check the RFC before adding new packet types to ensure byte alignment and header consistency.
-
------
-
-### 2.3. Graphical Library
-
-**Location:** `Client/Graphical/` | **UML:** [See UML\_Graphical.pdf](UML_Graphical.pdf)
-
-This library provides an abstraction over **SFML 3.0**. The game logic never calls SFML directly; it calls the `IGraphicalLibrary` interface.
-
-  * **IGraphicalLibrary:** The pure virtual interface defining methods like `drawSprite`, `drawText`, `pollEvents`, and `isBeingPressed`.
-  * **GraphicalLibrary:** The concrete implementation using SFML.
-  * **DrawableTextures:** Manages texture loading and sprite generation.
-
------
-
-## 3\. Workflow & Contribution Guidelines
-
-### Git Flow & Branching
-
-We follow a strict branching model to maintain stability:
-
-  * **`main`**: **Production/Release**. This branch must always compile and run without critical bugs.
-  * **`dev`**: **Pre-release/Integration**. All features are merged here first.
-  * **`name-of-feature`**: **Development**. Create a new branch from `dev` for every task (e.g., `feature/add-missiles`).
-  * **`bug-name`**: For bug fixes.
-
-**Pull Requests:** Do not push directly to `main` or `dev`. Open a PR, request a review, and ensure the CI passes.
-
-### Coding Style
-
-We adhere to the **LLVM** coding style enforced by **clang-format**.
-
-  * **Indentation:** 2 spaces (Tabs are strictly prohibited).
-  * **Line Length:** Maximum 100 characters.
-  * **Braces:** K\&R style (opening brace on the same line for functions/control structures).
-  * **Naming:**
-      * Classes: `PascalCase`
-      * Methods/Variables: `camelCase`
-      * Private members: `_camelCase` (underscore prefix).
-  * **File Structure:** `.hpp` for headers, `.cpp` for implementation.
-
-### Project Management
-
-We use the **GitHub Project Board** to track progress.
-
-1.  Move your task to "In Progress" when you start.
-2.  When the PR is open move to "Done" only after the merge.
-
------
-
-## 4\. Tutorial: Creating Features & The Game Loop
-
-This section guides you through adding a new feature (Gravity) by creating a **Component**, a **System**, and integrating them into the **Registry** within a basic window loop.
-
-### 4.1. Step 1: Create a Component
-
-**Pattern:** Components are simple structs containing data only. They must be defined in the `ecs::component` namespace.
-
-Create `Comp_Gravity.hpp`:
-
-```cpp
-#ifndef COMP_GRAVITY_HPP
-#define COMP_GRAVITY_HPP
-
-namespace ecs {
-    namespace component {
-        struct Gravity {
-            float force;
-
-            // Always provide a default constructor
-            Gravity(float _force = 9.8f) : force(_force) {}
-        };
-    }
-}
-#endif
+```
+R-Type/
+├── Lib/                    # Reusable libraries
+│   ├── Ecs/                # Game logic engine
+│   ├── Network/            # Networking
+│   └── Graphical/          # SFML wrapper
+│
+├── R-type/                 # The R-Type game
+│   ├── Client/             # What players see
+│   └── Server/             # Game logic & AI
+│
+├── Bomberman/              # Another game using the same libraries
+├── Tests/                  # Unit tests
+└── Documentation/          # You are here
 ```
 
-### 4.2. Step 2: Create a System
+---
 
-**Pattern:** Systems must inherit from `ISystem`, implement `tick_run`, and be defined in the `ecs::system` namespace. They manipulate data by accessing the Registry.
+## 3. Architecture Overview
 
-Create `Sys_Gravity.hpp`:
+### The Big Picture
 
-```cpp
-#ifndef SYS_GRAVITY_HPP
-#define SYS_GRAVITY_HPP
-
-#include "ISystem.hpp"
-#include "Registry.hpp"
-
-namespace ecs {
-    namespace system {
-        class GravitySystem : public ISystem {
-        public:
-            void tick_run(Registry &registry) override;
-        };
-    }
-}
-#endif
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      APPLICATIONS                           │
+│                                                             │
+│    ┌─────────────┐                    ┌─────────────┐       │
+│    │   CLIENT    │                    │   SERVER    │       │
+│    │             │                    │             │       │
+│    │  Rendering  │◄───── Network ────►│  Game Logic │       │
+│    │  User Input │                    │  Enemy AI   │       │
+│    │  Menus      │                    │  Collisions │       │
+│    └─────────────┘                    └─────────────┘       │
+│                                                             │
+├─────────────────────────────────────────────────────────────┤
+│                       LIBRARIES                             │
+│                                                             │
+│    ┌─────────┐      ┌─────────┐      ┌─────────────┐        │
+│    │   ECS   │      │ Network │      │  Graphical  │        │
+│    │         │      │         │      │             │        │
+│    │ Entities│      │  TCP    │      │  Sprites    │        │
+│    │ Systems │      │  UDP    │      │  Text       │        │
+│    └─────────┘      └─────────┘      │  Audio      │        │
+│                                      └─────────────┘        │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-Create `Sys_Gravity.cpp`:
+### Client-Server Communication
 
-```cpp
-#include "Sys_Gravity.hpp"
-#include "../Components/Comp_Velocity.hpp"
-#include "Comp_Gravity.hpp" // Your new component
+The game uses **two communication phases**:
 
-namespace ecs {
-    namespace system {
-        void GravitySystem::tick_run(Registry &registry) {
-            // 1. Access component arrays from the registry 
-            auto &velocities = registry.get_components<component::Velocity>();
-            auto &gravities = registry.get_components<component::Gravity>();
+**Phase 1: Lobby (TCP)**
+- Reliable connection
+- Create/join rooms
+- Player names
 
-            // 2. Iterate through entities to find those matching the signature
-            for (size_t i = 0; i < velocities.size() && i < gravities.size(); ++i) {
-                // 3. Check if the entity possesses both components (Sparse Array check)
-                if (velocities[i].has_value() && gravities[i].has_value()) {
-                    
-                    // 4. Modify data
-                    auto &vel = velocities[i].value();
-                    auto &grav = gravities[i].value();
+**Phase 2: Game (UDP)**
+- Fast, real-time updates
+- Player positions
+- Enemy spawns
+- Shooting events
 
-                    vel.y += grav.force * 0.016f; // Simple Euler integration
-                }
-            }
-        }
-    }
-}
+```
+CLIENT                                    SERVER
+  │                                         │
+  │◄──────── TCP: Lobby List ───────────────│
+  │───────── TCP: Join Room ───────────────►│
+  │◄──────── TCP: Game Start ───────────────│
+  │                                         │
+  │═════════════════════════════════════════│  (Switch to UDP)
+  │                                         │
+  │───────── UDP: Player Input ────────────►│
+  │◄──────── UDP: Entity Positions ─────────│
+  │◄──────── UDP: New Enemies ──────────────│
+  │◄──────── UDP: Game End ─────────────────│
+  │                                         │
 ```
 
-### 4.3. Step 3: Registration & The Window Loop
+---
 
-**Pattern:** The `Registry` manages entities and systems. The `GraphicalLibrary` abstraction handles the window and event polling.
+## 4. Core Concepts
 
-Here is how to wire it all together in `main.cpp`:
+### 4.1 ECS (Entity Component System)
 
-```cpp
-#include "Registry.hpp"
-#include "GraphicalLibrary.hpp"
-#include "Sys_Gravity.hpp"
-#include "Sys_Movement.hpp"
-// ... include other components
+The ECS is **the heart of the game**. It's a design pattern that separates:
 
-int main() {
-    // 1. Initialize Graphical Library 
-    graphical_rtype::GraphicalLibrary lib;
-    lib.createWindow(800, 600, "R-Type Tutorial");
+| Concept | What it is | Example |
+|---------|------------|---------|
+| **Entity** | Just an ID number | Player = Entity #1 |
+| **Component** | Data only (no logic) | Position = {x: 100, y: 200} |
+| **System** | Logic only (no data) | Movement system updates positions |
 
-    // 2. Initialize ECS Registry 
-    Registry registry;
+**Why ECS?**
+- Flexible: combine components to create any game object
+- Performant: data is stored efficiently in memory
+- Maintainable: logic is separated into small systems
 
-    // 3. Register Components (Crucial: ECS crashes if components aren't registered) 
-    registry.register_component<ecs::component::Position>();
-    registry.register_component<ecs::component::Velocity>();
-    registry.register_component<ecs::component::Gravity>(); // Our new component
+**Example: What makes a Player?**
 
-    // 4. Add Systems to Manager 
-    // Systems run in the order they are added.
-    registry.get_system_manager().add_system(std::make_shared<ecs::system::GravitySystem>());
-    registry.get_system_manager().add_system(std::make_shared<ecs::system::Movement>());
-
-    // 5. Spawn an Entity 
-    size_t player = registry.spawn_entity();
-    
-    // 6. Add Components to Entity 
-    registry.add_component(player, ecs::component::Position(400, 0));
-    registry.add_component(player, ecs::component::Velocity(0, 0));
-    registry.add_component(player, ecs::component::Gravity(20.0f));
-
-    // 7. The Game Loop
-    while (lib.isOpen()) {
-        // A. Input / Events
-        lib.pollEvents(); // Handles window closing 
-
-        // B. Logic (Run all ECS systems)
-        // This calls tick_run() on GravitySystem, then Movement, etc.
-        registry.get_system_manager().run(registry); 
-
-        // C. Rendering
-        lib.clearWindow();
-        // (Assuming a RenderSystem exists and is added to manager)
-        // registry.get_system_manager().run_render_systems(registry); 
-        lib.display_game_window();
-    }
-
-    return 0;
-}
+```
+Player (Entity #1)
+├── Position {x: 100, y: 200}
+├── Velocity {x: 5, y: 0}
+├── Health {current: 100, max: 100}
+├── Collision {width: 32, height: 32}
+├── Drawable {sprite: "player.png"}
+└── NetworkId {id: 1}
 ```
 
-### Key Takeaways for Implementation:
+**Example: What makes an Enemy?**
 
-  * **Sparse Arrays:** Always check `.has_value()` when iterating components. The index `i` represents the Entity ID.
-  * **System Order:** Logic systems (Input, Physics) should be added before Render systems.
-  * **Data-Driven:** Keep logic out of Components and data out of Systems.
-
------
-
-## 5\. Network Library Usage Guide
-
-This guide provides a practical overview of how to integrate the **R-Type Network Library** into your application. The library encapsulates Boost.Asio to provide both UDP (Game Loop) and TCP (Lobby) communication through a unified interface.
-
-### 5.1. Initialization & Factory Pattern
-
-Do not instantiate `AsioClient` or `AsioServer` directly. Instead, use the **Factory Pattern** provided by the library to ensure abstraction.
-
-**Required Include:**
-
-```cpp
-#include "Network/Asio/AsioNetworkFactory.hpp"
+```
+Enemy (Entity #2)
+├── Position {x: 700, y: 300}
+├── Velocity {x: -3, y: 0}
+├── Health {current: 50, max: 50}
+├── Collision {width: 48, height: 48}
+├── Drawable {sprite: "enemy_basic.png"}
+├── NetworkId {id: 2}
+└── EntityType {type: ENEMY_BASIC}
 ```
 
-**Implementation:**
+### 4.2 Registry
 
-```cpp
-// 1. Create the Factory
-auto factory = std::make_unique<network::AsioNetworkFactory>(); 
+The **Registry** is the central manager. It:
+- Creates and destroys entities
+- Stores all components
+- Runs all systems
 
-// 2. Create a UDP Client (For Game Logic)
-std::unique_ptr<network::IClient> udpClient = factory->createClient(); 
+Think of it as the "database" of the game.
 
-// OR Create a UDP Server
-std::unique_ptr<network::IServer> udpServer = factory->createServer(); 
+### 4.3 Components (Data)
 
-// OR Create TCP components (For Lobby)
-std::unique_ptr<network::ITcpClient> tcpClient = factory->createTcpClient(); 
+Components are simple data containers. They have **no logic**.
+
+| Component | Purpose | Fields |
+|-----------|---------|--------|
+| `Position` | Where is it? | x, y |
+| `Velocity` | How fast is it moving? | x, y |
+| `Health` | How much life? | current, max |
+| `Collision` | Hitbox size | width, height |
+| `Drawable` | How to render it | sprite path, animation |
+| `NetworkId` | Unique ID for networking | id |
+| `Input` | Player controls | left, right, up, down, shoot |
+| `EntityType` | What kind of entity | PLAYER, ENEMY, MISSILE... |
+| `Owner` | Who created it? | owner id (for missiles) |
+| `Lifetime` | Auto-destroy timer | seconds remaining |
+
+### 4.4 Systems (Logic)
+
+Systems process entities that have specific components.
+
+| System | What it does | Needs components |
+|--------|--------------|------------------|
+| `Movement` | Updates position based on velocity | Position + Velocity |
+| `Collision` | Detects overlapping entities | Position + Collision |
+| `Render` | Draws sprites on screen | Position + Drawable |
+| `Input` | Reads keyboard and updates velocity | Input + Velocity |
+| `EnemyAI` | Controls enemy behavior | Position + EntityType |
+| `Lifetime` | Destroys expired entities | Lifetime |
+
+**System execution order matters!**
+1. Input → 2. Movement → 3. Collision → 4. Render
+
+---
+
+## 5. Main Systems
+
+### 5.1 Server Architecture
+
+The server is **authoritative**: it makes all game decisions. The diagram is non-exhaustive.
+
+```
+┌─────────────────────────────────────────────────┐
+│              SERVER GAME LOOP (60 FPS)          │
+├─────────────────────────────────────────────────┤
+│                                                 │
+│  1. RECEIVE player inputs from clients          │
+│                                                 │
+│  2. RUN game systems:                           │
+│     • Process inputs → update player velocity   │
+│     • Move all entities                         │
+│     • Run enemy AI                              │
+│     • Check collisions                          │
+│     • Apply damage                              │
+│     • Spawn new enemies (waves)                 │
+│     • Check victory/defeat                      │
+│                                                 │
+│  3. SEND updates to all clients:                │
+│     • Entity positions                          │
+│     • New spawns                                │
+│     • Deaths                                    │
+│     • Score updates                             │
+│                                                 │
+└─────────────────────────────────────────────────┘
 ```
 
-### 5.2. The Protocol: Working with Packets
+**Key Server Classes:**
 
-The library uses a specific `Packet` structure with a header (Magic Number, Type, Sequence, etc.) and a dynamic payload.
+| Class | Responsibility |
+|-------|---------------|
+| `RTypeServer` | Main game loop, coordinates everything |
+| `LobbyManager` | Handles rooms before game starts |
+| `WaveManager` | Controls enemy spawn timing |
+| `BehaviorRegistry` | Stores enemy AI behaviors |
 
-#### Constructing Packets (Sending)
+### 5.2 Client Architecture
 
-Use the `PacketBuilder` class to create standard packets easily. This ensures types are serialized correctly.
+The client handles **display and user input**.
 
-**Include:** `Network/Protocol/PacketBuilder.hpp`
-
-```cpp
-// Example: Creating a Player Input Packet
-auto packet = network::PacketBuilder::playerInput(
-    1,      // playerId
-    -1,     // moveX (Left)
-    0,      // moveY
-    true,   // shoot
-    100     // sequence number
-);
-
-// Example: Sending the packet
-client->send(packet); 
+```
+┌─────────────────────────────────────────────────┐
+│              CLIENT GAME LOOP (60 FPS)          │
+├─────────────────────────────────────────────────┤
+│                                                 │
+│  1. RECEIVE updates from server                 │
+│     • Create new entities locally               │
+│     • Update positions (with interpolation)     │
+│     • Remove destroyed entities                 │
+│                                                 │
+│  2. CAPTURE user input                          │
+│     • Keyboard: arrows + space                  │
+│                                                 │
+│  3. SEND input to server                        │
+│                                                 │
+│  4. RENDER the game                             │
+│     • Background (scrolling)                    │
+│     • All entities (players, enemies, missiles) │
+│     • UI (score, health)                        │
+│                                                 │
+└─────────────────────────────────────────────────┘
 ```
 
-#### Reading Packets (Receiving)
+**Key Client Classes:**
 
-Use the `PacketReader` class to deserialize payloads safely.
+| Class | Responsibility |
+|-------|---------------|
+| `Client` | Main application, manages scenes |
+| `SceneManager` | Switches between menu/game/results |
+| `GameClient` | Handles network during gameplay |
+| `EntityFactory` | Creates local entities from server data |
 
-**Include:** `Network/Protocol/PacketReader.hpp`
+**Available Scenes:**
+- `MainMenuScene` - Title screen
+- `LobbyListScene` - Server browser
+- `WaitingRoomScene` - Pre-game lobby
+- `GameScene` - Active gameplay
+- `GameResultScene` - Victory/Defeat screen
 
-```cpp
-void onPacketReceived(const network::Packet& packet) {
-    // 1. Check the packet type
-    if (packet.getType() == network::PacketType::PLAYER_INPUT) {
-        
-        // 2. Deserialize using the Reader
-        // This copies data from the packet payload into a struct
-        auto inputData = network::PacketReader::readPlayerInput(const_cast<network::Packet&>(packet));
-        
-        std::cout << "Player " << (int)inputData.playerId << " shot: " << inputData.shoot << std::endl;
-    }
-}
+### 5.3 Network Protocol
+
+The protocol is binary (not text like JSON) for performance.
+
+**Packet Structure:**
+```
+┌──────────────────────────────────────────────┐
+│ HEADER (19 bytes)                            │
+├──────────────────────────────────────────────┤
+│ Magic Number (4 bytes) - Always "RTYP"       │
+│ Packet Type (1 byte)   - What kind of packet │
+│ Payload Size (2 bytes) - Data length         │
+│ Sequence (4 bytes)     - Packet order        │
+│ Timestamp (4 bytes)    - When sent           │
+│ Client ID (4 bytes)    - Who sent it         │
+├──────────────────────────────────────────────┤
+│ PAYLOAD (variable)                           │
+│ The actual data (positions, health, etc.)    │
+└──────────────────────────────────────────────┘
 ```
 
-### 5.3. Client Implementation (UDP)
+**Main Packet Types:**
 
-The Client interface (`IClient`) is non-blocking. You must poll it periodically to process network events.
+| Type | Direction | Purpose |
+|------|-----------|---------|
+| `PLAYER_INPUT` | Client → Server | Send keyboard state |
+| `ENTITY_SPAWN` | Server → Client | New entity created |
+| `ENTITY_DESTROY` | Server → Client | Entity removed |
+| `ENTITY_POSITION` | Server → Client | Position update |
+| `ENTITY_HEALTH` | Server → Client | Health changed |
+| `SCORE_UPDATE` | Server → Client | Score changed |
+| `GAME_END` | Server → Client | Victory or defeat |
 
-**Key Methods:**
+For complete protocol details, see [RFC_001_PROTOCOL.md](RFC_001_PROTOCOL.md).
 
-  * `connect(host, port)`: Starts the handshake.
-  * `onReceive(callback)`: Registers a lambda to handle incoming data.
-  * `poll()`: Must be called in your game loop.
+### 5.4 Enemy Behavior System
 
-**Code Example:**
+Enemies use a **behavior pattern**. Each enemy type has its own behavior class.
 
-```cpp
-void runClient() {
-    network::AsioNetworkFactory factory;
-    auto client = factory.createClient();
+| Behavior | Movement Pattern |
+|----------|-----------------|
+| `LinearBehavior` | Straight line (left to right) |
+| `ZigzagBehavior` | Wave pattern (sine wave) |
+| `ShooterBehavior` | Moves + shoots at player |
+| `BossBehavior` | Complex multi-phase attacks |
 
-    // 1. Setup Callbacks BEFORE connecting
-    client->onReceive([](const network::Packet& packet) {
-        std::cout << "Received packet type: " << (int)packet.getType() << std::endl;
-    }); 
+The `BehaviorRegistry` maps entity types to behaviors:
+- `ENEMY_BASIC` → `LinearBehavior`
+- `ENEMY_FAST` → `ZigzagBehavior`
+- `ENEMY_SHOOTER` → `ShooterBehavior`
+- `ENEMY_BOSS` → `BossBehavior`
 
-    client->onConnect([]() {
-        std::cout << "Connected to server!" << std::endl;
-    }); 
+---
 
-    // 2. Connect
-    client->connect("127.0.0.1", 4242); 
+## 6. How To Add Features
 
-    // 3. Game Loop
-    while (true) {
-        // ESSENTIAL: Process network events (receives data, triggers callbacks)
-        client->poll(); 
-        
-        // Your Game Logic Here...
-    }
-}
+### 6.1 Adding a New Component
+
+**Goal:** Add a "Shield" component that absorbs damage.
+
+**Steps:**
+
+1. **Create the file** `Lib/Ecs/Components/Comp_Shield.hpp`
+   - Define a struct with the data you need (durability, active state)
+
+2. **Register the component** in server and client initialization
+   - Call `registry.register_component<Shield>()` at startup
+
+3. **Use it** by adding the component to entities
+   - `registry.add_component(entity, Shield{100})`
+
+**Files to modify:**
+- `Lib/Ecs/Components/` - Create new component
+- `R-type/Server/RTypeServer.cpp` - Register component
+- `R-type/Client/GameClient.cpp` - Register component (if needed client-side)
+
+### 6.2 Adding a New System
+
+**Goal:** Create a shield recharge system.
+
+**Steps:**
+
+1. **Create the system file** `Lib/Ecs/Systems/Sys_ShieldRecharge.hpp`
+   - Inherit from `ISystem`
+   - Implement `tick_run(Registry &registry)`
+
+2. **Implement the logic**
+   - Get components: `registry.get_components<Shield>()`
+   - Loop through entities
+   - Check if component exists with `.has_value()`
+   - Modify the data
+
+3. **Add the system to the manager**
+   - `registry.get_system_manager().add_system(shieldRecharge)`
+
+**Files to modify:**
+- `Lib/Ecs/Systems/` - Create new system
+- `R-type/Server/RTypeServer.cpp` - Add system to server
+- (or `R-type/Client/` if it's a client-side system)
+
+### 6.3 Adding a New Enemy Type
+
+**Goal:** Add a circular-moving enemy.
+
+**Steps:**
+
+1. **Add the entity type** in `PayloadTypes.hpp`
+   - Add `ENEMY_CIRCLE = 25` to the enum
+
+2. **Create the behavior** `R-type/Server/Game/Behaviors/CircleBehavior.hpp`
+   - Inherit from `IBehavior`
+   - Implement circular movement logic
+
+3. **Register the behavior** in `BehaviorRegistry`
+   - Map `ENEMY_CIRCLE` to `CircleBehavior`
+
+4. **Add to wave data** in level files
+   - Add enemy spawns with the new type
+
+5. **Add sprite** on client side
+   - Add sprite mapping in `EntityFactory`
+
+**Files to modify:**
+- `Lib/Network/Protocol/PayloadTypes.hpp` - Add type
+- `R-type/Server/Game/Behaviors/` - Create behavior
+- `R-type/Server/Game/BehaviorRegistry.cpp` - Register
+- `R-type/Server/Assets/` - Level data
+- `R-type/Client/EntityFactory.cpp` - Sprite mapping
+
+### 6.4 Adding a New Packet Type
+
+**Goal:** Add a packet for shield status updates.
+
+**Steps:**
+
+1. **Add the packet type** in `PacketType.hpp`
+   - Add `SHIELD_UPDATE = 0x40`
+
+2. **Define the payload** in `PayloadTypes.hpp`
+   - Create a struct with the data fields
+
+3. **Add builder function** in `PacketBuilder.hpp`
+   - Create a static method to build the packet
+
+4. **Add reader function** in `PacketReader.hpp`
+   - Create a static method to parse the packet
+
+5. **Handle the packet** in server/client
+   - Add a case in the packet handler switch
+
+**Files to modify:**
+- `Lib/Network/Protocol/PacketType.hpp`
+- `Lib/Network/Protocol/PayloadTypes.hpp`
+- `Lib/Network/Protocol/PacketBuilder.hpp`
+- `Lib/Network/Protocol/PacketReader.hpp`
+- Server or Client packet handling code
+
+### 6.5 Adding a New Scene (Client)
+
+**Goal:** Add a credits screen.
+
+**Steps:**
+
+1. **Create the scene class** `R-type/Client/CreditsScene.hpp`
+   - Inherit from `IScene`
+   - Implement: `onEnter()`, `onExit()`, `update()`, `render()`
+
+2. **Add scene transition logic**
+   - Set `_shouldTransition = true` when leaving
+   - Set `_nextScene` to the target scene
+
+3. **Integrate with SceneManager**
+   - Add the scene to the scene creation logic
+
+**Files to modify:**
+- `R-type/Client/` - Create new scene file
+- `R-type/Client/SceneManager.cpp` - Handle scene creation
+
+---
+
+## 7. Contribution Guidelines
+
+### Git Workflow
+
+```
+main ────────────────────────► (releases, stable)
+  │
+  └── dev ───────────────────► (integration branch)
+        │
+        ├── feat/xxx ─────► (new features)
+        └── fix/xxx ──────► (bug fixes)
 ```
 
-### 5.4. Server Implementation (UDP)
+**Rules:**
+- Never push directly to `main` or `dev`
+- Create a branch from `dev` for your work
+- Open a Pull Request when ready
+- Get at least one review before merging
 
-The Server interface (`IServer`) manages multiple clients via `ClientId` (uint32\_t).
+### Branch Naming
 
-**Key Methods:**
+| Type | Format | Example |
+|------|--------|---------|
+| Feature | `feat/description` | `feat/add-shields` |
+| BugFix | `fix/description` | `fix/collision-fix` |
 
-  * `start(port)`: Opens the socket.
-  * `broadcast(packet)`: Sends data to all connected clients.
-  * `send(clientId, packet)`: Sends data to a specific client.
+### Commit Messages
 
-**Code Example:**
+Use this format:
+```
+type(scope): short description
 
-```cpp
-void runServer() {
-    network::AsioNetworkFactory factory;
-    auto server = factory.createServer();
-
-    // 1. Handle incoming data
-    server->onReceive([&](network::ClientId id, const network::Packet& packet) {
-        std::cout << "Client " << id << " sent a packet." << std::endl;
-        
-        // Example: Pong back to the specific client
-        if (packet.getType() == network::PacketType::PING) {
-             auto pong = network::PacketBuilder::pong(...);
-             server->send(id, pong); 
-        }
-    }); 
-
-    // 2. Handle connections
-    server->onConnect([](network::ClientId id) {
-        std::cout << "New client: " << id << std::endl;
-    }); 
-
-    // 3. Start listening
-    server->start(4242); 
-
-    // 4. Server Loop
-    while (server->isRunning()) {
-        server->poll(); 
-    }
-}
+Optional longer description
 ```
 
-### 5.5. TCP Implementation (Lobby)
+**Types:** `feat`, `fix`, `docs`, `refactor`, `test`, `chore`
 
-For the Lobby phase (chat, room creation), use the `ITcpClient` and `ITcpServer`. These work with `std::vector<uint8_t>` or specific Lobby Protocol payloads rather than the Game Packet structure.
+**Examples:**
+- `feat(ecs): add Shield component`
+- `fix(network): correct packet parsing`
+- `docs: update developer documentation`
 
-  * **TCP Client:** Uses `send(vector<uint8_t>)` and receives vectors via callback.
-  * **TCP Server:** Manages `TcpClientId` and creates `ClientSession` objects internally to handle persistent connections.
+### Code Style
 
-### ⚠️ Important Notes
+Based on `.clang-format` (LLVM style):
 
-1.  **Endianness:** The library handles serialization, but the Protocol definition specifies that multi-byte types are usually Big-Endian for TCP and Little-Endian for UDP (check `LobbyTypes.hpp` vs `Packet.hpp`).
-2.  **Thread Safety:** The `poll()` method is not thread-safe by default. Ensure you call it from the main thread or handle synchronization if using a multi-threaded architecture.
-3.  **Packet Magic:** Every UDP packet is validated against a Magic Number (`0x52545950` - "RTYP") automatically during deserialization. If the magic number doesn't match, the packet is discarded/throws an error.
+| Rule | Convention |
+|------|------------|
+| Indentation | 4 spaces (no tabs) |
+| Line length | Max 100 characters |
+| Braces | Attach (same line) |
+| Class names | PascalCase (`GameClient`) |
+| Method names | camelCase (`spawnEntity`) |
+| Private members | `_camelCase` (`_registry`) |
+| Constants | SCREAMING_CASE (`MAX_PLAYERS`) |
+
+### Pull Request Checklist
+
+Before requesting a review:
+
+- [ ] Code compiles without warnings
+- [ ] All tests pass (`ctest`)
+- [ ] Code follows style guidelines
+- [ ] New features have tests
+- [ ] Documentation updated if needed
+
+---
+
+## Quick Reference
+
+### Key Files by Feature
+
+| Feature | Key Files |
+|---------|-----------|
+| ECS Core | `Lib/Ecs/Registry/Registry.hpp`, `Lib/Ecs/includes/SparseArray.hpp` |
+| Components | `Lib/Ecs/Components/Comp_*.hpp` |
+| Systems | `Lib/Ecs/Systems/Sys_*.hpp` |
+| Network | `Lib/Network/Interface/IClient.hpp`, `Lib/Network/Protocol/Packet.hpp` |
+| Graphics | `Lib/Graphical/IGraphicalLibrary.hpp` |
+| Server | `R-type/Server/RTypeServer.hpp` |
+| Client | `R-type/Client/Client.hpp`, `R-type/Client/GameClient.hpp` |
+| Enemy AI | `R-type/Server/Game/Behaviors/` |
+| Waves | `R-type/Server/Game/WaveManager.hpp` |
+
+---
+
+## Related Documentation
+
+| Document | Content |
+|----------|---------|
+| [RFC_001_PROTOCOL.md](RFC_001_PROTOCOL.md) | Network protocol specification (Markdown) |
+| [RFC_001_PROTOCOL.txt](RFC_001_PROTOCOL.txt) | Network protocol specification (Text) |
+| [TECHNICAL_AND_COMPARATIVE_STUDY.md](TECHNICAL_AND_COMPARATIVE_STUDY.md) | Why we chose these technologies |
+| UML PDFs | Class diagrams for each library |
