@@ -69,6 +69,8 @@ R-Type/
 
 ### The Big Picture
 
+![System Architecture](diagrams/system_architecture.png)
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                      APPLICATIONS                           │
@@ -95,6 +97,8 @@ R-Type/
 ```
 
 ### Client-Server Communication
+
+![Network Communication Flow](diagrams/network_communication_flow.png)
 
 The game uses **two communication phases**:
 
@@ -130,6 +134,8 @@ CLIENT                                    SERVER
 ## 4. Core Concepts
 
 ### 4.1 ECS (Entity Component System)
+
+![ECS Core Structure](diagrams/ecs_core_structure.png)
 
 The ECS is **the heart of the game**. It's a design pattern that separates:
 
@@ -217,6 +223,8 @@ Systems process entities that have specific components.
 
 ### 5.1 Server Architecture
 
+![Server Game Loop](diagrams/server_game_loop.png)
+
 The server is **authoritative**: it makes all game decisions. The diagram is non-exhaustive.
 
 ```
@@ -243,6 +251,10 @@ The server is **authoritative**: it makes all game decisions. The diagram is non
 │                                                 │
 └─────────────────────────────────────────────────┘
 ```
+
+**Entity Lifecycle:**
+
+![Entity Lifecycle](diagrams/entity_lifecycle.png)
 
 **Key Server Classes:**
 
@@ -570,3 +582,7 @@ Before requesting a review:
 | [RFC_001_PROTOCOL.txt](RFC_001_PROTOCOL.txt) | Network protocol specification (Text) |
 | [TECHNICAL_AND_COMPARATIVE_STUDY.md](TECHNICAL_AND_COMPARATIVE_STUDY.md) | Why we chose these technologies |
 | UML PDFs | Class diagrams for each library |
+
+### Build Dependencies
+
+![Build Dependencies](diagrams/build_dependencies.png)
