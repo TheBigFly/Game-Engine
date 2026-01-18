@@ -54,6 +54,8 @@ class GraphicalLibrary : public IGraphicalLIbrary {
                         int height) override;
     void playShoot() override;
     void playBomb() override;
+    void play_music(std::string path) override;
+    void stop_music() override;
     void soundUpdate() override;
     void playKey() override;
     std::pair<int, int> getWindowSize() const;

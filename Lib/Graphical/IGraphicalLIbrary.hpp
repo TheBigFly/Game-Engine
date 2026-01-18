@@ -37,6 +37,8 @@ class IGraphicalLIbrary {
                                 int height) = 0;
     virtual void playShoot() = 0;
     virtual void playBomb() = 0;
+    virtual void play_music(std::string path) = 0;
+    virtual void stop_music() = 0;
     virtual void soundUpdate() = 0;
     virtual void playKey() = 0;
 

@@ -34,12 +34,33 @@ struct GraphicalLibrary::Graphical_Impl {
     sf::SoundBuffer keypress;
     sf::SoundBuffer Bombbuffer;
     std::list<sf::Sound> sounds;
+    sf::Music music;
     sf::View view;
-
+    bool music_ok;
     Graphical_Impl() = default;
 };
 
 GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) {}
+
+void GraphicalLibrary::play_music(std::string path) {
+    if(!this->impl->music.openFromFile(path)) {
+        this->impl->music_ok = false;
+        std::cout << "\n\n\n\n\n\n\n\n" << std::endl;
+        return;
+    }
+    this->impl->music.setLooping(true);
+    this->impl->music.play();
+    this->impl->music_ok = true;
+    return;
+}
+
+void GraphicalLibrary::stop_music() {
+    if(this->impl->music_ok == true) {
+        this->impl->music.stop();
+    }
+    this->impl->music_ok = false;
+    return;
+}
 
 void GraphicalLibrary::playShoot() {
     impl->sounds.emplace_back(impl->Shootbuffer);
@@ -94,7 +115,7 @@ void GraphicalLibrary::createWindow(int width, int height, std::string title) {
     if (!this->impl->keypress.loadFromFile("Client/Assets/sounds/Button_sound.wav")) {
         std::cerr << "Erreur : impossible de charger Button_sound.wav\n";
     }
-    if (!this->impl->Bombbuffer.loadFromFile("Client/Assets/sounds/Boom.wav")) {
+    if (!this->impl->Bombbuffer.loadFromFile("Bomberman/Client/Assets/sounds/Boom.wav")) {
         std::cerr << "Erreur : impossible de charger Boom.wav\n";
     }
     this->impl->view.setSize(sf::Vector2f(800.f, 600.f));

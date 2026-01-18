@@ -98,7 +98,7 @@ void BombermanGameScene::onEnter(Registry &registry) {
     _gameClient->setDisconnectCallback([this]() {
         onDisconnect();
     });
-
+    _graphical.play_music("Bomberman/Client/Assets/sounds/Bomber_theme.ogg");
     std::cout << "[BombermanGameScene] Connecting to game server at " << _host << ":" << _port
               << std::endl;
     if (!_gameClient->connect(_host, _port)) {
@@ -111,6 +111,7 @@ void BombermanGameScene::onEnter(Registry &registry) {
 void BombermanGameScene::onExit(Registry &registry) {
     if (_gameClient) {
         _gameClient->disconnect();
+        _graphical.stop_music();
     }
 }
 
