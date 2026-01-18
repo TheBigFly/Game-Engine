@@ -64,7 +64,7 @@ void DrawSprite::tick_run(Registry &registry) {
                                      draw.left_corner_height, draw.scale, draw.nb_sprites,
                                      draw.current_sprite, draw.text_scale);
             entityCount++;
-            if (elapsed.count() >= 0.5) {
+            if (draw.nb_sprites != 0 && elapsed.count() >= 0.5) {
                 if (draw.current_sprite == draw.nb_sprites) {
                     draw.current_sprite = 0;
                 }
