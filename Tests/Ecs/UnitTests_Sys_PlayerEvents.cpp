@@ -33,7 +33,7 @@ class MockInputRenderer : public graphical_rtype::GraphicalLibrary {
     void clearWindow() override {}
     void drawSprite(std::string, float, float, int, int, int, int, int, int, float, int, int,
                     float) override {}
-    void drawSprite(DrawableTextures, float, float) override {}
+    //void drawSprite(DrawableTextures, float, float) override {}
     void drawText(std::string, float, float, float, int, int, int) override {}
     std::pair<int, int> getMousePosition() override { return {0, 0}; }
     bool isMouseButtonPressed(int) override { return false; }
