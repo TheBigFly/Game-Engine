@@ -1,7 +1,12 @@
-NAME_RAW    = R-Type
 BUILD_DIR   = build
 TEST_DIR    = build_tests
 VCPKG_CHAIN = vcpkg/scripts/buildsystems/vcpkg.cmake
+
+# Executable names
+RTYPE_CLIENT = r-type_client
+RTYPE_SERVER = r-type_server
+BOMB_CLIENT  = bomb_client
+BOMB_SERVER  = bomb_server
 
 DEPS_APT    = build-essential cmake git curl zip unzip tar pkg-config \
               libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev \
@@ -13,8 +18,6 @@ DEPS_DNF    = gcc-c++ make cmake git curl zip unzip tar pkgconf-pkg-config \
               openal-soft-devel flac-devel libvorbis-devel
 
 ifeq ($(OS),Windows_NT)
-    NAME         = $(NAME_RAW).exe
-    SNAME        = $(NAME_RAW)_Server.exe
     GEN          = "MinGW Makefiles"
     TRIPLET      = x64-mingw-dynamic
     HOST_TRIPLET = -DVCPKG_HOST_TRIPLET=x64-mingw-dynamic
@@ -30,8 +33,6 @@ else
     STYLE_IGNORE = -not -path "./build/*" -not -path "./vcpkg/*" -not -path "./.git/*" -not -path "./.cache/*"    
     STYLE_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) -i -style=file
     CHECK_CMD    = find . -type f $(STYLE_EXT) $(STYLE_IGNORE) | xargs $(CLANG_BIN) --dry-run --Werror -style=file
-    NAME         = $(NAME_RAW)
-    SNAME        = $(NAME_RAW)_Server
     GEN          = "Unix Makefiles"
 
     ifeq ($(UNAME_S),Darwin)
@@ -76,23 +77,21 @@ config:
 build:
 	@echo "Compilation du JEU..."
 	cmake --build $(BUILD_DIR) --parallel
-	cmake -E copy_if_different $(BUILD_DIR)/R-type/$(NAME) .
-	cmake -E copy_if_different $(BUILD_DIR)/R-type/Server/$(SNAME) .
 ifeq ($(OS),Windows_NT)
 	cmd /c "copy /Y build\R-type\*.dll . >nul 2>&1 || echo DLLs already present"
 endif
 
-run:
-	./$(BUILD_DIR)/R-type/$(NAME)
+rtype_run:
+	./$(RTYPE_CLIENT)
 
-serv:
-	./$(BUILD_DIR)/R-type/Server/$(SNAME)
+rtype_server:
+	./$(RTYPE_SERVER)
 
-bomb:
-	./BomberMan
+bomb_run:
+	./$(BOMB_CLIENT)
 
-bomb_serv:
-	./Bomberman_server
+bomb_server:
+	./$(BOMB_SERVER)
 
 config_tests:
 	@echo "Configuration TESTS..."
@@ -131,13 +130,10 @@ clean:
 	cmake -E remove_directory $(TEST_DIR)
 
 fclean: clean
-	cmake -E remove -f $(NAME)
-	cmake -E remove -f $(NAME_RAW)_Server.exe
-	cmake -E remove -f $(NAME_RAW)_Server
-	cmake -E remove -f BomberMan
-	cmake -E remove -f BomberMan.exe
-	cmake -E remove -f Bomberman_server
-	cmake -E remove -f Bomberman_server.exe
+	cmake -E remove -f $(RTYPE_CLIENT) $(RTYPE_CLIENT).exe
+	cmake -E remove -f $(RTYPE_SERVER) $(RTYPE_SERVER).exe
+	cmake -E remove -f $(BOMB_CLIENT) $(BOMB_CLIENT).exe
+	cmake -E remove -f $(BOMB_SERVER) $(BOMB_SERVER).exe
 	cmake -E remove -f coverage.html
 ifeq ($(OS),Windows_NT)
 	-cmd /c "del /Q *.dll *.a 2>nul"
@@ -145,4 +141,4 @@ endif
 
 re: fclean config build
 
-.PHONY: all deps config build run serv bomb bomb_serv config_tests build_tests tests_run coverage install_gcovr style check-style clean fclean re
+.PHONY: all deps config build rtype_run rtype_server bomb_run bomb_server config_tests build_tests tests_run coverage install_gcovr style check-style clean fclean re

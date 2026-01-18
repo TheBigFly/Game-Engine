@@ -12,19 +12,19 @@ set(BOMBERMAN_CLIENT_SOURCES
     Generate_Drawable.cpp
 )
 
-add_executable(BomberMan ${BOMBERMAN_CLIENT_SOURCES})
+add_executable(bomb_client ${BOMBERMAN_CLIENT_SOURCES})
 
 # Place executable at project root (not build folder)
-set_target_properties(BomberMan PROPERTIES
+set_target_properties(bomb_client PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
 
-target_include_directories(BomberMan PRIVATE
+target_include_directories(bomb_client PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}
 )
 
-target_link_libraries(BomberMan PRIVATE
+target_link_libraries(bomb_client PRIVATE
     RTypeECS
     SFML::Graphics
     SFML::Window
@@ -45,8 +45,8 @@ if(WIN32)
     file(GLOB DLLS_REL "${DIR_RELEASE}/*.dll")
     file(GLOB DLLS_DBG "${DIR_DEBUG}/*.dll")
     foreach(DLL ${DLLS_REL} ${DLLS_DBG})
-        add_custom_command(TARGET BomberMan POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:BomberMan>
+        add_custom_command(TARGET bomb_client POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:bomb_client>
             COMMENT "Copie DLL Bomberman: ${DLL}"
         )
     endforeach()
@@ -58,8 +58,8 @@ if(UNIX)
     file(GLOB LIBS_REL "${DIR_RELEASE}/*.so*" "${DIR_RELEASE}/*.dylib")
     file(GLOB LIBS_DBG "${DIR_DEBUG}/*.so*"   "${DIR_DEBUG}/*.dylib")
     foreach(LIB ${LIBS_REL} ${LIBS_DBG})
-        add_custom_command(TARGET BomberMan POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIB}" $<TARGET_FILE_DIR:BomberMan>
+        add_custom_command(TARGET bomb_client POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIB}" $<TARGET_FILE_DIR:bomb_client>
             COMMENT "Copie Lib Unix Bomberman: ${LIB}"
         )
     endforeach()
