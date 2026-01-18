@@ -60,8 +60,8 @@ void FinalBossBehavior::update(Registry &registry, size_t entity, uint32_t netId
 
     _phases[entity] += ctx.deltaTime * 2.0f;
 
-    auto &bossConfig =
-        EntityConfigRegistry::getInstance().getConfig(network::payload::EntityType::ENEMY_BOSS_FINAL);
+    auto &bossConfig = EntityConfigRegistry::getInstance().getConfig(
+        network::payload::EntityType::ENEMY_BOSS_FINAL);
 
     int pattern = _attackPatterns[entity];
     switch (pattern) {

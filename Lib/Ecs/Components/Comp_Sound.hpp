@@ -1,5 +1,6 @@
 #ifndef COMP_SOUND_HPP_
 #define COMP_SOUND_HPP_
+#include <cstdint>
 
 namespace ecs {
 namespace component {

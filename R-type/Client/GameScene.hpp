@@ -45,14 +45,15 @@ class GameScene : public IScene {
     void onEntityDestroy(uint32_t entityId);
     void onScoreUpdate(uint32_t playerId, int32_t score);
     void onGameEnd(bool victory, int32_t finalScore, uint8_t playerCount, uint32_t score1,
-                   uint32_t score2, uint32_t score3, uint32_t score4,
-                   bool isEndlessMode, uint32_t waveReached, float survivalTime);
+                   uint32_t score2, uint32_t score3, uint32_t score4, bool isEndlessMode,
+                   uint32_t waveReached, float survivalTime);
     void onDisconnect();
     void onLevelTransition(uint8_t completedLevel, uint8_t nextLevel, uint32_t score1,
                            uint32_t score2, uint32_t score3, uint32_t score4);
     void onReadyStatus(uint8_t playerCount, uint8_t readyCount, bool p1, bool p2, bool p3, bool p4);
     void onRespawnCountdown(float timeRemaining, float totalTime);
-    void onEndlessInfo(uint32_t waveNumber, float survivalTime, float difficultyMultiplier, bool bossActive);
+    void onEndlessInfo(uint32_t waveNumber, float survivalTime, float difficultyMultiplier,
+                       bool bossActive);
     void handleTransitionInput();
     void renderRespawnOverlay();
     void handlePauseMenu();

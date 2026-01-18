@@ -70,8 +70,8 @@ void LobbyClient::launchGame(uint8_t lobbyId, uint8_t levelId) {
         return;
     auto payload = network::lobby::ProtocolBuilder::launchGame(lobbyId, levelId);
     this->send(payload.data);
-    std::cout << "[LobbyClient] Sent LAUNCH_GAME command for lobby " << (int)lobbyId
-              << " level " << (int)levelId << std::endl;
+    std::cout << "[LobbyClient] Sent LAUNCH_GAME command for lobby " << (int)lobbyId << " level "
+              << (int)levelId << std::endl;
 }
 
 void LobbyClient::sendChat(const std::string &message) {

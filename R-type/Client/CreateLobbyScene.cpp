@@ -69,13 +69,13 @@ void CreateLobbyScene::onEnter(Registry &registry) {
         EntityFactory::createText(registry, "> ", inputLeftX, 300, 1.2f, SceneType::CreateLobby);
 
     _modeEntity = EntityFactory::createText(registry, "Game Mode:", centerX("Game Mode:", 1.0f),
-                                             350, 1.0f, SceneType::CreateLobby);
-    _modeValueEntity = EntityFactory::createText(registry, "< NORMAL >", centerX("< NORMAL >", 1.2f),
-                                                  390, 1.2f, SceneType::CreateLobby);
+                                            350, 1.0f, SceneType::CreateLobby);
+    _modeValueEntity = EntityFactory::createText(
+        registry, "< NORMAL >", centerX("< NORMAL >", 1.2f), 390, 1.2f, SceneType::CreateLobby);
 
-    _instructionEntity = EntityFactory::createText(registry, "TAB to change mode, ENTER to create",
-                                                   centerX("TAB to change mode, ENTER to create", 0.7f), 460,
-                                                   0.7f, SceneType::CreateLobby);
+    _instructionEntity = EntityFactory::createText(
+        registry, "TAB to change mode, ENTER to create",
+        centerX("TAB to change mode, ENTER to create", 0.7f), 460, 0.7f, SceneType::CreateLobby);
 
     _backInstructionEntity = EntityFactory::createText(registry, "Press ESC to go back",
                                                        centerX("Press ESC to go back", 0.8f), 500,
@@ -148,8 +148,8 @@ void CreateLobbyScene::handleTextInput(Registry &registry) {
 
     if (_inputManager.isKeyJustPressed(Key::Enter)) {
         if (!_textInput.empty()) {
-            std::cout << "Creating lobby with name: " << _textInput
-                      << " mode: " << (_selectedMode == network::lobby::GameMode::ENDLESS ? "ENDLESS" : "NORMAL")
+            std::cout << "Creating lobby with name: " << _textInput << " mode: "
+                      << (_selectedMode == network::lobby::GameMode::ENDLESS ? "ENDLESS" : "NORMAL")
                       << std::endl;
             _lobbyName = _textInput;
             std::string playerName = _lobby.getPlayerName();
@@ -175,9 +175,8 @@ void CreateLobbyScene::updateInputDisplay(Registry &registry) {
     }
 
     if (_modeValueEntity < textComponents.size() && textComponents[_modeValueEntity].has_value()) {
-        std::string modeText = (_selectedMode == network::lobby::GameMode::ENDLESS)
-                                   ? "< ENDLESS >"
-                                   : "< NORMAL >";
+        std::string modeText =
+            (_selectedMode == network::lobby::GameMode::ENDLESS) ? "< ENDLESS >" : "< NORMAL >";
         textComponents[_modeValueEntity]->content = modeText;
     }
 }

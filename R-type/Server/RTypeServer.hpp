@@ -128,7 +128,8 @@ class RTypeServer : public network::AsioServer {
     void broadcastGameEnd(bool victory);
     void broadcastLevelTransition(uint8_t completedLevel, uint8_t nextLevel);
     void broadcastReadyStatus();
-    void broadcastRespawnCountdown(network::ClientId clientId, float timeRemaining, float totalTime);
+    void broadcastRespawnCountdown(network::ClientId clientId, float timeRemaining,
+                                   float totalTime);
     uint8_t collectPlayerScores(uint32_t outScores[4]) const;
     void broadcastWorldUpdate(const std::vector<network::payload::WorldUpdateEntry> &entries);
     void sendGameStateToClient(network::ClientId clientId);
@@ -164,7 +165,7 @@ class RTypeServer : public network::AsioServer {
 
     WaveManager _waveManager;
     uint8_t _levelId = 1;
-    uint8_t _gameMode = 0;  // 0 = NORMAL, 1 = ENDLESS
+    uint8_t _gameMode = 0; // 0 = NORMAL, 1 = ENDLESS
     uint32_t _seed = 0;
 
     // Endless mode respawn

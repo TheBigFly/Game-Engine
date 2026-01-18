@@ -51,8 +51,8 @@ class GameClient : public network::AsioClient {
     using EntityDestroyCallback = std::function<void(uint32_t)>;
     using ScoreUpdateCallback = std::function<void(uint32_t, int32_t)>;
     using GameEndCallback =
-        std::function<void(bool, int32_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t,
-                           bool, uint32_t, float)>; // Added: isEndless, waveReached, survivalTime
+        std::function<void(bool, int32_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t, bool,
+                           uint32_t, float)>; // Added: isEndless, waveReached, survivalTime
     using DisconnectCallback = std::function<void()>;
     using LevelTransitionCallback =
         std::function<void(uint8_t, uint8_t, uint32_t, uint32_t, uint32_t, uint32_t)>;
