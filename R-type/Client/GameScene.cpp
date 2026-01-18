@@ -125,6 +125,7 @@ void GameScene::onEnter(Registry &registry) {
         onEndlessInfo(waveNumber, survivalTime, difficultyMultiplier, bossActive);
     });
 
+    _graphical.play_music("R-type/Client/Assets/sounds/R-type_music.ogg");
     if (!_gameClient->connect(_host, _port)) {
         std::cerr << "[GameScene] Failed to connect to game server" << std::endl;
         return;
@@ -133,6 +134,7 @@ void GameScene::onEnter(Registry &registry) {
 
 void GameScene::onExit(Registry &registry) {
     if (_gameClient) {
+        _graphical.stop_music();
         _gameClient->disconnect();
     }
 }
