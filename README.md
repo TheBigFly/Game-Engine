@@ -127,6 +127,24 @@ Checks all the files to find which ones are not matching the coding style:
 make check-style
 ```
 
+Builds the build_tests folder :
+
+```bash
+build_tests
+```
+
+Runs the tests from the build_tests folder :
+
+```bash
+tests_run: config_tests build_tests
+```
+
+Builds, runs the tests and produces a coverage.html file in the build_tests folder :
+
+```bash
+make coverage
+```
+
 #### ⚠️ Windows Users: Remember to replace make with mingw32-make within your MSYS2 environment
 
 ## 🔧 Troubleshooting"Toolchain file not found"
@@ -152,6 +170,7 @@ Here is the raw Markdown code. You can copy the content inside the box below and
 ### 🐧 Linux
 
 **Get your IP:**
+
 ```bash
 ifconfig | grep "inet "
 ````
