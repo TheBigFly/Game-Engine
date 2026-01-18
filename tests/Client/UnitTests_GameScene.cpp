@@ -24,7 +24,7 @@ using namespace ecs;
 class MockGraphicalGS : public graphical_rtype::GraphicalLibrary {
   public:
     std::map<int, bool> keys;
-std::pair<int, int> getWindowSize() override { return {800, 600}; }
+    std::pair<int, int> getWindowSize() override { return {800, 600}; }
     void closeWindow() override {}
     void clear() {}
     void display() {}
