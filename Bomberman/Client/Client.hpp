@@ -14,11 +14,11 @@
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "SceneManager.hpp"
-#include "../../Lib/Ecs/Registry/Registry.hpp"
-#include "../../Lib/Ecs/Systems/Sys_Scrolling.hpp"
-//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
-//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
-#include "../../Lib/Network/Asio/AsioNetworkFactory.hpp"
+#include "Ecs/Registry/Registry.hpp"
+#include "Ecs/Systems/Sys_Scrolling.hpp"
+//#include "Graphical/GraphicalLibrary.hpp"
+//#include "Graphical/IGraphicalLIbrary.hpp"
+#include "Network/Asio/AsioNetworkFactory.hpp"
 
 namespace bomberman {
 

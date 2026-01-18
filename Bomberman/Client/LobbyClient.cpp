@@ -1,5 +1,5 @@
 #include "LobbyClient.hpp"
-#include "../../Lib/Network/Interface/INetworkFactory.hpp"
+#include "Network/Interface/INetworkFactory.hpp"
 #include <iostream>
 
 LobbyClient::LobbyClient(network::INetworkFactory &factory) {}

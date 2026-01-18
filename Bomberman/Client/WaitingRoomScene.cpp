@@ -7,8 +7,8 @@
 
 #include "WaitingRoomScene.hpp"
 #include "EntityFactory.hpp"
-#include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
-#include "../../Lib/Ecs/Components/Comp_Text.hpp"
+#include "Ecs/Components/Comp_SceneEntity.hpp"
+#include "Ecs/Components/Comp_Text.hpp"
 #include "BombermanGameScene.hpp"
 #include "MainMenuScene.hpp"
 

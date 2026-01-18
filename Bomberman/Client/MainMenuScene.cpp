@@ -8,12 +8,13 @@
 #include "MainMenuScene.hpp"
 #include "ChangeNameScene.hpp"
 #include "EntityFactory.hpp"
-#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
 #include "LobbyListScene.hpp"
+#include "SettingsScene.hpp"
 #include "WaitingRoomScene.hpp"
 
-#include "../../Lib/Ecs/Components/Comp_Button.hpp"
-#include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "Ecs/Components/Comp_Button.hpp"
+#include "Ecs/Components/Comp_SceneEntity.hpp"
 
 #include <iostream>
 
@@ -26,6 +27,7 @@ namespace {
 constexpr int BTN_CREATE_LOBBY = 1;
 constexpr int BTN_JOIN_LOBBY = 2;
 constexpr int BTN_CHANGE_NAME = 3;
+constexpr int BTN_SETTINGS = 4;
 } // namespace
 
 MainMenuScene::MainMenuScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
@@ -81,6 +83,10 @@ void MainMenuScene::onEnter(Registry &registry) {
             registry, "Connecting to server...", centerTextX("Connecting to server...", 1.0f), 300,
             1.0f, SceneType::MainMenu);
     }
+
+    // Settings button in top right corner (always visible)
+    ecs::EntityFactory::createButton(registry, "Settings", winW - 120, 10, BTN_SETTINGS, 100, 35,
+                                SceneType::MainMenu);
 
     _lobby.onLobbyJoined([this](const auto &lobbyInfo) {
         std::cout << "Lobby created and joined!" << std::endl;
@@ -143,6 +149,12 @@ void MainMenuScene::handleButtonClicks(Registry &registry) {
                 std::cout << "Change Name clicked!" << std::endl;
                 _sceneManager->switchScene(std::make_unique<ecs::scene::ChangeNameScene>(
                     _graphical, _lobby, _inputManager, _factory, _host, _lobby.getPlayerName()));
+                return;
+
+            case BTN_SETTINGS:
+                std::cout << "Settings clicked!" << std::endl;
+                _sceneManager->switchScene(std::make_unique<SettingsScene>(
+                    _graphical, _lobby, _inputManager, _factory, _host));
                 return;
 
             default:

@@ -7,12 +7,12 @@
 
 #include "LobbyListScene.hpp"
 #include "EntityFactory.hpp"
-#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+#include "Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
 
-#include "../../Lib/Ecs/Components/Comp_Button.hpp"
-#include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "Ecs/Components/Comp_Button.hpp"
+#include "Ecs/Components/Comp_SceneEntity.hpp"
 
 #include <iostream>
 #include <sstream>
