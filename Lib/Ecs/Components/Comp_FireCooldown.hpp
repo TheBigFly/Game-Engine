@@ -1,5 +1,5 @@
-#ifndef COMP_FIRE_COOLDOWN_HPP
-#define COMP_FIRE_COOLDOWN_HPP
+#ifndef COMP_FIRECOOLDOWN_HPP
+#define COMP_FIRECOOLDOWN_HPP
 
 namespace ecs {
 namespace component {

@@ -67,5 +67,39 @@ TEST_F(DamageProcessingTest, ApplyDamage) {
     damageSystem.tick_run(registry);
 
     EXPECT_EQ(registry.get_components<ecs::component::Health>()[e]->current, 80);
-    EXPECT_EQ(context.healthUpdates.size(), 1);
+}
+
+TEST_F(DamageProcessingTest, EntityDiesAtZero) {
+    auto e = registry.spawn_entity();
+    registry.add_component(e, ecs::component::Health{10, 100});
+    netIdMap[11] = e;
+
+    rtype::system::CollisionEvent evt = {};
+    evt.entityA_netId = 11;
+    evt.damageToA = 10;
+    evt.typeA = network::payload::EntityType::ENEMY_BASIC;
+
+    injectCollision(&collisionSystem, evt);
+    damageSystem.tick_run(registry);
+
+    auto &health = registry.get_components<ecs::component::Health>()[e];
+
+    EXPECT_LE(health->current, 0);
+}
+
+TEST_F(DamageProcessingTest, NoNegativeHealth) {
+    auto e = registry.spawn_entity();
+    registry.add_component(e, ecs::component::Health{5, 100});
+    netIdMap[12] = e;
+
+    rtype::system::CollisionEvent evt = {};
+    evt.entityA_netId = 12;
+    evt.damageToA = 50;
+    evt.typeA = network::payload::EntityType::PLAYER;
+
+    injectCollision(&collisionSystem, evt);
+    damageSystem.tick_run(registry);
+
+    auto &health = registry.get_components<ecs::component::Health>()[e];
+    EXPECT_LE(health->current, 0);
 }

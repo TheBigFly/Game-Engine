@@ -8,6 +8,18 @@ add_executable(r-type_tests
     Ecs/UnitTests_GameLogic.cpp
     Ecs/UnitTests_SystemManager.cpp
     Ecs/UnitTests_Input.cpp
+    Ecs/UnitTests_Sys_ButtonInteraction.cpp
+    Ecs/UnitTests_Sys_Extrapolation.cpp
+    Ecs/UnitTests_Components_Data.cpp
+    Ecs/UnitTests_Sys_Rendering.cpp
+    Ecs/UnitTests_Sys_Sound_Weapon.cpp
+    Ecs/UnitTests_Sys_Scrolling.cpp
+    Ecs/UnitTests_Sys_PlayerEvents.cpp
+    Ecs/UnitTests_Sys_Render_Network.cpp
+
+    Network/UnitTests_Packet.cpp
+    Network/UnitTests_PacketBuilder.cpp
+    Network/UnitTests_LobbyTypes.cpp
 
     Client/UnitTests_EntityFactory.cpp
     Client/UnitTests_SceneManager.cpp
@@ -22,6 +34,7 @@ add_executable(r-type_tests
     Client/UnitTests_WaitingRoomScene.cpp
     Client/UnitTests_GameClient.cpp
     Client/UnitTests_GameScene.cpp
+    Client/UnitTests_GameSettings.cpp
 
     Server/UnitTests_Sys_Bounds.cpp
     Server/UnitTests_Sys_CleanupProcessing.cpp
@@ -30,13 +43,40 @@ add_executable(r-type_tests
     Server/UnitTests_Sys_InputProcessing.cpp
     Server/UnitTests_Sys_ServerCollision.cpp
     Server/UnitTests_Sys_Shooting.cpp
+    Server/UnitTests_Sys_ServerLifetime.cpp
+    Server/UnitTests_Sys_WaveSpawner.cpp
+    Server/UnitTests_Sys_EnemyAI.cpp
+    Server/UnitTests_Sys_NetworkSync.cpp
+    Server/UnitTests_WaveManager.cpp
+    Server/UnitTests_LevelLoader.cpp
+    Server/UnitTests_Behaviors.cpp
 
+    Graphical/UnitTests_DrawableTextures.cpp
+    Graphical/UnitTests_GraphicalLibrary.cpp
+
+    ../Lib/Ecs/Systems/Sys_ButtonInteraction.cpp
+    ../Lib/Ecs/Systems/Sys_Extrapolation.cpp
     ../Lib/Ecs/Systems/Sys_Movement.cpp
     ../Lib/Ecs/Systems/Sys_Collision.cpp
     ../Lib/Ecs/Systems/Sys_Death.cpp
     ../Lib/Ecs/Systems/Sys_Destruction.cpp
     ../Lib/Ecs/Systems/Manager/System_Manager.cpp
     ../Lib/Ecs/Systems/Sys_Input.cpp
+    ../Lib/Ecs/Systems/Sys_DrawBackground.cpp
+    ../Lib/Ecs/Systems/Sys_DrawSprite.cpp
+    ../Lib/Ecs/Systems/Sys_DrawText.cpp
+    ../Lib/Ecs/Systems/Sys_Sound.cpp
+    ../Lib/Ecs/Systems/Sys_Weapon.cpp
+    ../Lib/Ecs/Systems/Sys_Scrolling.cpp
+    ../Lib/Ecs/Systems/Sys_Render.cpp
+    ../Lib/Ecs/Systems/Sys_Network.cpp
+    ../Lib/Ecs/Systems/Sys_PlayerEvents.cpp
+
+    ../Lib/Network/Protocol/Packet.cpp
+
+    ../Lib/Graphical/DrawableTextures.cpp
+    ../Lib/Graphical/GraphicalLibrary.cpp
+    ../Lib/Graphical/GameSettings.cpp
 
     ../R-type/Client/EntityFactory.cpp
     ../R-type/Client/SceneManager.cpp
@@ -87,6 +127,10 @@ target_link_libraries(r-type_tests PRIVATE
     SFML::System 
     SFML::Network
 )
+
+if(WIN32)
+    target_link_libraries(r-type_tests PRIVATE ws2_32)
+endif()
 
 target_include_directories(r-type_tests PRIVATE
     ${CMAKE_SOURCE_DIR}
