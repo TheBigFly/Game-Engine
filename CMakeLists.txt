@@ -32,6 +32,7 @@ add_subdirectory(R-type)
 
 add_subdirectory(Bomberman)
 
+
 if(UNIX)
     set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/lib")
     set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/lib")
@@ -58,7 +59,7 @@ if(ENABLE_COVERAGE)
     
     add_custom_target(install_gcovr
         COMMAND ${Python3_EXECUTABLE} -m pip install gcovr
-        COMMENT "Installation de gcovr..."
+        COMMENT "Installing gcovr..."
     )
 
     add_custom_target(coverage
@@ -69,10 +70,11 @@ if(ENABLE_COVERAGE)
             -e "build/"
             -e "build_tests/"
             -e ".git/"
+            -e ".*Bomberman.*"
             -e ".*vcpkg.*"
             -e ".*_deps.*"
             -e ".*CompilerId.*"
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-        COMMENT "Generation du rapport coverage.html..."
+        COMMENT "Generating coverage report coverage.html..."
     )
 endif()
