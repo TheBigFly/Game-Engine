@@ -15,6 +15,7 @@
 #include "Ecs/Components/Comp_Position.hpp"
 #include "Ecs/Components/Comp_SceneEntity.hpp"
 #include "Ecs/Components/Comp_Scrolling.hpp"
+#include "Ecs/Components/Comp_Sound.hpp"
 #include "Ecs/Components/Comp_Text.hpp"
 #include "Ecs/Registry/Registry.hpp"
 
@@ -47,6 +48,10 @@ class EntityFactory {
                                    float y, int width, int height, float speedX,
                                    float resetThreshold, float resetOffset,
                                    component::SceneType scene);
+
+    static size_t createSoundEntity(Registry &registry, component::SceneType scene);
+
+    static void requestSound(Registry &registry, size_t entityId, component::Sound_type soundType);
 };
 } // namespace ecs
 #endif // ENTITYFACTORY_HPP
