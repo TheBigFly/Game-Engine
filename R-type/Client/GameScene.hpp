@@ -12,7 +12,8 @@
 #include "Ecs/Systems/Sys_DrawSprite.hpp"
 #include "Ecs/Systems/Sys_Sound.hpp"
 #include "GameClient.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
@@ -25,7 +26,7 @@ namespace scene {
 
 class GameScene : public IScene {
   public:
-    GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+    GameScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
               InputManager &inputManager, network::INetworkFactory &factory,
               const std::string &host, uint16_t port, const std::string &playerName,
               uint8_t levelId = 1, int32_t initialScore = 0);
@@ -59,7 +60,7 @@ class GameScene : public IScene {
     void handlePauseMenu();
     void renderPauseMenu();
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
     InputManager &_inputManager;
     network::INetworkFactory &_factory;

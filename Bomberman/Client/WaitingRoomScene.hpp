@@ -8,9 +8,9 @@
 #ifndef BOMBERMAN_WAITINGROOMSCENE_HPP_
 #define BOMBERMAN_WAITINGROOMSCENE_HPP_
 
-#include "../../Client/InputManager.hpp"
-#include "../../Client/LobbyClient.hpp"
-#include "../../Client/SceneManager.hpp"
+#include "InputManager.hpp"
+#include "LobbyClient.hpp"
+#include "SceneManager.hpp"
 #include "../../Lib/Ecs/Systems/IScene.hpp"
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "../../Lib/Network/Interface/INetworkFactory.hpp"
@@ -23,7 +23,7 @@ namespace scene {
 
 class WaitingRoomScene : public ecs::scene::IScene {
   public:
-    WaitingRoomScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+    WaitingRoomScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                      InputManager &inputManager, network::INetworkFactory &factory,
                      const std::string &host, const std::string &playerName);
     ~WaitingRoomScene() override = default;
@@ -40,7 +40,7 @@ class WaitingRoomScene : public ecs::scene::IScene {
     void updateInputDisplay(Registry &registry);
     void handleChatInput(Registry &registry);
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
     InputManager &_inputManager;
     network::INetworkFactory &_factory;

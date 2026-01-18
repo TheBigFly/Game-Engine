@@ -10,7 +10,7 @@
 namespace ecs {
 namespace system {
 
-ButtonInteraction::ButtonInteraction(graphical_rtype::GraphicalLibrary &graphical)
+ButtonInteraction::ButtonInteraction(graphical_rtype::IGraphicalLIbrary &graphical)
     : _graphical(graphical), _previousMouseState(false) {}
 
 void ButtonInteraction::tick_run(Registry &registry) {

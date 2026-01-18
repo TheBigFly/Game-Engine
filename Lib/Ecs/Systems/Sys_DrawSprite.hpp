@@ -5,19 +5,19 @@
 #include <chrono>
 
 namespace graphical_rtype {
-class GraphicalLibrary;
+class IGraphicalLIbrary;
 }
 
 namespace ecs {
 namespace system {
 class DrawSprite : public ISystem {
   public:
-    DrawSprite(graphical_rtype::GraphicalLibrary &graphLib);
+    DrawSprite(graphical_rtype::IGraphicalLIbrary &graphLib);
     void tick_run(Registry &registry) override;
     void start_cloak();
 
   private:
-    graphical_rtype::GraphicalLibrary &_graphicalLib;
+    graphical_rtype::IGraphicalLIbrary &_graphicalLib;
     bool started = false;
     std::chrono::steady_clock::time_point last;
     std::chrono::duration<double> elapsed;

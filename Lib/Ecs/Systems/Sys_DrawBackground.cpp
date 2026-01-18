@@ -9,7 +9,7 @@
 namespace ecs {
 namespace system {
 
-DrawBackground::DrawBackground(graphical_rtype::GraphicalLibrary &graphLib)
+DrawBackground::DrawBackground(graphical_rtype::IGraphicalLIbrary &graphLib)
     : _graphicalLib(graphLib) {}
 
 void DrawBackground::tick_run(Registry &registry) {

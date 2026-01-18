@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 set(LIB_SOURCES
-    Graphical/DrawableTextures.cpp
+    #Graphical/DrawableTextures.cpp
     Graphical/GraphicalLibrary.cpp
 )
 

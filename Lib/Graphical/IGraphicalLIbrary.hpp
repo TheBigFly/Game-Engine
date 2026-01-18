@@ -8,11 +8,13 @@
 #ifndef IGRAPHICALLIBRARY_HPP_
 #define IGRAPHICALLIBRARY_HPP_
 
+
+//#include "DrawableTextures.hpp"
+
+namespace graphical_rtype {
+
 #include <iostream>
 
-#include <SFML/Graphics.hpp>
-
-#include "DrawableTextures.hpp"
 
 class IGraphicalLIbrary {
   public:
@@ -20,7 +22,7 @@ class IGraphicalLIbrary {
     virtual void createWindow(int height, int width, std::string title) = 0;
     virtual void display_game_window() = 0;
     virtual void clearWindow() = 0;
-    virtual void drawSprite(DrawableTextures texture, float pos_x, float pos_y) = 0;
+    //virtual void drawSprite(DrawableTextures texture, float pos_x, float pos_y) = 0;
     virtual void drawSprite(std::string sprite, float pos_x, float pos_y, int width, int height,
                             int rect_height, int rect_width, int left_corner_widht,
                             int left_corner_height, float scale, int nb_sprites, int current_sprite,
@@ -43,9 +45,13 @@ class IGraphicalLIbrary {
     virtual void playKey() = 0;
     virtual void drawRectangle(float x, float y, float width, float height, int r, int g, int b,
                                int a = 255) = 0;
+    virtual std::pair<int, int> getWindowSize() = 0;
 
   protected:
   private:
+
 };
+
+}
 
 #endif /* !IGRAPHICALLIBRARY_HPP_ */

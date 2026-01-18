@@ -13,7 +13,8 @@
 
 #include "Ecs/Registry/Registry.hpp"
 #include "Ecs/Systems/Sys_Scrolling.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Asio/AsioNetworkFactory.hpp"
@@ -31,7 +32,7 @@ class Client {
 
     Registry _registry;
 
-    std::unique_ptr<graphical_rtype::GraphicalLibrary> _graphical;
+    std::unique_ptr<graphical_rtype::IGraphicalLIbrary> _graphical;
     std::unique_ptr<InputManager> _inputManager;
     std::unique_ptr<SceneManager> _sceneManager;
     std::unique_ptr<LobbyClient> _lobbyClient;

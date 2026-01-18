@@ -9,7 +9,7 @@
 namespace ecs {
 namespace system {
 
-Sound::Sound(graphical_rtype::GraphicalLibrary &graphLib) : _graphicalLib(graphLib) {}
+Sound::Sound(graphical_rtype::IGraphicalLIbrary &graphLib) : _graphicalLib(graphLib) {}
 
 void Sound::tick_run(Registry &registry) {
     auto &sounds = registry.get_components<component::Sound>();

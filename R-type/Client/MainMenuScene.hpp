@@ -11,7 +11,8 @@
 #include <string>
 
 #include "Ecs/Systems/IScene.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
@@ -22,7 +23,7 @@ namespace scene {
 
 class MainMenuScene : public IScene {
   public:
-    MainMenuScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+    MainMenuScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                   InputManager &inputManager, network::INetworkFactory &factory,
                   const std::string &host);
     ~MainMenuScene() override = default;
@@ -36,7 +37,7 @@ class MainMenuScene : public IScene {
   private:
     void handleButtonClicks(Registry &registry);
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
     InputManager &_inputManager;
     network::INetworkFactory &_factory;

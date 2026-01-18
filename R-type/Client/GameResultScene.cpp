@@ -27,7 +27,7 @@ constexpr int BTN_BACK_TO_LOBBY = 3;
 constexpr uint8_t MAX_LEVEL = 5;
 } // namespace
 
-GameResultScene::GameResultScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+GameResultScene::GameResultScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                                  InputManager &inputManager, network::INetworkFactory &factory,
                                  const std::string &host, GameResultType resultType,
                                  int32_t finalScore, uint8_t currentLevel, uint8_t playerCount,

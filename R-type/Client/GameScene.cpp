@@ -21,7 +21,7 @@ namespace scene {
 
 namespace Key = graphical_rtype::Key;
 
-GameScene::GameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+GameScene::GameScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                      InputManager &inputManager, network::INetworkFactory &factory,
                      const std::string &host, uint16_t port, const std::string &playerName,
                      uint8_t levelId, int32_t initialScore)

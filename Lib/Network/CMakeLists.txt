@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.16)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(ASIO_LIB_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/Asio/AsioNetworkFactory.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Asio/AsioClient.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Asio/AsioServer.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Asio/AsioTcpClient.cpp

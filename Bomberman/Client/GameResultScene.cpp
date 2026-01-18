@@ -6,7 +6,7 @@
 */
 
 #include "GameResultScene.hpp"
-#include "../../Client/EntityFactory.hpp"
+#include "EntityFactory.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
 
@@ -25,7 +25,7 @@ constexpr int BTN_BACK_TO_MENU = 1;
 constexpr int BTN_PLAY_AGAIN = 2;
 } // namespace
 
-GameResultScene::GameResultScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+GameResultScene::GameResultScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                                  InputManager &inputManager, network::INetworkFactory &factory,
                                  const std::string &host, GameResultType resultType,
                                  uint8_t winnerId)

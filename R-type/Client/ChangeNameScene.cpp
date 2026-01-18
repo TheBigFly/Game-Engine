@@ -20,7 +20,7 @@ namespace scene {
 
 namespace Key = graphical_rtype::Key;
 
-ChangeNameScene::ChangeNameScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+ChangeNameScene::ChangeNameScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                                  InputManager &inputManager, network::INetworkFactory &factory,
                                  const std::string &host, const std::string &currentName)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),

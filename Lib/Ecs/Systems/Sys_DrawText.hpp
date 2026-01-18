@@ -4,18 +4,18 @@
 #include "ISystem.hpp"
 
 namespace graphical_rtype {
-class GraphicalLibrary;
+class IGraphicalLIbrary;
 }
 
 namespace ecs {
 namespace system {
 class TextRenderer : public ISystem {
   public:
-    TextRenderer(graphical_rtype::GraphicalLibrary &graphLib);
+    TextRenderer(graphical_rtype::IGraphicalLIbrary &graphLib);
     void tick_run(Registry &registry) override;
 
   private:
-    graphical_rtype::GraphicalLibrary &_graphicalLib;
+    graphical_rtype::IGraphicalLIbrary &_graphicalLib;
 };
 } // namespace system
 } // namespace ecs

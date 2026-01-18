@@ -11,7 +11,7 @@
 namespace ecs {
 namespace system {
 
-DrawSprite::DrawSprite(graphical_rtype::GraphicalLibrary &graphLib) : _graphicalLib(graphLib) {}
+DrawSprite::DrawSprite(graphical_rtype::IGraphicalLIbrary &graphLib) : _graphicalLib(graphLib) {}
 
 void DrawSprite::start_cloak() {
     if (started == true)

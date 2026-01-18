@@ -11,12 +11,13 @@
 #include <memory>
 #include <string>
 
-#include "../../Client/InputManager.hpp"
-#include "../../Client/LobbyClient.hpp"
-#include "../../Client/SceneManager.hpp"
+#include "InputManager.hpp"
+#include "LobbyClient.hpp"
+#include "SceneManager.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Systems/Sys_Scrolling.hpp"
-#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "../../Lib/Network/Asio/AsioNetworkFactory.hpp"
 
 namespace bomberman {
@@ -33,7 +34,7 @@ class Client {
 
     Registry _registry;
 
-    std::unique_ptr<graphical_rtype::GraphicalLibrary> _graphical;
+    std::unique_ptr<graphical_rtype::IGraphicalLIbrary> _graphical;
     std::unique_ptr<InputManager> _inputManager;
     std::unique_ptr<SceneManager> _sceneManager;
     std::unique_ptr<LobbyClient> _lobbyClient;

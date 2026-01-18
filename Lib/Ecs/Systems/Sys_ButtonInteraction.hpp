@@ -19,7 +19,7 @@ namespace system {
 
 class ButtonInteraction : public ISystem {
   public:
-    explicit ButtonInteraction(graphical_rtype::GraphicalLibrary &graphical);
+    explicit ButtonInteraction(graphical_rtype::IGraphicalLIbrary &graphical);
     ~ButtonInteraction() override = default;
 
     void tick_run(Registry &registry) override;
@@ -27,7 +27,7 @@ class ButtonInteraction : public ISystem {
   private:
     bool isMouseOverButton(float x, float y, float width, float height);
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     bool _previousMouseState = false;
 };
 } // namespace system

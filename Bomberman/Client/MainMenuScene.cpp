@@ -6,8 +6,8 @@
 */
 
 #include "MainMenuScene.hpp"
-#include "../../Client/ChangeNameScene.hpp"
-#include "../../Client/EntityFactory.hpp"
+#include "ChangeNameScene.hpp"
+#include "EntityFactory.hpp"
 #include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "LobbyListScene.hpp"
 #include "WaitingRoomScene.hpp"
@@ -28,7 +28,7 @@ constexpr int BTN_JOIN_LOBBY = 2;
 constexpr int BTN_CHANGE_NAME = 3;
 } // namespace
 
-MainMenuScene::MainMenuScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+MainMenuScene::MainMenuScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                              InputManager &inputManager, network::INetworkFactory &factory,
                              const std::string &host)
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),

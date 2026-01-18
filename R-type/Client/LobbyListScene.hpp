@@ -9,7 +9,8 @@
 #define LOBBYLISTSCENE_HPP
 
 #include "Ecs/Systems/IScene.hpp"
-#include "Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
 #include "Network/Interface/INetworkFactory.hpp"
@@ -23,7 +24,7 @@ namespace scene {
 
 class LobbyListScene : public IScene {
   public:
-    LobbyListScene(graphical_rtype::GraphicalLibrary &graphical, LobbyClient &lobby,
+    LobbyListScene(graphical_rtype::IGraphicalLIbrary &graphical, LobbyClient &lobby,
                    InputManager &inputManager, network::INetworkFactory &factory,
                    const std::string &host);
     ~LobbyListScene() override = default;
@@ -39,7 +40,7 @@ class LobbyListScene : public IScene {
     void handleButtonClicks(Registry &registry);
     void clearLobbyEntities(Registry &registry);
 
-    graphical_rtype::GraphicalLibrary &_graphical;
+    graphical_rtype::IGraphicalLIbrary &_graphical;
     LobbyClient &_lobby;
     InputManager &_inputManager;
     network::INetworkFactory &_factory;
