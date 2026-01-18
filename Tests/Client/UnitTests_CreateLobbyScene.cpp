@@ -1,17 +1,21 @@
+#include <functional>
 #include <gtest/gtest.h>
 #include <map>
-#include <functional>
 
-namespace boost { namespace asio { class io_context {}; } }
+namespace boost {
+namespace asio {
+class io_context {};
+} // namespace asio
+} // namespace boost
 
-#include "../../Lib/Ecs/Components/Comp_Position.hpp"
-#include "../../Lib/Ecs/Components/Comp_Text.hpp"
-#include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
-#include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
-#include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
-#include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
-#include "../../Lib/Ecs/Components/Comp_Sound.hpp"
 #include "../../Lib/Ecs/Components/Comp_DeltaTime.hpp"
+#include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "../../Lib/Ecs/Components/Comp_Position.hpp"
+#include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
+#include "../../Lib/Ecs/Components/Comp_Sound.hpp"
+#include "../../Lib/Ecs/Components/Comp_Text.hpp"
+#include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../R-type/Client/CreateLobbyScene.hpp"
 #include "../../R-type/Client/InputManager.hpp"
@@ -20,7 +24,7 @@ namespace boost { namespace asio { class io_context {}; } }
 using namespace ecs;
 
 class MockGraphicalLobby : public graphical_rtype::IGraphicalLIbrary {
-public:
+  public:
     std::map<int, bool> keys;
     std::pair<int, int> getWindowSize() override { return {800, 600}; }
     void createWindow(int, int, std::string) override {}
@@ -32,8 +36,9 @@ public:
     bool isBeingPressed(int key) override { return keys[key]; }
     bool isMouseButtonPressed(int) override { return false; }
     std::pair<int, int> getMousePosition() override { return {0, 0}; }
-    void drawSprite(std::string, float, float, int, int, int, int, int, int, float, int, int, float) override {}
-    void drawBackground(const std::string&, float, float, int, int) override {}
+    void drawSprite(std::string, float, float, int, int, int, int, int, int, float, int, int,
+                    float) override {}
+    void drawBackground(const std::string &, float, float, int, int) override {}
     void drawText(std::string, float, float, float, int, int, int) override {}
     void drawRectangle(float, float, float, float, int, int, int, int) override {}
     void playShoot() override {}
@@ -45,7 +50,7 @@ public:
 };
 
 class MockNetworkFactoryLobby : public network::INetworkFactory {
-public:
+  public:
     network::IClientPtr createClient() override { return nullptr; }
     network::IServerPtr createServer() override { return nullptr; }
     network::ITcpClientPtr createTcpClient() override { return nullptr; }
@@ -53,7 +58,7 @@ public:
 };
 
 class CreateLobbySceneTest : public ::testing::Test {
-protected:
+  protected:
     Registry registry;
     MockGraphicalLobby graphical;
     MockNetworkFactoryLobby netFactory;
@@ -68,13 +73,14 @@ protected:
         registry.register_component<ecs::component::Drawable>();
         registry.register_component<ecs::component::Scrolling>();
         registry.register_component<ecs::component::SceneEntity>();
-        
+
         registry.register_component<ecs::component::Velocity>();
         registry.register_component<ecs::component::Sound>();
         registry.register_component<ecs::component::DeltaTime>();
 
         sceneManager = new SceneManager(registry);
-        scene = new ecs::scene::CreateLobbyScene(graphical, lobbyClient, inputManager, netFactory, "127.0.0.1");
+        scene = new ecs::scene::CreateLobbyScene(graphical, lobbyClient, inputManager, netFactory,
+                                                 "127.0.0.1");
         scene->setSceneManager(sceneManager);
     }
 
@@ -84,9 +90,7 @@ protected:
     }
 };
 
-TEST_F(CreateLobbySceneTest, Initialization) {
-    EXPECT_NO_THROW(scene->onEnter(registry));
-}
+TEST_F(CreateLobbySceneTest, Initialization) { EXPECT_NO_THROW(scene->onEnter(registry)); }
 
 TEST_F(CreateLobbySceneTest, SubmitLobbyCreation) {
     scene->onEnter(registry);

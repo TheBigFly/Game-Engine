@@ -1,7 +1,11 @@
 #include <gtest/gtest.h>
 #include <map>
 
-namespace boost { namespace asio { class io_context {}; } }
+namespace boost {
+namespace asio {
+class io_context {};
+} // namespace asio
+} // namespace boost
 
 #include "../../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../../Lib/Ecs/Components/Comp_DeltaTime.hpp"
@@ -9,9 +13,9 @@ namespace boost { namespace asio { class io_context {}; } }
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
 #include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
+#include "../../Lib/Ecs/Components/Comp_Sound.hpp"
 #include "../../Lib/Ecs/Components/Comp_Text.hpp"
 #include "../../Lib/Ecs/Components/Comp_UIOverlay.hpp"
-#include "../../Lib/Ecs/Components/Comp_Sound.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../R-type/Client/GameScene.hpp"
@@ -21,7 +25,7 @@ namespace boost { namespace asio { class io_context {}; } }
 using namespace ecs;
 
 class MockGraphicalGS : public graphical_rtype::IGraphicalLIbrary {
-public:
+  public:
     std::map<int, bool> keys;
 
     void createWindow(int, int, std::string) override {}
@@ -30,12 +34,13 @@ public:
     void closeWindow() override {}
     bool isOpen() const override { return true; }
     std::pair<int, int> getWindowSize() override { return {800, 600}; }
-    void pollEvents() override {}     
+    void pollEvents() override {}
     bool isBeingPressed(int key) override { return keys[key]; }
     bool isMouseButtonPressed(int) override { return false; }
     std::pair<int, int> getMousePosition() override { return {0, 0}; }
-    void drawSprite(std::string, float, float, int, int, int, int, int, int, float, int, int, float) override {}
-    void drawBackground(const std::string&, float, float, int, int) override {}
+    void drawSprite(std::string, float, float, int, int, int, int, int, int, float, int, int,
+                    float) override {}
+    void drawBackground(const std::string &, float, float, int, int) override {}
     void drawText(std::string, float, float, float, int, int, int) override {}
     void drawRectangle(float, float, float, float, int, int, int, int) override {}
     void playShoot() override {}
@@ -47,7 +52,7 @@ public:
 };
 
 class MockNetworkFactoryGS : public network::INetworkFactory {
-public:
+  public:
     network::IClientPtr createClient() override { return nullptr; }
     network::IServerPtr createServer() override { return nullptr; }
     network::ITcpClientPtr createTcpClient() override { return nullptr; }
@@ -55,7 +60,7 @@ public:
 };
 
 class GameSceneTest : public ::testing::Test {
-protected:
+  protected:
     Registry registry;
     MockGraphicalGS graphical;
     MockNetworkFactoryGS netFactory;
@@ -88,9 +93,7 @@ protected:
     }
 };
 
-TEST_F(GameSceneTest, InitializationAndConnect) {
-    EXPECT_NO_THROW(scene->onEnter(registry));
-}
+TEST_F(GameSceneTest, InitializationAndConnect) { EXPECT_NO_THROW(scene->onEnter(registry)); }
 
 TEST_F(GameSceneTest, InputHandling) {
     scene->onEnter(registry);

@@ -26,9 +26,9 @@ class UIOverlayFactory {
 
     static void updateRespawnOverlay(Registry &registry, size_t entity, float timeRemaining,
                                      float totalTime);
-    static void updateLevelTransitionOverlay(Registry &registry, size_t entity, uint8_t completedLevel,
-                                             uint8_t nextLevel, uint8_t totalPlayers,
-                                             uint8_t readyPlayers,
+    static void updateLevelTransitionOverlay(Registry &registry, size_t entity,
+                                             uint8_t completedLevel, uint8_t nextLevel,
+                                             uint8_t totalPlayers, uint8_t readyPlayers,
                                              const std::array<uint32_t, 4> &scores,
                                              const std::array<bool, 4> &readyStates,
                                              bool isLocalReady);
