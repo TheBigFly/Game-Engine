@@ -49,7 +49,7 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
-add_subdirectory(tests)
+add_subdirectory(Tests)
 
 if(ENABLE_COVERAGE)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
@@ -63,7 +63,7 @@ if(ENABLE_COVERAGE)
         COMMAND ${Python3_EXECUTABLE} -m gcovr 
             -r ${CMAKE_SOURCE_DIR} 
             --html-details -o coverage.html 
-            -e "tests/"
+            -e "Tests/"
             -e "build/"
             -e "build_tests/"
             -e ".git/"
