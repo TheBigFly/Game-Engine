@@ -16,16 +16,16 @@ set(SERVER_SOURCES
     Server/Systems/Sys_PowerupCollection.cpp
 )
 
-add_executable(Bomberman_server ${SERVER_SOURCES})
+add_executable(bomb_server ${SERVER_SOURCES})
 
-target_include_directories(Bomberman_server PRIVATE
+target_include_directories(bomb_server PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Server
     ${CMAKE_SOURCE_DIR}
 )
 
 find_package(nlohmann_json CONFIG REQUIRED)
 
-target_link_libraries(Bomberman_server PRIVATE
+target_link_libraries(bomb_server PRIVATE
     RTypeECS
     RTypeNetworkLib
     ProtocolLib
@@ -37,17 +37,17 @@ target_link_libraries(Bomberman_server PRIVATE
 )
 
 if(WIN32)
-    add_custom_command(TARGET Bomberman_server POST_BUILD
+    add_custom_command(TARGET bomb_server POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:Bomberman_server>
-        ${CMAKE_SOURCE_DIR}/Bomberman_server.exe
+        $<TARGET_FILE:bomb_server>
+        ${CMAKE_SOURCE_DIR}/bomb_server.exe
         COMMENT "Copying Bomberman Server to Root (Windows)"
     )
 else()
-    add_custom_command(TARGET Bomberman_server POST_BUILD
+    add_custom_command(TARGET bomb_server POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:Bomberman_server>
-        ${CMAKE_SOURCE_DIR}/Bomberman_server
+        $<TARGET_FILE:bomb_server>
+        ${CMAKE_SOURCE_DIR}/bomb_server
         COMMENT "Copying Bomberman Server to Root (Unix)"
     )
 endif()

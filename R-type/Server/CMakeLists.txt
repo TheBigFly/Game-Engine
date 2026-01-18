@@ -24,16 +24,16 @@ set(SERVER_SOURCES
     Systems/Sys_WaveSpawner.cpp
 )
 
-add_executable(R-Type_Server ${SERVER_SOURCES})
+add_executable(r-type_server ${SERVER_SOURCES})
 
-target_include_directories(R-Type_Server PRIVATE
+target_include_directories(r-type_server PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}
 )
 
 find_package(nlohmann_json CONFIG REQUIRED)
 
-target_link_libraries(R-Type_Server PRIVATE
+target_link_libraries(r-type_server PRIVATE
     RTypeECS
     RTypeLib
     ProtocolLib
@@ -45,41 +45,41 @@ target_link_libraries(R-Type_Server PRIVATE
 )
 
 if(WIN32)
-    set(SERVER_OUTPUT_NAME "R-Type_Server.exe")
+    set(SERVER_OUTPUT_NAME "r-type_server.exe")
 
-    add_custom_command(TARGET R-Type_Server POST_BUILD
+    add_custom_command(TARGET r-type_server POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:R-Type_Server>
+        $<TARGET_FILE:r-type_server>
         ${CMAKE_SOURCE_DIR}/${SERVER_OUTPUT_NAME}
         COMMENT "Copying Server Executable to Root (Windows)"
     )
-    add_custom_command(TARGET R-Type_Server POST_BUILD
+    add_custom_command(TARGET r-type_server POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         $<TARGET_FILE:RTypeNetworkLib>
         ${CMAKE_SOURCE_DIR}
         COMMENT "Copying RTypeNetworkLib DLL to Root"
     )
-    add_custom_command(TARGET R-Type_Server POST_BUILD
+    add_custom_command(TARGET r-type_server POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         $<TARGET_FILE:RTypeECS>
         ${CMAKE_SOURCE_DIR}
         COMMENT "Copying RTypeECS DLL to Root"
     )
 elseif(UNIX)
-    set(SERVER_OUTPUT_NAME "R-Type_Server")
+    set(SERVER_OUTPUT_NAME "r-type_server")
     
-    add_custom_command(TARGET R-Type_Server POST_BUILD
+    add_custom_command(TARGET r-type_server POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:R-Type_Server>
+        $<TARGET_FILE:r-type_server>
         ${CMAKE_SOURCE_DIR}/${SERVER_OUTPUT_NAME}
         COMMENT "Copying Server Executable to Root (Linux/Unix)"
     )
 else()
-    set(SERVER_OUTPUT_NAME "R-Type_Server")
+    set(SERVER_OUTPUT_NAME "r-type_server")
 
-    add_custom_command(TARGET R-Type_Server POST_BUILD
+    add_custom_command(TARGET r-type_server POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:R-Type_Server>
+        $<TARGET_FILE:r-type_server>
         ${CMAKE_SOURCE_DIR}/${SERVER_OUTPUT_NAME}
         COMMENT "Copying Server Executable to Root (Other OS)"
     )
