@@ -8,7 +8,7 @@
 #ifndef BOMBERMAN_GENERATE_DRAWABLE_HPP_
 #define BOMBERMAN_GENERATE_DRAWABLE_HPP_
 
-#include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
+#include "Ecs/Components/Comp_Drawable.hpp"
 
 namespace bomberman {
 

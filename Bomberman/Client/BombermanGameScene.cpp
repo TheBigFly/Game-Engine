@@ -6,14 +6,15 @@
 */
 
 #include "BombermanGameScene.hpp"
-#include "../../Lib/Ecs/Components/Comp_BombermanEntityType.hpp"
-#include "../../Lib/Ecs/Components/Comp_DeltaTime.hpp"
-#include "../../Lib/Ecs/Components/Comp_Destructible.hpp"
-#include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
-#include "../../Lib/Ecs/Components/Comp_Health.hpp"
-#include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
-#include "../../Lib/Ecs/Components/Comp_Position.hpp"
+#include "Ecs/Components/Comp_BombermanEntityType.hpp"
+#include "Ecs/Components/Comp_DeltaTime.hpp"
+#include "Ecs/Components/Comp_Destructible.hpp"
+#include "Ecs/Components/Comp_Drawable.hpp"
+#include "Ecs/Components/Comp_Health.hpp"
+#include "Ecs/Components/Comp_NetworkId.hpp"
+#include "Ecs/Components/Comp_Position.hpp"
 #include "GameResultScene.hpp"
+#include "Graphical/GameSettings.hpp"
 #include "MainMenuScene.hpp"
 
 #include <iomanip>
@@ -32,17 +33,15 @@ BombermanGameScene::BombermanGameScene(graphical_rtype::IGraphicalLIbrary &graph
     : _graphical(graphical), _lobby(lobby), _inputManager(inputManager), _factory(factory),
       _host(host), _port(port), _playerName(playerName) {
     _inputManager.trackKey(Key::Escape);
-    _inputManager.trackKey('W');
-    _inputManager.trackKey('A');
-    _inputManager.trackKey('S');
-    _inputManager.trackKey('D');
-    _inputManager.trackKey(Key::Space);
-    _inputManager.trackKey(Key::Up);
-    _inputManager.trackKey(Key::Left);
-    _inputManager.trackKey(Key::Down);
-    _inputManager.trackKey(Key::Right);
-    _inputManager.trackKey(Key::LShift);
-    _inputManager.trackKey(Key::RShift);
+
+    // Track keys from settings
+    auto &settings = GameSettings::getInstance();
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_UP));
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_DOWN));
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_LEFT));
+    _inputManager.trackKey(settings.getKey(GameAction::MOVE_RIGHT));
+    _inputManager.trackKey(settings.getKey(GameAction::ACTION_PRIMARY));
+    _inputManager.trackKey(settings.getKey(GameAction::ACTION_SECONDARY));
 
     _gameClient = std::make_unique<BombermanGameClient>();
     _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
@@ -151,10 +150,19 @@ void BombermanGameScene::tick_run(Registry &registry) {
 }
 
 void BombermanGameScene::handleInput() {
-    _currentInput.up = _inputManager.isKeyHeld('W') || _inputManager.isKeyHeld(Key::Up);
-    _currentInput.down = _inputManager.isKeyHeld('S') || _inputManager.isKeyHeld(Key::Down);
-    _currentInput.left = _inputManager.isKeyHeld('A') || _inputManager.isKeyHeld(Key::Left);
-    _currentInput.right = _inputManager.isKeyHeld('D') || _inputManager.isKeyHeld(Key::Right);
+    auto &settings = GameSettings::getInstance();
+
+    int keyUp = settings.getKey(GameAction::MOVE_UP);
+    int keyDown = settings.getKey(GameAction::MOVE_DOWN);
+    int keyLeft = settings.getKey(GameAction::MOVE_LEFT);
+    int keyRight = settings.getKey(GameAction::MOVE_RIGHT);
+    int keyAction = settings.getKey(GameAction::ACTION_PRIMARY);
+    int keySpecial = settings.getKey(GameAction::ACTION_SECONDARY);
+
+    _currentInput.up = _inputManager.isKeyHeld(keyUp);
+    _currentInput.down = _inputManager.isKeyHeld(keyDown);
+    _currentInput.left = _inputManager.isKeyHeld(keyLeft);
+    _currentInput.right = _inputManager.isKeyHeld(keyRight);
 
     // Prioritize vertical over horizontal to prevent diagonal movement
     if (_currentInput.up || _currentInput.down) {
@@ -162,9 +170,8 @@ void BombermanGameScene::handleInput() {
         _currentInput.right = false;
     }
 
-    _currentInput.placeBomb = _inputManager.isKeyJustPressed(Key::Space);
-    _currentInput.dash =
-        _inputManager.isKeyHeld(Key::LShift) || _inputManager.isKeyHeld(Key::RShift);
+    _currentInput.placeBomb = _inputManager.isKeyJustPressed(keyAction);
+    _currentInput.dash = _inputManager.isKeyHeld(keySpecial);
 }
 
 void BombermanGameScene::render(Registry &registry) {

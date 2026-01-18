@@ -10,8 +10,8 @@
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
 
-#include "../../Lib/Ecs/Components/Comp_Button.hpp"
-#include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
+#include "Ecs/Components/Comp_Button.hpp"
+#include "Ecs/Components/Comp_SceneEntity.hpp"
 
 #include <iostream>
 

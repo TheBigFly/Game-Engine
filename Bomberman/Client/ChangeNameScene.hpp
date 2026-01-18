@@ -8,12 +8,12 @@
 #ifndef CHANGENAMECSENE_HPP
 #define CHANGENAMECSENE_HPP
 
-#include "../../Lib/Ecs/Systems/IScene.hpp"
-//#include "../../Lib/Graphical/GraphicalLibrary.hpp"
-//#include "../../Lib/Graphical/IGraphicalLIbrary.hpp"
+#include "Ecs/Systems/IScene.hpp"
+//#include "Graphical/GraphicalLibrary.hpp"
+//#include "Graphical/IGraphicalLIbrary.hpp"
 #include "InputManager.hpp"
 #include "LobbyClient.hpp"
-#include "../../Lib/Network/Interface/INetworkFactory.hpp"
+#include "Network/Interface/INetworkFactory.hpp"
 #include "SceneManager.hpp"
 #include <string>
 
