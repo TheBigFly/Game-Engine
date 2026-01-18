@@ -30,6 +30,8 @@ add_subdirectory(Lib)
 
 add_subdirectory(R-type)
 
+add_subdirectory(Bomberman)
+
 if(UNIX)
     set(DIR_RELEASE "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/lib")
     set(DIR_DEBUG   "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/debug/lib")

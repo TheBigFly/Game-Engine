@@ -88,6 +88,12 @@ run:
 serv:
 	./$(BUILD_DIR)/R-type/Server/$(SNAME)
 
+bomb:
+	./BomberMan
+
+bomb_serv:
+	./Bomberman_server
+
 config_tests:
 	@echo "Configuration TESTS..."
 	cmake -S . -B $(TEST_DIR) -G $(GEN) \
@@ -128,6 +134,10 @@ fclean: clean
 	cmake -E remove -f $(NAME)
 	cmake -E remove -f $(NAME_RAW)_Server.exe
 	cmake -E remove -f $(NAME_RAW)_Server
+	cmake -E remove -f BomberMan
+	cmake -E remove -f BomberMan.exe
+	cmake -E remove -f Bomberman_server
+	cmake -E remove -f Bomberman_server.exe
 	cmake -E remove -f coverage.html
 ifeq ($(OS),Windows_NT)
 	-cmd /c "del /Q *.dll *.a 2>nul"
@@ -135,4 +145,4 @@ endif
 
 re: fclean config build
 
-.PHONY: all deps config build run serv config_tests build_tests tests_run coverage install_gcovr style check-style clean fclean re
+.PHONY: all deps config build run serv bomb bomb_serv config_tests build_tests tests_run coverage install_gcovr style check-style clean fclean re
