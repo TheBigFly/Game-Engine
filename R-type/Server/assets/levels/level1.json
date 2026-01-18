@@ -1,0 +1,73 @@
+{
+  "header": {
+    "level_id": 1,
+    "name": "Stage 1 - The Beginning",
+    "game_mode": 1,
+    "seed": 0
+  },
+  "obstacles": {
+    "walls": [
+      { "position": "TOP", "world_x": 1500, "length": 100, "height": 40 },
+      { "position": "BOTTOM", "world_x": 2500, "length": 120, "height": 50 },
+      { "position": "TOP", "world_x": 4000, "length": 100, "height": 45 }
+    ],
+    "blocks": [
+      { "world_x": 2000, "y": 250, "width": 32, "height": 32, "health": 50, "destructible": true },
+      { "world_x": 3000, "y": 350, "width": 32, "height": 32, "health": 30, "destructible": true },
+      { "world_x": 3500, "y": 150, "width": 32, "height": 32, "health": 50, "destructible": true }
+    ]
+  },
+  "powerups": [],
+  "waves": [
+    {
+      "id": 1,
+      "delay_before": 3.0,
+      "duration": 8.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": false,
+      "spawns": [
+        { "type": "BASIC", "delay": 0.0, "y": 100 },
+        { "type": "BASIC", "delay": 1.0, "y": 200 },
+        { "type": "BASIC", "delay": 2.0, "y": 300 },
+        { "type": "BASIC", "delay": 3.0, "y": 400 },
+        { "type": "BASIC", "delay": 4.0, "y": 500 }
+      ]
+    },
+    {
+      "id": 2,
+      "delay_before": 2.0,
+      "duration": 10.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": false,
+      "spawns": [
+        { "type": "BASIC", "delay": 0.0, "y": 150 },
+        { "type": "FAST", "delay": 0.8, "y": 250 },
+        { "type": "BASIC", "delay": 1.6, "y": 350 },
+        { "type": "FAST", "delay": 2.4, "y": 450 }
+      ]
+    },
+    {
+      "id": 3,
+      "delay_before": 2.0,
+      "duration": 12.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": false,
+      "spawns": [
+        { "type": "TANK", "delay": 0.0, "y": 200 },
+        { "type": "BASIC", "delay": 1.0, "y": 300 },
+        { "type": "TANK", "delay": 2.0, "y": 400 },
+        { "type": "FAST", "delay": 3.0, "y": -1 }
+      ]
+    },
+    {
+      "id": 4,
+      "delay_before": 3.0,
+      "duration": 120.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": true,
+      "spawns": [
+        { "type": "BOSS", "delay": 0.0, "y": 220 }
+      ]
+    }
+  ]
+}

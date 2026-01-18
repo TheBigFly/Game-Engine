@@ -1,0 +1,157 @@
+{
+  "header": {
+    "level_id": 5,
+    "name": "Stage 5 - Mothership Assault",
+    "game_mode": 1,
+    "seed": 0
+  },
+  "obstacles": {
+    "walls": [],
+    "blocks": [
+      { "world_x": 600, "y": 100, "width": 40, "height": 40, "health": 150, "destructible": true },
+      { "world_x": 600, "y": 500, "width": 40, "height": 40, "health": 150, "destructible": true },
+      { "world_x": 1200, "y": 200, "width": 56, "height": 56, "health": 200, "destructible": true },
+      { "world_x": 1200, "y": 400, "width": 56, "height": 56, "health": 200, "destructible": true },
+      { "world_x": 1800, "y": 280, "width": 72, "height": 72, "health": 250, "destructible": true },
+      { "world_x": 2400, "y": 80, "width": 32, "height": 96, "health": 120, "destructible": true },
+      { "world_x": 2400, "y": 420, "width": 32, "height": 96, "health": 120, "destructible": true },
+      { "world_x": 3200, "y": 150, "width": 48, "height": 48, "health": 180, "destructible": true },
+      { "world_x": 3200, "y": 450, "width": 48, "height": 48, "health": 180, "destructible": true },
+      { "world_x": 4000, "y": 280, "width": 64, "height": 64, "health": 220, "destructible": true }
+    ]
+  },
+  "powerups": [],
+  "waves": [
+    {
+      "id": 1,
+      "delay_before": 3.0,
+      "duration": 14.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": false,
+      "spawns": [
+        { "type": "SHOOTER", "delay": 0.0, "y": 100 },
+        { "type": "SHOOTER", "delay": 0.0, "y": 250 },
+        { "type": "SHOOTER", "delay": 0.0, "y": 400 },
+        { "type": "SHOOTER", "delay": 0.0, "y": 550 },
+        { "type": "TANK", "delay": 3.0, "y": 175 },
+        { "type": "TANK", "delay": 3.0, "y": 475 },
+        { "type": "FAST", "delay": 6.0, "y": -1 },
+        { "type": "FAST", "delay": 6.5, "y": -1 },
+        { "type": "FAST", "delay": 7.0, "y": -1 },
+        { "type": "FAST", "delay": 7.5, "y": -1 }
+      ]
+    },
+    {
+      "id": 2,
+      "delay_before": 2.0,
+      "duration": 16.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": false,
+      "spawns": [
+        { "type": "TANK", "delay": 0.0, "y": 80 },
+        { "type": "TANK", "delay": 0.0, "y": 200 },
+        { "type": "TANK", "delay": 0.0, "y": 400 },
+        { "type": "TANK", "delay": 0.0, "y": 520 },
+        { "type": "SHOOTER", "delay": 4.0, "y": 140 },
+        { "type": "SHOOTER", "delay": 4.0, "y": 300 },
+        { "type": "SHOOTER", "delay": 4.0, "y": 460 },
+        { "type": "FAST", "delay": 8.0, "y": -1 },
+        { "type": "FAST", "delay": 8.5, "y": -1 },
+        { "type": "FAST", "delay": 9.0, "y": -1 }
+      ]
+    },
+    {
+      "id": 3,
+      "delay_before": 2.0,
+      "duration": 18.0,
+      "end_condition": "TIME",
+      "is_boss": false,
+      "spawns": [
+        { "type": "FAST", "delay": 0.0, "y": -1 },
+        { "type": "FAST", "delay": 0.5, "y": -1 },
+        { "type": "FAST", "delay": 1.0, "y": -1 },
+        { "type": "FAST", "delay": 1.5, "y": -1 },
+        { "type": "FAST", "delay": 2.0, "y": -1 },
+        { "type": "SHOOTER", "delay": 5.0, "y": 100 },
+        { "type": "SHOOTER", "delay": 5.0, "y": 500 },
+        { "type": "TANK", "delay": 8.0, "y": 200 },
+        { "type": "TANK", "delay": 8.0, "y": 400 },
+        { "type": "SHOOTER", "delay": 11.0, "y": 300 },
+        { "type": "FAST", "delay": 14.0, "y": -1 },
+        { "type": "FAST", "delay": 14.5, "y": -1 }
+      ]
+    },
+    {
+      "id": 4,
+      "delay_before": 2.0,
+      "duration": 20.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": false,
+      "spawns": [
+        { "type": "SHOOTER", "delay": 0.0, "y": 80 },
+        { "type": "SHOOTER", "delay": 0.0, "y": 180 },
+        { "type": "SHOOTER", "delay": 0.0, "y": 300 },
+        { "type": "SHOOTER", "delay": 0.0, "y": 420 },
+        { "type": "SHOOTER", "delay": 0.0, "y": 520 },
+        { "type": "TANK", "delay": 5.0, "y": 130 },
+        { "type": "TANK", "delay": 5.0, "y": 350 },
+        { "type": "TANK", "delay": 5.0, "y": 470 },
+        { "type": "FAST", "delay": 10.0, "y": -1 },
+        { "type": "FAST", "delay": 10.5, "y": -1 },
+        { "type": "FAST", "delay": 11.0, "y": -1 },
+        { "type": "FAST", "delay": 11.5, "y": -1 },
+        { "type": "FAST", "delay": 12.0, "y": -1 }
+      ]
+    },
+    {
+      "id": 5,
+      "delay_before": 2.0,
+      "duration": 25.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": false,
+      "spawns": [
+        { "type": "TANK", "delay": 0.0, "y": 100 },
+        { "type": "TANK", "delay": 0.0, "y": 220 },
+        { "type": "TANK", "delay": 0.0, "y": 380 },
+        { "type": "TANK", "delay": 0.0, "y": 500 },
+        { "type": "SHOOTER", "delay": 5.0, "y": 160 },
+        { "type": "SHOOTER", "delay": 5.0, "y": 300 },
+        { "type": "SHOOTER", "delay": 5.0, "y": 440 },
+        { "type": "FAST", "delay": 10.0, "y": -1 },
+        { "type": "FAST", "delay": 10.5, "y": -1 },
+        { "type": "FAST", "delay": 11.0, "y": -1 },
+        { "type": "SHOOTER", "delay": 15.0, "y": 100 },
+        { "type": "SHOOTER", "delay": 15.0, "y": 500 },
+        { "type": "TANK", "delay": 18.0, "y": 300 }
+      ]
+    },
+    {
+      "id": 6,
+      "delay_before": 3.0,
+      "duration": 120.0,
+      "end_condition": "ALL_DEAD",
+      "is_boss": true,
+      "spawns": [
+        { "type": "BOSS_FINAL", "delay": 0.0, "y": 220 },
+        { "type": "SHOOTER", "delay": 15.0, "y": 80 },
+        { "type": "SHOOTER", "delay": 15.0, "y": 520 },
+        { "type": "FAST", "delay": 25.0, "y": -1 },
+        { "type": "FAST", "delay": 25.5, "y": -1 },
+        { "type": "FAST", "delay": 26.0, "y": -1 },
+        { "type": "TANK", "delay": 35.0, "y": 120 },
+        { "type": "TANK", "delay": 35.0, "y": 480 },
+        { "type": "SHOOTER", "delay": 45.0, "y": 150 },
+        { "type": "SHOOTER", "delay": 45.0, "y": 300 },
+        { "type": "SHOOTER", "delay": 45.0, "y": 450 },
+        { "type": "FAST", "delay": 55.0, "y": -1 },
+        { "type": "FAST", "delay": 55.5, "y": -1 },
+        { "type": "FAST", "delay": 56.0, "y": -1 },
+        { "type": "FAST", "delay": 56.5, "y": -1 },
+        { "type": "TANK", "delay": 70.0, "y": 200 },
+        { "type": "TANK", "delay": 70.0, "y": 400 },
+        { "type": "SHOOTER", "delay": 85.0, "y": 100 },
+        { "type": "SHOOTER", "delay": 85.0, "y": 500 }
+      ]
+    }
+  ]
+}
