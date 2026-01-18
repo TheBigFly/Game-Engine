@@ -403,27 +403,27 @@ size_t GameClient::createLocalEntity(const network::payload::EntitySpawn &data) 
         case network::payload::EntityType::PLAYER_MISSILE:
             _registry.add_component(entity, _generator.Generate_Missile1());
             _registry.add_component(
-                entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
+                entity, ecs::component::Sound{false, ecs::component::Sound_type::SHOOT});
             break;
         case network::payload::EntityType::PLAYER_LASER:
             _registry.add_component(entity, _generator.Generate_Missile2());
             _registry.add_component(
-                entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
+                entity, ecs::component::Sound{false, ecs::component::Sound_type::SHOOT});
             break;
         case network::payload::EntityType::ENEMY_LASER:
             _registry.add_component(entity, _generator.Generate_Lazer());
             _registry.add_component(
-                entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
+                entity, ecs::component::Sound{false, ecs::component::Sound_type::SHOOT});
             break;
         case network::payload::EntityType::ENEMY_MISSILE:
             _registry.add_component(entity, _generator.Generate_Lazer());
             _registry.add_component(
-                entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
+                entity, ecs::component::Sound{false, ecs::component::Sound_type::SHOOT});
             break;
         case network::payload::EntityType::ENEMY_MISSILE_HEAVY:
             _registry.add_component(entity, _generator.Generate_EnemyMissileHeavy());
             _registry.add_component(
-                entity, ecs::component::Sound{false, ecs::component::EntityType::PLAYER_LASER});
+                entity, ecs::component::Sound{false, ecs::component::Sound_type::SHOOT});
             break;
         case network::payload::EntityType::ENEMY_BASIC:
             _registry.add_component(entity, _generator.Generate_BasicEnnemy());

@@ -28,7 +28,7 @@ constexpr int Left = 262;
 constexpr int Right = 263;
 constexpr int LShift = 264;
 constexpr int RShift = 265;
-constexpr int Tab = 266;
+constexpr int Tab = 258;
 } // namespace Key
 
 class GraphicalLibrary : public IGraphicalLIbrary {
@@ -54,11 +54,14 @@ class GraphicalLibrary : public IGraphicalLIbrary {
     void drawBackground(const std::string &texturePath, float pos_x, float pos_y, int width,
                         int height) override;
     void playShoot() override;
+    void playBomb() override;
+    void play_music(std::string path) override;
+    void stop_music() override;
     void soundUpdate() override;
     void playKey() override;
+    std::pair<int, int> getWindowSize() const;
     void drawRectangle(float x, float y, float width, float height, int r, int g, int b,
                        int a = 255) override;
-    std::pair<int, int> getWindowSize() const;
 
   protected:
   private:
