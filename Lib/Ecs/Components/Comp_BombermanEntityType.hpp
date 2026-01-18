@@ -16,7 +16,8 @@ namespace component {
 struct BombermanEntityType {
     network::bomberman::EntityType type;
 
-    BombermanEntityType(network::bomberman::EntityType _type = network::bomberman::EntityType::PLAYER)
+    BombermanEntityType(
+        network::bomberman::EntityType _type = network::bomberman::EntityType::PLAYER)
         : type(_type) {}
 };
 

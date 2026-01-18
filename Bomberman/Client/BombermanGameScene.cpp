@@ -6,13 +6,13 @@
 */
 
 #include "BombermanGameScene.hpp"
+#include "../../Lib/Ecs/Components/Comp_BombermanEntityType.hpp"
 #include "../../Lib/Ecs/Components/Comp_DeltaTime.hpp"
 #include "../../Lib/Ecs/Components/Comp_Destructible.hpp"
 #include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
 #include "../../Lib/Ecs/Components/Comp_Health.hpp"
 #include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
-#include "../../Lib/Ecs/Components/Comp_BombermanEntityType.hpp"
 #include "GameResultScene.hpp"
 #include "MainMenuScene.hpp"
 
@@ -47,57 +47,39 @@ BombermanGameScene::BombermanGameScene(graphical_rtype::GraphicalLibrary &graphi
     _gameClient = std::make_unique<BombermanGameClient>();
     _drawSpriteSystem = std::make_unique<ecs::system::DrawSprite>(_graphical);
     _sound_System = std::make_unique<ecs::system::Sound>(_graphical);
-
 }
 
 void BombermanGameScene::onEnter(Registry &registry) {
-    _gameClient->onMapInit([this](uint8_t w, uint8_t h, const network::bomberman::MapInit &m) {
-        onMapInit(w, h, m);
-    });
+    _gameClient->onMapInit(
+        [this](uint8_t w, uint8_t h, const network::bomberman::MapInit &m) { onMapInit(w, h, m); });
 
-    _gameClient->onPlayerState([this](const network::bomberman::PlayerState &s) {
-        onPlayerState(s);
-    });
+    _gameClient->onPlayerState(
+        [this](const network::bomberman::PlayerState &s) { onPlayerState(s); });
 
-    _gameClient->onBombSpawn([this](const network::bomberman::BombSpawn &s) {
-        onBombSpawn(s);
-    });
+    _gameClient->onBombSpawn([this](const network::bomberman::BombSpawn &s) { onBombSpawn(s); });
 
     _gameClient->onBombExplode([this](const network::bomberman::BombExplode &e, uint8_t ownerId) {
         onBombExplode(e, ownerId);
     });
 
-    _gameClient->onPlayerHit([this](uint8_t pid, uint8_t lives) {
-        onPlayerHit(pid, lives);
-    });
+    _gameClient->onPlayerHit([this](uint8_t pid, uint8_t lives) { onPlayerHit(pid, lives); });
 
-    _gameClient->onPlayerEliminated([this](uint8_t pid) {
-        onPlayerEliminated(pid);
-    });
+    _gameClient->onPlayerEliminated([this](uint8_t pid) { onPlayerEliminated(pid); });
 
-    _gameClient->onWallDestroyed([this](uint8_t x, uint8_t y, bool p) {
-        onWallDestroyed(x, y, p);
-    });
+    _gameClient->onWallDestroyed(
+        [this](uint8_t x, uint8_t y, bool p) { onWallDestroyed(x, y, p); });
 
-    _gameClient->onPowerupSpawn([this](uint8_t x, uint8_t y) {
-        onPowerupSpawn(x, y);
-    });
+    _gameClient->onPowerupSpawn([this](uint8_t x, uint8_t y) { onPowerupSpawn(x, y); });
 
-    _gameClient->onPowerupCollected([this](uint8_t pid, uint8_t bombs) {
-        onPowerupCollected(pid, bombs);
-    });
+    _gameClient->onPowerupCollected(
+        [this](uint8_t pid, uint8_t bombs) { onPowerupCollected(pid, bombs); });
 
-    _gameClient->onGameState([this](uint16_t time) {
-        onGameState(time);
-    });
+    _gameClient->onGameState([this](uint16_t time) { onGameState(time); });
 
-    _gameClient->onGameEnd([this](uint8_t winner, bool timeout, bool draw) {
-        onGameEnd(winner, timeout, draw);
-    });
+    _gameClient->onGameEnd(
+        [this](uint8_t winner, bool timeout, bool draw) { onGameEnd(winner, timeout, draw); });
 
-    _gameClient->setDisconnectCallback([this]() {
-        onDisconnect();
-    });
+    _gameClient->setDisconnectCallback([this]() { onDisconnect(); });
     _graphical.play_music("Bomberman/Client/Assets/sounds/Bomber_theme.ogg");
     std::cout << "[BombermanGameScene] Connecting to game server at " << _host << ":" << _port
               << std::endl;
@@ -142,10 +124,10 @@ void BombermanGameScene::tick_run(Registry &registry) {
     }
 
     if (_disconnected) {
-        std::cout << "[BombermanGameScene] Disconnected detected - showing result screen" << std::endl;
+        std::cout << "[BombermanGameScene] Disconnected detected - showing result screen"
+                  << std::endl;
         _sceneManager->switchScene(std::make_unique<GameResultScene>(
-            _graphical, _lobby, _inputManager, _factory, _host,
-            GameResultType::Disconnected, 0));
+            _graphical, _lobby, _inputManager, _factory, _host, GameResultType::Disconnected, 0));
         return;
     }
 
@@ -181,7 +163,8 @@ void BombermanGameScene::handleInput() {
     }
 
     _currentInput.placeBomb = _inputManager.isKeyJustPressed(Key::Space);
-    _currentInput.dash = _inputManager.isKeyHeld(Key::LShift) || _inputManager.isKeyHeld(Key::RShift);
+    _currentInput.dash =
+        _inputManager.isKeyHeld(Key::LShift) || _inputManager.isKeyHeld(Key::RShift);
 }
 
 void BombermanGameScene::render(Registry &registry) {
@@ -210,9 +193,11 @@ void BombermanGameScene::createHudEntities() {
     auto &registry = _gameClient->getRegistry();
 
     _hudBackgroundEntity = registry.spawn_entity();
-    ecs::component::Drawable bgDrawable = _drawableGenerator.Generate_HudBackground(800, static_cast<int>(HUD_HEIGHT));
+    ecs::component::Drawable bgDrawable =
+        _drawableGenerator.Generate_HudBackground(800, static_cast<int>(HUD_HEIGHT));
     registry.add_component<ecs::component::Drawable>(_hudBackgroundEntity, std::move(bgDrawable));
-    registry.add_component<ecs::component::Position>(_hudBackgroundEntity, ecs::component::Position{0.0f, 0.0f});
+    registry.add_component<ecs::component::Position>(_hudBackgroundEntity,
+                                                     ecs::component::Position{0.0f, 0.0f});
 
     const float playerXPositions[4] = {10.0f, 140.0f, 520.0f, 660.0f};
 
@@ -224,20 +209,36 @@ void BombermanGameScene::createHudEntities() {
         hudEntities.iconEntity = registry.spawn_entity();
         ecs::component::Drawable iconDrawable;
         switch (playerId) {
-            case 0: iconDrawable = _drawableGenerator.Generate_IconPlayer1(static_cast<int>(HUD_ICON_SIZE)); break;
-            case 1: iconDrawable = _drawableGenerator.Generate_IconPlayer2(static_cast<int>(HUD_ICON_SIZE)); break;
-            case 2: iconDrawable = _drawableGenerator.Generate_IconPlayer3(static_cast<int>(HUD_ICON_SIZE)); break;
-            case 3: iconDrawable = _drawableGenerator.Generate_IconPlayer4(static_cast<int>(HUD_ICON_SIZE)); break;
+            case 0:
+                iconDrawable =
+                    _drawableGenerator.Generate_IconPlayer1(static_cast<int>(HUD_ICON_SIZE));
+                break;
+            case 1:
+                iconDrawable =
+                    _drawableGenerator.Generate_IconPlayer2(static_cast<int>(HUD_ICON_SIZE));
+                break;
+            case 2:
+                iconDrawable =
+                    _drawableGenerator.Generate_IconPlayer3(static_cast<int>(HUD_ICON_SIZE));
+                break;
+            case 3:
+                iconDrawable =
+                    _drawableGenerator.Generate_IconPlayer4(static_cast<int>(HUD_ICON_SIZE));
+                break;
         }
-        registry.add_component<ecs::component::Drawable>(hudEntities.iconEntity, std::move(iconDrawable));
-        registry.add_component<ecs::component::Position>(hudEntities.iconEntity, ecs::component::Position{baseX, baseY});
+        registry.add_component<ecs::component::Drawable>(hudEntities.iconEntity,
+                                                         std::move(iconDrawable));
+        registry.add_component<ecs::component::Position>(hudEntities.iconEntity,
+                                                         ecs::component::Position{baseX, baseY});
 
         for (int i = 0; i < 3; ++i) {
             size_t heartEntity = registry.spawn_entity();
-            ecs::component::Drawable heartDrawable = _drawableGenerator.Generate_heart(static_cast<int>(HUD_HEART_SIZE));
+            ecs::component::Drawable heartDrawable =
+                _drawableGenerator.Generate_heart(static_cast<int>(HUD_HEART_SIZE));
             registry.add_component<ecs::component::Drawable>(heartEntity, std::move(heartDrawable));
             float heartX = baseX + HUD_ICON_SIZE + 4.0f + i * (HUD_HEART_SIZE + 2.0f);
-            registry.add_component<ecs::component::Position>(heartEntity, ecs::component::Position{heartX, baseY + 2.0f});
+            registry.add_component<ecs::component::Position>(
+                heartEntity, ecs::component::Position{heartX, baseY + 2.0f});
             hudEntities.heartEntities.push_back(heartEntity);
         }
     }
@@ -266,9 +267,9 @@ void BombermanGameScene::updateHudEntities() {
             size_t heartEntity = hudEntities.heartEntities[i];
             if (heartEntity < drawables.size() && drawables[heartEntity].has_value()) {
                 if (i < lives && isAlive) {
-                    drawables[heartEntity]->layer = 100;  // Visible
+                    drawables[heartEntity]->layer = 100; // Visible
                 } else {
-                    drawables[heartEntity]->layer = -1;  // Hidden
+                    drawables[heartEntity]->layer = -1; // Hidden
                 }
             }
         }
@@ -282,9 +283,11 @@ void BombermanGameScene::updateHudEntities() {
 
             while (hudEntities.bombPowerupEntities.size() < hudData->bombPowerupsCollected) {
                 size_t entity = registry.spawn_entity();
-                ecs::component::Drawable drawable = _drawableGenerator.Generate_HudPowerupBomb(static_cast<int>(HUD_POWERUP_SIZE));
+                ecs::component::Drawable drawable =
+                    _drawableGenerator.Generate_HudPowerupBomb(static_cast<int>(HUD_POWERUP_SIZE));
                 registry.add_component<ecs::component::Drawable>(entity, std::move(drawable));
-                registry.add_component<ecs::component::Position>(entity, ecs::component::Position{baseX, bombY});
+                registry.add_component<ecs::component::Position>(
+                    entity, ecs::component::Position{baseX, bombY});
                 hudEntities.bombPowerupEntities.push_back(entity);
             }
             for (size_t i = 0; i < hudEntities.bombPowerupEntities.size(); ++i) {
@@ -297,9 +300,11 @@ void BombermanGameScene::updateHudEntities() {
 
             while (hudEntities.rangePowerupEntities.size() < hudData->rangePowerupsCollected) {
                 size_t entity = registry.spawn_entity();
-                ecs::component::Drawable drawable = _drawableGenerator.Generate_HudPowerupFlame(static_cast<int>(HUD_POWERUP_SIZE));
+                ecs::component::Drawable drawable =
+                    _drawableGenerator.Generate_HudPowerupFlame(static_cast<int>(HUD_POWERUP_SIZE));
                 registry.add_component<ecs::component::Drawable>(entity, std::move(drawable));
-                registry.add_component<ecs::component::Position>(entity, ecs::component::Position{baseX, rangeY});
+                registry.add_component<ecs::component::Position>(
+                    entity, ecs::component::Position{baseX, rangeY});
                 hudEntities.rangePowerupEntities.push_back(entity);
             }
             for (size_t i = 0; i < hudEntities.rangePowerupEntities.size(); ++i) {
@@ -312,9 +317,11 @@ void BombermanGameScene::updateHudEntities() {
 
             while (hudEntities.dashPowerupEntities.size() < hudData->dashPowerupsCollected) {
                 size_t entity = registry.spawn_entity();
-                ecs::component::Drawable drawable = _drawableGenerator.Generate_HudPowerupSpeed(static_cast<int>(HUD_POWERUP_SIZE));
+                ecs::component::Drawable drawable =
+                    _drawableGenerator.Generate_HudPowerupSpeed(static_cast<int>(HUD_POWERUP_SIZE));
                 registry.add_component<ecs::component::Drawable>(entity, std::move(drawable));
-                registry.add_component<ecs::component::Position>(entity, ecs::component::Position{baseX, dashY});
+                registry.add_component<ecs::component::Position>(
+                    entity, ecs::component::Position{baseX, dashY});
                 hudEntities.dashPowerupEntities.push_back(entity);
             }
             for (size_t i = 0; i < hudEntities.dashPowerupEntities.size(); ++i) {
@@ -363,21 +370,20 @@ void BombermanGameScene::onMapInit(uint8_t width, uint8_t height,
               << std::endl;
 }
 
-void BombermanGameScene::onPlayerState(const network::bomberman::PlayerState &state) {
-}
+void BombermanGameScene::onPlayerState(const network::bomberman::PlayerState &state) {}
 
-void BombermanGameScene::onBombSpawn(const network::bomberman::BombSpawn &spawn) {
-}
+void BombermanGameScene::onBombSpawn(const network::bomberman::BombSpawn &spawn) {}
 
-void BombermanGameScene::onBombExplode(const network::bomberman::BombExplode &explode, uint8_t ownerId) {
+void BombermanGameScene::onBombExplode(const network::bomberman::BombExplode &explode,
+                                       uint8_t ownerId) {
     if (_gameClient && ownerId == _gameClient->getMyPlayerId()) {
         triggerFlash(FlashType::Orange);
     }
 }
 
 void BombermanGameScene::onPlayerHit(uint8_t playerId, uint8_t remainingLives) {
-    std::cout << "[BombermanGameScene] Player " << (int)playerId << " hit! Lives: "
-              << (int)remainingLives << std::endl;
+    std::cout << "[BombermanGameScene] Player " << (int)playerId
+              << " hit! Lives: " << (int)remainingLives << std::endl;
 
     if (_gameClient && playerId == _gameClient->getMyPlayerId()) {
         triggerFlash(FlashType::Red);
@@ -388,19 +394,16 @@ void BombermanGameScene::onPlayerEliminated(uint8_t playerId) {
     std::cout << "[BombermanGameScene] Player " << (int)playerId << " eliminated!" << std::endl;
 }
 
-void BombermanGameScene::onWallDestroyed(uint8_t gridX, uint8_t gridY, bool hasPowerup) {
-}
+void BombermanGameScene::onWallDestroyed(uint8_t gridX, uint8_t gridY, bool hasPowerup) {}
 
-void BombermanGameScene::onPowerupSpawn(uint8_t gridX, uint8_t gridY) {
-}
+void BombermanGameScene::onPowerupSpawn(uint8_t gridX, uint8_t gridY) {}
 
 void BombermanGameScene::onPowerupCollected(uint8_t playerId, uint8_t newMaxBombs) {
     std::cout << "[BombermanGameScene] Player " << (int)playerId << " collected powerup!"
               << std::endl;
 }
 
-void BombermanGameScene::onGameState(uint16_t remainingTime) {
-}
+void BombermanGameScene::onGameState(uint16_t remainingTime) {}
 
 void BombermanGameScene::onGameEnd(uint8_t winnerId, bool isTimeout, bool isDraw) {
     _gameEnded = true;
@@ -442,7 +445,8 @@ void BombermanGameScene::triggerFlash(FlashType type) {
     }
 
     registry.add_component<ecs::component::Drawable>(_flashEntity, std::move(flashDrawable));
-    registry.add_component<ecs::component::Position>(_flashEntity, ecs::component::Position{0.0f, 0.0f});
+    registry.add_component<ecs::component::Position>(_flashEntity,
+                                                     ecs::component::Position{0.0f, 0.0f});
 
     _currentFlash = type;
     _flashTimer = FLASH_DURATION;

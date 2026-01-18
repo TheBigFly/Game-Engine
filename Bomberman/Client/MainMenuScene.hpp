@@ -10,12 +10,12 @@
 
 #include <string>
 
-#include "../../Lib/Ecs/Systems/IScene.hpp"
-#include "../../Lib/Graphical/GraphicalLibrary.hpp"
-#include "../../Lib/Network/Interface/INetworkFactory.hpp"
 #include "../../Client/InputManager.hpp"
 #include "../../Client/LobbyClient.hpp"
 #include "../../Client/SceneManager.hpp"
+#include "../../Lib/Ecs/Systems/IScene.hpp"
+#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+#include "../../Lib/Network/Interface/INetworkFactory.hpp"
 
 namespace bomberman {
 namespace scene {

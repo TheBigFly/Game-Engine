@@ -15,7 +15,7 @@ namespace component {
 
 struct BombermanBomb {
     bool exploded;
-    uint8_t range;  // Explosion range (set from player's bombRange at spawn)
+    uint8_t range; // Explosion range (set from player's bombRange at spawn)
 
     BombermanBomb(uint8_t r = 1) : exploded(false), range(r) {}
 };

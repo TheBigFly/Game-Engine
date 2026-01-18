@@ -74,8 +74,8 @@ class LobbyManager : public network::AsioTcpServer {
 
     // Game Server Thread (same pattern as R-Type)
     void runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
-                                  std::vector<std::string> playerNames,
-                                  std::promise<bool> serverReady);
+                                 std::vector<std::string> playerNames,
+                                 std::promise<bool> serverReady);
 };
 } // namespace server
 

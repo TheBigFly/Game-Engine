@@ -193,7 +193,8 @@ void LobbyManager::onLaunchGame(network::TcpClientId clientId, network::lobby::P
                 return;
             }
 
-            if (lobbyIt->second.status == static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING)) {
+            if (lobbyIt->second.status ==
+                static_cast<uint8_t>(network::lobby::ServerStatus::RUNNING)) {
                 std::cerr << "[LobbyManager] Lobby " << (int)lobbyId << " is already running"
                           << std::endl;
                 return;
@@ -396,8 +397,8 @@ void LobbyManager::releaseGamePort(uint16_t port) {
 }
 
 void LobbyManager::runGameServerWithSignal(uint16_t port, uint8_t lobbyId,
-                                            std::vector<std::string> playerNames,
-                                            std::promise<bool> serverReady) {
+                                           std::vector<std::string> playerNames,
+                                           std::promise<bool> serverReady) {
     std::cout << "[Thread-Lobby-" << (int)lobbyId << "] Thread started, creating BombermanGame..."
               << std::endl;
 

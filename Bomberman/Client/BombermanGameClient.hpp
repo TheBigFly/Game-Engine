@@ -2,18 +2,18 @@
 #define BOMBERMAN_GAME_CLIENT_HPP
 
 // Lib/Ecs components
+#include "../../Lib/Ecs/Components/Comp_BombermanEntityType.hpp"
 #include "../../Lib/Ecs/Components/Comp_Destructible.hpp"
 #include "../../Lib/Ecs/Components/Comp_Drawable.hpp"
-#include "../../Lib/Ecs/Components/Comp_BombermanEntityType.hpp"
 #include "../../Lib/Ecs/Components/Comp_Health.hpp"
 #include "../../Lib/Ecs/Components/Comp_Lifetime.hpp"
 #include "../../Lib/Ecs/Components/Comp_NetworkId.hpp"
 #include "../../Lib/Ecs/Components/Comp_Owner.hpp"
 #include "../../Lib/Ecs/Components/Comp_Position.hpp"
 #include "../../Lib/Ecs/Components/Comp_Scrolling.hpp"
+#include "../../Lib/Ecs/Components/Comp_Sound.hpp"
 #include "../../Lib/Ecs/Components/Comp_TargetPosition.hpp"
 #include "../../Lib/Ecs/Components/Comp_Velocity.hpp"
-#include "../../Lib/Ecs/Components/Comp_Sound.hpp"
 #include "../../Lib/Ecs/Registry/Registry.hpp"
 #include "../../Lib/Ecs/Systems/Sys_Interpolation.hpp"
 #include "../../Lib/Network/Asio/AsioClient.hpp"
@@ -66,14 +66,16 @@ class BombermanGameClient : public network::AsioClient {
     void setInput(const BombermanInputState &input);
     const BombermanInputState &getInput() const { return _input; }
 
-    using MapInitCallback = std::function<void(uint8_t width, uint8_t height,
-                                               const network::bomberman::MapInit &map)>;
+    using MapInitCallback =
+        std::function<void(uint8_t width, uint8_t height, const network::bomberman::MapInit &map)>;
     using PlayerStateCallback = std::function<void(const network::bomberman::PlayerState &)>;
     using BombSpawnCallback = std::function<void(const network::bomberman::BombSpawn &)>;
-    using BombExplodeCallback = std::function<void(const network::bomberman::BombExplode &, uint8_t ownerId)>;
+    using BombExplodeCallback =
+        std::function<void(const network::bomberman::BombExplode &, uint8_t ownerId)>;
     using PlayerHitCallback = std::function<void(uint8_t playerId, uint8_t remainingLives)>;
     using PlayerEliminatedCallback = std::function<void(uint8_t playerId)>;
-    using WallDestroyedCallback = std::function<void(uint8_t gridX, uint8_t gridY, bool hasPowerup)>;
+    using WallDestroyedCallback =
+        std::function<void(uint8_t gridX, uint8_t gridY, bool hasPowerup)>;
     using PowerupSpawnCallback = std::function<void(uint8_t gridX, uint8_t gridY)>;
     using PowerupCollectedCallback = std::function<void(uint8_t playerId, uint8_t newMaxBombs)>;
     using GameStateCallback = std::function<void(uint16_t remainingTime)>;
@@ -98,7 +100,9 @@ class BombermanGameClient : public network::AsioClient {
     uint16_t getRemainingTime() const { return _remainingTime; }
     const network::bomberman::MapInit &getMap() const { return _map; }
     bool isMapInitialized() const { return _mapInitialized; }
-    const std::unordered_map<uint8_t, PlayerHudData> &getPlayerHudData() const { return _playerHudData; }
+    const std::unordered_map<uint8_t, PlayerHudData> &getPlayerHudData() const {
+        return _playerHudData;
+    }
     const PlayerHudData *getPlayerHudDataFor(uint8_t playerId) const {
         auto it = _playerHudData.find(playerId);
         return it != _playerHudData.end() ? &it->second : nullptr;
@@ -138,7 +142,7 @@ class BombermanGameClient : public network::AsioClient {
     size_t createPlayerEntity(uint8_t playerId, uint8_t gridX, uint8_t gridY);
     size_t createBombEntity(uint16_t bombId, uint8_t ownerId, uint8_t gridX, uint8_t gridY);
     size_t createExplosionEntity(uint8_t gridX, uint8_t gridY, uint8_t rangeUp, uint8_t rangeDown,
-                                  uint8_t rangeLeft, uint8_t rangeRight);
+                                 uint8_t rangeLeft, uint8_t rangeRight);
     size_t createWallEntity(uint8_t gridX, uint8_t gridY, bool isDestructible);
     size_t createPowerupEntity(uint8_t gridX, uint8_t gridY, uint8_t powerupType = 0);
     size_t createFloorEntity(uint8_t gridX, uint8_t gridY);
@@ -165,11 +169,11 @@ class BombermanGameClient : public network::AsioClient {
 
     std::unordered_map<uint8_t, size_t> _playerToEntity;
     std::unordered_map<uint16_t, size_t> _bombToEntity;
-    std::unordered_map<uint16_t, uint8_t> _bombToOwner;  // Track bomb ownership for flash effects
+    std::unordered_map<uint16_t, uint8_t> _bombToOwner; // Track bomb ownership for flash effects
     std::vector<size_t> _explosionEntities;
     std::map<std::pair<uint8_t, uint8_t>, size_t> _wallEntities;
     std::map<std::pair<uint8_t, uint8_t>, size_t> _powerupEntities;
-    std::unordered_map<uint8_t, PlayerHudData> _playerHudData;  // For HUD display
+    std::unordered_map<uint8_t, PlayerHudData> _playerHudData; // For HUD display
 
     uint8_t _myPlayerId = 0;
     uint16_t _remainingTime = 180;

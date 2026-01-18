@@ -8,17 +8,17 @@
 #ifndef BOMBERMAN_GAMESCENE_HPP_
 #define BOMBERMAN_GAMESCENE_HPP_
 
-#include "../../Lib/Ecs/Systems/IScene.hpp"
-#include "../../Lib/Graphical/GraphicalLibrary.hpp"
-#include "../../Lib/Network/Interface/INetworkFactory.hpp"
-#include "../../Lib/Network/Protocol/BombermanPayloads.hpp"
-#include "../../Lib/Ecs/Systems/Sys_Sound.hpp"
 #include "../../Client/InputManager.hpp"
 #include "../../Client/LobbyClient.hpp"
 #include "../../Client/SceneManager.hpp"
+#include "../../Lib/Ecs/Systems/IScene.hpp"
+#include "../../Lib/Ecs/Systems/Sys_DrawSprite.hpp"
+#include "../../Lib/Ecs/Systems/Sys_Sound.hpp"
+#include "../../Lib/Graphical/GraphicalLibrary.hpp"
+#include "../../Lib/Network/Interface/INetworkFactory.hpp"
+#include "../../Lib/Network/Protocol/BombermanPayloads.hpp"
 #include "BombermanGameClient.hpp"
 #include "Generate_Drawable.hpp"
-#include "../../Lib/Ecs/Systems/Sys_DrawSprite.hpp"
 
 #include <memory>
 #include <string>
@@ -117,7 +117,7 @@ class BombermanGameScene : public ecs::scene::IScene {
     FlashType _currentFlash = FlashType::None;
     float _flashTimer = 0.0f;
     size_t _flashEntity = SIZE_MAX;
-    static constexpr float FLASH_DURATION = 0.15f;  // 150ms flash
+    static constexpr float FLASH_DURATION = 0.15f; // 150ms flash
 
     void triggerFlash(FlashType type);
     void updateFlash(float deltaTime);

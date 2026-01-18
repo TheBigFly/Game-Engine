@@ -98,14 +98,14 @@ void BombUpdate::tick_run(Registry &registry) {
     }
 }
 
-uint8_t BombUpdate::calculateRange(uint8_t startX, uint8_t startY, int8_t dirX, int8_t dirY, uint8_t maxRange) {
+uint8_t BombUpdate::calculateRange(uint8_t startX, uint8_t startY, int8_t dirX, int8_t dirY,
+                                   uint8_t maxRange) {
     uint8_t range = 0;
     int x = startX + dirX;
     int y = startY + dirY;
 
-    while (x >= 0 && x < network::bomberman::MAP_WIDTH &&
-           y >= 0 && y < network::bomberman::MAP_HEIGHT &&
-           range < maxRange) {
+    while (x >= 0 && x < network::bomberman::MAP_WIDTH && y >= 0 &&
+           y < network::bomberman::MAP_HEIGHT && range < maxRange) {
 
         auto cell = _context.map[x][y];
         if (cell == network::bomberman::CellType::WALL_INDESTRUCTIBLE) {

@@ -88,7 +88,7 @@ struct PlayerInput {
     int8_t dirX = 0;
     int8_t dirY = 0;
     uint8_t placeBomb = 0;
-    uint8_t dash = 0;       // Dash input (Shift key)
+    uint8_t dash = 0; // Dash input (Shift key)
     uint32_t sequence = 0;
 };
 
@@ -100,8 +100,8 @@ struct PlayerState {
     uint8_t maxBombs = 1;
     uint8_t activeBombs = 0;
     uint8_t isAlive = 1;
-    uint8_t bombRange = 1;  // Current bomb explosion range
-    uint8_t dashRange = 0;  // Current dash distance
+    uint8_t bombRange = 1; // Current bomb explosion range
+    uint8_t dashRange = 0; // Current dash distance
 };
 
 struct BombSpawn {
@@ -147,7 +147,7 @@ struct PowerupCollected {
     uint8_t playerId = 0;
     uint8_t gridX = 0;
     uint8_t gridY = 0;
-    uint8_t powerupType = 0;    // Which powerup was collected
+    uint8_t powerupType = 0; // Which powerup was collected
     uint8_t newMaxBombs = 0;
     uint8_t newBombRange = 0;
     uint8_t newDashRange = 0;
@@ -192,7 +192,7 @@ constexpr uint8_t INITIAL_LIVES = 3;
 constexpr uint8_t INITIAL_MAX_BOMBS = 1;
 constexpr uint8_t POWERUP_MAX_BOMBS = 2;
 constexpr float BOMB_FUSE_TIME = 3.0f;
-constexpr uint8_t MAX_EXPLOSION_RANGE = 15;  // Max range (full map width)
+constexpr uint8_t MAX_EXPLOSION_RANGE = 15; // Max range (full map width)
 
 struct PlayerSpawnPosition {
     uint8_t x;

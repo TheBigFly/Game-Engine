@@ -6,9 +6,9 @@
 */
 
 #include "GameResultScene.hpp"
+#include "../../Client/EntityFactory.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
-#include "../../Client/EntityFactory.hpp"
 
 #include "../../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
@@ -71,20 +71,20 @@ void GameResultScene::onEnter(Registry &registry) {
     }
 
     // Title
-    _titleEntity = ecs::EntityFactory::createText(registry, title, 250, 150, 2.5f,
-                                                  SceneType::GameResult);
+    _titleEntity =
+        ecs::EntityFactory::createText(registry, title, 250, 150, 2.5f, SceneType::GameResult);
 
     // Message
-    _messageEntity = ecs::EntityFactory::createText(registry, message, 200, 280, 1.2f,
-                                                    SceneType::GameResult);
+    _messageEntity =
+        ecs::EntityFactory::createText(registry, message, 200, 280, 1.2f, SceneType::GameResult);
 
     // Buttons
     float buttonCenterX = 250.0f;
     int buttonWidth = 300;
 
     _playAgainButtonEntity =
-        ecs::EntityFactory::createButton(registry, "Play Again", buttonCenterX, 380,
-                                         BTN_PLAY_AGAIN, buttonWidth, 50, SceneType::GameResult);
+        ecs::EntityFactory::createButton(registry, "Play Again", buttonCenterX, 380, BTN_PLAY_AGAIN,
+                                         buttonWidth, 50, SceneType::GameResult);
 
     _backButtonEntity =
         ecs::EntityFactory::createButton(registry, "Back to Menu", buttonCenterX, 450,
@@ -152,7 +152,8 @@ void GameResultScene::handleButtonClicks(Registry &registry) {
                 const auto *lobby = _lobby.getCurrentLobby();
                 if (lobby) {
                     _sceneManager->switchScene(std::make_unique<WaitingRoomScene>(
-                        _graphical, _lobby, _inputManager, _factory, _host, _lobby.getPlayerName()));
+                        _graphical, _lobby, _inputManager, _factory, _host,
+                        _lobby.getPlayerName()));
                 } else {
                     _sceneManager->switchScene(std::make_unique<MainMenuScene>(
                         _graphical, _lobby, _inputManager, _factory, _host));

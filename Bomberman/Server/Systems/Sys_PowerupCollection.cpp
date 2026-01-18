@@ -53,7 +53,8 @@ void PowerupCollection::tick_run(Registry &registry) {
             _context.map[x][y] = network::bomberman::CellType::EMPTY;
 
             // Get the stored powerup type
-            auto powerupType = static_cast<network::bomberman::PowerupType>(_context.powerupTypeMap[x][y]);
+            auto powerupType =
+                static_cast<network::bomberman::PowerupType>(_context.powerupTypeMap[x][y]);
 
             // Apply powerup based on type
             switch (powerupType) {
@@ -85,8 +86,9 @@ void PowerupCollection::tick_run(Registry &registry) {
                         if (player.dashRange > config::MAX_DASH_RANGE) {
                             player.dashRange = config::MAX_DASH_RANGE;
                         }
-                        std::cout << "[Powerup] Player " << (int)playerId << " got DASH! dashRange="
-                                  << (int)player.dashRange << " (press Shift to dash)" << std::endl;
+                        std::cout << "[Powerup] Player " << (int)playerId
+                                  << " got DASH! dashRange=" << (int)player.dashRange
+                                  << " (press Shift to dash)" << std::endl;
                     }
                     break;
             }

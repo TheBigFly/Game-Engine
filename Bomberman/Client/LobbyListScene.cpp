@@ -6,10 +6,10 @@
 */
 
 #include "LobbyListScene.hpp"
+#include "../../Client/EntityFactory.hpp"
+#include "../../Lib/Graphical/GraphicalLibrary.hpp"
 #include "MainMenuScene.hpp"
 #include "WaitingRoomScene.hpp"
-#include "../../Lib/Graphical/GraphicalLibrary.hpp"
-#include "../../Client/EntityFactory.hpp"
 
 #include "../../Lib/Ecs/Components/Comp_Button.hpp"
 #include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
@@ -40,10 +40,12 @@ void LobbyListScene::onEnter(Registry &registry) {
 
     using namespace ecs::component;
 
-    ecs::EntityFactory::createBackground(registry, "Bomberman/Client/Assets/sprites/background.png", 0, 0, 800,
-                                    600, -50.0f, -800.0f, 1600.0f, SceneType::LobbyList);
-    ecs::EntityFactory::createBackground(registry, "Bomberman/Client/Assets/sprites/background.png", 800, 0, 800,
-                                    600, -50.0f, -800.0f, 1600.0f, SceneType::LobbyList);
+    ecs::EntityFactory::createBackground(registry, "Bomberman/Client/Assets/sprites/background.png",
+                                         0, 0, 800, 600, -50.0f, -800.0f, 1600.0f,
+                                         SceneType::LobbyList);
+    ecs::EntityFactory::createBackground(registry, "Bomberman/Client/Assets/sprites/background.png",
+                                         800, 0, 800, 600, -50.0f, -800.0f, 1600.0f,
+                                         SceneType::LobbyList);
 
     auto winSize = _graphical.getWindowSize();
     float winW = WINDOW_WIDTH;
@@ -52,18 +54,18 @@ void LobbyListScene::onEnter(Registry &registry) {
         return (winW - textWidth) / 2.0f;
     };
 
-    _titleEntity =
-        ecs::EntityFactory::createText(registry, "AVAILABLE LOBBIES", centerX("AVAILABLE LOBBIES", 2.3f),
-                              50, 2.0f, SceneType::LobbyList);
+    _titleEntity = ecs::EntityFactory::createText(registry, "AVAILABLE LOBBIES",
+                                                  centerX("AVAILABLE LOBBIES", 2.3f), 50, 2.0f,
+                                                  SceneType::LobbyList);
 
     _instructionEntity = ecs::EntityFactory::createText(registry, "Click on a lobby to join",
-                                               centerX("Click on a lobby to join", 0.8f), 120,
-                                               0.8f, SceneType::LobbyList);
+                                                        centerX("Click on a lobby to join", 0.8f),
+                                                        120, 0.8f, SceneType::LobbyList);
 
     _backInstructionEntity =
         ecs::EntityFactory::createText(registry, "Press ESC to go back | Press R to refresh",
-                              centerX("Press ESC to go back | Press R to refresh", 0.8f), 550,
-                              0.8f, SceneType::LobbyList);
+                                       centerX("Press ESC to go back | Press R to refresh", 0.8f),
+                                       550, 0.8f, SceneType::LobbyList);
 
     _lobby.onLobbyJoined([this](const auto &lobbyInfo) {
         std::cout << "[BombermanLobbyList] Lobby joined! Switching to waiting room..." << std::endl;
@@ -135,9 +137,9 @@ void LobbyListScene::refreshLobbyList(Registry &registry) {
             oss << "WAITING (" << playerCount << "/4)";
         }
 
-        size_t entity =
-            ecs::EntityFactory::createButton(registry, oss.str(), buttonCenterX, startY, buttonId,
-                                        buttonWidth, 60.0f, ecs::component::SceneType::LobbyList);
+        size_t entity = ecs::EntityFactory::createButton(registry, oss.str(), buttonCenterX, startY,
+                                                         buttonId, buttonWidth, 60.0f,
+                                                         ecs::component::SceneType::LobbyList);
 
         _lobbyEntities.push_back(entity);
         _buttonToLobbyId[buttonId] = lobbyInfo.id;
@@ -173,7 +175,8 @@ void LobbyListScene::handleButtonClicks(Registry &registry) {
         auto it = _buttonToLobbyId.find(buttonId);
         if (it != _buttonToLobbyId.end()) {
             uint8_t lobbyId = it->second;
-            std::cout << "[BombermanLobbyList] Joining lobby #" << static_cast<int>(lobbyId) << std::endl;
+            std::cout << "[BombermanLobbyList] Joining lobby #" << static_cast<int>(lobbyId)
+                      << std::endl;
             std::string playerName = _lobby.getPlayerName();
             if (playerName.empty()) {
                 playerName = "Player";

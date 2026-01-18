@@ -20,8 +20,8 @@
 #include <SFML/Window/VideoMode.hpp>
 
 #include "DrawableTextures.hpp"
-#include "GraphicalLibrary.hpp"
 #include "GameSettings.hpp"
+#include "GraphicalLibrary.hpp"
 
 namespace graphical_rtype {
 
@@ -43,7 +43,7 @@ struct GraphicalLibrary::Graphical_Impl {
 GraphicalLibrary::GraphicalLibrary() : impl(std::make_unique<Graphical_Impl>()) {}
 
 void GraphicalLibrary::play_music(std::string path) {
-    if(!this->impl->music.openFromFile(path)) {
+    if (!this->impl->music.openFromFile(path)) {
         this->impl->music_ok = false;
         std::cout << "\n\n\n\n\n\n\n\n" << std::endl;
         return;
@@ -55,7 +55,7 @@ void GraphicalLibrary::play_music(std::string path) {
 }
 
 void GraphicalLibrary::stop_music() {
-    if(this->impl->music_ok == true) {
+    if (this->impl->music_ok == true) {
         this->impl->music.stop();
     }
     this->impl->music_ok = false;

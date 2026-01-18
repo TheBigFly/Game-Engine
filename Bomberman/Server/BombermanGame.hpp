@@ -62,7 +62,8 @@ class BombermanGame : public network::AsioServer {
     uint8_t getWinnerLives() const { return _context.winnerLives; }
     bool isTimeoutWin() const { return _context.isTimeoutWin; }
 
-    using GameEndCallback = std::function<void(uint8_t winnerId, bool isTimeout, uint8_t winnerLives)>;
+    using GameEndCallback =
+        std::function<void(uint8_t winnerId, bool isTimeout, uint8_t winnerLives)>;
     void setGameEndCallback(GameEndCallback callback) { _gameEndCallback = callback; }
 
   protected:

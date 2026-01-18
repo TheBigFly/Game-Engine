@@ -101,8 +101,8 @@ void PlayerMovement::tick_run(Registry &registry) {
             int8_t checkY = gridPos.y + dirY * step;
 
             // Bounds check
-            if (checkX < 0 || checkX >= config::MAP_WIDTH ||
-                checkY < 0 || checkY >= config::MAP_HEIGHT) {
+            if (checkX < 0 || checkX >= config::MAP_WIDTH || checkY < 0 ||
+                checkY >= config::MAP_HEIGHT) {
                 break;
             }
 

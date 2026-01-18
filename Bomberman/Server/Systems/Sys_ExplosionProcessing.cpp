@@ -52,7 +52,8 @@ void ExplosionProcessing::tick_run(Registry &registry) {
             // Check up (use int to prevent underflow)
             for (int j = 1; j <= explosion.rangeUp; ++j) {
                 int y = static_cast<int>(gridPos.y) - j;
-                if (y < 0) break;
+                if (y < 0)
+                    break;
                 checkPlayerDamage(gridPos.x, static_cast<uint8_t>(y), registry);
                 if (checkWallDestruction(gridPos.x, static_cast<uint8_t>(y)))
                     break;
@@ -60,7 +61,8 @@ void ExplosionProcessing::tick_run(Registry &registry) {
             // Check down
             for (int j = 1; j <= explosion.rangeDown; ++j) {
                 int y = static_cast<int>(gridPos.y) + j;
-                if (y >= config::MAP_HEIGHT) break;
+                if (y >= config::MAP_HEIGHT)
+                    break;
                 checkPlayerDamage(gridPos.x, static_cast<uint8_t>(y), registry);
                 if (checkWallDestruction(gridPos.x, static_cast<uint8_t>(y)))
                     break;
@@ -68,7 +70,8 @@ void ExplosionProcessing::tick_run(Registry &registry) {
             // Check left (use int to prevent underflow)
             for (int j = 1; j <= explosion.rangeLeft; ++j) {
                 int x = static_cast<int>(gridPos.x) - j;
-                if (x < 0) break;
+                if (x < 0)
+                    break;
                 checkPlayerDamage(static_cast<uint8_t>(x), gridPos.y, registry);
                 if (checkWallDestruction(static_cast<uint8_t>(x), gridPos.y))
                     break;
@@ -76,7 +79,8 @@ void ExplosionProcessing::tick_run(Registry &registry) {
             // Check right
             for (int j = 1; j <= explosion.rangeRight; ++j) {
                 int x = static_cast<int>(gridPos.x) + j;
-                if (x >= config::MAP_WIDTH) break;
+                if (x >= config::MAP_WIDTH)
+                    break;
                 checkPlayerDamage(static_cast<uint8_t>(x), gridPos.y, registry);
                 if (checkWallDestruction(static_cast<uint8_t>(x), gridPos.y))
                     break;
@@ -92,7 +96,7 @@ void ExplosionProcessing::tick_run(Registry &registry) {
 }
 
 void ExplosionProcessing::applyExplosionDamage(const ecs::component::BombermanExplosion &explosion,
-                                                Registry &registry) {
+                                               Registry &registry) {
     // This method is no longer used - damage is applied directly in tick_run
 }
 
@@ -168,11 +172,11 @@ bool ExplosionProcessing::checkWallDestruction(uint8_t x, uint8_t y) {
             int roll = typeDist(_context.rng);
             uint8_t powerupType;
             if (roll < 20) {
-                powerupType = 0;  // EXTRA_BOMB (20%)
+                powerupType = 0; // EXTRA_BOMB (20%)
             } else if (roll < 70) {
-                powerupType = 1;  // EXTRA_RANGE (50%)
+                powerupType = 1; // EXTRA_RANGE (50%)
             } else {
-                powerupType = 2;  // DASH (30%)
+                powerupType = 2; // DASH (30%)
             }
             _context.powerupTypeMap[x][y] = powerupType;
 

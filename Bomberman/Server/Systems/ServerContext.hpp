@@ -62,7 +62,7 @@ struct WallDestroyedRequest {
 struct PowerupSpawnRequest {
     uint8_t gridX;
     uint8_t gridY;
-    uint8_t powerupType;  // 0 = EXTRA_BOMB, 1 = EXTRA_RANGE, 2 = DASH
+    uint8_t powerupType; // 0 = EXTRA_BOMB, 1 = EXTRA_RANGE, 2 = DASH
 };
 
 struct PowerupCollectedRequest {
@@ -96,7 +96,7 @@ struct ServerContext {
     // Map data
     network::bomberman::CellType map[config::MAP_WIDTH][config::MAP_HEIGHT];
     bool powerupMap[config::MAP_WIDTH][config::MAP_HEIGHT];
-    uint8_t powerupTypeMap[config::MAP_WIDTH][config::MAP_HEIGHT];  // Type of powerup at each cell
+    uint8_t powerupTypeMap[config::MAP_WIDTH][config::MAP_HEIGHT]; // Type of powerup at each cell
 
     // Thread-safe RNG (one per game instance)
     std::mt19937 rng{std::random_device{}()};
@@ -148,7 +148,8 @@ struct ServerContext {
     }
 
     PlayerData *getPlayerByPlayerId(uint8_t playerId) {
-        if (!players) return nullptr;
+        if (!players)
+            return nullptr;
         for (auto &[clientId, data] : *players) {
             if (data.playerId == playerId) {
                 return &data;

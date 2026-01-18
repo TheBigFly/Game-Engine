@@ -23,7 +23,8 @@ class ExplosionProcessing : public ISystem {
     void tick_run(Registry &registry) override;
 
   private:
-    void applyExplosionDamage(const ecs::component::BombermanExplosion &explosion, Registry &registry);
+    void applyExplosionDamage(const ecs::component::BombermanExplosion &explosion,
+                              Registry &registry);
     void checkPlayerDamage(uint8_t x, uint8_t y, Registry &registry);
     void destroyWalls(const ecs::component::BombermanExplosion &explosion);
     bool checkWallDestruction(uint8_t x, uint8_t y);

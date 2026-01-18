@@ -76,7 +76,8 @@ void Client::initializeSystems() {
 
 void Client::run() {
     try {
-        std::cout << "Connecting to Bomberman lobby server at " << _host << ":" << _port << std::endl;
+        std::cout << "Connecting to Bomberman lobby server at " << _host << ":" << _port
+                  << std::endl;
 
         if (!_lobbyClient->connect(_host, _port)) {
             std::cerr << "Failed to connect to Bomberman lobby server" << std::endl;

@@ -6,11 +6,11 @@
 */
 
 #include "WaitingRoomScene.hpp"
-#include "BombermanGameScene.hpp"
-#include "MainMenuScene.hpp"
 #include "../../Client/EntityFactory.hpp"
 #include "../../Lib/Ecs/Components/Comp_SceneEntity.hpp"
 #include "../../Lib/Ecs/Components/Comp_Text.hpp"
+#include "BombermanGameScene.hpp"
+#include "MainMenuScene.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -63,8 +63,8 @@ void WaitingRoomScene::onEnter(Registry &registry) {
                                                         SceneType::WaitingRoom);
     }
 
-    _playersLabelEntity =
-        ecs::EntityFactory::createText(registry, "Players:", 300, 180, 1.2f, SceneType::WaitingRoom);
+    _playersLabelEntity = ecs::EntityFactory::createText(registry, "Players:", 300, 180, 1.2f,
+                                                         SceneType::WaitingRoom);
 
     _player1Entity =
         ecs::EntityFactory::createText(registry, "1. ...", 320, 220, 1.0f, SceneType::WaitingRoom);
