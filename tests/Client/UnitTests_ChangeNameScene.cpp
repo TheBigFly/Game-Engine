@@ -23,8 +23,8 @@ using namespace ecs;
 class MockGraphicalCN : public graphical_rtype::GraphicalLibrary {
   public:
     std::map<int, bool> keys;
-
     std::pair<unsigned int, unsigned int> getWindowSize() { return {800, 600}; }
+
     void closeWindow() override {}
 
     void clear() {}
